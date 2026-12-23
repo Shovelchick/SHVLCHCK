@@ -3,7 +3,7 @@
 
   <img src=".github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
 
-  ![RELEASE](https://img.shields.io/badge/Release\/Version-YY.MM.0.0-teal)&nbsp;
+  ![RELEASE](https://img.shields.io/badge/Release-26.12.0.0-teal)&nbsp;
   ![STAGE](https://img.shields.io/badge/ALPHA/BETA-red)&nbsp; <!-- Alpha = Red, Beta = Yellow, Stable = Green -->
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
@@ -34,63 +34,11 @@
 
 ***
 
-## About SVLCHCK
+## About SHVLCHCK
 
 A brief description of the project, what it does, and who it's for. This should
 be a concise summary that gives readers a clear understanding of the project's
 purpose and value proposition.
-
-### Features
-
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
-
-## How it works
-
-A blurb describing how the project works at a high level.
-
-## Getting started
-
-A quick overview of how to get started with the project.
-
-### Before you begin
-
-Any assumptions, or other information a user should know before
-
-### Requirements
-
-| Requirement | Minimum version | Notes |
-|-------------|-----------------|-------|
-| Requirement |                 |       |
-| Requirement |                 |       |
-| Requirement |                 |       |
-
-## Installing
-
-Quick summary of installation instructions, or link to the Installing documentation.
-
-## Usage
-
-Step-by-step instructions for using the project on supported platforms.
-
-## Documentation
-
-Documentation is available.
-
-## Acknowledgements
-
-None.
-
-## Built with
-
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-
-## Related projects
-
-None.
 
 ## License
 
