@@ -3,13 +3,13 @@ description: Guides game engine work such as the engine and game boundary, publi
 ---
 
 <!--
-  SHVLCHCK_ENGN Development Agent
+  SHVLCHCK Development Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
   Last updated: 261223
 -->
 
-# SHVLCHCK_ENGN Development Agent
+# SHVLCHCK Development Agent
 
 Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 

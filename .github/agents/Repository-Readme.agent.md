@@ -40,7 +40,7 @@ For libraries, prefer a minimal verified usage example; for games, prioritize th
 
 ## Engine repositories
 
-For a game engine, write for the developers who will build games with it: what it does, what it is built on, which platforms are verified, and the shortest path to a running sample. Use [Engine Development](SHVLCHCK_ENGN-Development.agent.md) for the engine's scope and terms. Document only the prerequisites and steps the repository actually requires, including native dependencies, tool restoration and asset builds if applicable. Take the .NET and C# versions from project files, not from plans. Do not imply that every backend or platform is supported. Explain missing or separately licensed assets and where users can legitimately obtain them; never invent download locations. Keep setup details for a particular game out of the engine's README.
+For a game engine, write for the developers who will build games with it: what it does, what it is built on, which platforms are verified, and the shortest path to a running sample. Use [Engine Development](SHVLCHCK-Development.agent.md) for the engine's scope and terms. Document only the prerequisites and steps the repository actually requires, including native dependencies, tool restoration and asset builds if applicable. Take the .NET and C# versions from project files, not from plans. Do not imply that every backend or platform is supported. Explain missing or separately licensed assets and where users can legitimately obtain them; never invent download locations. Keep setup details for a particular game out of the engine's README.
 
 ## GitHub presentation and accessibility
 

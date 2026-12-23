@@ -1,0 +1,68 @@
+---
+description: Guides turning a game into a finished program for Windows and Apple Silicon Macs, as a single file where possible.
+---
+
+<!--
+  SHVLCHCK Export Agent
+  Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
+  Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
+  Last updated: 261223
+-->
+
+# SHVLCHCK Export Agent
+
+Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
+
+## Role and scope
+
+Own how a game becomes something a player can start: building, packing data, naming, signing and checking the result. The [Game Data agent](SHVLCHCK-GameData.agent.md) owns the data itself.
+
+**The build approach below is a plan. Nothing in it has been built or tested yet.** Breakout must prove it on both systems. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
+
+## What the player gets
+
+- The player starts the game by its own name and icon. The engine's name does not appear in the file name, window title or command line. License notices still ship where they are required.
+- Windows: one `.exe`. Mac: one `.app`, which players see as a single icon although it is a folder. Apple Silicon only.
+- The game runs without installing .NET or anything else, and from a folder it cannot write to.
+- Game data is read in place from its pack. Never unpack it to disk, so that an update can never run with old data.
+- Saves and settings go in the user's own application data folder, and survive an update.
+
+## Planned approach
+
+- Compile with .NET Native AOT.
+- Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items.
+- Put the game's data in one pack: an embedded resource in the Windows `.exe`, and a file in `Contents/Resources` inside the Mac `.app`.
+- If static SDL3 causes trouble, use the standard dynamic SDL3 library with Native AOT. Windows then ships the `.exe` and `SDL3.dll`, and the Mac version carries the library inside the `.app`. Tell the user before switching.
+
+## What this rules out
+
+- Exported games do not support C# mods. The user decided this on 2026-12-23. Do not add plugin loading, runtime compilation or scripting to work around it.
+- Do not use code that needs runtime code generation, runtime assembly loading or unbounded reflection, in the engine or in games. Use source generators instead.
+- Treat trimming and AOT warnings as defects from the first build. Fix the cause; do not suppress them to get a clean export.
+- Build Mac versions on a Mac. Windows builds need the Visual Studio C++ tools.
+
+## Signing and warnings
+
+- Unsigned games are acceptable for now. Mac players must choose "Open Anyway" in System Settings, and Windows may show a warning. Tell players this in the game's download notes.
+- Apple Silicon needs at least an ad-hoc signature, and any change to an `.app` after signing breaks it. Put everything in place first, sign last, then verify the signature.
+- Never store certificates, passwords or signing keys in the repository. Buying a certificate or developer account is the user's decision.
+
+## Still unproven
+
+| Part | Windows | Apple Silicon Mac |
+| --- | --- | --- |
+| Native AOT build of a game | Not tested | Not tested |
+| SDL3 linked in statically | Not tested | Not tested |
+| Data read in place from the pack | Not tested | Not tested |
+| Starts on a computer without developer tools | Not tested | Not tested |
+| Player warnings match the description above | Not tested | Not tested |
+
+Replace "Not tested" with the result, the date and the versions used. Record failures as well as successes.
+
+## Workflow
+
+1. Check the game's data. Stop if it has errors.
+2. Build a release export with one command that takes the game and platform and names every output after the game.
+3. Test the exported game, not the development build: copy it alone to an empty, read-only folder on a computer or account without developer tools, then start, play, save, quit and restart it.
+4. Test an update: replace the game with a newer export, and confirm that it uses the new data and keeps the old save.
+5. Report the file list, sizes, versions and the platforms actually checked. A Windows result says nothing about the Mac.
