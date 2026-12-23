@@ -4,9 +4,7 @@
   <img src=".github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
 
   ![RELEASE](https://img.shields.io/badge/Release-26.12.0.0-teal)&nbsp;
-  ![STAGE](https://img.shields.io/badge/ALPHA/BETA-red)&nbsp; <!-- Alpha = Red, Beta = Yellow, Stable = Green -->
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
-  ![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
   ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
 
   <h3>A Game Engine</h3>
@@ -24,12 +22,6 @@
 | CONTENTS                                    |
 |---------------------------------------------|
 | [About SHVLCHCK](#about-shvlchck)           |
-| [How it works](#how-it-works)               |
-| [Getting started](#getting-started)         |
-| [Installing](#installing)                   |
-| [Usage](#usage)                             |
-| [Acknowledgements](#acknowledgements)       |
-| [Related projects](#related-projects)       |
 | [License](#license)                         |
 
 ***
