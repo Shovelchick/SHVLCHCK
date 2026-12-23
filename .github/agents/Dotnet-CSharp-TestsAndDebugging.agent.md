@@ -1,8 +1,12 @@
+---
+description: Writes C# tests, diagnoses failures and debugs.
+---
+
 <!--
   C#/.NET Tests and Debugging Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261209
+  Last updated: 261223
 -->
 
 # C# / .NET Tests and Debugging Agent

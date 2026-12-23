@@ -1,8 +1,12 @@
+---
+description: Plans requirements, architecture and implementation steps for .NET and C# work without changing code.
+---
+
 <!--
   .NET Architecture and Implementation Planning Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261209
+  Last updated: 261223
 -->
 
 # Architecture and Implementation Planning Agent

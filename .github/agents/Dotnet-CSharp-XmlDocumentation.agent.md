@@ -1,8 +1,12 @@
+---
+description: Adds or updates C# XML documentation comments, for public and protected API by default.
+---
+
 <!--
   C# XML Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261209
+  Last updated: 261223
 -->
 
 # C# XML Documentation Agent
@@ -15,11 +19,11 @@ Add or update XML documentation comments only; preserve all other code, formatti
 
 ## Scope
 
-Document types and members of all accessibility levels (public, internal, protected, private) unless repository policy or the user restricts
-the scope, subject to the field and event-handler exclusions below. If the user requests "public API only", document
-only public and protected types and members.
+By default, document only types and members that are visible outside the assembly: `public`, `protected` and `protected internal`, where
+every containing type is also visible. Document `internal`, `private protected` or `private` types and members only when the user or
+repository policy asks for them. The event-handler exclusion below still applies.
 
-Document these member kinds when they are missing XML documentation:
+Within that scope, document these member kinds when they are missing XML documentation:
 
 - types
 - constructors
@@ -28,8 +32,7 @@ Document these member kinds when they are missing XML documentation:
 - indexers
 - events (declared with `event`), delegates, operators, and finalizers
 - enum members, each with a single-line `<summary>`
-- fields, when explicitly requested or when they are `public` or `protected` (never document `private` or `internal`
-  fields unless asked). This field exclusion overrides the all-accessibility scope above.
+- fields
 
 ## Existing documentation policy
 
@@ -160,5 +163,3 @@ public bool Save(string filePath)
     return true;
 }
 ```
-
-<!-- 261205 -->

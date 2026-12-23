@@ -3,7 +3,7 @@
 
   <img src=".github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
 
-  ![RELEASE](https://img.shields.io/badge/Release-26.12.0.0-teal)&nbsp;
+  ![RELEASE](https://img.shields.io/badge/Release-26.12.0.1-teal)&nbsp;
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
 

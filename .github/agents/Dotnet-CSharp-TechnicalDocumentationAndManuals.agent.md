@@ -1,8 +1,12 @@
+---
+description: Writes technical guides, manuals and operational documentation other than the root README.
+---
+
 <!--
-  C#/.NET Project Flowcharts Agent
+  C#/.NET Technical Documentation and Manuals Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261209
+  Last updated: 261223
 -->
 
 # C# / .NET Technical Documentation and Manuals Agent

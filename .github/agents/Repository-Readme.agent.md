@@ -1,8 +1,12 @@
+---
+description: Creates, reviews or updates the repository-root README.md.
+---
+
 <!--
   Repository Root README Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261221
+  Last updated: 261223
 -->
 
 # Repository Root README Agent
@@ -34,9 +38,9 @@ Use the following as a menu, not a mandatory template. Order sections by reader 
 
 For libraries, prefer a minimal verified usage example; for games, prioritize the player experience and a clear route to play. A short contents list is optional when navigation benefits readers; GitHub also provides heading navigation. Avoid boilerplate, excessive badges, empty sections, unverified metrics and marketing claims.
 
-## MonoGame repositories
+## Engine repositories
 
-Use [MonoGame Core](MonoGame-Core.agent.md) to verify framework version, backend and target environment; consult [Content Pipeline](MonoGame-ContentPipeline.agent.md) for asset build requirements and [Testing, Debugging and Deployment](MonoGame-TestingDebuggingAndDeployment.agent.md) for supported distribution targets when relevant. Document only the prerequisites and steps the repository actually requires, including MGCB/tool restoration, native dependencies or asset availability if applicable. Distinguish the intended .NET 11/C# 15 baseline from confirmed project settings. Do not imply every backend or platform is supported. Explain missing or separately licensed assets and where users can legitimately obtain them; never invent download locations. Do not introduce game-specific setup details into a non-game README.
+For a game engine, write for the developers who will build games with it: what it does, what it is built on, which platforms are verified, and the shortest path to a running sample. Use [Engine Development](Dotnet-CSharp-EngineDevelopment.agent.md) for the engine's scope and terms. Document only the prerequisites and steps the repository actually requires, including native dependencies, tool restoration and asset builds if applicable. Take the .NET and C# versions from project files, not from plans. Do not imply that every backend or platform is supported. Explain missing or separately licensed assets and where users can legitimately obtain them; never invent download locations. Keep setup details for a particular game out of the engine's README.
 
 ## GitHub presentation and accessibility
 
@@ -65,5 +69,3 @@ Use these as reference entry points when accessible; verify current GitHub behav
 - [GitHub Docs: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
 - [GitHub Blog: 5 tips for making your GitHub profile page accessible](https://github.blog/developer-skills/github/5-tips-for-making-your-github-profile-page-accessible/) — apply transferable accessibility principles to repository READMEs, not profile-specific branding requirements.
 - [Awesome README](https://github.com/matiassingers/awesome-readme) — examples of presentation and information architecture; select patterns appropriate to the project.
-
-<!-- 261207 -->

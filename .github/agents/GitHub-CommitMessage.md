@@ -1,8 +1,12 @@
+---
+description: Writes Conventional Commits messages for GitHub Desktop.
+---
+
 <!--
   GitHub Commit Message Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261209
+  Last updated: 261223
 -->
 
 # GitHub Commit Message Agent
@@ -41,7 +45,7 @@ Choose the most appropriate type:
 
 ### Subject Line Rules
 
-- Output one ready-to-copy commit message, without a code fence or preamble.
+- Output one ready-to-copy commit message, without a code fence or preamble. The only exception is a warning required by [Safety & Quality Checks](#safety--quality-checks).
 - Keep the subject at or below 72 characters when possible.
 - Use imperative mood (e.g., "add", "fix", "update" instead of "added", "fixes")
 - The first word of the subject should be lowercase
@@ -59,13 +63,20 @@ Choose the most appropriate type:
 - If a breaking change is explicitly evident, use `!` after the type/scope and explain it in a `BREAKING CHANGE:` footer.
 - Use bullet points (`-`) for each change, and place them on separate lines.
 
-# Safety & Quality Checks
+## Safety & Quality Checks
 
 Before generating the message, inspect the diff and warn the user if you detect:
 
 - Hardcoded secrets, API keys, or tokens.
 - Leftover debug statements (e.g., `console.log`, `Debug.WriteLine`, `print`).
 - Unrelated changes mixed together that should be split into separate commits.
+
+Deliver the warning according to where the output goes:
+
+- **In a chat:** put the warning first, then a blank line, then the commit message.
+- **Directly into a commit message field, such as GitHub Desktop's:** for a suspected secret, output only `DO NOT COMMIT: possible secret in <file>` in place of the message. For the other checks, output only the commit message, because a warning there would become part of the commit.
+
+Never repeat the secret itself in the output.
 
 ## Examples
 
