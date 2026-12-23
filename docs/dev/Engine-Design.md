@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 3 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, and drawing 2D and 3D together.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 5 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, and input. The first game, Breakout, can be played.
 
 | CONTENTS |
 |---|
@@ -115,15 +115,39 @@ The simulation runs in fixed steps, 60 a second unless the game's settings say o
 A game is a class that inherits `Game`. `GameRunner.Run` opens the window and runs the game, and the engine calls these methods:
 
 - `Load` makes the game's textures and meshes. It runs once, at the start, and a game can leave it out.
-- `Update` runs one simulation step and gets the step's number and length.
+- `Update` runs one simulation step. It gets the step's number and length, and what the player does in that step.
 - `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
-- `KeyPressed` is a stand-in that knows only the space bar. Step 5 replaces it with named actions.
 
-`GameRunner.TakeScreenshot` runs a game without a window for a number of steps, then draws one picture.
+`GameRunner.TakeScreenshot` runs a game without a window for a number of steps, with recorded input if wanted, then draws one picture. `GameRunner.Record` and `GameRunner.PlayBack` are described under [Input](#input).
 
 While the window is minimized the game pauses. It does not catch up on that time afterwards.
 
-Game code gets the time, random numbers and input from the engine and never from the system. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
+Game code gets the time, random numbers and input from the engine and never from the system. The engine has no random numbers yet, because Breakout does not need any. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
+
+### Input
+
+A game's code knows only the names of actions, such as "move-left". Its `data/input.json` connects each action to keys, mouse buttons, gamepad buttons and stick directions:
+
+```json
+{
+  "$schema": "../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "launch": ["keySpace", "mouseLeft", "gamepadSouth"]
+  }
+}
+```
+
+Step 5 built this. What it settled:
+
+- **`InputState`** answers three questions about an action: `IsDown`, `WasPressed` and `GetStrength`, which goes from 0 to 1 for a stick that is pushed only partly. It also has the place of the mouse and the size of the picture. An unknown action is an error that lists the actions the game has.
+- **Keys go by their place on the keyboard,** named after the letters of a US keyboard, so "keyA" is in the same place on every keyboard.
+- **Short presses count.** A key that is pressed and let go between two steps is still down for one step.
+- **All connected gamepads** control the same player. Several players on one computer wait for a game that needs them.
+- **Recordings** hold the actions of each step, not the keys. They still work after `input.json` connects other keys, but only with the same program and data. They are JSON and list only what changed.
+- **Playing back** works in a window with `GameRunner.PlayBack`, and in tests with `InputRecording.Play`, which needs no window.
+- **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
 
 ### Drawing 2D and 3D together
 
@@ -149,7 +173,7 @@ Step 3 proved this on Windows with the MixedScene sample. What it settled:
 
 ### Data outside the engine
 
-Each game has a `data/` folder. During development the game reads it directly, so changing a file and restarting is enough. The starting file is `data/game.json`:
+Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program. The starting file is `data/game.json`:
 
 ```json
 {
@@ -164,9 +188,7 @@ Each game has a `data/` folder. During development the game reads it directly, s
 }
 ```
 
-This is an example of the style. Step 4 settles the exact fields.
-
-- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default.
+- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. A value can be left out only when its C# type can be null.
 - **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
 - **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
 - **Checked.** `check` reads all of a game's data and lists every problem at once, without starting the game.
@@ -175,7 +197,20 @@ This is an example of the style. Step 4 settles the exact fields.
 
 JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
 
-Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS. They never go next to the game.
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They never go next to the game.
+
+Step 4 built this. What it settled:
+
+- **One checker.** A game and the `check` command use the same code. `check` does not know a game's C# types, so it reads the schema that each file names in `$schema`. Every JSON file in a data folder therefore needs a `$schema`. Rules that no schema can express, such as "each level has at least one brick", belong in the game's own tests.
+- **A new kind of file** is a C# record whose properties have a `[DataValue]` description, plus one `DataFormat`. [DEVELOPMENT.md](DEVELOPMENT.md#add-a-kind-of-data-file) shows how.
+- **Schemas** are in `schemas/` for the engine and in a `schemas/` folder next to each game's `data/`. A test fails when one is out of date, and gives the command that updates it.
+- **References.** A value can be the name of another data file. A name with no file behind it is an error on the line that has it.
+- **Pictures.** `check` also reads every PNG file completely.
+- **Broken JSON.** When a file is not JSON at all, only its first mistake is listed, because everything after it would be a guess. The other files are still checked.
+- **Packs** have a checksum for the index and one for each file, so any damage is noticed. Only the index stays in memory, and a file is read when the game asks for it.
+- **Saves** are written next to the old file, which is then replaced in one step. A save that cannot be read is kept with `.unreadable` after its name when a new one is written.
+- **Colors** are text such as `"#2b2b2b"`, or `"#2b2b2b80"` for one that is half see-through. Step 5 added them.
+- **Not there yet:** listing or deleting player files, and reading a very large file in parts.
 
 ### Exporting a game
 
@@ -184,13 +219,14 @@ Exporting turns a game into its own program with its own name, icon and version.
 1. `check` runs, and any data problem stops the export.
 2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
-4. On Windows the pack is embedded in the `.exe` during the build, so the result is one file. On macOS the pack goes inside the `.app`, which players see as one item.
+4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
 Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. The Mac version is written, but nobody has started it on a Mac yet. What step 2 settled:
 
-- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Parts 1, 2 and 4 are not in it yet.
+- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Step 4 added parts 1, 2 and 4.
+- `dotnet publish` alone would leave the data out, so the build refuses it and names the export command.
 - A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `samples/` does.
 - The export stops if the build makes any other file that the program may need, so a second file can never be forgotten.
 - Exported Windows programs open no console window. Until step 8 adds a message for players, one that cannot start closes without saying why.
@@ -275,9 +311,9 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
 | [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high |
 | [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
-| [4. Load and check game data](#step-4-load-and-check-game-data) | Next | Clear errors for broken data | Opus 5.6 | medium |
-| [5. Make Breakout playable](#step-5-make-breakout-playable) | Waiting | A playable game | Opus 5.6 | medium |
-| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Waiting | A complete small game | Opus 5.6 | medium |
+| [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium |
+| [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
+| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Next | A complete small game | Opus 5.6 | medium |
 | [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Waiting | A game that is played and pictured by one command | Opus 5.6 | high |
 | [8. Export Breakout](#step-8-export-breakout) | Waiting | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
 | [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Waiting | A second small game | Sonnet 5.6 | medium |
@@ -376,6 +412,8 @@ Done when MixedScene runs on Windows, a test draws it without a window and compa
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** every game depends on the file formats, but the design already settles most of it.
 
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- check samples/MixedScene` checks a sample's data. All three samples start from a `game.json`, and the pictures of MixedScene did not change. The exported `MixedScene.exe` is 7.3 MB, up from 4.3 MB. It read its data from the pack inside it, alone in another folder, and drew exactly the same pictures. A test program was stopped 25 times while it was saving, and its save was complete every time. A power failure was not tried, and nothing was tried on a Mac.
+
 ```text
 Do step 4 of the SHVLCHCK game engine: load game data from outside the engine, and check it.
 
@@ -403,6 +441,8 @@ Done when the tests cover good data, each kind of mistake, wrong upper and lower
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the game is small and well known, and the hard parts are already in place.
 
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout` starts the game with its three levels. Tests cover the bounces, scoring, winning and losing. They play 300 games with random bricks, angles and speeds in which the ball never enters a brick and always comes back, show that every level can be won, and replay a recorded game of 17,090 steps through all three levels with exactly the same result. Another recording was made with the mouse in a real window and played back there. The exported `Breakout.exe` is 7.8 MB and played the same recording alone in another folder. Real key presses in a window, a real gamepad, and how the game feels need a person, so csb has to try those. Automatic tests cover keys and gamepads with pretend ones. Nothing was tried on a Mac.
+
 ```text
 Do step 5 of the SHVLCHCK game engine: make a playable Breakout-style game with it.
 
@@ -417,7 +457,7 @@ Build in the engine:
 Build in the game:
 - A paddle, a ball, walls, and bricks that take one or more hits. Where the ball hits the paddle changes its angle. The ball must never pass through a brick or get stuck in an endless loop.
 - Lives, a score, winning a level and losing the game. Show them with simple shapes for now, because text comes in step 6.
-- At least three levels, each in its own JSON file, with brick types, speeds and colors in data files as well.
+- At least three levels, each in its own JSON file, with brick types, speeds and colors in data files as well. "Add a kind of data file" in docs/dev/DEVELOPMENT.md shows how. Data files cannot hold colors yet, so teach Shvlchck.Core to read them as text such as "#2b2b2b".
 - Simple original art, made by you.
 
 Keep the rules separate from drawing, so that tests can play the game without a window.
@@ -432,7 +472,7 @@ Done when csb can play all three levels on Windows with a keyboard, mouse or gam
 ```text
 Do step 6 of the SHVLCHCK game engine: add sound, text and menus, so that Breakout becomes a complete small game.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Sound and text" and "Rules for every step". Step 5 made a playable Breakout in games/Breakout.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Sound and text" and "Rules for every step". Step 5 made a playable Breakout in games/Breakout, and named actions for keyboard, mouse and gamepad.
 
 For ideas, look at Duack for sound and FontStashSharp for text. docs/dev/Reference-Catalog.md says where they are.
 
@@ -444,11 +484,11 @@ Build in the engine:
 Build in the game:
 - Sounds for the paddle, walls, bricks, losing a ball and winning, plus a short looping tune. Make them all yourself with code.
 - A title screen, pause, game over and a settings screen with volume and full screen. Keyboard, mouse and gamepad must all work in the menus.
-- Score and lives as text, and high scores that are still there after a restart.
+- Score and lives as text instead of the bars and balls in games/Breakout/Drawing/StatusPainter.cs, and high scores that are still there after a restart. PlayerFiles in Shvlchck.Core keeps files in the player's own folder.
 
 Keep the menu code in the game. Do not build a user interface library yet.
 
-Done when csb can start Breakout, change the volume, play, pause, lose, see a high score, and still see it after restarting. Tests must cover the mixer, text measuring and high score saving. You cannot hear the result, so tell csb exactly which sounds to listen for.
+Done when csb can start Breakout, change the volume, play, pause, lose, see a high score, and still see it after restarting. The recorded game in tests/Shvlchck.Breakout.Tests must still end the same way, or be recorded again if the title screen changes its input. Tests must cover the mixer, text measuring and high score saving. You cannot hear the result, so tell csb exactly which sounds to listen for.
 ```
 
 ### Step 7: Let AI run and check games
@@ -458,13 +498,14 @@ Done when csb can start Breakout, change the volume, play, pause, lose, see a hi
 ```text
 Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window after playing part of a recording. "Input" in the design explains recordings.
 
 AI models will write most of the games made with this engine, and none of them has seen it before.
 
 Build:
 - A "run" command in Shvlchck.Cli that plays a game without a window, faster than real time, for a chosen number of steps, with a chosen starting number and recorded or written input. It can save screenshots at chosen steps and the game's state as JSON. It exits with a clear code when something fails.
 - A simple written input format, so that a model can say "hold left for 30 steps" without recording anything.
+- Random numbers in Shvlchck.Core that always follow from the starting number. The engine has none yet.
 - A small, clear way for a game to say what goes into its state.
 - A "new" command that creates a small game that runs right away, with its data folder and one test.
 - docs/man/AI-Guide.md: how to create, run, check and export a game, the main ideas, the common mistakes and complete short examples. A model should be able to read it in one go. The tests must build every example.
@@ -480,12 +521,12 @@ Done when one command plays a recorded Breakout game without a window, gives the
 ```text
 Do step 8 of the SHVLCHCK game engine: export Breakout as a game that players can start.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 2 proved the export with a small sample, and its results are recorded in the design document. Step 4 made the pack file.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 2 proved the export with a small sample, and its results are recorded in the design document. Step 4 made the export check the data, pack it and build the pack into the program.
 
 Players should start "Breakout", not the engine.
 
 Build:
-- An export that runs "check" first and stops if there is a problem, then packs the data. On Windows the pack is embedded in Breakout.exe. On macOS it goes inside Breakout.app.
+- A test of the data in the exported game: it must come from the pack inside the program, and a problem that "check" finds must stop the export. Both already work for the samples.
 - The game's own name, icon, version and publisher, taken from game.json. Make a simple original icon.
 - Exported games leave out the development commands and never write next to themselves.
 - The license notices an exported game must include, available to the player.

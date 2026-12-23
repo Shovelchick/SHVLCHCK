@@ -6,20 +6,13 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Samples.MixedScene;
 
 /// <summary>Shows sprites in front of, behind and passing through a turning cube. The space bar switches the view.</summary>
-internal sealed class MixedSceneGame(CameraView startingView) : Game
+internal sealed class MixedSceneGame(GameData data, CameraView startingView) : Game
 {
-    private const float PixelsPerUnit = 64f;
     private const float CubeSize = 2.6f;
     private const double SecondsPerTurn = 12;
 
     private static readonly Color Background = new(0.13f, 0.16f, 0.25f);
     private static readonly Color GhostTint = new(0.75f, 0.90f, 1f, 0.75f);
-
-    private static readonly PixelRegion Ball = new(X: 0, Y: 0, Width: 128, Height: 128);
-    private static readonly PixelRegion Tree = new(X: 128, Y: 0, Width: 128, Height: 128);
-    private static readonly PixelRegion Ghost = new(X: 256, Y: 0, Width: 128, Height: 128);
-    private static readonly PixelRegion Star = new(X: 384, Y: 0, Width: 128, Height: 128);
-    private static readonly PixelRegion Arrow = new(X: 0, Y: 128, Width: 384, Height: 64);
 
     // The camera looks down a little and from the left, so that both views show the depth of the scene.
     private readonly Camera camera = new()
@@ -29,14 +22,12 @@ internal sealed class MixedSceneGame(CameraView startingView) : Game
         Rotation = Quaternion.CreateFromYawPitchRoll(yaw: -0.35f, pitch: -0.30f, roll: 0f),
     };
 
+    private SceneSprites? regions;
     private SpriteSheet? sprites;
     private Texture? crate;
     private Mesh? cube;
     private float previousTurn;
     private float currentTurn;
-
-    public static GameSettings Settings { get; } =
-        new() { Title = "SHVLCHCK MixedScene sample - press Space to switch the view" };
 
     public CameraView View => camera.View;
 
@@ -47,28 +38,27 @@ internal sealed class MixedSceneGame(CameraView startingView) : Game
 
     protected override void Load(GraphicsDevice graphics)
     {
-        sprites = new SpriteSheet(graphics.CreateTexture(EmbeddedArt.Read("Sprites.png")), PixelsPerUnit);
-        crate = graphics.CreateTexture(EmbeddedArt.Read("Crate.png"));
+        SceneArt art = data.Read(SceneArt.FileName, SceneArt.Format);
+        regions = art.Sprites;
+        sprites = new SpriteSheet(CreateTexture(graphics, art.SpritesPicture), art.SpritePixelsPerUnit);
+        crate = CreateTexture(graphics, art.CratePicture);
         cube = graphics.CreateMesh(ShadedCube.Create(CubeSize));
     }
 
-    protected override void KeyPressed(Key key)
+    protected override void Update(StepTime time, InputState input)
     {
-        if (key == Key.Space)
+        if (input.WasPressed("switch-view"))
         {
             SwitchView();
         }
-    }
 
-    protected override void Update(StepTime time)
-    {
         previousTurn = currentTurn;
         currentTurn += (float)(Math.Tau / (SecondsPerTurn * time.StepsPerSecond));
     }
 
     protected override void Draw(Frame frame)
     {
-        if (sprites is null || crate is null || cube is null)
+        if (regions is null || sprites is null || crate is null || cube is null)
         {
             throw new InvalidOperationException("The engine draws only after loading.");
         }
@@ -76,7 +66,12 @@ internal sealed class MixedSceneGame(CameraView startingView) : Game
         frame.Clear(Background);
         frame.UseCamera(camera);
         DrawCube(frame, cube, crate);
-        DrawSprites(frame, sprites);
+        DrawSprites(frame, sprites, regions);
+    }
+
+    private Texture CreateTexture(GraphicsDevice graphics, string pictureName)
+    {
+        return graphics.CreateTexture(Image.FromPng(data.ReadBytes(pictureName), pictureName));
     }
 
     private void DrawCube(Frame frame, Mesh cube, Texture crate)
@@ -85,30 +80,36 @@ internal sealed class MixedSceneGame(CameraView startingView) : Game
         frame.Draw(new MeshInstance(cube, crate) { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn) });
     }
 
-    private static void DrawSprites(Frame frame, SpriteSheet sprites)
+    private static void DrawSprites(Frame frame, SpriteSheet sprites, SceneSprites regions)
     {
         // Behind the cube, which hides a part of it.
         frame.Draw(new Sprite(sprites)
         {
-            Region = Tree,
+            Region = regions.Tree.Pixels,
             Position = new Vector3(-0.9f, 1.3f, -2.5f),
             Size = new Vector2(3f, 3f),
         });
 
         // Through the middle of the cube, so only its two ends stick out.
-        frame.Draw(new Sprite(sprites) { Region = Arrow, Position = new Vector3(0f, -0.2f, 0f), Rotation = 0.12f });
+        frame.Draw(new Sprite(sprites)
+        {
+            Region = regions.Arrow.Pixels,
+            Position = new Vector3(0f, -0.2f, 0f),
+            Rotation = 0.12f,
+        });
 
         // In front of the cube.
-        frame.Draw(new Sprite(sprites) { Region = Ball, Position = new Vector3(-0.2f, -1f, 2f) });
+        frame.Draw(new Sprite(sprites) { Region = regions.Ball.Pixels, Position = new Vector3(-0.2f, -1f, 2f) });
 
         // The nearer ghost is drawn first on purpose. The engine still draws it over the farther one.
-        frame.Draw(new Sprite(sprites) { Region = Ghost, Position = new Vector3(2.5f, -1.5f, 1.8f), Tint = GhostTint });
-        frame.Draw(new Sprite(sprites) { Region = Ghost, Position = new Vector3(3f, -1.1f, 0.6f), Tint = GhostTint });
+        Sprite ghost = new(sprites) { Region = regions.Ghost.Pixels, Tint = GhostTint };
+        frame.Draw(ghost with { Position = new Vector3(2.5f, -1.5f, 1.8f) });
+        frame.Draw(ghost with { Position = new Vector3(3f, -1.1f, 0.6f) });
 
         // Behind the cube, but on a higher layer, so the cube does not hide it.
         frame.Draw(new Sprite(sprites)
         {
-            Region = Star,
+            Region = regions.Star.Pixels,
             Position = new Vector3(2f, 1f, -2.5f),
             Layer = 1,
         });

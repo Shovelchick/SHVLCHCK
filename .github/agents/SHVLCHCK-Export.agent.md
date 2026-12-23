@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own how a game becomes something a player can start: building, packing data, naming, signing and checking the result. The [Game Data agent](SHVLCHCK-GameData.agent.md) owns the data itself.
 
-**Only part of the build approach below is proven.** The samples have been exported on Windows. Nothing has been checked on a Mac, and no exported program reads game data yet. Breakout must prove the whole approach on both systems. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
+**Only part of the build approach below is proven.** The samples and Breakout have been exported on Windows. Nothing has been checked on a Mac. Breakout must prove the whole approach on both systems. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
 
 ## What the player gets
 
@@ -29,12 +29,12 @@ Own how a game becomes something a player can start: building, packing data, nam
 
 ## Approach
 
-The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `samples/` does.
+The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `samples/` and `games/` do.
 
 - Compile with .NET Native AOT.
 - Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
 - Take the list of system libraries to link from the `sdl3.pc` file that SDL's own build writes. Do not keep a separate list.
-- Put the game's data in one pack: an embedded resource in the Windows `.exe`, and a file in `Contents/Resources` inside the Mac `.app`.
+- Put the game's data in one pack, and embed it in the program as a resource on both systems. The export command does this after checking the data.
 - If static SDL3 causes trouble, use the standard dynamic SDL3 library with Native AOT. Windows then ships the `.exe` and `SDL3.dll`, and the Mac version carries the library inside the `.app`. Tell the user before switching.
 
 ## What this rules out
@@ -54,10 +54,10 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 
 | Part | Windows | Apple Silicon Mac |
 | --- | --- | --- |
-| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. No game has been exported yet | Not tested. The GitHub Actions workflow tries it after each push |
+| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 7.8 MB | Not tested. The GitHub Actions workflow tries it after each push |
 | SDL3 linked in statically | Works, 2026-12-23: SDL 3.4.22. The program ran alone in an empty folder on Windows 11 and loaded no library from outside Windows | Not tested. The GitHub Actions workflow tries it after each push |
 | Ad-hoc signed `.app` | Does not apply | Not tested. The GitHub Actions workflow tries it after each push |
-| Data read in place from the pack | Not tested | Not tested |
+| Data read in place from the pack | Works for the MixedScene sample, 2026-12-23: .NET SDK 11.0.101, one 7.3 MB `.exe`. It read its settings and pictures from the pack inside it. Breakout does the same | Not tested |
 | Starts on a computer without developer tools | Not tested. The `.exe` asks only for libraries that are part of Windows | Not tested |
 | Player warnings match the description above | Not tested | Not tested |
 

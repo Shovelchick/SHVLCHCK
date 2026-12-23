@@ -1,0 +1,506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "The pictures and colors of Breakout.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture that holds all the parts.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "parts": {
+      "description": "Where each part is in the picture. The parts are gray, and get their color when they are drawn.",
+      "type": "object",
+      "properties": {
+        "brick": {
+          "description": "A brick.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "toughFrame": {
+          "description": "The frame on top of a brick that takes more than one hit.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "smallCracks": {
+          "description": "The cracks on a brick that was hit.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "largeCracks": {
+          "description": "The cracks on a brick that breaks with the next hit.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "paddle": {
+          "description": "The paddle.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "ball": {
+          "description": "The ball. Smaller ones show the lives.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "arrow": {
+          "description": "The arrow that shows that the ball is ready to start.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "star": {
+          "description": "The star for winning.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "cross": {
+          "description": "The cross for losing.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "plain": {
+          "description": "A plain white area, for walls, digits and shadows.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "brick",
+        "toughFrame",
+        "smallCracks",
+        "largeCracks",
+        "paddle",
+        "ball",
+        "arrow",
+        "star",
+        "cross",
+        "plain"
+      ],
+      "additionalProperties": false
+    },
+    "colors": {
+      "description": "The colors.",
+      "type": "object",
+      "properties": {
+        "paddle": {
+          "description": "The paddle.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ball": {
+          "description": "The ball and the lives.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "walls": {
+          "description": "The walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "field": {
+          "description": "The area between the walls, on top of the background of the level.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "score": {
+          "description": "The score, and the squares of the levels that were reached.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "levelsLeft": {
+          "description": "The squares of the levels that are still to come.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "brickDetails": {
+          "description": "The cracks and frames on bricks.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "shade": {
+          "description": "What covers the field after winning or losing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "star": {
+          "description": "The stars for winning.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "cross": {
+          "description": "The cross for losing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "paddle",
+        "ball",
+        "walls",
+        "field",
+        "score",
+        "levelsLeft",
+        "brickDetails",
+        "shade",
+        "star",
+        "cross"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "parts",
+    "colors"
+  ],
+  "additionalProperties": false
+}

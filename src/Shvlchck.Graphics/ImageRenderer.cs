@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
 

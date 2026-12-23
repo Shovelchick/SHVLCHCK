@@ -8,12 +8,16 @@
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
   </Folder>
+  <Folder Name="/games/">
+    <Project Path="games/Breakout/Breakout.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/ManySprites/ManySprites.csproj" />
     <Project Path="samples/MixedScene/MixedScene.csproj" />
     <Project Path="samples/Window/Window.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Shvlchck.Breakout.Tests/Shvlchck.Breakout.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />

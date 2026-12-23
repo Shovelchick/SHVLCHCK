@@ -20,7 +20,7 @@ internal sealed class ManySpritesGame(int spriteCount) : Game
         dots = new SpriteSheet(graphics.CreateTexture(CreateDot()), PixelsPerUnit);
     }
 
-    protected override void Update(StepTime time)
+    protected override void Update(StepTime time, InputState input)
     {
         foreach (ref Mover mover in movers.AsSpan())
         {

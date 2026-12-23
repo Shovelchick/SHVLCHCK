@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "launch": ["keySpace", "keyEnter", "mouseLeft", "gamepadSouth"]
+  }
+}

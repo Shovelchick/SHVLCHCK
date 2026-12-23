@@ -11,6 +11,7 @@ public sealed class ExportCommandTests : IDisposable
     private readonly FakeDownloads downloads = new(HttpStatusCode.OK, []);
     private readonly StringWriter output = new();
     private readonly StringWriter errors = new();
+    private readonly PretendGame game;
 
     /// <summary>What the fake compiler leaves in its output folder.</summary>
     private string[] compiledFiles = ["Star.exe", "Star.pdb", "Shvlchck.Core.xml"];
@@ -18,9 +19,7 @@ public sealed class ExportCommandTests : IDisposable
 
     public ExportCommandTests()
     {
-        File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
-        Directory.CreateDirectory(folder.PathTo("samples", "Star"));
-        File.WriteAllText(folder.PathTo("samples", "Star", "Star.csproj"), "");
+        game = new PretendGame(folder);
         MarkSdl3AsBuilt(ExportPlatform.Windows);
         MarkSdl3AsBuilt(ExportPlatform.MacOS);
     }
@@ -79,6 +78,30 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("SDL3.dll", errors.ToString());
         Assert.False(Directory.Exists(folder.PathTo("artifacts", "export")));
+    }
+
+    [Fact]
+    public async Task TheDataIsPackedAndGivenToTheCompiler()
+    {
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        Assert.True(File.Exists(game.PackPath));
+        Assert.Contains(programs.Commands, command => command.Contains($"-p:ShvlchckDataPack={game.PackPath}"));
+    }
+
+    [Fact]
+    public async Task AProgramWhoseDataHasAProblemIsNotCompiled()
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile.Replace("60", "0"));
+        FakePrograms programs = CreatePrograms();
+
+        int exitCode = await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        Assert.Equal(ExitCode.Failed, exitCode);
+        Assert.Contains("'stepsPerSecond' is 0.", errors.ToString());
+        Assert.DoesNotContain(programs.Commands, command => command.Contains("publish"));
     }
 
     [Fact]

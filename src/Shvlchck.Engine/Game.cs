@@ -16,23 +16,14 @@ public abstract class Game
     {
     }
 
-    /// <summary>Handles a key that the player just pressed. The next <see cref="Update"/> comes after it.</summary>
-    /// <remarks>
-    /// Holding a key down counts as one press.<br/>
-    /// This is a simple stand-in. Input with named actions and gamepads will replace it.
-    /// </remarks>
-    /// <param name="key">The key.</param>
-    protected internal virtual void KeyPressed(Key key)
-    {
-    }
-
     /// <summary>Moves the game forward by one simulation step. Put all the rules and movement here.</summary>
     /// <remarks>
     /// Runs a fixed number of times per second of game time, however fast the display is. It can run several times, or
     /// not at all, between two pictures. It does not run while the window is minimized.
     /// </remarks>
     /// <param name="time">Which step this is and how long it lasts.</param>
-    protected internal abstract void Update(StepTime time);
+    /// <param name="input">What the player does during this step, as the actions from the game's <c>input.json</c>.</param>
+    protected internal abstract void Update(StepTime time, InputState input);
 
     /// <summary>Draws one picture. Do not change the state of the game here.</summary>
     /// <param name="frame">The picture to draw on. <see cref="Frame.Blend"/> helps make movement smooth.</param>

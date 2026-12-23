@@ -1,4 +1,5 @@
 using System.Net;
+using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
@@ -28,6 +29,8 @@ public sealed class CommandLineTests : IDisposable
 
         Assert.Equal(ExitCode.Success, exitCode);
         Assert.Contains("setup", output.ToString());
+        Assert.Contains("check", output.ToString());
+        Assert.Contains("pack", output.ToString());
         Assert.Contains("export", output.ToString());
         Assert.Contains("shaders", output.ToString());
         Assert.Empty(errors.ToString());
@@ -46,6 +49,8 @@ public sealed class CommandLineTests : IDisposable
     [Theory]
     [InlineData("'stup' is not a command.", "stup")]
     [InlineData("The setup command takes no arguments.", "setup", "now")]
+    [InlineData("The check command takes one argument", "check")]
+    [InlineData("The pack command takes one argument", "pack", "samples/Window", "now")]
     [InlineData("The export command takes one argument", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
     [InlineData("The export command takes one argument", "export", "samples/Window", "now")]
@@ -99,9 +104,25 @@ public sealed class CommandLineTests : IDisposable
         Assert.Empty(downloads.RequestedUrls);
     }
 
+    [Fact]
+    public async Task CheckLooksAtTheNamedProgram()
+    {
+        PretendGame game = new(folder);
+
+        Assert.Equal(ExitCode.Success, await CreateCommandLine().RunAsync(["check", game.ProgramFolder]));
+        Assert.Contains("No problems found", output.ToString());
+    }
+
     private CommandLine CreateCommandLine()
     {
-        return new CommandLine(CreateSetupCommand(), CreateExportCommand(), CreateShadersCommand(), output, errors);
+        return new CommandLine(
+            CreateSetupCommand(),
+            new CheckCommand(output, errors),
+            new PackCommand(output, errors),
+            CreateExportCommand(),
+            CreateShadersCommand(),
+            output,
+            errors);
     }
 
     private ExportCommand CreateExportCommand()

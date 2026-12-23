@@ -12,6 +12,9 @@ internal sealed class RecordingGame : Game
     /// <summary>What the engine called, in order.</summary>
     public List<string> Calls { get; } = [];
 
+    /// <summary>How strong the action "jump" was in each step.</summary>
+    public List<float> JumpStrengths { get; } = [];
+
     public float DrawnBlend { get; private set; }
 
     public ScreenSize DrawnSize { get; private set; }
@@ -24,14 +27,15 @@ internal sealed class RecordingGame : Game
         square = new SpriteSheet(graphics.CreateTexture(white), pixelsPerUnit: 1f);
     }
 
-    protected internal override void KeyPressed(Key key)
-    {
-        Calls.Add($"key {key}");
-    }
-
-    protected internal override void Update(StepTime time)
+    protected internal override void Update(StepTime time, InputState input)
     {
         Calls.Add($"step {time.StepNumber} of {time.StepsPerSecond}");
+
+        // Most tests have no actions, and then asking for one is an error.
+        if (input.ActionNames.Contains("jump"))
+        {
+            JumpStrengths.Add(input.GetStrength("jump"));
+        }
     }
 
     protected internal override void Draw(Frame frame)

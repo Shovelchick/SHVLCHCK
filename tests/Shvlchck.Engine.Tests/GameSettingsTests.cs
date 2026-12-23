@@ -1,7 +1,22 @@
+using Shvlchck.Cli.Tests;
+using Shvlchck.Core;
+
 namespace Shvlchck.Engine.Tests;
 
 public sealed class GameSettingsTests
 {
+    private const string GameJson = """
+        {
+          "formatVersion": 1,
+          "id": "test-game",
+          "title": "Test",
+          "publisher": "Shovelchick",
+          "version": "0.1.0",
+          "window": { "width": 640, "height": 480 },
+          "stepsPerSecond": 30
+        }
+        """;
+
     [Fact]
     public void DefaultsMatchTheDesign()
     {
@@ -31,7 +46,30 @@ public sealed class GameSettingsTests
         AssertRejected(nameof(GameSettings.StepsPerSecond), () => new GameSettings { Title = "Test", StepsPerSecond = 1001 });
     }
 
-    private static void AssertRejected(string settingName, Func<GameSettings> create)
+    [Fact]
+    public void TheGamesDataGivesTheSettings()
+    {
+        using TemporaryFolder folder = new();
+        File.WriteAllText(folder.PathTo("game.json"), GameJson);
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        GameSettings expected = new() { Title = "Test", WindowWidth = 640, WindowHeight = 480, StepsPerSecond = 30 };
+        Assert.Equal(expected, GameSettings.From(data));
+    }
+
+    [Fact]
+    public void AnInputFileGivesTheActions()
+    {
+        using TemporaryFolder folder = new();
+        File.WriteAllText(folder.PathTo("game.json"), GameJson);
+        File.WriteAllText(folder.PathTo("input.json"), """{ "formatVersion": 1, "actions": { "jump": ["keySpace"] } }""");
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        Assert.Equal([InputControl.KeySpace], GameSettings.From(data).Input!.Actions["jump"]);
+    }
+
+    private static void AssertRejected
+(string settingName, Func<GameSettings> create)
     {
         ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(create);
         Assert.Equal(settingName, error.ParamName);

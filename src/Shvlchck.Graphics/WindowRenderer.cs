@@ -1,3 +1,4 @@
+using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
 using Shvlchck.Platform;

@@ -1,0 +1,11 @@
+{
+  "$schema": "../schemas/rules.schema.json",
+  "formatVersion": 1,
+  "levels": ["levels/first-wall.json", "levels/castle.json", "levels/diamond.json"],
+  "lives": 3,
+  "paddleWidth": 4,
+  "paddleSpeed": 24,
+  "paddleMouseSpeed": 80,
+  "widestBounceDegrees": 60,
+  "launchDegrees": 20
+}

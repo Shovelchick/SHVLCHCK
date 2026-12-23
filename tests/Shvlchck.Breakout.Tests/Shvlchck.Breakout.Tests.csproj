@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- A recorded game, and a copy of the data files that it was recorded with. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../games/Breakout/Breakout.csproj" />
+  </ItemGroup>
+
+</Project>

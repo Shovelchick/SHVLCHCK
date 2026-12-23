@@ -1,4 +1,4 @@
-namespace Shvlchck.Graphics;
+namespace Shvlchck.Core;
 
 /// <summary>The size of the picture that a game draws.</summary>
 /// <param name="Width">The width in pixels.</param>

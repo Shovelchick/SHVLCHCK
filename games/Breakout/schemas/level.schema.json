@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "level",
+  "description": "One level of Breakout.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "background": {
+      "description": "The color behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "ballSpeed": {
+      "description": "How far a new ball moves in a second. The field is 26 wide and 16 high.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "ballSpeedGain": {
+      "description": "How much faster the ball gets each time it hits the paddle.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "fastestBallSpeed": {
+      "description": "The ball never gets faster than this.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "rows": {
+      "description": "The bricks, as one text for each row, from the top down. At most 9 rows fit. Each letter is a brick from bricks.json, and a dot is a gap.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z.]{13}$",
+        "patternErrorMessage": "13 characters, with a lowercase letter for each brick and a dot for each gap"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "background",
+    "ballSpeed",
+    "ballSpeedGain",
+    "fastestBallSpeed",
+    "rows"
+  ],
+  "additionalProperties": false
+}

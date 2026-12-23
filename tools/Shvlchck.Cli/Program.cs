@@ -1,4 +1,5 @@
 using Shvlchck.Cli;
+using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
@@ -17,4 +18,7 @@ ShaderConverterBuilder converterBuilder = new(downloader, cmakeFinder, programs,
 ShadersCommand shaders = new(
     converterBuilder, programs, ExportPlatform.ForThisComputer, Console.Out, Console.Error);
 
-return await new CommandLine(setup, export, shaders, Console.Out, Console.Error).RunAsync(args);
+CheckCommand check = new(Console.Out, Console.Error);
+PackCommand pack = new(Console.Out, Console.Error);
+CommandLine commandLine = new(setup, check, pack, export, shaders, Console.Out, Console.Error);
+return await commandLine.RunAsync(args);

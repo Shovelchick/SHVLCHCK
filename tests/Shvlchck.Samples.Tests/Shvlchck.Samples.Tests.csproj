@@ -6,6 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../samples/ManySprites/ManySprites.csproj" />
     <ProjectReference Include="../../samples/MixedScene/MixedScene.csproj" />
   </ItemGroup>

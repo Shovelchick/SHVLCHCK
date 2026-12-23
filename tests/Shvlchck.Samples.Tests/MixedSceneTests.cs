@@ -5,14 +5,21 @@ using Shvlchck.Samples.MixedScene;
 namespace Shvlchck.Samples.Tests;
 
 /// <summary>Draws the MixedScene sample without a window and compares it with pictures that a person has checked.</summary>
-public sealed class MixedSceneTests
+public sealed class MixedSceneTests : IDisposable
 {
+    private readonly GameData data = GameData.Open(typeof(MixedSceneGame).Assembly);
+
+    public void Dispose()
+    {
+        data.Dispose();
+    }
+
     [Theory]
     [InlineData(CameraView.Flat)]
     [InlineData(CameraView.Perspective)]
     public void TheSceneLooksLikeTheSavedPicture(CameraView view)
     {
-        Image actual = Draw(new MixedSceneGame(view));
+        Image actual = Draw(new MixedSceneGame(data, view));
 
         AssertLooksLike(view, actual);
     }
@@ -20,21 +27,21 @@ public sealed class MixedSceneTests
     [Fact]
     public void SwitchingTheViewShowsTheOtherPicture()
     {
-        MixedSceneGame game = new(CameraView.Flat);
+        MixedSceneGame game = new(data, CameraView.Flat);
         game.SwitchView();
         AssertLooksLike(CameraView.Perspective, Draw(game));
 
         game.SwitchView();
-        AssertLooksLike(CameraView.Flat, Draw(new MixedSceneGame(game.View)));
+        AssertLooksLike(CameraView.Flat, Draw(new MixedSceneGame(data, game.View)));
     }
 
-    private static Image Draw(MixedSceneGame game)
+    private Image Draw(MixedSceneGame game)
     {
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
 
         try
         {
-            return ScenePictures.Draw(game);
+            return ScenePictures.Draw(data, game);
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {

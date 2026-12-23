@@ -5,11 +5,15 @@ namespace Shvlchck.Platform.Sdl3;
 /// <summary>Stands for SDL_Window, whose contents are private to SDL.</summary>
 internal struct SdlWindow;
 
+/// <summary>Stands for SDL_Gamepad, whose contents are private to SDL.</summary>
+internal struct SdlGamepad;
+
 /// <summary>SDL_InitFlags.</summary>
 [Flags]
 internal enum SdlInitFlags : uint
 {
     Video = 0x20,
+    Gamepad = 0x2000,
 }
 
 /// <summary>SDL_WindowFlags.</summary>
@@ -21,7 +25,7 @@ internal enum SdlWindowFlags : ulong
     HighPixelDensity = 0x2000,
 }
 
-/// <summary>The SDL3 functions for starting up, windows and events.</summary>
+/// <summary>The SDL3 functions for starting up, windows, gamepads and events.</summary>
 internal static unsafe partial class SdlPlatform
 {
     public const string LibraryName = "SDL3";
@@ -56,6 +60,17 @@ internal static unsafe partial class SdlPlatform
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowSizeInPixels")]
     [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool GetWindowSizeInPixels(SdlWindow* window, out int width, out int height);
+
+    /// <summary>Gives how many pixels one unit of the window is wide, or 0 when it fails.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowPixelDensity")]
+    public static partial float GetWindowPixelDensity(SdlWindow* window);
+
+    /// <summary>Makes SDL send events for a gamepad. Returns null when it was unplugged or cannot be read.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_OpenGamepad")]
+    public static partial SdlGamepad* OpenGamepad(uint id);
+
+    [LibraryImport(LibraryName, EntryPoint = "SDL_CloseGamepad")]
+    public static partial void CloseGamepad(SdlGamepad* gamepad);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_PollEvent")]
     [return: MarshalAs(UnmanagedType.U1)]

@@ -18,6 +18,12 @@ Download SDL3 and check it. This is needed once, and again when the engine moves
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
+Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after winning or losing:
+
+```sh
+dotnet run --project games/Breakout
+```
+
 Open the Window sample. Its background slowly changes color, and closing the window ends it:
 
 ```sh
@@ -49,6 +55,74 @@ dotnet test
 ```
 
 Windows is the only system this has been run on. The code for macOS on Apple Silicon has never been run.
+
+## Game data
+
+Everything a person might want to change in a game is in the `data/` folder next to its project, and starts with `game.json`. Read all of a program's data without starting it, and list every problem at once:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- check samples/MixedScene
+```
+
+Put the data into one file, which is `artifacts/pack/mixed-scene-sample.pack` here. The export command does this by itself, so it is only useful for looking at a pack:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pack samples/MixedScene
+```
+
+A program reads its data with `GameData`, which works the same for the folder and for a pack:
+
+```csharp
+using GameData data = GameData.Open(typeof(MyGame).Assembly);
+GameRunner.Run(new MyGame(data), GameSettings.From(data));
+```
+
+File names use only lowercase letters, digits, hyphens and dots, with `/` between folders.
+
+### Add a kind of data file
+
+`samples/MixedScene/SceneArt.cs` is a complete example. A new kind of file needs four things:
+
+1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataNameConverter`.
+2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
+3. A `DataFormat`, which gives the kind of file a name and a version. `data.Read("levels/first.json", LevelFile.Format)` then reads and checks a file.
+4. A saved schema, and a test that calls `SavedSchema.AssertIsCurrent`. The first run fails, and its message gives the command that saves the schema.
+
+Each file starts with `$schema`, the path from the file to its schema, and `formatVersion`. Neither is a property of the record. Raise the version when older files stop working or mean something else.
+
+Run the test again after changing a record. It fails until the new schema is saved.
+
+### Connect keys and buttons to actions
+
+`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/Breakout/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
+
+```csharp
+protected override void Update(StepTime time, InputState input)
+{
+    if (input.WasPressed("launch"))
+    {
+        LaunchBall();
+    }
+}
+```
+
+### Player files
+
+`PlayerFiles.ForGame(game)` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Tests should use `PlayerFiles.InFolder` with a temporary folder.
+
+## Record a game and play it back
+
+Breakout can write down everything the player does and play it back in the window. The recording ends when the window closes:
+
+```sh
+dotnet run --project games/Breakout -- --record artifacts/my-game.json
+```
+
+```sh
+dotnet run --project games/Breakout -- --play artifacts/my-game.json
+```
+
+A recording gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recording was made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
 
 ## Change a shader
 
@@ -88,7 +162,7 @@ Exporting makes a program that runs on its own, without .NET or any other file. 
 dotnet run --project tools/Shvlchck.Cli -- export samples/Window
 ```
 
-The first export downloads SDL3's source and builds it, which can take a few minutes. The results are:
+The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. The results are:
 
 | System | Exported program |
 |---|---|

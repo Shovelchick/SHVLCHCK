@@ -1,3 +1,5 @@
+using Shvlchck.Core;
+
 namespace Shvlchck.Engine;
 
 /// <summary>How a game starts.</summary>
@@ -59,4 +61,28 @@ public sealed record GameSettings
             field = value;
         }
     } = 60;
+
+    /// <summary>Gets the game's actions with their keys and buttons, or null when the player controls nothing.</summary>
+    public InputFile? Input { get; init; }
+
+    /// <summary>Takes the settings from a game's <c>game.json</c> and, if it has one, its <c>input.json</c>.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <returns>The settings. Use <c>with</c> to change some of them.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when <c>game.json</c> is missing, or when one of the files has mistakes. The message lists all of them.
+    /// </exception>
+    public static GameSettings From(GameData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        GameFile game = data.ReadGameFile();
+
+        return new GameSettings
+        {
+            Title = game.Title,
+            WindowWidth = game.Window.Width,
+            WindowHeight = game.Window.Height,
+            StepsPerSecond = game.StepsPerSecond,
+            Input = data.ReadInputFile(),
+        };
+    }
 }

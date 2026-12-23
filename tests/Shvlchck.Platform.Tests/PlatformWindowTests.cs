@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Shvlchck.Core;
+using System.Numerics;
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Platform.Tests;
@@ -64,36 +64,21 @@ public sealed unsafe class PlatformWindowTests : IDisposable
     }
 
     [Fact]
-    public void AKeyIsReportedOnceForEachPress()
-    {
-        uint windowId = SdlPlatform.GetWindowId(window.Handle);
-        SdlTestControl.SendKeyDown(SdlScancode.Space, windowId);
-        SdlTestControl.SendKeyDown(SdlScancode.Space, windowId, isRepeat: true);
-
-        window.ProcessEvents();
-        Assert.Equal([Key.Space], window.PressedKeys);
-
-        window.ProcessEvents();
-        Assert.Empty(window.PressedKeys);
-    }
-
-    [Fact]
-    public void OtherKeysAndOtherWindowsAreIgnored()
-    {
-        uint windowId = SdlPlatform.GetWindowId(window.Handle);
-        SdlTestControl.SendKeyDown((SdlScancode)4, windowId);
-        SdlTestControl.SendKeyDown(SdlScancode.Space, windowId + 1);
-
-        window.ProcessEvents();
-
-        Assert.Empty(window.PressedKeys);
-    }
-
-    [Fact]
     public void TheSizeInPixelsIsKnown()
     {
         // The fake display has no scaling, so a pixel is as large as a unit of the window.
         Assert.Equal((320, 200), window.GetSizeInPixels());
+    }
+
+    [Fact]
+    public void TheMouseIsGivenInPixels()
+    {
+        Assert.Null(window.GetPointerInPixels());
+        SdlTestControl.SendMouseMove(12.5f, 30f, SdlPlatform.GetWindowId(window.Handle));
+
+        window.ProcessEvents();
+
+        Assert.Equal(new Vector2(12.5f, 30f), window.GetPointerInPixels());
     }
 
     [Fact]

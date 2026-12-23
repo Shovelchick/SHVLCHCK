@@ -20,7 +20,7 @@ internal sealed class ColorCycleGame : Game
     private Color previousColor = Colors[0];
     private Color currentColor = Colors[0];
 
-    protected override void Update(StepTime time)
+    protected override void Update(StepTime time, InputState input)
     {
         previousColor = currentColor;
         currentColor = GetColorAt(time.TotalSeconds);

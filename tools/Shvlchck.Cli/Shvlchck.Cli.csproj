@@ -10,4 +10,14 @@
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- The check command reads pictures with the engine's own code. It is shared as source, because the Graphics library
+         needs SDL3, which may not be installed yet. -->
+    <Compile Include="../../src/Shvlchck.Graphics/Png/*.cs" LinkBase="Data/Png" />
+    <Compile Include="../../src/Shvlchck.Graphics/Image.cs" Link="Data/Png/Image.cs" />
+    <Compile Include="../../src/Shvlchck.Graphics/PackedColor.cs" Link="Data/Png/PackedColor.cs" />
+    <Compile Include="../../src/Shvlchck.Graphics/GraphicsErrorCodes.cs" Link="Data/Png/GraphicsErrorCodes.cs" />
+  </ItemGroup>
+
 </Project>

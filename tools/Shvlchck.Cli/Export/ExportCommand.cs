@@ -1,5 +1,7 @@
+using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Core;
 
 namespace Shvlchck.Cli.Export;
 
@@ -28,7 +30,8 @@ internal sealed class ExportCommand(
             return ExitCode.Success;
         }
         catch (Exception exception) when (exception
-            is ExportException or SetupException or ProgramFailedException or IOException or UnauthorizedAccessException)
+            is ExportException or SetupException or ProgramFailedException or DataProblemsException or ShvlchckException
+                or IOException or UnauthorizedAccessException)
         {
             errors.WriteLine($"Export failed. {exception.Message}");
             return ExitCode.Failed;
@@ -40,9 +43,12 @@ internal sealed class ExportCommand(
         ExportPlatform platform = findPlatform();
         string projectPath = ExportedProgram.FindProject(programPath);
         ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
+
+        // This stops at once when the data has a problem, before anything slow happens.
+        string packPath = GamePacker.Pack(repositoryFolder, GameDataFolder.Find(projectPath));
         await sdl3Builder.BuildAsync(repositoryFolder, Sdl3Source.Pinned, platform);
 
-        string executablePath = await CompileAsync(repositoryFolder, program, platform);
+        string executablePath = await CompileAsync(repositoryFolder, program, packPath, platform);
         string exportFolder = GetProgramFolder(repositoryFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
 
@@ -63,7 +69,8 @@ internal sealed class ExportCommand(
     }
 
     /// <summary>Compiles to native code, and returns the path of the one file that players need.</summary>
-    private async Task<string> CompileAsync(string repositoryFolder, ExportedProgram program, ExportPlatform platform)
+    private async Task<string> CompileAsync(
+        string repositoryFolder, ExportedProgram program, string packPath, ExportPlatform platform)
     {
         string publishFolder = GetProgramFolder(repositoryFolder, "publish", program, platform);
         OutputFolder.Recreate(publishFolder);
@@ -77,6 +84,7 @@ internal sealed class ExportCommand(
             "--runtime", platform.RuntimeIdentifier,
             "--output", publishFolder,
             "-p:ShvlchckExport=true",
+            $"-p:ShvlchckDataPack={packPath}",
             $"-p:AppleMinOSVersion={ExportPlatform.OldestMacOSVersion}");
 
         string executablePath = Path.Combine(publishFolder, program.Name + platform.ProgramExtension);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Samples.ManySprites;
 
@@ -11,6 +12,8 @@ if (args.Length > 0 && (!int.TryParse(args[0], CultureInfo.InvariantCulture, out
     return 1;
 }
 
-GameSettings settings = new() { Title = $"SHVLCHCK ManySprites sample - {spriteCount} sprites" };
+using GameData data = GameData.Open(typeof(ManySpritesGame).Assembly);
+GameSettings settings = GameSettings.From(data);
+settings = settings with { Title = $"{settings.Title} - {spriteCount} sprites" };
 GameRunner.Run(new ManySpritesGame(spriteCount), settings);
 return 0;

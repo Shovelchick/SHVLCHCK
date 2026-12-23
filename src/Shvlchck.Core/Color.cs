@@ -1,14 +1,18 @@
+using System.Text.Json.Serialization;
+
 namespace Shvlchck.Core;
 
 /// <summary>A color made of red, green, blue and alpha, each from 0 to 1.</summary>
 /// <remarks>
 /// The values are sRGB, the same scale that image editors and web colors use.<br/>
-/// An alpha of 0 is fully see-through and an alpha of 1 is solid.
+/// An alpha of 0 is fully see-through and an alpha of 1 is solid.<br/>
+/// Data files write a color as text, such as "#2b2b2b".
 /// </remarks>
 /// <param name="Red">The amount of red, from 0 to 1.</param>
 /// <param name="Green">The amount of green, from 0 to 1.</param>
 /// <param name="Blue">The amount of blue, from 0 to 1.</param>
 /// <param name="Alpha">How solid the color is, from 0 to 1. Colors are solid unless you say otherwise.</param>
+[JsonConverter(typeof(DataColorConverter))]
 public readonly record struct Color(float Red, float Green, float Blue, float Alpha = 1f)
 {
     /// <summary>Gets solid black.</summary>

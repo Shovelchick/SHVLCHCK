@@ -1,4 +1,4 @@
-using Shvlchck.Core;
+using System.Numerics;
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Platform;
@@ -8,7 +8,6 @@ namespace Shvlchck.Platform;
 internal sealed unsafe class PlatformWindow : IDisposable
 {
     private readonly uint id;
-    private readonly List<Key> pressedKeys = [];
 
     public PlatformWindow(string title, int width, int height)
     {
@@ -21,6 +20,7 @@ internal sealed unsafe class PlatformWindow : IDisposable
         }
 
         id = SdlPlatform.GetWindowId(Handle);
+        Input = new InputDevices(id);
     }
 
     /// <summary>The SDL window, or null after the window is disposed.</summary>
@@ -31,23 +31,21 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
     public bool IsMinimized => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.Minimized);
 
-    /// <summary>The keys that went down during the last <see cref="ProcessEvents"/>, in order.</summary>
-    public IReadOnlyList<Key> PressedKeys => pressedKeys;
+    /// <summary>What the player does while the window is open. <see cref="ProcessEvents"/> brings it up to date.</summary>
+    public InputDevices Input { get; }
 
     /// <summary>Handles everything that happened since the last call.</summary>
     public void ProcessEvents()
     {
-        pressedKeys.Clear();
-
         while (SdlPlatform.PollEvent(out SdlEvent sdlEvent))
         {
             if (IsCloseEvent(sdlEvent))
             {
                 IsCloseRequested = true;
             }
-            else if (TryGetPressedKey(sdlEvent, out Key key))
+            else
             {
-                pressedKeys.Add(key);
+                Input.Handle(sdlEvent);
             }
         }
     }
@@ -63,6 +61,12 @@ internal sealed unsafe class PlatformWindow : IDisposable
         return (width, height);
     }
 
+    /// <summary>Gives the place of the mouse in pixels, or null when it has not been over the window.</summary>
+    public Vector2? GetPointerInPixels()
+    {
+        return Input.PointerPosition * SdlPlatform.GetWindowPixelDensity(Handle);
+    }
+
     /// <summary>Rests until something happens or the time is up. The event stays queued for <see cref="ProcessEvents"/>.</summary>
     public static void WaitForEvent(TimeSpan longestWait)
     {
@@ -76,28 +80,9 @@ internal sealed unsafe class PlatformWindow : IDisposable
             return;
         }
 
+        Input.Dispose();
         SdlPlatform.DestroyWindow(Handle);
         Handle = null;
-    }
-
-    /// <summary>Ignores the repeats that the system sends while a key is held down.</summary>
-    private bool TryGetPressedKey(in SdlEvent sdlEvent, out Key key)
-    {
-        key = default;
-
-        if (sdlEvent.Type != SdlEventType.KeyDown || sdlEvent.WindowId != id || sdlEvent.IsRepeat != 0)
-        {
-            return false;
-        }
-
-        switch (sdlEvent.Scancode)
-        {
-            case SdlScancode.Space:
-                key = Key.Space;
-                return true;
-            default:
-                return false;
-        }
     }
 
     private bool IsCloseEvent(in SdlEvent sdlEvent)

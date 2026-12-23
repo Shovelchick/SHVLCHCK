@@ -16,9 +16,19 @@ Errors from the engine start with a code. Find the code here to see what to do.
 | `SHV1002` | The SDL3 library is a version the engine was not made for | Run the same setup command, then build again |
 | `SHV1003` | SDL3 could not start or could not open a window | Read the reason at the end of the message. It comes from SDL3 |
 | `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` |
+| `SHV1005` | A program was compiled for export without its data | Use the export command, which packs the data first: `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` |
 | `SHV2001` | No suitable graphics card was found | The engine needs Direct3D 12 on Windows or Metal on macOS. Update the graphics driver |
 | `SHV2002` | Drawing failed while the game was running | Read the reason at the end of the message. A graphics driver that crashed or was updated can cause this |
 | `SHV2003` | A picture could not be read, because it is damaged or is not really a PNG file | The message names the picture and the problem. Open it in a paint program and save it as a PNG again. Changing only the file's name does not turn it into a PNG |
+| `SHV3001` | A data file has mistakes | The message lists each one with its file, its line and how to fix it. The check command does the same for all files at once: `dotnet run --project tools/Shvlchck.Cli -- check samples/Window` |
+| `SHV3002` | A data file does not exist, or its name has other upper and lower case letters | Rename the file, or correct the name where it is used. The names must match exactly on every system |
+| `SHV3003` | A name cannot be used for a data file | Use only lowercase letters, digits, hyphens and dots, with `/` between folders, such as `art/red-ball.png` |
+| `SHV3004` | A pack is damaged, or was made for another version of the engine | Players should download the game again. If you made the pack, export the game again |
+| `SHV3005` | The data folder or the pack does not exist | Put a `data` folder with a `game.json` next to the game's project, then build again |
+| `SHV3006` | A player's settings or save could not be read or written | The message names the file and the reason. A damaged file is never deleted. When a new one is written, the old one is kept with `.unreadable` after its name |
+| `SHV4001` | The game's code asked for an action that its `data/input.json` does not have | The message lists the actions that exist. Add the action to the file, or correct its name in the code |
+| `SHV4002` | A recording of a game could not be read, written or played | The message names the file and the reason. A recording works only with the simulation speed it was made at |
+| `BREAKOUT1` | A level or brick file of Breakout has a mistake that the check command cannot find | The message names the file and the row. The error comes from the game and not from the engine |
 
 ***
 

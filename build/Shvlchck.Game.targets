@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    Builds SDL3 into an exported program. Imported by samples/Directory.Build.targets.
+    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in samples/ and games/.
     The export command in tools/Shvlchck.Cli builds the static library first, in the folder named here.
   -->
   <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">
@@ -17,6 +17,24 @@
     <DirectPInvoke Include="SDL3" />
     <NativeLibrary Include="$(Sdl3StaticLibrary)" />
   </ItemGroup>
+
+  <!-- A program finds its data through one of these. See GameData.Open in src/Shvlchck.Core. -->
+  <ItemGroup Condition="'$(ShvlchckExport)' != 'true'">
+    <!-- While a game is being made, it reads its data folder directly. -->
+    <AssemblyMetadata Include="DataFolder" Value="$(MSBuildProjectDirectory)/data" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckDataPack)' != ''">
+    <!-- The export command makes the pack first, and gives its path here. -->
+    <EmbeddedResource Include="$(ShvlchckDataPack)" LogicalName="game.pack" />
+  </ItemGroup>
+
+  <Target Name="CheckDataPackIsGiven"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(ShvlchckExport)' == 'true' and !Exists('$(ShvlchckDataPack)')">
+    <Error Code="SHV1005"
+           Text="The program would be exported without its data. Use the export command, which packs the data first: dotnet run --project tools/Shvlchck.Cli -- export &lt;project folder&gt;" />
+  </Target>
 
   <!-- SDL3 uses parts of the operating system, and its own build says which ones to link. -->
   <Target Name="AddSdl3LinkerArguments"

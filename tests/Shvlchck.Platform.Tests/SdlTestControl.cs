@@ -24,16 +24,38 @@ internal static unsafe partial class SdlTestControl
         Assert.True(PushEvent(&sdlEvent));
     }
 
-    public static void SendKeyDown(SdlScancode scancode, uint windowId, bool isRepeat = false)
+    public static void SendKey(SdlScancode scancode, uint windowId, bool isDown)
     {
         SdlEvent sdlEvent = new()
         {
-            Type = SdlEventType.KeyDown,
+            Type = isDown ? SdlEventType.KeyDown : SdlEventType.KeyUp,
             WindowId = windowId,
             Scancode = scancode,
-            IsRepeat = (byte)(isRepeat ? 1 : 0),
         };
         Assert.True(PushEvent(&sdlEvent));
+    }
+
+    public static void SendMouseButton(SdlMouseButton button, uint windowId, bool isDown)
+    {
+        SdlEvent sdlEvent = new()
+        {
+            Type = isDown ? SdlEventType.MouseButtonDown : SdlEventType.MouseButtonUp,
+            WindowId = windowId,
+            MouseButton = button,
+        };
+        Assert.True(PushEvent(&sdlEvent));
+    }
+
+    public static void SendMouseMove(float x, float y, uint windowId)
+    {
+        SdlEvent sdlEvent = new() { Type = SdlEventType.MouseMotion, WindowId = windowId, MouseX = x, MouseY = y };
+        Assert.True(PushEvent(&sdlEvent));
+    }
+
+    /// <summary>Lets the pretend gamepad work although the fake display never gives a window the focus.</summary>
+    public static void AllowGamepadsInTheBackground()
+    {
+        Assert.True(SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
     }
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_SetHint", StringMarshalling = StringMarshalling.Utf8)]

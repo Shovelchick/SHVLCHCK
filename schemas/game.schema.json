@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "game",
+  "description": "The main facts about a game, and how it starts.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "id": {
+      "description": "A short name that tells this game apart from the publisher's other games. The player's saves are kept under it, so never change it after players have the game.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "patternErrorMessage": "lowercase letters, digits and single hyphens, such as my-game"
+    },
+    "title": {
+      "description": "The name that players see, such as in the window's title bar.",
+      "type": "string",
+      "pattern": "\\S",
+      "patternErrorMessage": "text that is not blank"
+    },
+    "publisher": {
+      "description": "The person or company that makes the game. The player's saves are kept in a folder with this name, so never change it after players have the game.",
+      "type": "string",
+      "pattern": "^[\\p{L}\\p{N}]([\\p{L}\\p{N} .,&'\\-]{0,58}[\\p{L}\\p{N}])?$",
+      "patternErrorMessage": "at most 60 letters, digits, spaces and . , & ' - characters, with a letter or digit at each end"
+    },
+    "version": {
+      "description": "The game's own version.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "patternErrorMessage": "three numbers with dots between them, such as 0.1.0"
+    },
+    "window": {
+      "description": "The size of the window's drawing area when the game starts. The player can resize it.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "stepsPerSecond": {
+      "description": "How many simulation steps make one second of game time. 60 suits most games.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "title",
+    "publisher",
+    "version",
+    "window",
+    "stepsPerSecond"
+  ],
+  "additionalProperties": false
+}

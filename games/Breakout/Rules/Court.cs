@@ -1,0 +1,219 @@
+using System.Numerics;
+using Shvlchck.Games.Breakout.Files;
+
+namespace Shvlchck.Games.Breakout.Rules;
+
+/// <summary>The paddle, the ball and the bricks of one level, and how they touch each other.</summary>
+internal sealed class Court
+{
+    /// <summary>A ball between many corners could bounce without moving on. It then waits for the next step.</summary>
+    private const int MostBouncesPerStep = 32;
+
+    /// <summary>After this many paddle hits without a brick, each further one turns the ball a little more.</summary>
+    private const int PatientPaddleHits = 6;
+
+    private const float ExtraSlopePerHit = 0.08f;
+
+    private readonly LevelFile level;
+    private readonly float widestSlope;
+    private readonly float launchSlope;
+    private int paddleHitsWithoutBrick;
+
+    public Court(Level level, RulesFile rules, Paddle paddle)
+    {
+        this.level = level.File;
+        widestSlope = ToSlope(rules.WidestBounceDegrees);
+        launchSlope = ToSlope(rules.LaunchDegrees);
+        Bricks = level.CreateBricks();
+        BricksLeft = Bricks.Count;
+        Paddle = paddle;
+        PutBallOnPaddle();
+    }
+
+    public IReadOnlyList<Brick> Bricks { get; }
+
+    public int BricksLeft { get; private set; }
+
+    public Paddle Paddle { get; }
+
+    public Ball Ball { get; } = new();
+
+    public bool IsBallLost => Ball.Position.Y < Field.Bottom - Field.BallRadius;
+
+    /// <summary>Makes a new ball ready.</summary>
+    public void PutBallOnPaddle()
+    {
+        Ball.Speed = level.BallSpeed;
+        Ball.Place(GetPlaceOnPaddle());
+        paddleHitsWithoutBrick = 0;
+    }
+
+    public void Launch()
+    {
+        Ball.SendUp(launchSlope);
+    }
+
+    /// <summary>Moves the paddle, with the ball resting on it.</summary>
+    public void StepBeforeLaunch(PlayerMove move, float seconds)
+    {
+        Paddle.Step(move, seconds);
+        Ball.BeginStep();
+        Ball.Position = GetPlaceOnPaddle();
+    }
+
+    /// <summary>Moves the paddle and then the ball.</summary>
+    /// <returns>The points for the bricks that broke.</returns>
+    public int Step(PlayerMove move, float seconds)
+    {
+        Paddle.Step(move, seconds);
+        Ball.BeginStep();
+        float distanceLeft = Ball.Speed * seconds;
+        int points = 0;
+
+        for (int bounce = 0; bounce < MostBouncesPerStep; bounce++)
+        {
+            (Contact contact, Brick? brick, bool isPaddle) = FindFirstContact();
+
+            if (contact.Distance >= distanceLeft)
+            {
+                Ball.Position += Ball.Direction * distanceLeft;
+                break;
+            }
+
+            distanceLeft -= contact.Distance;
+            MoveTo(contact);
+
+            if (isPaddle)
+            {
+                BounceOffPaddle();
+                continue;
+            }
+
+            Ball.Turn(contact.Bounce);
+            points += brick is null ? 0 : Hit(brick);
+        }
+
+        return points;
+    }
+
+    private Vector2 GetPlaceOnPaddle()
+    {
+        return new Vector2(Paddle.X, Paddle.Box.Top + Field.BallRadius);
+    }
+
+    private (Contact Contact, Brick? Brick, bool IsPaddle) FindFirstContact()
+    {
+        Contact first = FindWall();
+        Brick? firstBrick = null;
+
+        foreach (Brick brick in Bricks)
+        {
+            if (!brick.IsBroken
+                && Sweep.Find(Ball.Position, Ball.Direction, brick.Box.Grow(Field.BallRadius)) is Contact contact
+                && IsBefore(contact, brick, first, firstBrick))
+            {
+                first = contact;
+                firstBrick = brick;
+            }
+        }
+
+        return FindPaddle() is Contact paddleContact && paddleContact.Distance < first.Distance
+            ? (paddleContact, null, true)
+            : (first, firstBrick, false);
+    }
+
+    /// <summary>When the ball touches two bricks at once, the one that it touches more counts.</summary>
+    private bool IsBefore(Contact contact, Brick brick, Contact first, Brick? firstBrick)
+    {
+        if (contact.Distance != first.Distance || firstBrick is null)
+        {
+            return contact.Distance < first.Distance;
+        }
+
+        Vector2 place = Ball.Position + (Ball.Direction * contact.Distance);
+        return Vector2.DistanceSquared(place, brick.Box.Center) < Vector2.DistanceSquared(place, firstBrick.Box.Center);
+    }
+
+    /// <summary>There is no wall at the bottom, so that contact can be infinitely far away.</summary>
+    private Contact FindWall()
+    {
+        Vector2 direction = Ball.Direction;
+        float wallX = direction.X > 0f ? Field.Right - Field.BallRadius : Field.Left + Field.BallRadius;
+        float toSide = direction.X == 0f ? float.PositiveInfinity : MathF.Max(0f, (wallX - Ball.Position.X) / direction.X);
+        const float WallY = Field.Top - Field.BallRadius;
+        float toTop = direction.Y <= 0f ? float.PositiveInfinity : MathF.Max(0f, (WallY - Ball.Position.Y) / direction.Y);
+
+        return toSide < toTop ? new Contact(toSide, Bounce.Sideways, wallX) : new Contact(toTop, Bounce.Upright, WallY);
+    }
+
+    /// <summary>
+    /// A ball that moves up passes the paddle. One that moves down is saved when it touches the paddle anywhere above its
+    /// middle, also when the paddle moves into it from the side.
+    /// </summary>
+    private Contact? FindPaddle()
+    {
+        if (Ball.Direction.Y >= 0f)
+        {
+            return null;
+        }
+
+        Box box = Paddle.Box.Grow(Field.BallRadius);
+
+        if (box.Contains(Ball.Position))
+        {
+            return Ball.Position.Y >= Field.PaddleY ? new Contact(0f, Bounce.Upright, box.Top) : null;
+        }
+
+        Contact? contact = Sweep.Find(Ball.Position, Ball.Direction, box);
+        bool isAboveMiddle = contact is Contact found
+            && Ball.Position.Y + (Ball.Direction.Y * found.Distance) >= Field.PaddleY;
+        return isAboveMiddle ? contact : null;
+    }
+
+    private void MoveTo(Contact contact)
+    {
+        Vector2 position = Ball.Position + (Ball.Direction * contact.Distance);
+
+        // The exact place of the surface, so that rounding errors do not put the ball behind it.
+        Ball.Position = contact.Bounce == Bounce.Sideways
+            ? position with { X = contact.Place }
+            : position with { Y = contact.Place };
+    }
+
+    private void BounceOffPaddle()
+    {
+        // The ball may have touched the end of the paddle.
+        Ball.Position = Ball.Position with { Y = GetPlaceOnPaddle().Y };
+        float reach = (Paddle.Width / 2f) + Field.BallRadius;
+        float slope = Math.Clamp((Ball.Position.X - Paddle.X) / reach, -1f, 1f) * widestSlope;
+        Ball.SendUp(Math.Clamp(slope + GetExtraSlope(slope), -widestSlope, widestSlope));
+        Ball.Speed = MathF.Min(Ball.Speed + level.BallSpeedGain, level.FastestBallSpeed);
+        paddleHitsWithoutBrick++;
+    }
+
+    /// <summary>Breaks up a loop between a paddle that does not move and the walls.</summary>
+    private float GetExtraSlope(float slope)
+    {
+        float extraSlope = Math.Max(0, paddleHitsWithoutBrick - PatientPaddleHits) * ExtraSlopePerHit;
+        return slope < 0f ? -extraSlope : extraSlope;
+    }
+
+    private int Hit(Brick brick)
+    {
+        paddleHitsWithoutBrick = 0;
+        brick.Hit();
+
+        if (!brick.IsBroken)
+        {
+            return 0;
+        }
+
+        BricksLeft--;
+        return brick.Type.Points;
+    }
+
+    private static float ToSlope(float degrees)
+    {
+        return (float)Math.Tan(degrees * Math.PI / 180);
+    }
+}
