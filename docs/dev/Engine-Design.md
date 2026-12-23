@@ -1,0 +1,540 @@
+❰ [Back to repository main page](../../README.md)
+
+<div align="center">
+
+  <img src="../../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+
+  <h1>Engine Design</h1>
+
+</div>
+
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it.
+
+| CONTENTS |
+|---|
+| [What we are building](#what-we-are-building) |
+| [Decisions](#decisions) |
+| [Design](#design) |
+| [Risks](#risks) |
+| [Open questions](#open-questions) |
+| [How the steps work](#how-the-steps-work) |
+| [Rules for every step](#rules-for-every-step) |
+| [Steps](#steps) |
+| [Sources](#sources) |
+
+***
+
+## What we are building
+
+SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a set of C# libraries, closer to MonoGame than to Unity or Godot, and it has no editor. An AI model writes most of the games made with it.
+
+| Goal | How the design meets it | Proven in |
+|---|---|---|
+| Code first | Games are ordinary C# programs that use the engine's libraries | Step 1 |
+| AI first | Runs without a window, repeatable results, screenshots, exact error messages, a guide written for AI | Steps 7 and 9 |
+| Windows and Apple Silicon Macs | SDL3 underneath, with our own layer over it | Steps 1, 2 and 8 |
+| 2D first, with real 3D | Sprites and models share one world, one camera and one depth buffer | Step 3 |
+| Many genres | Each game proves one new technology, and the reusable parts move into the engine | Step 11 onward |
+| Modular | A few libraries with one-way dependencies | Step 1 |
+| Information kept outside the engine | Settings, levels, art and text live in data folders and JSON | Step 4 |
+| Games start as "GameName", in one file when possible | Each game is exported as its own program with its data inside | Steps 2 and 8 |
+
+### Not planned for now
+
+- An editor.
+- Linux, phones, consoles and browsers. The design avoids blocking Linux later.
+- C# mods for exported games.
+- Networking.
+- Copying code from other projects. `AGENTS.md` has the rule.
+
+***
+
+## Decisions
+
+| Decision | Status | Reason |
+|---|---|---|
+| Apache 2.0 license | Decided, may change | Easiest to change before other people contribute code |
+| .NET 11 and C# 15 | Decided | Both were released in November 2026 |
+| Not built on MonoGame | Decided | We build most of the technology ourselves |
+| SDL3 for windows, input, sound output and graphics access | Decided | It covers Windows and macOS through one interface, and we can replace it because games never see it |
+| Breakout is the first game | Decided | Small, but it needs drawing, input, sound, text, data and export |
+| Features move into the engine once a game proves them | Decided | Keeps one-off code out of the engine |
+| Exported games read their packed data in place and never unpack it | Decided | An update can never run with old data |
+| No C# mods in exported games | Decided | Exported games are compiled to native code, which cannot load new C# |
+| Code names use `Shvlchck` | Decided | Matches the engine's name, SHVLCHCK |
+| "Open Anyway" on Macs is acceptable | Decided | Avoids the $99 a year Apple account |
+| Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
+| A marble game is the second game | Proposed | It needs physics and mixed 2D and 3D together |
+
+***
+
+## Design
+
+### Repository layout
+
+```text
+src/
+  Shvlchck.Core/        time, random numbers, input state, data loading, packs, errors
+  Shvlchck.Platform/    SDL3 calls, windows, input devices, sound device
+  Shvlchck.Graphics/    textures, sprites, meshes, cameras, text
+  Shvlchck.Audio/       sounds, music, mixing
+  Shvlchck.Engine/      the game loop, and the one library a game starts from
+tools/
+  Shvlchck.Cli/         setup, check, pack, run and export commands
+samples/                tiny programs that each show one feature
+games/
+  Breakout/
+    data/               everything a person or an AI might want to change
+tests/
+```
+
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. A library is split only when a game would really want one half without the other. Physics, voice and user interface libraries will be added when a game needs them.
+
+`Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
+
+### Names
+
+Namespaces, projects, packages and commands start with `Shvlchck`. If the engine's name has to appear in a program, it comes from one place in the code.
+
+### SDL3
+
+- Use the stable 3.4 series, pinned to 3.4.22. SDL 3.6 is in beta and expected in January 2027, so step 11 decides whether to move.
+- Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
+- No SDL type appears in the public API.
+- During development, SDL3 is a normal separate library next to the program. Only exporting builds it in.
+
+### Game loop and time
+
+Each frame runs in this order: read input, run zero or more simulation steps, update sound, draw, present.
+
+The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
+
+Game code gets the time, random numbers and input from the engine and never from the system. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
+
+### Drawing 2D and 3D together
+
+- **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
+- **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down.
+- **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z.
+- **One depth buffer.** Solid sprites and models hide each other correctly. See-through things are drawn afterwards, from back to front. A draw layer lets a 2D game force the order.
+- **Graphics access** goes through SDL3's GPU interface, which uses Direct3D 12 on Windows and Metal on macOS. On Windows it needs Windows 10 or newer.
+- **Shaders** are written once in HLSL and converted ahead of time for each system with SDL_shadercross. The converted files are kept in the repository, so only someone changing a shader needs the converter.
+- **Drawing without a window** uses the same code and writes to an image instead of the screen. This is how an AI takes screenshots.
+
+### Data outside the engine
+
+Each game has a `data/` folder. During development the game reads it directly, so changing a file and restarting is enough. The starting file is `data/game.json`:
+
+```json
+{
+  "$schema": "../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "breakout",
+  "title": "Breakout",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60
+}
+```
+
+This is an example of the style. Step 4 settles the exact fields.
+
+- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default.
+- **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
+- **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
+- **Checked.** `check` reads all of a game's data and lists every problem at once, without starting the game.
+- **Small files.** One file per level, item or character, in clearly named folders, instead of one huge settings file.
+- **Exact names.** File names are lowercase, and the wrong case is an error on every system, so a game cannot work on Windows and fail elsewhere.
+
+JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
+
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS. They never go next to the game.
+
+### Exporting a game
+
+Exporting turns a game into its own program with its own name, icon and version. The player never sees the engine's name unless the game shows it.
+
+1. `check` runs, and any data problem stops the export.
+2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
+3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
+4. On Windows the pack is embedded in the `.exe` during the build, so the result is one file. On macOS the pack goes inside the `.app`, which players see as one item.
+
+The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
+
+If building SDL3 in does not work out, the fallback is the `.exe` plus `SDL3.dll`. A very large game may also need its pack as a separate file.
+
+### AI first
+
+No AI model has seen this engine before, so these are core features:
+
+- **One way to do each thing**, with small and predictable names, so that a model does not have to guess.
+- **Errors that say how to fix the problem**, not only what went wrong.
+- **Runs that check themselves.** One command runs a game without a window for a set number of steps with recorded input, then saves screenshots and the game's state as JSON.
+- **A guide for AI** at `docs/man/AI-Guide.md`. It is short enough to read in one go, and every example in it is built by the tests.
+- **A real test.** In step 9, a model that knows only the guide has to build a small game.
+
+### Sound and text
+
+Our own mixer combines sounds, and SDL3 sends the result to the speakers. WAV comes first, because Breakout needs only short sounds. Compressed music waits for a game that needs it.
+
+Text starts with fonts stored as an image plus a JSON file. Reading TTF files directly waits for a game with a lot of text.
+
+***
+
+## Risks
+
+| Risk | What we do about it |
+|---|---|
+| Building SDL3 into a Native AOT program has not been tried here, and the FNA project recommends separate library files | Step 2 tries it before anything depends on it, and the fallback is ready |
+| "General purpose" grows without end | Nothing enters the engine unless a game needs it |
+| Mac problems go unnoticed because most work happens on Windows | Step 2 sets up an automatic Mac build that runs after each push |
+| An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
+| SDL_shadercross had no published release that we could find | Step 3 records the exact version used, and the converted shaders stay in the repository |
+| Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
+| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models |
+
+***
+
+## Open questions
+
+1. **Do you have an Apple Silicon Mac?** Step 2 can build for macOS automatically on GitHub, but somebody has to see and play the result.
+2. **Is the marble game second?** Step 11 plans it unless you choose another.
+3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+5. **Should the README still list Linux?** Its badge does, but Linux is waiting. Step 10 removes it unless you say otherwise.
+
+***
+
+## How the steps work
+
+When a step is finished, say **"Start the next step on a new thread"** in the project chat. A new thread opens with the model, effort and prompt written here.
+
+- The models are Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`). Opus is Anthropic's suggested starting point for long coding work. Sonnet costs half as much and suits smaller, well-defined work.
+- Higher effort is for steps that later steps are built on, where a mistake is expensive. Medium is the normal setting for both models.
+- Claude Fable 5.2 (`claude-fable-5-2`) costs twice as much as Opus. Use it at high effort if a step fails twice on Opus. Claude Haiku 5.5 is not suggested for any of these steps.
+- The prompts give permission for the downloads they name. Starting a step gives that permission.
+
+***
+
+## Rules for every step
+
+1. Read `AGENTS.md`, this document and the specialist files that `AGENTS.md` lists for the task. `.github/development/` is off-limits.
+2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
+3. Stage the files you changed, and only those. Never commit or push, because csb does both. Another thread may be working in the same folder, so leave its changes alone.
+4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
+5. Check your work: build without warnings, run all the tests, then run the program. If something could not be checked, say so. A sound, or how a game feels, needs csb.
+6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
+7. Update this document: set the step's status, and correct any part of the design that turned out differently. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
+8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
+
+***
+
+## Steps
+
+| Step | Status | What you can see at the end | Model | Effort |
+|---|---|---|---|---|
+| [1. Open a window](#step-1-open-a-window) | Next | A colored window | Opus 5.6 | high |
+| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Waiting | One `.exe` that opens the window | Opus 5.6 | high |
+| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Waiting | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
+| [4. Load and check game data](#step-4-load-and-check-game-data) | Waiting | Clear errors for broken data | Opus 5.6 | medium |
+| [5. Make Breakout playable](#step-5-make-breakout-playable) | Waiting | A playable game | Opus 5.6 | medium |
+| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Waiting | A complete small game | Opus 5.6 | medium |
+| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Waiting | A game that is played and pictured by one command | Opus 5.6 | high |
+| [8. Export Breakout](#step-8-export-breakout) | Waiting | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
+| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Waiting | A second small game | Sonnet 5.6 | medium |
+| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Waiting | A front page that explains the engine | Sonnet 5.6 | medium |
+| [11. Plan the second game](#step-11-plan-the-second-game) | Waiting | The next set of steps | Opus 5.6 | high |
+
+Status is one of Waiting, Next, In progress or Done.
+
+### Step 1: Open a window
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the project layout, the game loop and the SDL3 layer are hard to change later.
+
+```text
+Do step 1 of the SHVLCHCK game engine: open a window.
+
+SHVLCHCK is a new C# game engine in D:\Repositories\Shovelchick\SHVLCHCK. It has no engine code yet. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there. Follow the design and its "Rules for every step".
+
+Build:
+- A solution for .NET 11 with the folder layout from the design. Create only the projects this step needs: Shvlchck.Core, Shvlchck.Platform, Shvlchck.Graphics, Shvlchck.Engine, Shvlchck.Cli, a sample named Window, and tests.
+- Shared build settings: nullable reference types on, warnings treated as errors, and the Native AOT compatibility checks on for the libraries.
+- Our own minimal SDL3 bindings, kept internal, with tests for structure sizes and layouts.
+- A "setup" command in Shvlchck.Cli that downloads the pinned SDL3 version into a folder git ignores and verifies its checksum.
+- Code names that start with Shvlchck.
+- The game loop from the design, with fixed steps, the limit after a stall and blending between steps. Test it with a fake clock.
+- The Window sample: it opens a window through SDL3's GPU interface, slowly changes its background color, survives resizing and minimizing, and closes cleanly.
+
+You may download SDL 3.4.22 from the official libsdl-org/SDL releases on GitHub, and xUnit with its test runner from NuGet.
+
+Leave out sprites, sound, game data and exporting. Later steps cover them.
+
+Done when one command, given in your report, opens the window on Windows, the tests pass, and SDL's own types do not appear in the public API. This PC cannot test macOS, so say that macOS is untested.
+```
+
+### Step 2: Prove the single-file export
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is the least certain part of the plan, and linking problems take patience.
+
+**Before you start it:** in the Visual Studio Installer, add **Desktop development with C++** to Visual Studio Community 2026. It was not installed when this was written, and Windows exports need it.
+
+```text
+Do step 2 of the SHVLCHCK game engine: prove that a program made with it can be exported as a single file.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 1 made a sample named Window that opens a window through SDL3.
+
+First check that Visual Studio's "Desktop development with C++" workload is installed. If it is not, stop and ask csb to add it in the Visual Studio Installer.
+
+Build:
+- An "export" command in Shvlchck.Cli that compiles a program with Native AOT for win-x64 and, on a Mac, for osx-arm64.
+- SDL3 built from source as a static library and linked in with the DirectPInvoke and NativeLibrary build items. Use the same SDL version as step 1.
+- On macOS, a .app bundle with an ad-hoc signature.
+- A GitHub Actions workflow that builds, tests and exports on Windows and on an Apple Silicon Mac after a push to development or main, and keeps the exported programs as downloads. It must need no secrets.
+- SDL's license notice in docs/NOTICES.md.
+- The results in the "Still unproven" table of .github/agents/SHVLCHCK-Export.agent.md.
+
+You may download the SDL source from the official libsdl-org/SDL releases on GitHub, and the .NET packages Native AOT needs from NuGet.
+
+If static linking still fails after you have tried to fix the real cause, use the fallback in the design, which is the .exe plus SDL3.dll. Record what failed and why in the design document.
+
+Done when the exported Window.exe runs on Windows from an empty folder with nothing beside it, or with only SDL3.dll if you used the fallback. Report its size and start time. The Mac build can only run after csb pushes, so tell csb where to find its result and what to check on a real Mac.
+```
+
+### Step 3: Draw sprites and a model together
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** adding 3D to a 2D renderer later would mean rewriting it, so this step gets the most thought.
+
+```text
+Do step 3 of the SHVLCHCK game engine: draw sprites and a 3D model in the same scene.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Drawing 2D and 3D together" and "Rules for every step". Steps 1 and 2 made the window, the game loop and the export command.
+
+Look at the drawing code of FNA, Monogame-Extended, Apos.Shapes and stride for ideas. docs/dev/Reference-Catalog.md says where they are.
+
+Build in Shvlchck.Graphics:
+- Loading PNG images into textures, with a decoder of our own in C#.
+- Sprites with position, size, rotation, tint, a region of a sheet, a draw layer and pixels per unit, drawn in large batches.
+- Simple textured meshes made in code. Loading model files comes later.
+- One camera type with a flat and a perspective view, and conversion between screen and world positions.
+- One depth buffer shared by sprites and meshes, with see-through things sorted from back to front.
+- Shaders written in HLSL and converted ahead of time with SDL_shadercross for Direct3D 12 and Metal. Keep the converted files in the repository, and write down the exact converter version and how to run it.
+- Drawing without a window into an image that can be saved as a PNG.
+- A sample named MixedScene: sprites in front of, behind and passing through a turning cube, with a key that switches between the flat and perspective views.
+
+You may download SDL_shadercross and the tools it needs from the official libsdl-org repositories, Microsoft's DirectXShaderCompiler releases and KhronosGroup's SPIRV-Cross. Make any test art yourself.
+
+Done when MixedScene runs on Windows, a test draws it without a window and compares the picture with a saved one within a small tolerance, and you have looked at the screenshots yourself and confirmed the overlaps are right. Report how many sprites it draws at 60 frames a second, whether drawing creates garbage each frame, and whether the exported version still works.
+```
+
+### Step 4: Load and check game data
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** every game depends on the file formats, but the design already settles most of it.
+
+```text
+Do step 4 of the SHVLCHCK game engine: load game data from outside the engine, and check it.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Data outside the engine" and "Rules for every step". Steps 1 to 3 made the window, the game loop, the export command and drawing.
+
+D:\Repositories\SHVLCHCK_DEV\Other\Dungine is an older engine of csb's that shows how they like to keep data outside the engine. Use it for ideas only and do not reuse its code.
+
+Build in Shvlchck.Core, with nothing that needs a window:
+- Reading JSON strictly with .NET's source-generated reader. Every error gives the file, the line, what was expected and how to fix it.
+- The game.json format, with a formatVersion.
+- JSON schemas generated from the C# types, saved in the repository, and a test that fails when they are out of date.
+- One way to read data that works the same for a loose folder and for a pack file. File names must match exactly, including upper and lower case, on every system.
+- A pack file format of our own with an index, read in place and never unpacked. A damaged pack must give a clear error.
+- Reading and writing player settings and saves in the player's own folder, written so that a crash cannot leave a half-written file.
+- "check" and "pack" commands in Shvlchck.Cli. "check" lists every problem at once.
+
+Change the samples to start from a game.json file.
+
+Done when the tests cover good data, each kind of mistake, wrong upper and lower case, and damaged packs, and an exported sample still reads its data. In your report, show csb three real error messages from deliberately broken files, and the command to try it themselves.
+```
+
+### Step 5: Make Breakout playable
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the game is small and well known, and the hard parts are already in place.
+
+```text
+Do step 5 of the SHVLCHCK game engine: make a playable Breakout-style game with it.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, including "Rules for every step". Steps 1 to 4 made the window, the game loop, the export command, drawing and data loading.
+
+This is the first real game, and its purpose is to prove the engine. Put it in games/Breakout. Code that only Breakout needs stays in the game, even if it looks reusable. Step 11 decides what moves into the engine.
+
+Build in the engine:
+- Input from keyboard, mouse and gamepad, through named actions such as "move-left" that data files connect to keys and buttons.
+- Recording input to a file and playing it back.
+
+Build in the game:
+- A paddle, a ball, walls, and bricks that take one or more hits. Where the ball hits the paddle changes its angle. The ball must never pass through a brick or get stuck in an endless loop.
+- Lives, a score, winning a level and losing the game. Show them with simple shapes for now, because text comes in step 6.
+- At least three levels, each in its own JSON file, with brick types, speeds and colors in data files as well.
+- Simple original art, made by you.
+
+Keep the rules separate from drawing, so that tests can play the game without a window.
+
+Done when csb can play all three levels on Windows with a keyboard, mouse or gamepad, "check" passes, and tests cover the bounces, scoring, winning and losing, plus one recorded game that ends the same way every time. In your report, give the command to play, and one level file csb could edit to see a change.
+```
+
+### Step 6: Add sound, text and menus
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** three small, separate parts with clear results.
+
+```text
+Do step 6 of the SHVLCHCK game engine: add sound, text and menus, so that Breakout becomes a complete small game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Sound and text" and "Rules for every step". Step 5 made a playable Breakout in games/Breakout.
+
+For ideas, look at Duack for sound and FontStashSharp for text. docs/dev/Reference-Catalog.md says where they are.
+
+Build in the engine:
+- Shvlchck.Audio: loading WAV files, and a mixer of our own that plays many sounds at once with volume, left-right position and pitch, plus separate volumes for music and effects. SDL3 sends the result to the speakers. The mixer must be testable without a sound device, and a missing sound device must not stop the game.
+- Text drawn from an image font described by a JSON file, on the screen or in the world, with measuring and wrapping.
+
+Build in the game:
+- Sounds for the paddle, walls, bricks, losing a ball and winning, plus a short looping tune. Make them all yourself with code.
+- A title screen, pause, game over and a settings screen with volume and full screen. Keyboard, mouse and gamepad must all work in the menus.
+- Score and lives as text, and high scores that are still there after a restart.
+
+Keep the menu code in the game. Do not build a user interface library yet.
+
+Done when csb can start Breakout, change the volume, play, pause, lose, see a high score, and still see it after restarting. Tests must cover the mixer, text measuring and high score saving. You cannot hear the result, so tell csb exactly which sounds to listen for.
+```
+
+### Step 7: Let AI run and check games
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is what sets the engine apart, and it needs good judgment about what another model will find confusing.
+
+```text
+Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input, play it back and draw without a window.
+
+AI models will write most of the games made with this engine, and none of them has seen it before.
+
+Build:
+- A "run" command in Shvlchck.Cli that plays a game without a window, faster than real time, for a chosen number of steps, with a chosen starting number and recorded or written input. It can save screenshots at chosen steps and the game's state as JSON. It exits with a clear code when something fails.
+- A simple written input format, so that a model can say "hold left for 30 steps" without recording anything.
+- A small, clear way for a game to say what goes into its state.
+- A "new" command that creates a small game that runs right away, with its data folder and one test.
+- docs/man/AI-Guide.md: how to create, run, check and export a game, the main ideas, the common mistakes and complete short examples. A model should be able to read it in one go. The tests must build every example.
+- A review of the public API and the error messages from the view of a model that knows only the guide. Fix confusing names now, while only Breakout depends on them.
+
+Done when one command plays a recorded Breakout game without a window, gives the same final state every time on this PC, and saves screenshots that you have looked at. "new" must create a game that builds, runs and passes "check". In your report, list the API names you changed and why.
+```
+
+### Step 8: Export Breakout
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 2 already solved the hard part, and this adds the data and the finishing touches.
+
+```text
+Do step 8 of the SHVLCHCK game engine: export Breakout as a game that players can start.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 2 proved the export with a small sample, and its results are recorded in the design document. Step 4 made the pack file.
+
+Players should start "Breakout", not the engine.
+
+Build:
+- An export that runs "check" first and stops if there is a problem, then packs the data. On Windows the pack is embedded in Breakout.exe. On macOS it goes inside Breakout.app.
+- The game's own name, icon, version and publisher, taken from game.json. Make a simple original icon.
+- Exported games leave out the development commands and never write next to themselves.
+- The license notices an exported game must include, available to the player.
+- A clear message when the game cannot start, for example when the graphics card is not supported.
+- The Mac export added to the GitHub Actions workflow.
+- docs/man/Exporting.md: how to export a game, and what players see when they open an unsigned game on Windows and macOS.
+- The results in the "Still unproven" table of .github/agents/SHVLCHCK-Export.agent.md.
+
+Done when Breakout.exe runs on Windows from an empty, read-only folder, with nothing beside it unless the design document says step 2 used the SDL3.dll fallback. Replacing it with a newer export must use the new data at once and keep the high scores. Tell csb what to check on a Mac after pushing, and do not call macOS supported until csb confirms it on a real one.
+```
+
+### Step 9: Have a new AI build a game
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** this tests the engine, not the model. If a mid-priced model can build a game from the guide alone, "AI first" works.
+
+```text
+Do step 9 of the SHVLCHCK game engine: build a small game using only its guide, to find out whether the guide and the engine are good enough.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Read AGENTS.md, "Rules for every step" and "Step 9" in docs/dev/Engine-Design.md, and docs/man/AI-Guide.md.
+
+This is a test of the engine and not of you, so work like someone who has only just found it. Until the game is finished, do not read the engine's source in src/, the Breakout game in games/, or the rest of the design document. Use only the guide, the documentation comments your tools show, the JSON schemas, the error messages and the commands. When you get stuck, write down what you were trying to do, what you expected and what happened. If you truly cannot continue without reading the source, note it, read as little as possible, and carry on.
+
+Build a Pong-style game in games/Pong for one player against the computer:
+- Create it with the "new" command.
+- Keep speeds, sizes, colors and the winning score in data files.
+- Give it sound, a score, a title screen and a winner screen.
+- Test its rules, and use the "run" command to play it without a window and look at the screenshots.
+- Export it for Windows.
+
+Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 11.
+
+Done when csb can play Pong on Windows, its tests and "check" pass, and the feedback is written. In your report, say plainly how often you had to read the source, and the three things that slowed you down most.
+```
+
+### Step 10: Write the README and manual
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the facts exist by now, so this is careful writing rather than design.
+
+```text
+Do step 10 of the SHVLCHCK game engine: write its front page and manual.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, including "Rules for every step". AGENTS.md names one specialist file for the root README and another for all other documentation. Use both.
+
+The engine now has two small games, games/Breakout and games/Pong. The README still has a placeholder description and links that lead nowhere.
+
+Write:
+- README.md: what the engine is, who it is for, what works today, a screenshot, and how to build and play Breakout. Say clearly that it is at an early stage. Remove Linux from the platform badge, because it is not supported yet, unless csb has said to keep it. List macOS as supported only if the design document says it was checked on a real Mac.
+- docs/man/README.md: a manual that starts with making a first game, then explains drawing, input, sound, text, data and exporting. Link to docs/man/AI-Guide.md and docs/man/Exporting.md instead of repeating them.
+- docs/ROADMAP.md: what is done and what comes next, taken from the design document.
+- docs/KNOWN-ISSUES.md: the real ones, from the design document and docs/dev/Engine-Feedback.md.
+
+Do not change any code. If the documentation and the code disagree, describe what the code does and report the difference.
+
+Done when you have run every command you wrote on Windows, every link between files works, and no placeholder text is left in the files you changed. In your report, list any link that needs something from csb, such as a website address.
+```
+
+### Step 11: Plan the second game
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it decides what becomes a lasting part of the engine and sets up the next round of steps.
+
+```text
+Do step 11 of the SHVLCHCK game engine: decide what the first two games taught us, and plan the next game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, all of docs/dev/Engine-Design.md, docs/dev/Engine-Feedback.md and the files in docs/dev/makingof/. Then read the engine and both games, games/Breakout and games/Pong.
+
+This is a planning step. Change documents only, not code.
+
+Do this:
+- List the code in the games that another game would reuse, such as collisions, screens or menus. For each, say whether it should move into the engine now, move later or stay, and why. Prefer moving only what both games needed.
+- Sort the problems in Engine-Feedback.md into fix now, fix later and leave.
+- Say which parts of the design turned out wrong, and correct them.
+- Check whether SDL 3.6 has been released, and say whether we should move to it.
+- Plan the second game. The proposal is a "Marble Madness" style game, because it needs 3D physics and mixes 2D and 3D. If the design document shows that csb chose another game, plan that one.
+- We build most technology ourselves, so plan our own physics, no larger than this game needs. Study jitterphysics2 and Aether.Physics2D for ideas. docs/dev/Reference-Catalog.md says where they are.
+
+Add the new steps to docs/dev/Engine-Design.md in the same form as the first eleven: what csb can see at the end, a model, an effort level, a reason and a complete prompt that makes sense to a Claude that has seen nothing else. The first new steps should move the proven code into the engine and fix the worst feedback.
+
+Done when the document has the new steps, with the first one marked Next. In your report, summarize what moves into the engine, describe the plan for the game in a few sentences, list the decisions that are csb's to make, and include the full text of the new steps for the project's memory.
+```
+
+***
+
+## Sources
+
+Checked on 2026-12-23:
+
+- [.NET 11 and C# 15 release](https://infoq.com/news/2026/11/dotnet-11-release)
+- [Native AOT: requirements and limits](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+- [Native AOT: building native libraries in](https://learn.microsoft.com/dotnet/core/deploying/native-aot/interop)
+- [Native AOT: building for another system](https://learn.microsoft.com/dotnet/core/deploying/native-aot/cross-compile)
+- [SDL releases](https://github.com/libsdl-org/SDL/releases)
+- [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)
+- [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
+- [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
+- [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
+- [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)
+
+***
+
+❰ [Back to repository main page](../../README.md)
