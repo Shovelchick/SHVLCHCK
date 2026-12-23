@@ -22,6 +22,7 @@ public sealed class WindowedGameTests : IDisposable
 
     private readonly PlatformSession platform;
     private readonly PlatformWindow window;
+    private readonly GameWindow gameWindow;
     private readonly RecordingGame game = new();
 
     public WindowedGameTests()
@@ -29,6 +30,7 @@ public sealed class WindowedGameTests : IDisposable
         SdlTestControl.UseDisplayDriver(SdlTestControl.FakeDisplay);
         platform = new PlatformSession();
         window = new PlatformWindow("Test", 320, 200);
+        gameWindow = new GameWindow(window);
     }
 
     private unsafe uint WindowId => SdlPlatform.GetWindowId(window.Handle);
@@ -96,10 +98,44 @@ public sealed class WindowedGameTests : IDisposable
         Assert.Equal([0f, 1f, 0f], game.JumpStrengths);
     }
 
+    [Fact]
+    public void AGameThatClosesItselfGetsNoMoreSteps()
+    {
+        WindowedGame windowedGame = Create(new LiveInput(window, Input));
+        RunStep(windowedGame);
+        Assert.False(windowedGame.IsCloseRequested);
+
+        gameWindow.Close();
+        RunStep(windowedGame);
+
+        Assert.True(windowedGame.IsCloseRequested);
+        Assert.Single(game.JumpStrengths);
+    }
+
+    [Fact]
+    public void TheGameCanCoverTheScreen()
+    {
+        gameWindow.IsFullScreen = true;
+
+        Assert.True(gameWindow.IsFullScreen);
+        Assert.True(window.IsFullScreen);
+    }
+
+    [Fact]
+    public void WithoutAWindowTheGameSeesWhatItAskedFor()
+    {
+        GameWindow noWindow = new(window: null);
+        Assert.False(noWindow.IsFullScreen);
+
+        noWindow.IsFullScreen = true;
+
+        Assert.True(noWindow.IsFullScreen);
+    }
+
     /// <summary>Steps do not draw, so this needs no graphics card.</summary>
     private WindowedGame Create(IStepInput input)
     {
-        return new WindowedGame(game, window, input, renderer: null!, frame: null!);
+        return new WindowedGame(game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null);
     }
 
     private static void RunStep(WindowedGame windowedGame)

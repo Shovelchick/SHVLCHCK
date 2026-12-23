@@ -36,13 +36,13 @@ internal sealed class MixedSceneGame(GameData data, CameraView startingView) : G
         camera.View = View == CameraView.Flat ? CameraView.Perspective : CameraView.Flat;
     }
 
-    protected override void Load(GraphicsDevice graphics)
+    protected override void Load(GameDevices devices)
     {
         SceneArt art = data.Read(SceneArt.FileName, SceneArt.Format);
         regions = art.Sprites;
-        sprites = new SpriteSheet(CreateTexture(graphics, art.SpritesPicture), art.SpritePixelsPerUnit);
-        crate = CreateTexture(graphics, art.CratePicture);
-        cube = graphics.CreateMesh(ShadedCube.Create(CubeSize));
+        sprites = new SpriteSheet(CreateTexture(devices.Graphics, art.SpritesPicture), art.SpritePixelsPerUnit);
+        crate = CreateTexture(devices.Graphics, art.CratePicture);
+        cube = devices.Graphics.CreateMesh(ShadedCube.Create(CubeSize));
     }
 
     protected override void Update(StepTime time, InputState input)

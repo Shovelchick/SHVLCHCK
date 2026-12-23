@@ -207,7 +207,7 @@
           "additionalProperties": false
         },
         "ball": {
-          "description": "The ball. Smaller ones show the lives.",
+          "description": "The ball.",
           "type": "object",
           "properties": {
             "x": {
@@ -281,44 +281,7 @@
           "additionalProperties": false
         },
         "star": {
-          "description": "The star for winning.",
-          "type": "object",
-          "properties": {
-            "x": {
-              "description": "How many pixels it is from the left side of the picture.",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 16384
-            },
-            "y": {
-              "description": "How many pixels it is from the top of the picture.",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 16384
-            },
-            "width": {
-              "description": "The width in pixels.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 16384
-            },
-            "height": {
-              "description": "The height in pixels.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 16384
-            }
-          },
-          "required": [
-            "x",
-            "y",
-            "width",
-            "height"
-          ],
-          "additionalProperties": false
-        },
-        "cross": {
-          "description": "The cross for losing.",
+          "description": "The star for winning a level.",
           "type": "object",
           "properties": {
             "x": {
@@ -355,7 +318,7 @@
           "additionalProperties": false
         },
         "plain": {
-          "description": "A plain white area, for walls, digits and shadows.",
+          "description": "A plain white area, for walls, shadows and the menus.",
           "type": "object",
           "properties": {
             "x": {
@@ -401,7 +364,6 @@
         "ball",
         "arrow",
         "star",
-        "cross",
         "plain"
       ],
       "additionalProperties": false
@@ -418,7 +380,7 @@
           "format": "color-hex"
         },
         "ball": {
-          "description": "The ball and the lives.",
+          "description": "The ball and its arrow.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -438,20 +400,6 @@
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
-        "score": {
-          "description": "The score, and the squares of the levels that were reached.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "levelsLeft": {
-          "description": "The squares of the levels that are still to come.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
         "brickDetails": {
           "description": "The cracks and frames on bricks.",
           "type": "string",
@@ -460,21 +408,14 @@
           "format": "color-hex"
         },
         "shade": {
-          "description": "What covers the field after winning or losing.",
+          "description": "What covers the field after winning a level.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
         "star": {
-          "description": "The stars for winning.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "cross": {
-          "description": "The cross for losing.",
+          "description": "The star for winning a level.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -486,12 +427,9 @@
         "ball",
         "walls",
         "field",
-        "score",
-        "levelsLeft",
         "brickDetails",
         "shade",
-        "star",
-        "cross"
+        "star"
       ],
       "additionalProperties": false
     },
@@ -517,88 +455,18 @@
           "minimum": 0,
           "maximum": 10
         },
-        "result": {
-          "description": "The stars for winning and the cross for losing.",
+        "star": {
+          "description": "The star for winning a level.",
           "type": "number",
           "minimum": 0.1,
           "maximum": 50
-        },
-        "resultSpacing": {
-          "description": "The distance from the middle of one star to the next.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 50
-        },
-        "digitCount": {
-          "description": "How many digits the score has.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9
-        },
-        "digitWidth": {
-          "description": "The width of a digit.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 10
-        },
-        "digitHeight": {
-          "description": "The height of a digit.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 10
-        },
-        "digitThickness": {
-          "description": "The thickness of the bars that make up a digit.",
-          "type": "number",
-          "minimum": 0.01,
-          "maximum": 5
-        },
-        "digitSpacing": {
-          "description": "The distance from the middle of one digit to the next.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10
-        },
-        "life": {
-          "description": "The balls that show the lives.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 10
-        },
-        "lifeSpacing": {
-          "description": "The distance from the middle of one life to the next.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10
-        },
-        "level": {
-          "description": "The squares that show the levels.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 10
-        },
-        "levelSpacing": {
-          "description": "The distance from the middle of one level's square to the next.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10
         }
       },
       "required": [
         "brickGap",
         "arrow",
         "arrowDistance",
-        "result",
-        "resultSpacing",
-        "digitCount",
-        "digitWidth",
-        "digitHeight",
-        "digitThickness",
-        "digitSpacing",
-        "life",
-        "lifeSpacing",
-        "level",
-        "levelSpacing"
+        "star"
       ],
       "additionalProperties": false
     }

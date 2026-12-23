@@ -4,8 +4,8 @@ using Shvlchck.Core;
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// A flat picture in the world, which always faces the positive Z direction. Draw it with
-/// <see cref="Frame.Draw(in Sprite)"/>.
+/// A flat picture. Draw it in the world with <see cref="Frame.Draw(in Sprite)"/>, where it always faces the positive Z
+/// direction, or on the screen with <see cref="Frame.DrawOnScreen(in Sprite)"/>.
 /// </summary>
 /// <param name="Sheet">The sheet that the picture comes from.</param>
 public readonly record struct Sprite(SpriteSheet Sheet)
@@ -14,10 +14,14 @@ public readonly record struct Sprite(SpriteSheet Sheet)
     public PixelRegion? Region { get; init; }
 
     /// <summary>Gets where the center of the sprite is. X points right, Y points up and Z points toward the viewer.</summary>
+    /// <remarks>On the screen, Y points down and the unit is one pixel, counted from the top left corner.</remarks>
     public Vector3 Position { get; init; }
 
-    /// <summary>Gets the width and height in world units, or null to use the pixels and the sheet's scale.</summary>
-    /// <remarks>A negative width mirrors the picture left to right, and a negative height top to bottom.</remarks>
+    /// <summary>Gets the width and height, or null to use the pixels and the sheet's scale.</summary>
+    /// <remarks>
+    /// On the screen the sheet's scale does not count, so null draws every pixel of the sheet as one pixel.<br/>
+    /// A negative width mirrors the picture left to right, and a negative height top to bottom.
+    /// </remarks>
     public Vector2? Size { get; init; }
 
     /// <summary>Gets how far the sprite is turned counterclockwise, in radians.</summary>

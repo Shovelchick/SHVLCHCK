@@ -15,9 +15,9 @@ internal sealed class ManySpritesGame(int spriteCount) : Game
     private readonly Mover[] movers = CreateMovers(spriteCount);
     private SpriteSheet? dots;
 
-    protected override void Load(GraphicsDevice graphics)
+    protected override void Load(GameDevices devices)
     {
-        dots = new SpriteSheet(graphics.CreateTexture(CreateDot()), PixelsPerUnit);
+        dots = new SpriteSheet(devices.Graphics.CreateTexture(CreateDot()), PixelsPerUnit);
     }
 
     protected override void Update(StepTime time, InputState input)

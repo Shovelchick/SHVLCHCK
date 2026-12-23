@@ -10,9 +10,11 @@ namespace Shvlchck.Engine;
 /// <remarks>The engine calls every method on the thread that called <see cref="GameRunner"/>.</remarks>
 public abstract class Game
 {
-    /// <summary>Makes the game's textures and meshes. The engine calls this once, before everything else.</summary>
-    /// <param name="graphics">The graphics card. Keep what you make with it, and make nothing in <see cref="Draw"/>.</param>
-    protected internal virtual void Load(GraphicsDevice graphics)
+    /// <summary>Makes the game's textures and meshes, and reads its sounds. The engine calls this once, before everything else.</summary>
+    /// <param name="devices">
+    /// The graphics card, the sound and the window. Keep what you need of it, and make nothing in <see cref="Draw"/>.
+    /// </param>
+    protected internal virtual void Load(GameDevices devices)
     {
     }
 

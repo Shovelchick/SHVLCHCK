@@ -1,4 +1,6 @@
+using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Graphics.Fonts;
 using Shvlchck.Graphics.Rendering;
 
 namespace Shvlchck.Graphics;
@@ -7,13 +9,15 @@ namespace Shvlchck.Graphics;
 /// <remarks>
 /// The engine reuses this object, so do not keep it after the draw method returns.<br/>
 /// A nearer thing covers a farther one, whatever the order in which they are drawn. Sprites with the same Z cover the
-/// ones that were drawn before them. See-through things show what is behind them.
+/// ones that were drawn before them. See-through things show what is behind them.<br/>
+/// What is drawn on the screen covers the whole world.
 /// </remarks>
 public sealed class Frame
 {
     private static readonly Camera DefaultCamera = new();
 
     private readonly GraphicsDevice? device;
+    private readonly Camera screenCamera = new() { View = CameraView.Flat };
 
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
@@ -37,6 +41,12 @@ public sealed class Frame
     internal CameraPose CameraPose { get; private set; }
 
     internal DrawList DrawList { get; } = new();
+
+    /// <summary>What is drawn on top of the world. Here Y points up from the top of the screen, as in the world.</summary>
+    internal DrawList ScreenDrawList { get; } = new();
+
+    /// <summary>Shows the screen's pixels as units of a flat world, with the top left corner of the screen at 0.</summary>
+    internal CameraPose ScreenPose { get; private set; }
 
     /// <summary>Sets the color behind everything else. A frame that is never cleared is black.</summary>
     /// <remarks>It does not remove what was already drawn on this frame.</remarks>
@@ -89,6 +99,56 @@ public sealed class Frame
         DrawList.Add(mesh);
     }
 
+    /// <summary>Draws a text in the world. It always faces the positive Z direction, like a sprite.</summary>
+    /// <param name="text">The text to draw.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the font or content is missing, or one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the font does not have one of the characters.
+    /// </exception>
+    public void Draw(in Text text)
+    {
+        TextDrawer.Draw(this, text, isOnScreen: false);
+    }
+
+    /// <summary>Draws a sprite on top of the world, at a place on the screen that no camera changes.</summary>
+    /// <remarks>
+    /// Positions and sizes are in pixels, from the top left corner of the screen, with Y pointing down.
+    /// <see cref="Core.InputState.PointerPosition"/> and <see cref="Camera.WorldToScreen"/> use the same places. Work with
+    /// <see cref="ScreenSize"/>, because every player's screen is different.<br/>
+    /// Layers and Z decide what covers what on the screen, but nothing of the world ever covers it.
+    /// </remarks>
+    /// <param name="sprite">The sprite to draw.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the sprite has no sheet, its region is not on the sheet, or one of its numbers is not finite.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void DrawOnScreen(in Sprite sprite)
+    {
+        SpriteInstance instance = SpriteInstance.Create(sprite);
+        ThrowIfFromAnotherDevice(sprite.Sheet.Texture.Device);
+        instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
+        instance.Center.Y = -instance.Center.Y;
+        ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+    }
+
+    /// <summary>Draws a text on top of the world, at a place on the screen that no camera changes.</summary>
+    /// <remarks>Positions and sizes are in pixels, like those of <see cref="DrawOnScreen(in Sprite)"/>.</remarks>
+    /// <param name="text">The text to draw.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the font or content is missing, or one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the font does not have one of the characters.
+    /// </exception>
+    public void DrawOnScreen(in Text text)
+    {
+        TextDrawer.Draw(this, text, isOnScreen: true);
+    }
+
     /// <summary>Makes the frame ready for a new picture.</summary>
     internal void Begin(float blend, ScreenSize screenSize)
     {
@@ -96,7 +156,16 @@ public sealed class Frame
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
         CameraPose = new CameraPose(DefaultCamera);
+        ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
+        ScreenDrawList.Clear();
+    }
+
+    private CameraPose CreateScreenPose(ScreenSize screenSize)
+    {
+        screenCamera.Target = new Vector3(screenSize.Width / 2f, -screenSize.Height / 2f, 0f);
+        screenCamera.ViewHeight = screenSize.Height;
+        return new CameraPose(screenCamera);
     }
 
     private static void CheckMesh(in MeshInstance mesh)

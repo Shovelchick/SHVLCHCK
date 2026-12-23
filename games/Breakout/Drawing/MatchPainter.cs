@@ -6,14 +6,15 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Breakout.Drawing;
 
-/// <summary>Draws the whole game. It only looks at the match and never changes it.</summary>
-internal sealed class MatchPainter(LookFile look, Field playingField, Texture picture)
+/// <summary>Draws the whole game without the menus. It only looks at the match and never changes it.</summary>
+internal sealed class MatchPainter(LookFile look, Field playingField, PartPainter painter, StatusPainter statusPainter)
 {
     private readonly FieldCamera camera = new(playingField);
-    private readonly PartPainter painter = new(picture);
-    private readonly StatusPainter statusPainter = new(look, playingField, new PartPainter(picture));
 
-    public void Draw(Frame frame, Match match)
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="match">The match.</param>
+    /// <param name="isPlaying">False when a menu is in front, which covers the messages for the player.</param>
+    public void Draw(Frame frame, Match match, bool isPlaying)
     {
         frame.Clear(match.Level.File.Background);
         frame.UseCamera(camera.Fit(frame.ScreenSize));
@@ -29,19 +30,27 @@ internal sealed class MatchPainter(LookFile look, Field playingField, Texture pi
 
         DrawPaddleAndBall(frame, match);
         statusPainter.Draw(frame, match);
-        DrawResult(frame, match.Phase);
+
+        if (match.Phase == MatchPhase.LevelWon)
+        {
+            DrawStar(frame);
+        }
+
+        if (isPlaying)
+        {
+            statusPainter.DrawMessage(frame, match);
+        }
     }
 
     private void DrawFieldAndWalls(Frame frame)
     {
-        float middleY = (playingField.Top + playingField.Bottom) / 2f;
         float height = playingField.Top - playingField.Bottom;
         float sideX = playingField.Right + (playingField.WallThickness / 2f);
-        DrawPlain(frame, new Vector2(0f, middleY), new Vector2(playingField.Width, height), look.Colors.Field, DrawLayer.Field);
+        DrawPlain(frame, new Vector2(0f, playingField.MiddleY), new Vector2(playingField.Width, height), look.Colors.Field, DrawLayer.Field);
 
         Vector2 sideSize = new(playingField.WallThickness, height);
-        DrawPlain(frame, new Vector2(-sideX, middleY), sideSize, look.Colors.Walls, DrawLayer.Walls);
-        DrawPlain(frame, new Vector2(sideX, middleY), sideSize, look.Colors.Walls, DrawLayer.Walls);
+        DrawPlain(frame, new Vector2(-sideX, playingField.MiddleY), sideSize, look.Colors.Walls, DrawLayer.Walls);
+        DrawPlain(frame, new Vector2(sideX, playingField.MiddleY), sideSize, look.Colors.Walls, DrawLayer.Walls);
         DrawPlain(
             frame,
             new Vector2(0f, playingField.Top + (playingField.WallThickness / 2f)),
@@ -90,33 +99,13 @@ internal sealed class MatchPainter(LookFile look, Field playingField, Texture pi
         }
     }
 
-    /// <summary>One star is a won level, three are a won game and a cross is a lost game.</summary>
-    private void DrawResult(Frame frame, MatchPhase phase)
+    /// <summary>A star shows that a level is won.</summary>
+    private void DrawStar(Frame frame)
     {
-        if (phase is MatchPhase.ReadyToLaunch or MatchPhase.Playing)
-        {
-            return;
-        }
-
-        Vector2 middle = new(0f, (playingField.Top + playingField.Bottom) / 2f);
-        Vector2 size = new(look.Sizes.Result);
+        Vector2 middle = new(0f, playingField.MiddleY);
         Vector2 wholeField = new(playingField.Width, playingField.Top - playingField.Bottom);
         DrawPlain(frame, middle, wholeField, look.Colors.Shade, DrawLayer.Shade);
-
-        if (phase == MatchPhase.GameLost)
-        {
-            painter.Draw(frame, look.Parts.Cross, middle, size, look.Colors.Cross, DrawLayer.Result);
-            return;
-        }
-
-        painter.Draw(frame, look.Parts.Star, middle, size, look.Colors.Star, DrawLayer.Result);
-
-        if (phase == MatchPhase.GameWon)
-        {
-            Vector2 toNext = new(look.Sizes.ResultSpacing, 0f);
-            painter.Draw(frame, look.Parts.Star, middle - toNext, size, look.Colors.Star, DrawLayer.Result);
-            painter.Draw(frame, look.Parts.Star, middle + toNext, size, look.Colors.Star, DrawLayer.Result);
-        }
+        painter.Draw(frame, look.Parts.Star, middle, new Vector2(look.Sizes.Star), look.Colors.Star, DrawLayer.Result);
     }
 
     private void DrawPlain(Frame frame, Vector2 center, Vector2 size, Color color, DrawLayer layer)

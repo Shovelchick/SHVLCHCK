@@ -87,7 +87,7 @@
       "maximum": 45
     },
     "secondsBeforeGoingOn": {
-      "description": "How many seconds the stars or the cross stay at least. The player may still be pressing the button when a level ends.",
+      "description": "How many seconds the result of a level or a game stays at least. The player may still be pressing the button when it ends.",
       "type": "number",
       "minimum": 0,
       "maximum": 10

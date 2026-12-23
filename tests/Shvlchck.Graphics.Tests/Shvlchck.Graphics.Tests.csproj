@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
   </ItemGroup>
 

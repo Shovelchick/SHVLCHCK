@@ -5,7 +5,7 @@ namespace Shvlchck.Engine;
 /// <summary>What the game loop controls. Tests replace the window with a fake one.</summary>
 internal interface IGameLoopHost
 {
-    /// <summary>True when the loop should end. Changes only during <see cref="ReadInput"/>.</summary>
+    /// <summary>True when the loop should end. The loop looks at it after <see cref="ReadInput"/>.</summary>
     bool IsCloseRequested { get; }
 
     /// <summary>True when there is nothing to see, so the game should rest.</summary>

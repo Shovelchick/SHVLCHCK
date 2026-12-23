@@ -76,7 +76,7 @@ public sealed class MatchTests
     }
 
     [Fact]
-    public void LosingTheLastBallLosesTheGameAndANewOneStartsFromTheBeginning()
+    public void LosingTheLastBallEndsTheGameForGood()
     {
         Match match = CreateMatch([WeakBrick], [BrickAwayFromTheWalls]);
         PlayUntil(match, MatchPhase.LevelWon);
@@ -94,21 +94,51 @@ public sealed class MatchTests
 
         GoOn(match);
 
-        Assert.Equal(MatchPhase.ReadyToLaunch, match.Phase);
-        Assert.Equal((0, 3, 0), (match.Score, match.Lives, match.LevelIndex));
-        Assert.Equal(1, match.Court.BricksLeft);
+        Assert.Equal(MatchPhase.GameLost, match.Phase);
+        Assert.Equal((10, 0, 1), (match.Score, match.Lives, match.LevelIndex));
     }
 
     /// <summary>The player may press the button at the moment when the last brick breaks.</summary>
     [Fact]
     public void TheResultStaysForAMomentWhenTheButtonIsPressed()
     {
-        Match match = CreateMatch([WeakBrick]);
-        PlayUntil(match, MatchPhase.GameWon);
+        Match match = CreateMatch([WeakBrick], [WeakBrick]);
+        PlayUntil(match, MatchPhase.LevelWon);
 
         match.Step(Launch, 0.1f);
 
-        Assert.Equal(MatchPhase.GameWon, match.Phase);
+        Assert.Equal(MatchPhase.LevelWon, match.Phase);
+    }
+
+    [Fact]
+    public void EverythingThatHappensIsReportedOnce()
+    {
+        Match match = CreateMatch([StrongBrick], [BrickAwayFromTheWalls]);
+        List<MatchEventKind> kinds = [];
+        match.Step(Launch, TestFiles.StepSeconds);
+        StepUntil(match, () => Collect(match, kinds) && match.Phase == MatchPhase.LevelWon);
+
+        Assert.Equal([MatchEventKind.BrickHit, MatchEventKind.PaddleHit, MatchEventKind.BrickBroken, MatchEventKind.LevelWon], kinds);
+
+        kinds.Clear();
+        GoOn(match);
+        Assert.Empty(match.Events);
+
+        while (match.Phase != MatchPhase.GameLost)
+        {
+            match.Step(new PlayerMove(match.Court.Ball.Position.X > 0f ? -1f : 1f, IsLaunchPressed: true), TestFiles.StepSeconds);
+            Collect(match, kinds);
+        }
+
+        Assert.Equal(2, kinds.Count(kind => kind == MatchEventKind.BallLost));
+        Assert.Equal(MatchEventKind.GameLost, kinds[^1]);
+        Assert.Contains(MatchEventKind.WallHit, kinds);
+    }
+
+    private static bool Collect(Match match, List<MatchEventKind> kinds)
+    {
+        kinds.AddRange(match.Events.Select(matchEvent => matchEvent.Kind));
+        return true;
     }
 
     private static Match CreateMatch(params string[][] levels)

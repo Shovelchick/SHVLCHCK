@@ -20,13 +20,15 @@ internal enum MatchPhase
     GameLost,
 }
 
-/// <summary>A whole game with its levels, lives and score. It needs no window, and never draws.</summary>
+/// <summary>A whole game with its levels, lives and score. It needs no window, and never draws. It ends with
+/// <see cref="MatchPhase.GameWon"/> or <see cref="MatchPhase.GameLost"/>, and the menus start a new one.</summary>
 internal sealed class Match
 {
     private readonly IReadOnlyList<Level> levels;
     private readonly RulesFile rules;
     private readonly Field playingField;
     private readonly Paddle paddle;
+    private readonly List<MatchEvent> events = [];
     private float secondsInPhase;
 
     public Match(IReadOnlyList<Level> levels, RulesFile rules, Field playingField)
@@ -53,12 +55,16 @@ internal sealed class Match
 
     public Level Level => levels[LevelIndex];
 
+    /// <summary>What happened during the last step.</summary>
+    public IReadOnlyList<MatchEvent> Events => events;
+
     public Court Court { get; private set; }
 
     /// <summary>Plays one step.</summary>
     public void Step(PlayerMove move, float seconds)
     {
         secondsInPhase += seconds;
+        events.Clear();
 
         switch (Phase)
         {
@@ -75,6 +81,7 @@ internal sealed class Match
 
             case MatchPhase.Playing:
                 Score += Court.Step(move, seconds);
+                events.AddRange(Court.Events);
                 CheckEndOfPlay();
                 break;
 
@@ -83,9 +90,9 @@ internal sealed class Match
                 paddle.Step(move, seconds);
                 Court.Ball.BeginStep();
 
-                if (move.IsLaunchPressed && secondsInPhase >= rules.SecondsBeforeGoingOn)
+                if (Phase == MatchPhase.LevelWon && move.IsLaunchPressed && secondsInPhase >= rules.SecondsBeforeGoingOn)
                 {
-                    GoOn();
+                    StartNextLevel();
                 }
 
                 break;
@@ -96,7 +103,9 @@ internal sealed class Match
     {
         if (Court.BricksLeft == 0)
         {
-            Enter(LevelIndex + 1 < levels.Count ? MatchPhase.LevelWon : MatchPhase.GameWon);
+            bool isLastLevel = LevelIndex + 1 == levels.Count;
+            Enter(isLastLevel ? MatchPhase.GameWon : MatchPhase.LevelWon);
+            AddEvent(isLastLevel ? MatchEventKind.GameWon : MatchEventKind.LevelWon);
         }
         else if (Court.IsBallLost)
         {
@@ -105,30 +114,26 @@ internal sealed class Match
             if (Lives == 0)
             {
                 Enter(MatchPhase.GameLost);
+                AddEvent(MatchEventKind.GameLost);
                 return;
             }
 
+            AddEvent(MatchEventKind.BallLost);
             Court.PutBallOnPaddle();
             Enter(MatchPhase.ReadyToLaunch);
         }
     }
 
-    /// <summary>Starts the next level, or a new game when this one is over.</summary>
-    private void GoOn()
+    private void StartNextLevel()
     {
-        if (Phase == MatchPhase.LevelWon)
-        {
-            LevelIndex++;
-        }
-        else
-        {
-            LevelIndex = 0;
-            Score = 0;
-            Lives = rules.Lives;
-        }
-
+        LevelIndex++;
         Court = new Court(Level, rules, playingField, paddle);
         Enter(MatchPhase.ReadyToLaunch);
+    }
+
+    private void AddEvent(MatchEventKind kind)
+    {
+        events.Add(new MatchEvent(kind, Court.Ball.Position.X));
     }
 
     private void Enter(MatchPhase phase)

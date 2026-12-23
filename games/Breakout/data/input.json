@@ -4,6 +4,14 @@
   "actions": {
     "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
     "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
-    "launch": ["keySpace", "keyEnter", "mouseLeft", "gamepadSouth"]
+    "launch": ["keySpace", "keyEnter", "mouseLeft", "gamepadSouth"],
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"]
   }
 }

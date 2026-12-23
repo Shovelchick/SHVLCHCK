@@ -1,4 +1,5 @@
 using System.Reflection;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -12,6 +13,7 @@ public sealed class PublicApiTests
 
     private static readonly Assembly CoreLibrary = typeof(Color).Assembly;
     private static readonly Assembly PlatformLibrary = Assembly.Load("Shvlchck.Platform");
+    private static readonly Assembly AudioLibrary = typeof(SoundMixer).Assembly;
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
 
@@ -24,7 +26,7 @@ public sealed class PublicApiTests
     [Fact]
     public void NoPublicMemberUsesSdlOrPointers()
     {
-        Assembly[] libraries = [CoreLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary];
+        Assembly[] libraries = [CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary];
 
         IEnumerable<string> leaks =
             from type in libraries.SelectMany(library => library.GetExportedTypes())
@@ -39,9 +41,12 @@ public sealed class PublicApiTests
     public void LibrariesDependOnEachOtherInOneDirection()
     {
         Assert.Empty(GetEngineReferences(CoreLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(AudioLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PlatformLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Platform"], GetEngineReferences(GraphicsLibrary));
-        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"], GetEngineReferences(EngineLibrary));
+        Assert.Equal(
+            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"],
+            GetEngineReferences(EngineLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

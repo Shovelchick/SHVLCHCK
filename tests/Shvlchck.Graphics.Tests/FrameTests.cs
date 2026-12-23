@@ -27,6 +27,7 @@ public sealed class FrameTests
         Frame frame = FakeGraphics.CreateFrame();
         frame.Clear(Color.White);
         frame.Draw(new Sprite(FakeGraphics.CreateSheet()));
+        frame.DrawOnScreen(new Sprite(FakeGraphics.CreateSheet()));
         frame.Draw(FakeGraphics.CreateMesh());
 
         frame.Begin(blend: 0.5f, Screen);
@@ -36,6 +37,7 @@ public sealed class FrameTests
         Assert.Empty(frame.DrawList.Sprites.ToArray());
         Assert.Empty(frame.DrawList.SpriteTextures.ToArray());
         Assert.Empty(frame.DrawList.Meshes.ToArray());
+        Assert.Empty(frame.ScreenDrawList.Items.ToArray());
     }
 
     [Fact]
@@ -62,6 +64,36 @@ public sealed class FrameTests
         camera.ViewHeight = 30f;
 
         Assert.Equal(expected, frame.CameraPose.GetWorldToClip(Screen.AspectRatio));
+    }
+
+    [Fact]
+    public void ASpriteOnTheScreenIsMeasuredInPixels()
+    {
+        Frame frame = FakeGraphics.CreateFrame();
+        Sprite sprite = new(FakeGraphics.CreateSheet(64, 32)) { Position = new Vector3(10f, 20f, 0f) };
+
+        frame.DrawOnScreen(sprite);
+        frame.DrawOnScreen(sprite with { Size = new Vector2(5f, 6f) });
+
+        Assert.Equal(new Vector2(64f, 32f), frame.ScreenDrawList.Sprites[0].Size);
+        Assert.Equal(new Vector2(5f, 6f), frame.ScreenDrawList.Sprites[1].Size);
+        Assert.Empty(frame.DrawList.Items.ToArray());
+    }
+
+    [Fact]
+    public void ThePlacesOnTheScreenDoNotDependOnTheCamera()
+    {
+        Frame frame = FakeGraphics.CreateFrame();
+        frame.UseCamera(new Camera { ViewHeight = 3f, Target = new Vector3(50f, 60f, 70f) });
+        Matrix4x4 screenToClip = frame.ScreenPose.GetWorldToClip(Screen.AspectRatio);
+
+        Vector4 topLeft = Vector4.Transform(new Vector4(0f, 0f, 0f, 1f), screenToClip);
+        Vector4 bottomRight = Vector4.Transform(new Vector4(1280f, -720f, 0f, 1f), screenToClip);
+
+        Assert.Equal(-1f, topLeft.X, tolerance: 0.0001f);
+        Assert.Equal(1f, topLeft.Y, tolerance: 0.0001f);
+        Assert.Equal(1f, bottomRight.X, tolerance: 0.0001f);
+        Assert.Equal(-1f, bottomRight.Y, tolerance: 0.0001f);
     }
 
     [Fact]
@@ -93,6 +125,8 @@ public sealed class FrameTests
         frame.Begin(blend: 1f, Screen);
 
         Assert.Throws<InvalidOperationException>(() => frame.Draw(new Sprite(FakeGraphics.CreateSheet())));
+        Assert.Throws<InvalidOperationException>(
+            () => frame.DrawOnScreen(new Sprite(FakeGraphics.CreateSheet())));
         Assert.Throws<InvalidOperationException>(() => frame.Draw(FakeGraphics.CreateMesh()));
         Assert.Empty(frame.DrawList.Items.ToArray());
     }

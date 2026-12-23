@@ -57,7 +57,7 @@ internal sealed record RulesFile
     public required float LoopHelpDegrees { get; init; }
 
     [DataValue(
-        "How many seconds the stars or the cross stay at least. The player may still be pressing the button when a level ends.",
+        "How many seconds the result of a level or a game stays at least. The player may still be pressing the button when it ends.",
         Minimum = 0,
         Maximum = 10)]
     public required float SecondsBeforeGoingOn { get; init; }

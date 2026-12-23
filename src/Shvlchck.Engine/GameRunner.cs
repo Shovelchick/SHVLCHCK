@@ -1,3 +1,4 @@
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Graphics;
@@ -107,7 +108,7 @@ public static class GameRunner
         using GraphicsDevice graphics = new();
         using ImageRenderer renderer = new(graphics, size);
 
-        game.Load(graphics);
+        game.Load(new GameDevices(graphics, new SoundMixer(), new GameWindow(window: null)));
 
         for (int stepNumber = 0; stepNumber < steps; stepNumber++)
         {
@@ -123,14 +124,19 @@ public static class GameRunner
 
     private static void RunInWindow(Game game, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
     {
-        // These close in the opposite order, which SDL needs: the graphics card, then the window, then SDL itself.
+        // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
         using GraphicsDevice graphics = new();
         using WindowRenderer renderer = new(graphics, window);
 
-        game.Load(graphics);
-        WindowedGame windowedGame = new(game, window, createInput(window), renderer, new Frame(graphics));
+        SoundMixer mixer = new();
+        using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
+
+        GameWindow gameWindow = new(window);
+        game.Load(new GameDevices(graphics, mixer, gameWindow));
+        WindowedGame windowedGame =
+            new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice);
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 

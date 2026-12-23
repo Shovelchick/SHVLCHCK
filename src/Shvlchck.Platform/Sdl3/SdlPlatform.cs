@@ -12,6 +12,7 @@ internal struct SdlGamepad;
 [Flags]
 internal enum SdlInitFlags : uint
 {
+    Audio = 0x10,
     Video = 0x20,
     Gamepad = 0x2000,
 }
@@ -20,6 +21,7 @@ internal enum SdlInitFlags : uint
 [Flags]
 internal enum SdlWindowFlags : ulong
 {
+    FullScreen = 0x1,
     Resizable = 0x20,
     Minimized = 0x40,
     HighPixelDensity = 0x2000,
@@ -55,6 +57,15 @@ internal static unsafe partial class SdlPlatform
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowFlags")]
     public static partial SdlWindowFlags GetWindowFlags(SdlWindow* window);
+
+    [LibraryImport(LibraryName, EntryPoint = "SDL_SetWindowFullscreen")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool SetWindowFullscreen(SdlWindow* window, [MarshalAs(UnmanagedType.U1)] bool isFullScreen);
+
+    /// <summary>Waits until the system has made the changes to the window, or for a tenth of a second at most.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_SyncWindow")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool SyncWindow(SdlWindow* window);
 
     /// <summary>Gives the size of the drawing area in real pixels, which can differ from the size the window was given.</summary>
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowSizeInPixels")]

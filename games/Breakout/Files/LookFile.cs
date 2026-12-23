@@ -4,7 +4,8 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Breakout.Files;
 
-/// <summary>The contents of <c>art/look.json</c>: the pictures, colors and sizes of what is drawn. The colors of bricks are in <c>bricks.json</c>.</summary>
+/// <summary>The contents of <c>art/look.json</c>: the pictures, colors and sizes of what is drawn. The colors of bricks are in
+/// <c>bricks.json</c>, and everything about texts and menus is in <c>menus.json</c>.</summary>
 internal sealed record LookFile
 {
     public const string FileName = "art/look.json";
@@ -43,19 +44,16 @@ internal sealed record LookParts
     [DataValue("The paddle.")]
     public required PicturePart Paddle { get; init; }
 
-    [DataValue("The ball. Smaller ones show the lives.")]
+    [DataValue("The ball.")]
     public required PicturePart Ball { get; init; }
 
     [DataValue("The arrow that shows that the ball is ready to start.")]
     public required PicturePart Arrow { get; init; }
 
-    [DataValue("The star for winning.")]
+    [DataValue("The star for winning a level.")]
     public required PicturePart Star { get; init; }
 
-    [DataValue("The cross for losing.")]
-    public required PicturePart Cross { get; init; }
-
-    [DataValue("A plain white area, for walls, digits and shadows.")]
+    [DataValue("A plain white area, for walls, shadows and the menus.")]
     public required PicturePart Plain { get; init; }
 }
 
@@ -65,7 +63,7 @@ internal sealed record LookColors
     [DataValue("The paddle.")]
     public required Color Paddle { get; init; }
 
-    [DataValue("The ball and the lives.")]
+    [DataValue("The ball and its arrow.")]
     public required Color Ball { get; init; }
 
     [DataValue("The walls.")]
@@ -74,23 +72,14 @@ internal sealed record LookColors
     [DataValue("The area between the walls, on top of the background of the level.")]
     public required Color Field { get; init; }
 
-    [DataValue("The score, and the squares of the levels that were reached.")]
-    public required Color Score { get; init; }
-
-    [DataValue("The squares of the levels that are still to come.")]
-    public required Color LevelsLeft { get; init; }
-
     [DataValue("The cracks and frames on bricks.")]
     public required Color BrickDetails { get; init; }
 
-    [DataValue("What covers the field after winning or losing.")]
+    [DataValue("What covers the field after winning a level.")]
     public required Color Shade { get; init; }
 
-    [DataValue("The stars for winning.")]
+    [DataValue("The star for winning a level.")]
     public required Color Star { get; init; }
-
-    [DataValue("The cross for losing.")]
-    public required Color Cross { get; init; }
 }
 
 /// <summary>A rectangle in the picture.</summary>

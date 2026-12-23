@@ -39,6 +39,9 @@ internal sealed class Field
     /// <summary>The bottom of the picture. A ball that is completely below this is lost.</summary>
     public float Bottom { get; }
 
+    /// <summary>The middle between the bottom and the top wall.</summary>
+    public float MiddleY => (Top + Bottom) / 2f;
+
     public float WallThickness => file.WallThickness;
 
     /// <summary>The height of the whole picture, with the score.</summary>

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
@@ -56,18 +57,20 @@ internal sealed class DataFolderChecker
         IEnumerable<DataProblem> contentProblems = Path.GetExtension(name).ToLowerInvariant() switch
         {
             ".json" => CheckJson(name, source.Read(name)),
-            ".png" => CheckPicture(name, source.Read(name)),
+            ".png" => CheckByReading(name, contents => Image.FromPng(contents, name)),
+            ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
             _ => [],
         };
 
         return nameProblems.Concat(contentProblems);
     }
 
-    private IEnumerable<DataProblem> CheckPicture(string name, byte[] contents)
+    /// <summary>Reads a picture or sound the way the game does it.</summary>
+    private IEnumerable<DataProblem> CheckByReading(string name, Action<byte[]> read)
     {
         try
         {
-            Image.FromPng(contents, name);
+            read(source.Read(name));
             return [];
         }
         catch (ShvlchckException exception)

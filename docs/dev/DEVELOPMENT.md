@@ -18,7 +18,7 @@ Download SDL3 and check it. This is needed once, and again when the engine moves
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
-Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after winning or losing:
+Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
 
 ```sh
 dotnet run --project games/Breakout
@@ -110,6 +110,32 @@ protected override void Update(StepTime time, InputState input)
 
 `PlayerFiles.ForGame(game)` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Tests should use `PlayerFiles.InFolder` with a temporary folder.
 
+Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows. Delete a file there to start fresh.
+
+## Sound and text
+
+A game makes its sounds and fonts in `Load`. `Sound` and `SoundMixer` are in `Shvlchck.Audio`, and `Font` and `Text` are in `Shvlchck.Graphics`:
+
+```csharp
+protected override void Load(GameDevices devices)
+{
+    mixer = devices.Sound;
+    hit = Sound.FromWav(data.ReadBytes("sounds/hit.wav"), "sounds/hit.wav");
+    font = Font.Load(data, "fonts/plain.json", devices.Graphics);
+}
+```
+
+In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code.
+
+In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
+
+```csharp
+Text score = new(font, "Score 100") { Position = new Vector3(20f, 10f, 0f), LineHeight = 40f };
+frame.DrawOnScreen(score);
+```
+
+`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Breakout/data/fonts/plain.json` is a complete example.
+
 ## Record a game and play it back
 
 Breakout can write down everything the player does and play it back in the window. The recording ends when the window closes:
@@ -122,7 +148,7 @@ dotnet run --project games/Breakout -- --record artifacts/my-game.json
 dotnet run --project games/Breakout -- --play artifacts/my-game.json
 ```
 
-A recording gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recording was made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
+A recording starts like a new player and does not change the settings or high scores that are kept. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
 
 ## Change a shader
 

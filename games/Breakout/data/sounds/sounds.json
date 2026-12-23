@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/sounds.schema.json",
+  "formatVersion": 1,
+  "music": { "file": "sounds/tune.wav", "volume": 0.6, "pausedVolume": 0.2 },
+  "effects": {
+    "paddle": { "file": "sounds/paddle.wav", "volume": 0.9 },
+    "wall": { "file": "sounds/wall.wav", "volume": 0.8 },
+    "brickHit": { "file": "sounds/brick-hit.wav", "volume": 0.7 },
+    "brickBroken": { "file": "sounds/brick-broken.wav", "volume": 0.9 },
+    "ballLost": { "file": "sounds/ball-lost.wav", "volume": 0.9 },
+    "levelWon": { "file": "sounds/level-won.wav", "volume": 1 },
+    "gameWon": { "file": "sounds/game-won.wav", "volume": 1 },
+    "gameLost": { "file": "sounds/game-lost.wav", "volume": 1 },
+    "menuMove": { "file": "sounds/menu-move.wav", "volume": 0.8 },
+    "menuSelect": { "file": "sounds/menu-select.wav", "volume": 0.8 }
+  },
+  "sideWidth": 0.7,
+  "semitonesPerBrick": 1,
+  "mostSemitones": 12
+}

@@ -3,10 +3,15 @@
   <ItemGroup>
     <!-- A recorded game, and a copy of the data files that it was recorded with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The copy names the font. What is in the font does not change a game. -->
+    <None Include="../../games/Breakout/data/fonts/*"
+          Link="Recordings/data/fonts/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
   </ItemGroup>
 
   <ItemGroup>

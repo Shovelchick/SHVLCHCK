@@ -19,12 +19,12 @@ internal sealed class RecordingGame : Game
 
     public ScreenSize DrawnSize { get; private set; }
 
-    protected internal override void Load(GraphicsDevice graphics)
+    protected internal override void Load(GameDevices devices)
     {
         Calls.Add("load");
         Image white = new(1, 1);
         white.SetPixel(0, 0, Color.White);
-        square = new SpriteSheet(graphics.CreateTexture(white), pixelsPerUnit: 1f);
+        square = new SpriteSheet(devices.Graphics.CreateTexture(white), pixelsPerUnit: 1f);
     }
 
     protected internal override void Update(StepTime time, InputState input)

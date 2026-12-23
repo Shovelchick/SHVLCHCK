@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- The engine connects the mixer to the speakers. -->
+    <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Audio.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

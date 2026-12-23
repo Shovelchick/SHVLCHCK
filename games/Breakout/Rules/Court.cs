@@ -15,6 +15,7 @@ internal sealed class Court
     private readonly float loopHelpSlope;
     private readonly float widestSlope;
     private readonly float launchSlope;
+    private readonly List<MatchEvent> events = [];
     private int paddleHitsWithoutBrick;
 
     public Court(Level level, RulesFile rules, Field playingField, Paddle paddle)
@@ -38,6 +39,9 @@ internal sealed class Court
     public Paddle Paddle { get; }
 
     public Ball Ball { get; } = new();
+
+    /// <summary>What the ball touched during the last step.</summary>
+    public IReadOnlyList<MatchEvent> Events => events;
 
     public bool IsBallLost => Ball.Position.Y < playingField.Bottom - playingField.BallRadius;
 
@@ -66,6 +70,7 @@ internal sealed class Court
     /// <returns>The points for the bricks that broke.</returns>
     public int Step(PlayerMove move, float seconds)
     {
+        events.Clear();
         Paddle.Step(move, seconds);
         Ball.BeginStep();
         float distanceLeft = Ball.Speed * seconds;
@@ -91,7 +96,7 @@ internal sealed class Court
             }
 
             Ball.Turn(contact.Bounce);
-            points += brick is null ? 0 : Hit(brick);
+            points += brick is null ? HitWall() : Hit(brick);
         }
 
         return points;
@@ -190,6 +195,7 @@ internal sealed class Court
         Ball.SendUp(Math.Clamp(slope + GetExtraSlope(slope), -widestSlope, widestSlope));
         Ball.Speed = MathF.Min(Ball.Speed + level.BallSpeedGain, level.FastestBallSpeed);
         paddleHitsWithoutBrick++;
+        AddEvent(MatchEventKind.PaddleHit);
     }
 
     /// <summary>Breaks up a loop between a paddle that does not move and the walls.</summary>
@@ -199,10 +205,23 @@ internal sealed class Court
         return slope < 0f ? -extraSlope : extraSlope;
     }
 
+    /// <summary>A wall gives no points.</summary>
+    private int HitWall()
+    {
+        AddEvent(MatchEventKind.WallHit);
+        return 0;
+    }
+
+    private void AddEvent(MatchEventKind kind)
+    {
+        events.Add(new MatchEvent(kind, Ball.Position.X));
+    }
+
     private int Hit(Brick brick)
     {
         paddleHitsWithoutBrick = 0;
         brick.Hit();
+        AddEvent(brick.IsBroken ? MatchEventKind.BrickBroken : MatchEventKind.BrickHit);
 
         if (!brick.IsBroken)
         {

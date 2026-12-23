@@ -1,71 +1,69 @@
 using System.Numerics;
-using Shvlchck.Core;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Rules;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Breakout.Drawing;
 
-/// <summary>Draws the score, the levels and the lives above the field, with simple shapes.</summary>
-internal sealed class StatusPainter(LookFile look, Field playingField, PartPainter painter)
+/// <summary>Writes the score, the level and the lives above the field, and messages into it.</summary>
+internal sealed class StatusPainter(StatusStyle style, Font font, Field playingField, int levelCount)
 {
-    private readonly LookSizes sizes = look.Sizes;
+    private readonly NumberText score = new(style.Score, "{score}");
+    private readonly NumberText level = new(style.Level.Replace("{levels}", levelCount.ToString()), "{level}");
+    private readonly NumberText lives = new(style.Lives, "{lives}");
+    private readonly NumberText levelWon = new(style.LevelWon, "{level}");
 
     public void Draw(Frame frame, Match match)
     {
-        DrawScore(frame, match.Score);
-        DrawLevels(frame, match);
+        float top = playingField.StatusY + (style.Line.LineHeight / 2f);
+        Text line = CreateText(style.Line, DrawLayer.Status);
 
-        for (int life = 0; life < match.Lives; life++)
+        frame.Draw(line with
         {
-            Vector2 place = new(playingField.Right - (sizes.Life / 2f) - (life * sizes.LifeSpacing), playingField.StatusY);
-            painter.Draw(frame, look.Parts.Ball, place, new Vector2(sizes.Life), look.Colors.Ball, DrawLayer.Status);
+            Content = score.Get(match.Score),
+            Position = new Vector3(playingField.Left, top, 0f),
+            Alignment = TextAlignment.Left,
+        });
+        frame.Draw(line with { Content = level.Get(match.LevelIndex + 1), Position = new Vector3(0f, top, 0f) });
+        frame.Draw(line with
+        {
+            Content = lives.Get(match.Lives),
+            Position = new Vector3(playingField.Right, top, 0f),
+            Alignment = TextAlignment.Right,
+        });
+    }
+
+    /// <summary>Says how to go on. Without this a new player would not know which button to press.</summary>
+    public void DrawMessage(Frame frame, Match match)
+    {
+        Text message = CreateText(style.Message, DrawLayer.Result) with { WrapWidth = playingField.Width };
+
+        if (match.Phase == MatchPhase.ReadyToLaunch)
+        {
+            frame.Draw(message with
+            {
+                Content = style.Ready,
+                Position = new Vector3(0f, playingField.Bottom + style.ReadyTop, 0f),
+            });
+        }
+        else if (match.Phase == MatchPhase.LevelWon)
+        {
+            frame.Draw(message with
+            {
+                Content = levelWon.Get(match.LevelIndex + 1),
+                Position = new Vector3(0f, playingField.MiddleY - style.LevelWonDistance, 0f),
+            });
         }
     }
 
-    private void DrawScore(Frame frame, int score)
+    private Text CreateText(TextStyle textStyle, DrawLayer layer)
     {
-        for (int index = 0; index < sizes.DigitCount; index++)
+        return new Text(font, string.Empty)
         {
-            Vector2 center = new(playingField.Left + (sizes.DigitWidth / 2f) + (index * sizes.DigitSpacing), playingField.StatusY);
-            DrawDigit(frame, DigitShape.GetBars(score, sizes.DigitCount - 1 - index), center);
-        }
-    }
-
-    private void DrawDigit(Frame frame, DigitBars bars, Vector2 center)
-    {
-        float sideX = (sizes.DigitWidth - sizes.DigitThickness) / 2f;
-        float endY = (sizes.DigitHeight - sizes.DigitThickness) / 2f;
-        Vector2 level = new(sizes.DigitWidth, sizes.DigitThickness);
-        Vector2 upright = new(sizes.DigitThickness, (sizes.DigitHeight + sizes.DigitThickness) / 2f);
-
-        DrawBar(frame, bars, DigitBars.Top, center + new Vector2(0f, endY), level);
-        DrawBar(frame, bars, DigitBars.Middle, center, level);
-        DrawBar(frame, bars, DigitBars.Bottom, center - new Vector2(0f, endY), level);
-        DrawBar(frame, bars, DigitBars.TopLeft, center + new Vector2(-sideX, endY / 2f), upright);
-        DrawBar(frame, bars, DigitBars.TopRight, center + new Vector2(sideX, endY / 2f), upright);
-        DrawBar(frame, bars, DigitBars.BottomLeft, center + new Vector2(-sideX, -endY / 2f), upright);
-        DrawBar(frame, bars, DigitBars.BottomRight, center + new Vector2(sideX, -endY / 2f), upright);
-    }
-
-    private void DrawBar(Frame frame, DigitBars bars, DigitBars bar, Vector2 center, Vector2 size)
-    {
-        if ((bars & bar) != 0)
-        {
-            painter.Draw(frame, look.Parts.Plain, center, size, look.Colors.Score, DrawLayer.Status);
-        }
-    }
-
-    /// <summary>One square for each level. It is bright from the moment the level starts.</summary>
-    private void DrawLevels(Frame frame, Match match)
-    {
-        float firstX = -(match.LevelCount - 1) * sizes.LevelSpacing / 2f;
-
-        for (int index = 0; index < match.LevelCount; index++)
-        {
-            Color color = index <= match.LevelIndex ? look.Colors.Score : look.Colors.LevelsLeft;
-            Vector2 place = new(firstX + (index * sizes.LevelSpacing), playingField.StatusY);
-            painter.Draw(frame, look.Parts.Plain, place, new Vector2(sizes.Level), color, DrawLayer.Status);
-        }
+            LineHeight = textStyle.LineHeight,
+            Color = textStyle.Color,
+            Alignment = TextAlignment.Center,
+            Layer = (int)layer,
+        };
     }
 }

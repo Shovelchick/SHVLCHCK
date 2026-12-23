@@ -2,6 +2,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
+using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
 using Shvlchck.Graphics;
 
@@ -20,12 +21,12 @@ public sealed class PictureTests : IDisposable
     [Fact]
     public void TheWallsAndTheBackgroundAreWhereTheyBelong()
     {
-        BreakoutGame game = new(data);
+        BreakoutGame game = CreateGame();
         Image picture = Draw(game);
 
         // At 1280 x 720 one unit is 40 pixels, so the left wall is from 100 to 120.
         Assert.Equal((1280, 720), (picture.Width, picture.Height));
-        AssertSimilar(game.Match.Level.File.Background, picture.GetPixel(50, 400));
+        AssertSimilar(game.Flow.Match.Level.File.Background, picture.GetPixel(50, 400));
         AssertSimilar(data.Read(LookFile.FileName, LookFile.Format).Colors.Walls, picture.GetPixel(110, 400));
         AssertSimilar(data.Read(LookFile.FileName, LookFile.Format).Colors.Walls, picture.GetPixel(1170, 400));
     }
@@ -33,32 +34,64 @@ public sealed class PictureTests : IDisposable
     [Fact]
     public void ABrokenBrickIsNoLongerDrawn()
     {
-        BreakoutGame game = new(data);
+        BreakoutGame game = CreateGame();
         Color whole = GetPixelAtFirstBrick(game);
 
-        game.Match.Court.Bricks[0].Hit();
+        game.Flow.Match.Court.Bricks[0].Hit();
 
         Assert.NotEqual(whole, GetPixelAtFirstBrick(game));
     }
 
     [Fact]
-    public void LosingTheGameIsShown()
+    public void TheScoreIsWrittenAboveTheField()
     {
-        BreakoutGame game = new(data);
-        Color before = Draw(game).GetPixel(640, 400);
+        BreakoutGame game = CreateGame();
+        Color[] before = GetStatusRow(Draw(game));
 
-        while (game.Match.Phase != MatchPhase.GameLost)
+        while (game.Flow.Match.Score == 0)
         {
-            // Running into the wall loses every ball sooner or later.
-            game.Match.Step(new PlayerMove(Direction: 1f, IsLaunchPressed: true), TestFiles.StepSeconds);
+            game.Flow.Step(new PlayerMove(IsLaunchPressed: true), default, TestFiles.StepSeconds);
         }
 
-        Assert.NotEqual(before, Draw(game).GetPixel(640, 400));
+        Assert.Contains(before, color => color != before[0]);
+        Assert.NotEqual(before, GetStatusRow(Draw(game)));
+    }
+
+    [Fact]
+    public void AMenuCoversTheGame()
+    {
+        BreakoutGame title = new(data, playerFiles: null);
+        MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
+        MenuBox selectedRow = new MenuLayout(menus).GetRow(menus.Screens.Title, index: 0);
+
+        Image picture = Draw(title);
+        Image game = Draw(CreateGame());
+
+        // At this size a pixel is one unit of the menus. The left end of a line has no text.
+        Color atRow = picture.GetPixel((int)selectedRow.Left + 5, (int)selectedRow.Center.Y);
+        Color besideRow = picture.GetPixel((int)selectedRow.Left - 5, (int)selectedRow.Center.Y);
+        Assert.NotEqual(besideRow, atRow);
+        Assert.NotEqual(game.GetPixel(110, 400), picture.GetPixel(110, 400));
+    }
+
+    /// <summary>The pixels through the middle of the score.</summary>
+    private static Color[] GetStatusRow(Image picture)
+    {
+        return [.. Enumerable.Range(120, 300).Select(x => picture.GetPixel(x, 30))];
+    }
+
+    /// <summary>A new match without a menu in front of it.</summary>
+    private BreakoutGame CreateGame()
+    {
+        BreakoutGame game = new(data, playerFiles: null);
+        game.Flow.Step(default, new MenuInput { IsSelectPressed = true }, TestFiles.StepSeconds);
+        Assert.Equal(GameScreen.Playing, game.Flow.Screen);
+        return game;
     }
 
     private Color GetPixelAtFirstBrick(BreakoutGame game)
     {
-        Box box = game.Match.Court.Bricks[0].Box;
+        Box box = game.Flow.Match.Court.Bricks[0].Box;
         return Draw(game).GetPixel((int)(640f + (box.Center.X * 40f)), (int)(360f - (box.Center.Y * 40f)));
     }
 

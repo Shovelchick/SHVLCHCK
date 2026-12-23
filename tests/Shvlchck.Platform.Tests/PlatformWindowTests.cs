@@ -105,6 +105,18 @@ public sealed unsafe class PlatformWindowTests : IDisposable
     }
 
     [Fact]
+    public void TheWindowCanCoverTheScreenAndComeBack()
+    {
+        Assert.False(window.IsFullScreen);
+
+        window.IsFullScreen = true;
+        Assert.True(window.IsFullScreen);
+
+        window.IsFullScreen = false;
+        Assert.False(window.IsFullScreen);
+    }
+
+    [Fact]
     public void DisposingTwiceIsSafe()
     {
         window.Dispose();

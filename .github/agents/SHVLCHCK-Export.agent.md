@@ -54,7 +54,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 
 | Part | Windows | Apple Silicon Mac |
 | --- | --- | --- |
-| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 7.8 MB | Not tested. The GitHub Actions workflow tries it after each push |
+| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 10.0 MB with its sounds and font | Not tested. The GitHub Actions workflow tries it after each push |
 | SDL3 linked in statically | Works, 2026-12-23: SDL 3.4.22. The program ran alone in an empty folder on Windows 11 and loaded no library from outside Windows | Not tested. The GitHub Actions workflow tries it after each push |
 | Ad-hoc signed `.app` | Does not apply | Not tested. The GitHub Actions workflow tries it after each push |
 | Data read in place from the pack | Works for the MixedScene sample, 2026-12-23: .NET SDK 11.0.101, one 7.3 MB `.exe`. It read its settings and pictures from the pack inside it. Breakout does the same | Not tested |

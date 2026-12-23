@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 5 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, and input. The first game, Breakout, can be played.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 6 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores.
 
 | CONTENTS |
 |---|
@@ -115,13 +115,13 @@ The simulation runs in fixed steps, 60 a second unless the game's settings say o
 
 A game is a class that inherits `Game`. `GameRunner.Run` opens the window and runs the game, and the engine calls these methods:
 
-- `Load` makes the game's textures and meshes. It runs once, at the start, and a game can leave it out.
+- `Load` makes the game's textures, meshes, fonts and sounds. It runs once, at the start, and a game can leave it out. It gets the `GameDevices`: the graphics card, the sound mixer and the window. Through the window a game can switch to full screen or end itself.
 - `Update` runs one simulation step. It gets the step's number and length, and what the player does in that step.
 - `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
 
 `GameRunner.TakeScreenshot` runs a game without a window for a number of steps, with recorded input if wanted, then draws one picture. `GameRunner.Record` and `GameRunner.PlayBack` are described under [Input](#input).
 
-While the window is minimized the game pauses. It does not catch up on that time afterwards.
+While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
 
 Game code gets the time, random numbers and input from the engine and never from the system. The engine has no random numbers yet, because Breakout does not need any. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
 
@@ -153,7 +153,7 @@ Step 5 built this. What it settled:
 ### Drawing 2D and 3D together
 
 - **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
-- **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down.
+- **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down, and is measured in pixels. `Frame.DrawOnScreen` draws there, always on top of the whole world. The mouse and `Camera.WorldToScreen` use the same places.
 - **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z.
 - **One depth buffer.** In each draw layer, the solid models are drawn first. The sprites and see-through models follow from back to front, and the depth buffer hides the parts that are behind a solid model. All sprites count as see-through, because their edges usually are.
 - **Draw layers.** A higher layer always covers a lower one, whatever the positions are, so a 2D game can force the order. Sprites in the same layer with the same Z cover the ones drawn before them.
@@ -170,7 +170,7 @@ Step 3 proved this on Windows with the MixedScene sample. What it settled:
 - **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
 - **Colors** are mixed in the same values that image files store, as most 2D programs do. Lighting will need a different way of mixing.
 - **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
-- **Not there yet:** screen space, lighting, model files, smaller copies of textures for things that are far away, smoothed model edges, and a way to free a texture or mesh before the game ends.
+- **Not there yet:** lighting, model files, smaller copies of textures for things that are far away, smoothed model edges, and a way to free a texture or mesh before the game ends.
 
 ### Data outside the engine
 
@@ -207,7 +207,7 @@ Step 4 built this. What it settled:
 - **A new kind of file** is a C# record whose properties have a `[DataValue]` description, plus one `DataFormat`. [DEVELOPMENT.md](DEVELOPMENT.md#add-a-kind-of-data-file) shows how.
 - **Schemas** are in `schemas/` for the engine and in a `schemas/` folder next to each game's `data/`. A test fails when one is out of date, and gives the command that updates it.
 - **References.** A value can be the name of another data file. A name with no file behind it is an error on the line that has it.
-- **Pictures.** `check` also reads every PNG file completely.
+- **Pictures and sounds.** `check` also reads every PNG and WAV file completely.
 - **Broken JSON.** When a file is not JSON at all, only its first mistake is listed, because everything after it would be a guess. The other files are still checked.
 - **Packs** have a checksum for the index and one for each file, so any damage is noticed. Only the index stays in memory, and a file is read when the game asks for it.
 - **Saves** are written next to the old file, which is then replaced in one step. A save that cannot be read is kept with `.unreadable` after its name when a new one is written.
@@ -251,7 +251,25 @@ No AI model has seen this engine before, so these are core features:
 
 Our own mixer combines sounds, and SDL3 sends the result to the speakers. WAV comes first, because Breakout needs only short sounds. Compressed music waits for a game that needs it.
 
-Text starts with fonts stored as an image plus a JSON file. Reading TTF files directly waits for a game with a lot of text.
+Text uses fonts stored as an image plus a JSON file. Reading TTF files directly waits for a game with a lot of text.
+
+Step 6 built both. What it settled for sound:
+
+- **`SoundMixer`** plays effects and one piece of music, which repeats. Each effect has a volume, a left-right position and a pitch. Effects and music also have a volume of their own, for the player's settings.
+- **Up to 64 effects** play at once. One more takes the place of an older one, so a game never has to count them.
+- **Loud moments** are squeezed instead of cut off, so many sounds at once do not crackle.
+- **WAV files** can be mono or stereo with 8, 16, 24 or 32 bits, at any common speed. The mixer works at 48,000 samples a second.
+- **No sound device** is not an error. The game writes one warning to the console and goes on in silence. Tests and screenshots use the mixer without a device.
+- **Not there yet:** compressed files, fading from one piece of music to another, and stopping one effect early.
+
+And for text:
+
+- **`Text`** has a font, words, a position, a line height and a color, and can be wrapped and aligned. The same type is drawn on the screen or in the world, and `Measure` says how large it is.
+- **A missing character** is an error that names it, because an empty box would go unnoticed. `Font.CanDraw` asks first.
+- **Characters are drawn as sprites,** so text needs no shader of its own. One font picture serves all sizes and gets softer when it is much larger than it was made.
+- **Not there yet:** letters that move closer together in pairs, several colors in one text, outlines, and languages that join letters or are written from right to left.
+
+The menus are in Breakout and not in the engine. Step 11 decides what moves. Breakout ships its settings for a new player in `data/settings.json`, and writes the player's own in the player's folder.
 
 ***
 
@@ -315,8 +333,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
 | [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium |
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
-| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Next | A complete small game | Opus 5.6 | medium |
-| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Waiting | A game that is played and pictured by one command | Opus 5.6 | high |
+| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
+| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Next | A game that is played and pictured by one command | Opus 5.6 | high |
 | [8. Export Breakout](#step-8-export-breakout) | Waiting | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
 | [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Waiting | A second small game | Sonnet 5.6 | medium |
 | [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Waiting | A front page that explains the engine | Sonnet 5.6 | medium |
@@ -471,6 +489,8 @@ Done when csb can play all three levels on Windows with a keyboard, mouse or gam
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** three small, separate parts with clear results.
 
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout` starts with a title screen and has settings, pause, results and five high scores that are kept. Every text, volume, place and color of the menus is in `data/menus.json` and `data/sounds/sounds.json`. The recording from step 5 still ends the same way. A second one goes through the menus, changes the volumes, pauses and loses. The exported `Breakout.exe` is 10.0 MB and played it alone in another folder. Nobody has heard the sounds yet. The numbers show that they are not too loud, start and end in silence, and that the tune repeats without a jump. Real key presses, a real gamepad and full screen in Breakout need a person. Nothing was tried on a Mac.
+
 ```text
 Do step 6 of the SHVLCHCK game engine: add sound, text and menus, so that Breakout becomes a complete small game.
 
@@ -502,7 +522,7 @@ Done when csb can start Breakout, change the volume, play, pause, lose, see a hi
 ```text
 Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window after playing part of a recording. "Input" in the design explains recordings.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. It starts with a title screen, so input has to choose "Play" first. tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json does that. Runs and recordings must not read or change the player's own settings and high scores. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window after playing part of a recording. "Input" in the design explains recordings.
 
 AI models will write most of the games made with this engine, and none of them has seen it before.
 

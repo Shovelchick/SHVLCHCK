@@ -272,6 +272,94 @@ public sealed class DrawingTests : IDisposable
     }
 
     [Fact]
+    public void TheScreenIsMeasuredFromItsTopLeftCornerWhateverTheCamera()
+    {
+        frame.UseCamera(new Camera { ViewHeight = 3f, Target = new Vector3(50f, 60f, 70f) });
+        DrawOnScreen(Red, new Vector3(4f, 3f, 0f), new Vector2(8f, 6f));
+
+        Image picture = renderer.Draw(frame);
+
+        AssertColor(Red, picture, 0, 0);
+        AssertColor(Red, picture, 7, 5);
+        AssertColor(Color.Black, picture, 8, 5);
+        AssertColor(Color.Black, picture, 7, 6);
+    }
+
+    [Theory]
+    [InlineData(CameraView.Flat)]
+    [InlineData(CameraView.Perspective)]
+    public void TheScreenCoversEverythingInTheWorld(CameraView view)
+    {
+        DrawOnScreen(Red, new Vector3(16f, 16f, -50f), new Vector2(4f, 4f), layer: -5);
+        UseCamera(view);
+        DrawBox(Green, layer: 3);
+        DrawSprite(Blue, new Vector3(0f, 0f, 9f), new Vector2(8f, 8f), layer: 4);
+
+        Image picture = renderer.Draw(frame);
+
+        AssertColor(Red, picture, 16, 16);
+        AssertColor(Blue, picture, 13, 16);
+    }
+
+    [Fact]
+    public void OnTheScreenLayerThenZThenOrderDecideWhatCovers()
+    {
+        Vector2 all = new(Size, Size);
+        Vector3 middle = new(Size / 2f, Size / 2f, 0f);
+
+        DrawOnScreen(Red, middle, all);
+        DrawOnScreen(Blue, middle, all);
+        AssertPlain(Blue, renderer.Draw(frame));
+
+        DrawOnScreen(Green, middle + Vector3.UnitZ, all);
+        DrawOnScreen(Red, middle, all);
+        AssertPlain(Green, renderer.Draw(frame));
+
+        DrawOnScreen(Color.White, middle - Vector3.UnitZ, all, layer: 1);
+        AssertPlain(Color.White, renderer.Draw(frame));
+    }
+
+    [Fact]
+    public void ASpriteOnTheScreenIsUprightAndTurnsCounterclockwise()
+    {
+        Sprite corners = new(CreateSheet(CreateFourCorners()))
+        {
+            Position = new Vector3(Size / 2f, Size / 2f, 0f),
+            Size = new Vector2(Size, Size),
+        };
+        frame.DrawOnScreen(corners);
+        Image upright = renderer.Draw(frame);
+
+        StartFrame();
+        frame.DrawOnScreen(corners with { Rotation = MathF.PI / 2f });
+        Image turned = renderer.Draw(frame);
+
+        AssertColor(Red, upright, 4, 4);
+        AssertColor(Green, upright, 27, 4);
+        AssertColor(Blue, upright, 4, 27);
+        AssertColor(Green, turned, 4, 4);
+        AssertColor(Red, turned, 4, 27);
+    }
+
+    [Fact]
+    public void ATextShowsThePicturesOfItsCharacters()
+    {
+        // The picture of the letters is 8 by 16, starts at (1, 2) and is plain white.
+        SpriteSheet picture = CreateSheet(TestImages.CreatePlain(TestFonts.PictureWidth, TestFonts.PictureHeight, Color.White));
+        frame.DrawOnScreen(new Text(TestFonts.Create(picture), "a b") { LineHeight = 20f, Color = Red });
+
+        Image result = renderer.Draw(frame);
+
+        AssertColor(Color.Black, result, 0, 2);
+        AssertColor(Color.Black, result, 1, 1);
+        AssertColor(Red, result, 1, 2);
+        AssertColor(Red, result, 8, 17);
+        AssertColor(Color.Black, result, 9, 17);
+        AssertColor(Color.Black, result, 8, 18);
+        AssertColor(Red, result, 16, 2);
+    }
+
+    [Fact]
     public void DrawingMakesNoGarbage()
     {
         // The first pictures make the lists and buffers large enough.
@@ -378,6 +466,11 @@ public sealed class DrawingTests : IDisposable
         });
     }
 
+    private void DrawOnScreen(Color color, Vector3 position, Vector2 size, int layer = 0)
+    {
+        frame.DrawOnScreen(new Sprite(white) { Position = position, Size = size, Tint = color, Layer = layer });
+    }
+
     /// <summary>Draws a box that is 10 units wide in each direction.</summary>
     private void DrawBox(Color color, Quaternion? rotation = null, float z = 0f, int layer = 0)
     {
@@ -407,6 +500,7 @@ public sealed class DrawingTests : IDisposable
         for (int count = 0; count < 2000; count++)
         {
             DrawSprite(Red, new Vector3(0f, 0f, count % 17), layer: count % 3);
+            DrawOnScreen(Red, new Vector3(0f, 0f, count % 17), Vector2.One, layer: count % 3);
         }
 
         renderer.Draw(frame);

@@ -12,10 +12,19 @@ internal static unsafe partial class SdlTestControl
     /// <summary>A display that exists only in memory, so the tests open no real windows.</summary>
     public const string FakeDisplay = "dummy";
 
+    /// <summary>A sound device that takes sound at the usual speed, but plays it nowhere.</summary>
+    public const string FakeSpeakers = "dummy";
+
     /// <summary>Takes effect when the next session starts.</summary>
     public static void UseDisplayDriver(string driverName)
     {
         Assert.True(SetHint("SDL_VIDEO_DRIVER", driverName));
+    }
+
+    /// <summary>Takes effect when the next sound device is opened and no other one is open.</summary>
+    public static void UseSoundDriver(string driverName)
+    {
+        Assert.True(SetHint("SDL_AUDIO_DRIVER", driverName));
     }
 
     public static void SendWindowEvent(SdlEventType type, uint windowId)

@@ -53,7 +53,7 @@ internal struct SpriteInstance
 
     private static void CheckRegion(in PixelRegion region, Texture texture)
     {
-        if (!region.IsInside(texture))
+        if (!region.IsInside(texture.Width, texture.Height))
         {
             throw new ArgumentException(
                 $"The region starts at ({region.X}, {region.Y}) and is {region.Width} by {region.Height} pixels, which is "

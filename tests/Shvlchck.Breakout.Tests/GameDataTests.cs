@@ -24,13 +24,21 @@ public sealed class GameDataTests : IDisposable
             () => SavedSchema.AssertIsCurrent(FieldFile.Format.CreateSchema(), "games/Breakout/schemas/field.schema.json"),
             () => SavedSchema.AssertIsCurrent(BricksFile.Format.CreateSchema(), "games/Breakout/schemas/bricks.schema.json"),
             () => SavedSchema.AssertIsCurrent(LevelFile.Format.CreateSchema(), "games/Breakout/schemas/level.schema.json"),
-            () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/schemas/look.schema.json"));
+            () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/schemas/look.schema.json"),
+            () => SavedSchema.AssertIsCurrent(MenusFile.Format.CreateSchema(), "games/Breakout/schemas/menus.schema.json"),
+            () => SavedSchema.AssertIsCurrent(SoundsFile.Format.CreateSchema(), "games/Breakout/schemas/sounds.schema.json"),
+            () => SavedSchema.AssertIsCurrent(SettingsFile.Format.CreateSchema(), "games/Breakout/schemas/settings.schema.json"));
     }
 
     [Fact]
     public void TheGameHasTheActionsThatItsCodeUses()
     {
-        Assert.Equal(["launch", "move-left", "move-right"], data.ReadInputFile()!.Actions.Keys.Order());
+        Assert.Equal(
+            [
+                "launch", "menu-back", "menu-click", "menu-down", "menu-left", "menu-right", "menu-select", "menu-up",
+                "move-left", "move-right", "pause",
+            ],
+            data.ReadInputFile()!.Actions.Keys.Order());
     }
 
     [Fact]

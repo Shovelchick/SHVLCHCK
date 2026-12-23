@@ -31,6 +31,22 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
     public bool IsMinimized => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.Minimized);
 
+    /// <summary>
+    /// Gets or sets whether the window covers the whole screen. When the system refuses, nothing changes.
+    /// </summary>
+    public bool IsFullScreen
+    {
+        get => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.FullScreen);
+
+        set
+        {
+            if (value != IsFullScreen && SdlPlatform.SetWindowFullscreen(Handle, value))
+            {
+                SdlPlatform.SyncWindow(Handle);
+            }
+        }
+    }
+
     /// <summary>What the player does while the window is open. <see cref="ProcessEvents"/> brings it up to date.</summary>
     public InputDevices Input { get; }
 
