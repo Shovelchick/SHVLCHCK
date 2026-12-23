@@ -6,34 +6,73 @@
 
 </div>
 
-- README.md
-- CHANGELOG.md
-- Release Notes
+## End of interation cycle
+
+Update:
+
+- Repository root:
+  - `README.md`
+
+- `docs/`
+  - `CHANGELOG.md`
+  - `rn/rn0.0.md`
+  - `FAQ.md`
+  - `KNOWN-ISSUES.md`
+  - `NOTICES.md`
+  - `ROADMAP.md`
+  - `TROUBLESHOOTING.md`
+
+- `docs/rn/`
+  - `rn0.0.md`
+
+- `docs/man/*`
+
+- `docs/dev/*`
+
+
 - Manual
-- Did you review other projects?
 
-
-- This game is "Fixin!"
-  - Manual
   - Instructions on how to change things
   - If you make a mistake in a file, this lists every problem with its line: <- in manual
 
+- Can we move `shvkchck.slnx` to `src/`?
+- What is `artifacts/*`, and can we move it?
+- What is `build/*`, and can we move it?
+- What is `schemas/*`, and can we move it?
+- What is `samples/*`, and can we move it?
+- What is `tests/*`, and can we move it?
+- What is `TestResults/*`, and can we move it? And why is it cased differently?
+- What is `tools/*`, and can we move it?
+- Can we organize `games/*` like this:
+  - `games/breakout/src/*`
+  - `games/breakout/release/*`
+  - `games/breakout/doc/* <- manual.md
 
-What do you suggest the next game should be?
+- What is `./global.json`, and can we move it?
+- What is `./.editorconfig`, and can we move it?
 
+- What are `Directory.Build.props` and `Directory.Build.targets`?
+
+
+
+
+Upcoming iteration games:
+
+- Marble game (what are we attempting to add?)
 - Space Invaders
 - Centipede
 - Donkey Kong
 - Defender
+- Asteroids
 
 Game updates:
 
 - Atherfall III
-- Footballs:
+- Footballs 2
 - Gloom & Glitter 3
 - NOXXAZ II
 - Survive This! 3!
-- Racing Street 3
+- Racing Street 3!
 - Super Fighting Fight II Turbo
 - Sanctum of Ashes III
 - The Lamp of Brinewick III

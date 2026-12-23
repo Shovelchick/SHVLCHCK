@@ -59,7 +59,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly GameSettings settings;
     private readonly GameData? ownData;
     private readonly int seed;
-    private readonly GameWindow window = new(window: null);
+    private readonly GameWindow window = new(window: null, licenses: null);
     private readonly ScreenSize screenSize;
     private readonly InputState input;
     private readonly PlatformSession? platform;

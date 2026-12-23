@@ -16,7 +16,7 @@ public static class GameRunner
     /// <remarks>
     /// It reads <c>game.json</c> and <c>input.json</c>, opens the window and runs until the player closes it. The arguments can
     /// ask for something else instead: <c>--record</c> and <c>--play</c> save and show what a player does, and the run command
-    /// uses <c>--headless</c> to play without a window.<br/>
+    /// uses <c>--headless</c> to play without a window. An exported game ignores all arguments.<br/>
     /// Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.
     /// </remarks>
     /// <typeparam name="TGame">The game's class. Its data is looked for next to the project that has this class.</typeparam>
@@ -29,6 +29,14 @@ public static class GameRunner
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(createGame);
 
+        return DevelopmentOptions.AreIncluded
+            ? RunForDevelopment(args, createGame)
+            : new ExportedGame().Run(typeof(TGame).Assembly, data => Play(data, GameSettings.From(data), createGame));
+    }
+
+    private static int RunForDevelopment<TGame>(string[] args, Func<GameStart, TGame> createGame)
+        where TGame : Game
+    {
         try
         {
             GameArguments arguments = GameArguments.Parse(args);
@@ -54,7 +62,8 @@ public static class GameRunner
         }
     }
 
-    private static void RunInWindow(GameArguments arguments, GameData data, Func<GameStart, Game> createGame)
+    private static void RunInWindow<TGame>(GameArguments arguments, GameData data, Func<GameStart, TGame> createGame)
+        where TGame : Game
     {
         GameSettings settings = GameSettings.From(data);
 
@@ -68,14 +77,23 @@ public static class GameRunner
                 InputRecording recording = InputPath.Load(playBack.InputPath, settings, seed: null);
                 InputState input = new(settings.ActionNames, settings.WindowSize);
                 RunInWindow(
-                    createGame(CreateRepeatableStart(data, recording.Seed)), settings, _ => new RecordedInput(recording, input));
+                    createGame(CreateRepeatableStart(data, recording.Seed)),
+                    data,
+                    settings,
+                    _ => new RecordedInput(recording, input));
                 break;
 
             default:
-                GameStart start = new(data, PlayerFiles.ForGame(data.ReadGameFile()), new RandomNumbers(ChooseSeed()));
-                RunInWindow(createGame(start), settings, window => new LiveInput(window, settings.Input));
+                Play(data, settings, createGame);
                 break;
         }
+    }
+
+    /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
+    private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame)
+    {
+        GameStart start = new(data, PlayerFiles.ForGame(data.ReadGameFile()), new RandomNumbers(ChooseSeed()));
+        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input));
     }
 
     /// <summary>Runs the game and writes down what the player does. The file is also written when an error ends the game.</summary>
@@ -91,6 +109,7 @@ public static class GameRunner
         {
             RunInWindow(
                 createGame(CreateRepeatableStart(data, seed)),
+                data,
                 settings,
                 window => new RecordingInput(new LiveInput(window, settings.Input), recorder));
         }
@@ -100,7 +119,8 @@ public static class GameRunner
         }
     }
 
-    private static void RunInWindow(Game game, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
+    private static void RunInWindow(
+        Game game, GameData data, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
@@ -111,7 +131,7 @@ public static class GameRunner
         SoundMixer mixer = new();
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
 
-        GameWindow gameWindow = new(window);
+        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
         game.Load(new GameDevices(graphics, mixer, gameWindow));
         WindowedGame windowedGame =
             new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice);

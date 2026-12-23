@@ -73,6 +73,7 @@
         { "text": "Music", "action": "musicVolume" },
         { "text": "Sounds", "action": "effectsVolume" },
         { "text": "Full screen", "action": "fullScreen" },
+        { "text": "Licenses", "action": "licenses" },
         { "text": "Back", "action": "back" }
       ]
     },

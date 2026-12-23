@@ -65,6 +65,11 @@ internal sealed class BreakoutGame : Game
             loaded.Window.IsFullScreen = !wasFullScreen;
         }
 
+        if (Flow.AreLicensesRequested)
+        {
+            loaded.Window.ShowLicenses();
+        }
+
         if (Flow.IsQuitRequested)
         {
             loaded.Window.Close();

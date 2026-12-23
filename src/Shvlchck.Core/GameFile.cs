@@ -38,6 +38,12 @@ public sealed record GameFile
         PatternMeaning = "three numbers with dots between them, such as 0.1.0")]
     public required string Version { get; init; }
 
+    /// <summary>Gets the name of the picture that players see on the exported game, or null when it has none.</summary>
+    [DataValue(
+        "The picture that players see on the exported game. It is 1024 by 1024 pixels. Without it, the system shows its own.",
+        FileExtension = ".png")]
+    public string? Icon { get; init; }
+
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]
     public required WindowSize Window { get; init; }

@@ -3,11 +3,14 @@
 
   <img src=".github/logo/SHVLCHCK-ENGN-Red-RedShirt.jpeg" alt="SHVLCHCK-ENGN">
 
+  <br>
+  <br>
+  
   ![RELEASE](https://img.shields.io/badge/Release-26.12.0.3-teal)&nbsp;
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
 
-  <h3>A Game Engine</h3>
+  <h3>An AI-First Game Engine</h3>
 
 </div>
 

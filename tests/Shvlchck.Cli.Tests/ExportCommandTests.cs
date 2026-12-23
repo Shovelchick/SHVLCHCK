@@ -1,7 +1,9 @@
 using System.Net;
+using System.Text.Json;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -17,9 +19,15 @@ public sealed class ExportCommandTests : IDisposable
     private string[] compiledFiles = ["Star.exe", "Star.pdb", "Shvlchck.Core.xml"];
     private string publishAot = "true";
 
+    private string DotNetFolder => folder.PathTo("dotnet-package");
+
     public ExportCommandTests()
     {
         game = new PretendGame(folder);
+        File.WriteAllText(folder.PathTo("LICENSE"), "The engine's license");
+        Directory.CreateDirectory(DotNetFolder);
+        File.WriteAllText(Path.Combine(DotNetFolder, "LICENSE.TXT"), "The license of .NET");
+        File.WriteAllText(Path.Combine(DotNetFolder, "THIRD-PARTY-NOTICES.TXT"), "The notices of .NET");
         MarkSdl3AsBuilt(ExportPlatform.Windows);
         MarkSdl3AsBuilt(ExportPlatform.MacOS);
     }
@@ -88,7 +96,79 @@ public sealed class ExportCommandTests : IDisposable
         await ExportAsync(ExportPlatform.Windows, programs: programs);
 
         Assert.True(File.Exists(game.PackPath));
-        Assert.Contains(programs.Commands, command => command.Contains($"-p:ShvlchckDataPack={game.PackPath}"));
+        Assert.Contains(programs.Commands, command => command.Contains(BuildProperty.Set("ShvlchckDataPack", game.PackPath)));
+    }
+
+    [Fact]
+    public async Task TheDetailsComeFromTheGameFile()
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile
+            .Replace("\"title\": \"Star\"", "\"title\": \"Star: Again, 100%\"")
+            .Replace("0.1.0", "2.5.1"));
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        Assert.Equal("", errors.ToString());
+        Assert.True(File.Exists(folder.PathTo("artifacts", "export", "win-x64", "Star", "Star Again, 100%.exe")));
+        string publish = Assert.Single(programs.Commands, command => command.Contains(" publish "));
+        Assert.Contains("-p:ShvlchckGameTitle=Star%3A Again%2C 100%25 ", publish);
+        Assert.Contains("-p:ShvlchckGamePublisher=Shovelchick ", publish);
+        Assert.Contains("-p:ShvlchckGameVersion=2.5.1 ", publish);
+    }
+
+    [Fact]
+    public async Task TheIconIsMadeForTheSystem()
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile.Replace("\"title\"", "\"icon\": \"icon.png\", \"title\""));
+        File.WriteAllBytes(
+            Path.Combine(game.ProgramFolder, "data", "icon.png"), new Image(GameIcon.PictureSize, GameIcon.PictureSize).ToPng());
+        FakePrograms programs = CreatePrograms();
+        string iconPath = Path.ChangeExtension(game.PackPath, ".ico");
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+        compiledFiles = ["Star"];
+        await ExportAsync(ExportPlatform.MacOS, programs: programs);
+
+        Assert.Equal("", errors.ToString());
+        Assert.True(File.Exists(iconPath));
+        Assert.Contains(programs.Commands, command => command.Contains(BuildProperty.Set("ShvlchckGameIcon", iconPath)));
+        Assert.True(File.Exists(folder.PathTo(
+            "artifacts", "export", "osx-arm64", "Star", "Star.app", "Contents", "Resources", "Icon.icns")));
+        Assert.DoesNotContain("no icon", output.ToString());
+    }
+
+    [Fact]
+    public async Task AGameWithoutAnIconIsExportedWithANote()
+    {
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows));
+        Assert.Contains("no icon of its own", output.ToString());
+    }
+
+    [Fact]
+    public async Task AllLicensesAreGivenToTheCompiler()
+    {
+        FakePrograms programs = CreatePrograms();
+        string licensesPath = Path.ChangeExtension(game.PackPath, ".licenses.txt");
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        Assert.Contains(programs.Commands, command => command.Contains(BuildProperty.Set("ShvlchckLicenses", licensesPath)));
+        string licenses = File.ReadAllText(licensesPath);
+        Assert.StartsWith("Star contains the software below.", licenses);
+        Assert.Contains("The engine's license", licenses);
+        Assert.Contains("The license of SDL", licenses);
+        Assert.Contains("The license of .NET", licenses);
+        Assert.Contains("The notices of .NET", licenses);
+    }
+
+    [Fact]
+    public async Task AGameIsNotExportedWithoutALicenseItNeeds()
+    {
+        File.Delete(Path.Combine(DotNetFolder, "THIRD-PARTY-NOTICES.TXT"));
+
+        Assert.Equal(ExitCode.Failed, await ExportAsync(ExportPlatform.Windows));
+        Assert.Contains("must contain the license of Software inside .NET", errors.ToString());
     }
 
     [Fact]
@@ -175,7 +255,17 @@ public sealed class ExportCommandTests : IDisposable
 
     private string DescribeProject()
     {
-        return $$"""{ "Properties": { "AssemblyName": "Star", "Version": "1.0.0", "PublishAot": "{{publishAot}}" } }""";
+        return $$"""
+            {
+              "Properties": { "AssemblyName": "Star", "PublishAot": "{{publishAot}}" },
+              "Items": {
+                "ResolvedRuntimePack": [
+                  { "FrameworkName": "Another.Package", "PackageDirectory": "nowhere" },
+                  { "FrameworkName": "Microsoft.NETCore.App", "PackageDirectory": {{JsonSerializer.Serialize(DotNetFolder)}} }
+                ]
+              }
+            }
+            """;
     }
 
     private string Compile(IReadOnlyList<string> arguments)
@@ -196,6 +286,7 @@ public sealed class ExportCommandTests : IDisposable
     {
         string libraryFolder = Sdl3StaticBuilder.GetLibraryFolder(folder.FullPath, platform);
         Directory.CreateDirectory(libraryFolder);
+        File.WriteAllText(Path.Combine(libraryFolder, Sdl3StaticBuilder.LicenseFileName), "The license of SDL");
         File.WriteAllText(
             Path.Combine(libraryFolder, Sdl3StaticBuilder.ReceiptFileName),
             Sdl3StaticBuilder.DescribeBuild(Sdl3Source.Pinned, platform));

@@ -42,22 +42,28 @@ internal sealed class ExportCommand(
     {
         ExportPlatform platform = findPlatform();
         string projectPath = ExportedProgram.FindProject(programPath);
-        ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
 
         // This stops at once when the data has a problem, before anything slow happens.
         string packPath = GamePacker.Pack(repositoryFolder, GameDataFolder.Find(projectPath));
+        GameDetails game = GameDetails.Read(packPath);
+        ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
         await sdl3Builder.BuildAsync(repositoryFolder, Sdl3Source.Pinned, platform);
 
-        string executablePath = await CompileAsync(repositoryFolder, program, packPath, platform);
+        if (game.Icon is null)
+        {
+            output.WriteLine("The game has no icon of its own. Name one with 'icon' in its game.json.");
+        }
+
+        string executablePath = await CompileAsync(repositoryFolder, program, game, packPath, platform);
         string exportFolder = GetProgramFolder(repositoryFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
 
         if (platform == ExportPlatform.MacOS)
         {
-            return await new MacAppBundle(programs).CreateAsync(executablePath, program, exportFolder);
+            return await new MacAppBundle(programs).CreateAsync(executablePath, game, exportFolder);
         }
 
-        string exportedPath = Path.Combine(exportFolder, Path.GetFileName(executablePath));
+        string exportedPath = Path.Combine(exportFolder, game.FileName + platform.ProgramExtension);
         File.Copy(executablePath, exportedPath);
         return exportedPath;
     }
@@ -70,11 +76,15 @@ internal sealed class ExportCommand(
 
     /// <summary>Compiles to native code, and returns the path of the one file that players need.</summary>
     private async Task<string> CompileAsync(
-        string repositoryFolder, ExportedProgram program, string packPath, ExportPlatform platform)
+        string repositoryFolder, ExportedProgram program, GameDetails game, string packPath, ExportPlatform platform)
     {
         string publishFolder = GetProgramFolder(repositoryFolder, "publish", program, platform);
         OutputFolder.Recreate(publishFolder);
-        output.WriteLine($"Compiling {program.Name} {program.Version} for {platform.RuntimeIdentifier}");
+        output.WriteLine($"Compiling {game.Title} {game.Version} for {platform.RuntimeIdentifier}");
+
+        string licensesPath = Path.ChangeExtension(packPath, ".licenses.txt");
+        string sdl3Folder = Sdl3StaticBuilder.GetLibraryFolder(repositoryFolder, platform);
+        File.WriteAllText(licensesPath, LicenseText.Create(game.Title, repositoryFolder, sdl3Folder, program.DotNetFolder));
 
         await programs.RunAsync(
             "dotnet",
@@ -84,12 +94,30 @@ internal sealed class ExportCommand(
             "--runtime", platform.RuntimeIdentifier,
             "--output", publishFolder,
             "-p:ShvlchckExport=true",
-            $"-p:ShvlchckDataPack={packPath}",
+            BuildProperty.Set("ShvlchckDataPack", packPath),
+            BuildProperty.Set("ShvlchckLicenses", licensesPath),
+            BuildProperty.Set("ShvlchckGameTitle", game.Title),
+            BuildProperty.Set("ShvlchckGamePublisher", game.Publisher),
+            BuildProperty.Set("ShvlchckGameVersion", game.Version),
+            BuildProperty.Set("ShvlchckGameIcon", platform == ExportPlatform.Windows ? SaveWindowsIcon(game, packPath) : ""),
             $"-p:AppleMinOSVersion={ExportPlatform.OldestMacOSVersion}");
 
         string executablePath = Path.Combine(publishFolder, program.Name + platform.ProgramExtension);
         CheckProgramIsOneFile(publishFolder, executablePath);
         return executablePath;
+    }
+
+    /// <summary>Returns the path of the icon, or an empty text when the game has none.</summary>
+    private static string SaveWindowsIcon(GameDetails game, string packPath)
+    {
+        if (game.Icon is null)
+        {
+            return "";
+        }
+
+        string iconPath = Path.ChangeExtension(packPath, ".ico");
+        File.WriteAllBytes(iconPath, GameIcon.ToWindowsIcon(game.Icon));
+        return iconPath;
     }
 
     /// <summary>Stops the export if the program would be missing a file on the player's computer.</summary>

@@ -174,6 +174,19 @@ public sealed class GameFlowTests : IDisposable
     }
 
     [Fact]
+    public void TheLicensesAreRequestedForOneStep()
+    {
+        harness.Choose(MenuAction.Settings);
+
+        harness.Choose(MenuAction.Licenses);
+        Assert.True(Flow.AreLicensesRequested);
+        Assert.Equal(GameScreen.Settings, Flow.Screen);
+
+        harness.Press(default);
+        Assert.False(Flow.AreLicensesRequested);
+    }
+
+    [Fact]
     public void TheMouseSelectsWhenItMovesAndChoosesWhenItClicks()
     {
         Vector2 place = harness.GetPlace(MenuAction.Quit);

@@ -71,6 +71,9 @@ internal sealed class GameFlow
 
     public bool IsQuitRequested { get; private set; }
 
+    /// <summary>True after a step in which the player asked for the licenses.</summary>
+    public bool AreLicensesRequested { get; private set; }
+
     /// <summary>What happened in the menus during the last step.</summary>
     public MenuEvent MenuEvent { get; private set; }
 
@@ -82,6 +85,7 @@ internal sealed class GameFlow
     {
         MenuEvent = MenuEvent.None;
         MatchEvents = [];
+        AreLicensesRequested = false;
         secondsOnScreen += seconds;
 
         if (Menu is null)
@@ -178,6 +182,10 @@ internal sealed class GameFlow
 
             case MenuAction.Quit:
                 IsQuitRequested = true;
+                break;
+
+            case MenuAction.Licenses:
+                AreLicensesRequested = true;
                 break;
 
             case MenuAction.FullScreen:

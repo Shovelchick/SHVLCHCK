@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Shvlchck.Audio;
+using Shvlchck.Cli.Export;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
@@ -21,6 +22,9 @@ internal sealed class DataFolderChecker
     private readonly string dataFolder;
     private readonly FolderSource source;
     private readonly DataFileIndex index;
+
+    /// <summary>The picture that game.json names as the icon, or null when there is none.</summary>
+    private readonly string? iconName;
     private readonly Dictionary<string, DataFileShape> shapesByPath = [];
 
     private DataFolderChecker(string dataFolder, FolderSource source)
@@ -28,6 +32,7 @@ internal sealed class DataFolderChecker
         this.dataFolder = dataFolder;
         this.source = source;
         index = new DataFileIndex(source.FileNames);
+        iconName = FindIconName();
     }
 
     /// <summary>Checks a folder. The problems name the files the way the folder was named.</summary>
@@ -57,12 +62,22 @@ internal sealed class DataFolderChecker
         IEnumerable<DataProblem> contentProblems = Path.GetExtension(name).ToLowerInvariant() switch
         {
             ".json" => CheckJson(name, source.Read(name)),
-            ".png" => CheckByReading(name, contents => Image.FromPng(contents, name)),
+            ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
             _ => [],
         };
 
         return nameProblems.Concat(contentProblems);
+    }
+
+    private void ReadPicture(byte[] contents, string name)
+    {
+        Image picture = Image.FromPng(contents, name);
+
+        if (name == iconName && GameIcon.FindMistake(picture) is string mistake)
+        {
+            throw new ShvlchckException(DataErrorCodes.MistakeInFile, mistake);
+        }
     }
 
     /// <summary>Reads a picture or sound the way the game does it.</summary>
@@ -104,7 +119,7 @@ internal sealed class DataFolderChecker
     /// <summary>Reads the schema that the file names. Returns the shape, or what is wrong.</summary>
     private (DataFileShape? Shape, string? Mistake) FindShape(string name, byte[] contents)
     {
-        string? schemaPath = ReadSchemaPath(contents);
+        string? schemaPath = ReadText(contents, DataFileShape.SchemaProperty);
 
         if (schemaPath is null)
         {
@@ -139,14 +154,27 @@ internal sealed class DataFolderChecker
         }
     }
 
-    private static string? ReadSchemaPath(byte[] contents)
+    /// <summary>A mistake in game.json is reported when that file is checked, so here it only means that there is no icon.</summary>
+    private string? FindIconName()
+    {
+        if (!source.FileNames.Contains(GameFile.FileName))
+        {
+            return null;
+        }
+
+        byte[] contents = source.Read(GameFile.FileName);
+        return DataFileChecker.FindTextProblem(contents, GameFile.FileName) is null ? ReadText(contents, "icon") : null;
+    }
+
+    /// <summary>Reads a text at the top level of a JSON file, or gives null when it is not there.</summary>
+    private static string? ReadText(byte[] contents, string property)
     {
         using JsonDocument document = JsonDocument.Parse(
             Encoding.UTF8.GetString(DataFileChecker.SkipByteOrderMark(contents)));
         return document.RootElement.ValueKind == JsonValueKind.Object
-            && document.RootElement.TryGetProperty(DataFileShape.SchemaProperty, out JsonElement schema)
-            && schema.ValueKind == JsonValueKind.String
-                ? schema.GetString()
+            && document.RootElement.TryGetProperty(property, out JsonElement value)
+            && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
                 : null;
     }
 

@@ -285,4 +285,7 @@ internal enum MenuAction
 
     /// <summary>Shows and changes whether the game covers the whole screen.</summary>
     FullScreen,
+
+    /// <summary>Shows the licenses of the software in the game, in the player's text program.</summary>
+    Licenses,
 }

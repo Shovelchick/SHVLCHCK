@@ -27,6 +27,13 @@ internal enum SdlWindowFlags : ulong
     HighPixelDensity = 0x2000,
 }
 
+/// <summary>SDL_MessageBoxFlags.</summary>
+[Flags]
+internal enum SdlMessageBoxFlags : uint
+{
+    Error = 0x10,
+}
+
 /// <summary>The SDL3 functions for starting up, windows, gamepads and events.</summary>
 internal static unsafe partial class SdlPlatform
 {
@@ -82,6 +89,16 @@ internal static unsafe partial class SdlPlatform
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_CloseGamepad")]
     public static partial void CloseGamepad(SdlGamepad* gamepad);
+
+    /// <summary>Asks the system to open an address with the program that is meant for it.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_OpenURL", StringMarshalling = StringMarshalling.Utf8)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool OpenUrl(string url);
+
+    /// <summary>Shows a message and waits until it is closed. It works before SDL is started and without a graphics card.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_ShowSimpleMessageBox", StringMarshalling = StringMarshalling.Utf8)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool ShowSimpleMessageBox(SdlMessageBoxFlags flags, string title, string message, SdlWindow* window);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_PollEvent")]
     [return: MarshalAs(UnmanagedType.U1)]

@@ -30,7 +30,7 @@ public sealed class WindowedGameTests : IDisposable
         SdlTestControl.UseDisplayDriver(SdlTestControl.FakeDisplay);
         platform = new PlatformSession();
         window = new PlatformWindow("Test", 320, 200);
-        gameWindow = new GameWindow(window);
+        gameWindow = new GameWindow(window, licenses: null);
     }
 
     private unsafe uint WindowId => SdlPlatform.GetWindowId(window.Handle);
@@ -124,7 +124,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void WithoutAWindowTheGameSeesWhatItAskedFor()
     {
-        GameWindow noWindow = new(window: null);
+        GameWindow noWindow = new(window: null, licenses: null);
         Assert.False(noWindow.IsFullScreen);
 
         noWindow.IsFullScreen = true;

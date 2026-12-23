@@ -5,10 +5,13 @@ namespace Shvlchck.Cli.Export;
 
 /// <summary>What the export needs to know about a program, read from its project file.</summary>
 /// <param name="ProjectPath">The full path of the .csproj file.</param>
-/// <param name="Name">The name that players see on the exported file.</param>
-/// <param name="Version">The program's version, such as 1.0.0.</param>
-internal sealed record ExportedProgram(string ProjectPath, string Name, string Version)
+/// <param name="Name">The name that the build gives the program. Players see the title of the game instead.</param>
+/// <param name="DotNetFolder">The folder of the .NET package that the program is compiled with.</param>
+internal sealed record ExportedProgram(string ProjectPath, string Name, string DotNetFolder)
 {
+    /// <summary>What .NET calls the part of itself that every program uses.</summary>
+    private const string DotNetName = "Microsoft.NETCore.App";
+
     /// <summary>Accepts a project file, or a folder that contains exactly one.</summary>
     public static string FindProject(string path)
     {
@@ -34,12 +37,14 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string V
             "dotnet",
             "msbuild",
             projectPath,
+            "-restore",
+            "-target:ResolveFrameworkReferences",
             "-p:Configuration=Release",
             $"-p:RuntimeIdentifier={platform.RuntimeIdentifier}",
             "-p:ShvlchckExport=true",
             "-getProperty:AssemblyName",
-            "-getProperty:Version",
-            "-getProperty:PublishAot");
+            "-getProperty:PublishAot",
+            "-getItem:ResolvedRuntimePack");
 
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement properties = document.RootElement.GetProperty("Properties");
@@ -55,6 +60,17 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string V
         return new ExportedProgram(
             projectPath,
             properties.GetProperty("AssemblyName").GetString()!,
-            properties.GetProperty("Version").GetString()!);
+            FindDotNetFolder(document.RootElement));
+    }
+
+    private static string FindDotNetFolder(JsonElement project)
+    {
+        JsonElement package = project.GetProperty("Items").GetProperty("ResolvedRuntimePack").EnumerateArray()
+            .FirstOrDefault(package => package.GetProperty("FrameworkName").GetString() == DotNetName);
+
+        return package.ValueKind == JsonValueKind.Object
+            ? package.GetProperty("PackageDirectory").GetString()!
+            : throw new ExportException(
+                $"The build did not say where its package {DotNetName} is, which has the licenses that a game must contain.");
     }
 }

@@ -36,6 +36,11 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "patternErrorMessage": "three numbers with dots between them, such as 0.1.0"
     },
+    "icon": {
+      "description": "The picture that players see on the exported game. It is 1024 by 1024 pixels. Without it, the system shows its own.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
     "window": {
       "description": "The size of the window's drawing area when the game starts. The player can resize it.",
       "type": "object",

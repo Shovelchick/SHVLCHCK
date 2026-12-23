@@ -8,7 +8,7 @@
 
 </div>
 
-Errors from the engine start with a code. Find the code here to see what to do.
+Errors from the engine start with a code. Find the code here to see what to do. An exported game shows the same error in a message, below a text for the player.
 
 | Code | Meaning | What to do |
 |---|---|---|

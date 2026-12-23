@@ -29,6 +29,16 @@
     <EmbeddedResource Include="$(ShvlchckDataPack)" LogicalName="game.pack" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(ShvlchckLicenses)' != ''">
+    <!-- The export command writes this too. LicenseNotices in src/Shvlchck.Engine shows it to the player. -->
+    <EmbeddedResource Include="$(ShvlchckLicenses)" LogicalName="licenses.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <!-- Leaves out what only development needs. See DevelopmentOptions in src/Shvlchck.Engine. -->
+    <RuntimeHostConfigurationOption Include="Shvlchck.DevelopmentOptions" Value="false" Trim="true" />
+  </ItemGroup>
+
   <Target Name="CheckDataPackIsGiven"
           BeforeTargets="BeforeBuild"
           Condition="'$(ShvlchckExport)' == 'true' and !Exists('$(ShvlchckDataPack)')">

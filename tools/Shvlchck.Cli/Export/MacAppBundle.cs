@@ -6,21 +6,27 @@ namespace Shvlchck.Cli.Export;
 /// <summary>Makes a Mac application, which is a folder that players see as one icon.</summary>
 internal sealed class MacAppBundle(IProgramRunner programs)
 {
-    /// <summary>Stands in for the publisher until exports read a game's own details from game.json.</summary>
-    private const string IdentifierPrefix = "com.shovelchick";
+    private const string IconFileName = "Icon.icns";
 
     /// <summary>Signs with no identity, which costs nothing and is the least that Apple Silicon accepts.</summary>
     private const string AdHocIdentity = "-";
 
     /// <summary>Creates the bundle in the folder, signs it, and returns its path.</summary>
-    public async Task<string> CreateAsync(string executablePath, ExportedProgram program, string folder)
+    public async Task<string> CreateAsync(string executablePath, GameDetails game, string folder)
     {
-        string bundlePath = Path.Combine(folder, $"{program.Name}.app");
+        string bundlePath = Path.Combine(folder, $"{game.FileName}.app");
         string contentsFolder = Path.Combine(bundlePath, "Contents");
         string executableFolder = Path.Combine(contentsFolder, "MacOS");
         Directory.CreateDirectory(executableFolder);
-        File.Copy(executablePath, Path.Combine(executableFolder, program.Name));
-        await File.WriteAllTextAsync(Path.Combine(contentsFolder, "Info.plist"), DescribeProgram(program));
+        File.Copy(executablePath, Path.Combine(executableFolder, game.FileName));
+        await File.WriteAllTextAsync(Path.Combine(contentsFolder, "Info.plist"), DescribeProgram(game));
+
+        if (game.Icon is not null)
+        {
+            string resourcesFolder = Path.Combine(contentsFolder, "Resources");
+            Directory.CreateDirectory(resourcesFolder);
+            await File.WriteAllBytesAsync(Path.Combine(resourcesFolder, IconFileName), GameIcon.ToMacIcon(game.Icon));
+        }
 
         // Any change after signing breaks the signature, so this comes last.
         await programs.RunAsync("codesign", "--force", "--sign", AdHocIdentity, bundlePath);
@@ -28,7 +34,7 @@ internal sealed class MacAppBundle(IProgramRunner programs)
         return bundlePath;
     }
 
-    internal static string DescribeProgram(ExportedProgram program)
+    internal static string DescribeProgram(GameDetails game)
     {
         XDocument document = new(
             new XDeclaration("1.0", "UTF-8", null),
@@ -40,12 +46,13 @@ internal sealed class MacAppBundle(IProgramRunner programs)
                     "dict",
                     Text("CFBundleInfoDictionaryVersion", "6.0"),
                     Text("CFBundlePackageType", "APPL"),
-                    Text("CFBundleName", program.Name),
-                    Text("CFBundleDisplayName", program.Name),
-                    Text("CFBundleExecutable", program.Name),
-                    Text("CFBundleIdentifier", $"{IdentifierPrefix}.{ToIdentifier(program.Name)}"),
-                    Text("CFBundleShortVersionString", program.Version),
-                    Text("CFBundleVersion", program.Version),
+                    Text("CFBundleName", game.Title),
+                    Text("CFBundleDisplayName", game.Title),
+                    Text("CFBundleExecutable", game.FileName),
+                    Text("CFBundleIdentifier", $"com.{ToIdentifier(game.Publisher)}.{game.Id}"),
+                    Text("CFBundleShortVersionString", game.Version),
+                    Text("CFBundleVersion", game.Version),
+                    game.Icon is null ? [] : Text("CFBundleIconFile", IconFileName),
                     Text("LSMinimumSystemVersion", ExportPlatform.OldestMacOSVersion),
                     // Without this, macOS draws the window at half its resolution and stretches it.
                     new XElement("key", "NSHighResolutionCapable"),

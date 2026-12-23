@@ -1,5 +1,6 @@
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
@@ -85,6 +86,16 @@ public sealed class DataCommandTests : IDisposable
         Assert.Contains("data/art/blue.png: SHV2003:", report);
         Assert.Contains("data/sounds/hit.wav: SHV5001:", report);
         Assert.Contains("data/Notes.txt: 'Notes.txt' is not a name that a data file can have.", report);
+    }
+
+    [Fact]
+    public void AnIconOfTheWrongSizeIsAProblem()
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile.Replace("\"title\"", "\"icon\": \"icon.png\", \"title\""));
+        File.WriteAllBytes(Path.Combine(game.ProgramFolder, "data", "icon.png"), new Image(64, 32).ToPng());
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("data/icon.png: SHV3001: The picture is 64 by 32 pixels", errors.ToString());
     }
 
     [Fact]

@@ -7,11 +7,14 @@ namespace Shvlchck.Engine;
 public sealed class GameWindow
 {
     private readonly PlatformWindow? window;
+    private readonly LicenseNotices? licenses;
 
     /// <param name="window">The window on the desktop, or null when there is none.</param>
-    internal GameWindow(PlatformWindow? window)
+    /// <param name="licenses">What <see cref="ShowLicenses"/> shows, or null when nobody is there to read it.</param>
+    internal GameWindow(PlatformWindow? window, LicenseNotices? licenses)
     {
         this.window = window;
+        this.licenses = licenses;
     }
 
     /// <summary>Gets or sets whether the game covers the whole screen.</summary>
@@ -25,6 +28,16 @@ public sealed class GameWindow
             field = value;
             window?.IsFullScreen = value;
         }
+    }
+
+    /// <summary>Shows the licenses of the software inside the exported game, in the player's text program.</summary>
+    /// <remarks>
+    /// Players must be able to read them, so every game needs a key or a line in a menu that calls this. A game that runs without
+    /// a window shows nothing. Before a game is exported, the text only says so.
+    /// </remarks>
+    public void ShowLicenses()
+    {
+        licenses?.Show();
     }
 
     internal bool IsCloseRequested { get; private set; }

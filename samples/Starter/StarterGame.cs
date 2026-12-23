@@ -34,6 +34,7 @@ internal sealed class StarterGame : Game
         Texture picture = gameDevices.Graphics.CreateTexture(Image.Load(data, look.Picture));
 
         devices = new Devices(
+            gameDevices.Window,
             gameDevices.Mixer,
             new SpriteSheet(picture, pixelsPerUnit: 1f),
             Font.Load(data, look.Font, gameDevices.Graphics),
@@ -43,6 +44,12 @@ internal sealed class StarterGame : Game
 
     protected override void Update(StepTime time, InputState input)
     {
+        // Every exported game must let the player read these.
+        if (input.WasPressed("show-licenses"))
+        {
+            GetDevices().Window.ShowLicenses();
+        }
+
         if (Match.IsOver && input.WasPressed("start"))
         {
             Match = new Match(rules, random);
@@ -124,7 +131,7 @@ internal sealed class StarterGame : Game
 
         if (Match.IsOver)
         {
-            frame.Draw(new Text(font, "Game over\nPress Space to play again")
+            frame.Draw(new Text(font, "Game over\nPress Space to play again\nF1 shows the licenses")
             {
                 LineHeight = look.MessageLineHeight,
                 Position = new Vector3(0f, look.MessageLineHeight, 0f),
@@ -141,5 +148,5 @@ internal sealed class StarterGame : Game
     }
 
     /// <summary>What exists only after loading.</summary>
-    private sealed record Devices(SoundMixer Mixer, SpriteSheet Parts, Font Font, Sound CatchSound, Sound MissSound);
+    private sealed record Devices(GameWindow Window, SoundMixer Mixer, SpriteSheet Parts, Font Font, Sound CatchSound, Sound MissSound);
 }

@@ -2,12 +2,26 @@
 
   <!--
     Settings for programs made with the engine. Imported by Directory.Build.props in samples/ and games/.
-    The export command in tools/Shvlchck.Cli sets ShvlchckExport and ShvlchckDataPack. Nothing else should.
+    The export command in tools/Shvlchck.Cli sets every property whose name starts with Shvlchck. Nothing else should.
   -->
   <PropertyGroup>
     <!-- Reports code that would not work in an exported program while it is being written. -->
     <IsAotCompatible>true</IsAotCompatible>
     <PublishAot Condition="'$(ShvlchckExport)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+
+  <!--
+    What players see in the properties of a Windows program. It comes from the game's game.json. It is set here and not on the
+    command line, because that would also change the engine's own libraries.
+  -->
+  <PropertyGroup Condition="'$(ShvlchckGameTitle)' != ''">
+    <AssemblyTitle>$(ShvlchckGameTitle)</AssemblyTitle>
+    <Product>$(ShvlchckGameTitle)</Product>
+    <Company>$(ShvlchckGamePublisher)</Company>
+    <Version>$(ShvlchckGameVersion)</Version>
+    <!-- Players should see 1.0.0, without the name of a Git commit after it. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>$(ShvlchckGameIcon)</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

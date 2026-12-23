@@ -18,7 +18,7 @@ internal sealed class Sdl3StaticBuilder(
     /// <summary>Written last, so that an interrupted build is not mistaken for a finished one.</summary>
     public const string ReceiptFileName = "built.txt";
 
-    private const string LicenseFileName = "SDL3-LICENSE.txt";
+    public const string LicenseFileName = "SDL3-LICENSE.txt";
 
     private static readonly string[] SharedCMakeOptions =
     [

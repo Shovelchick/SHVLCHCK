@@ -2,11 +2,9 @@
 
 <div align="center">
 
-  <h1>%RepositoryName%: Development</h1>
+  <h1>SHVLCHCK: Development</h1>
 
 </div>
-
-A blurb about development goes here.
 
 ## Build and run
 
@@ -213,18 +211,18 @@ Exporting makes a program that runs on its own, without .NET or any other file. 
 dotnet run --project tools/Shvlchck.Cli -- export samples/Window
 ```
 
-The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. The results are:
+The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. [Exporting a game](../man/Exporting.md) explains names, icons, licenses and what players see. The folder is named after the project and the file after the `title` in `game.json`:
 
 | System | Exported program |
 |---|---|
-| Windows | `artifacts/export/win-x64/Window/Window.exe` |
-| macOS | `artifacts/export/osx-arm64/Window/Window.app` |
+| Windows | `artifacts/export/win-x64/Window/SHVLCHCK Window sample.exe` |
+| macOS | `artifacts/export/osx-arm64/Window/SHVLCHCK Window sample.app` |
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports the Window sample on Windows and on an Apple Silicon Mac. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows and on an Apple Silicon Mac. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
 ## Contributing
 

@@ -26,7 +26,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/SpaceRocks
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
 5. **dotnet test** runs the game's tests. Plain `dotnet test` runs those of the whole repository.
-6. **export** makes one program file for players, in `artifacts/export/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++".
+6. **export** makes one program file for players, in `artifacts/export/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
 
 ## Work in small steps
 
@@ -278,7 +278,8 @@ The code asks for actions, never for keys. `data/input.json` connects the two:
   "actions": {
     "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
     "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
-    "start": ["keySpace", "keyEnter", "gamepadSouth"]
+    "start": ["keySpace", "keyEnter", "gamepadSouth"],
+    "show-licenses": ["keyF1", "gamepadBack"]
   }
 }
 ```
@@ -410,6 +411,22 @@ protected override void ReportState(GameState state)
 ```
 
 `state.AddGroup("player")` gives a group for values that belong together.
+
+## Export
+
+The file gets its name, publisher, version and icon from `game.json`. A new game has no icon. Make a PNG of 1024 by 1024 pixels and add `"icon": "art/icon.png"`.
+
+An exported game must let the player read the licenses of the software inside it. A new game does this with F1, and another key or a line in a menu works too. Keep `devices.Window` in `Load`, and call this in `Update`:
+
+<!-- from samples/Starter/StarterGame.cs -->
+```csharp
+if (input.WasPressed("show-licenses"))
+{
+    GetDevices().Window.ShowLicenses();
+}
+```
+
+An exported game ignores all options, and the **run** command always plays the normal build. Look for mistakes there, before you export.
 
 ## Test
 

@@ -539,7 +539,8 @@
                       "quit",
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "licenses"
                     ]
                   }
                 },
@@ -617,7 +618,8 @@
                       "quit",
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "licenses"
                     ]
                   }
                 },
@@ -695,7 +697,8 @@
                       "quit",
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "licenses"
                     ]
                   }
                 },
@@ -773,7 +776,8 @@
                       "quit",
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "licenses"
                     ]
                   }
                 },
@@ -851,7 +855,8 @@
                       "quit",
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "licenses"
                     ]
                   }
                 },

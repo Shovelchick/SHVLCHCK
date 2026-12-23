@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 6 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 8 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start.
 
 | CONTENTS |
 |---|
@@ -120,7 +120,7 @@ A game is a class that inherits `Game`. Its `Program.cs` has one line, `return G
 - `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
 - `ReportState` adds what someone who cannot see the picture needs to know, such as the score and the places of things. A game can leave it out.
 
-The options after the program's name decide how it runs. Without any, it opens a window. `--record` and `--play` are described under [Input](#input), and `--headless` under [AI first](#ai-first).
+During development, the options after the program's name decide how it runs. Without any, it opens a window. `--record` and `--play` are described under [Input](#input), and `--headless` under [AI first](#ai-first).
 
 While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
 
@@ -227,15 +227,22 @@ Exporting turns a game into its own program with its own name, icon and version.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
-Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. The Mac version is written, but nobody has started it on a Mac yet. What step 2 settled:
+Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. GitHub's Mac has built and signed the Mac version of the sample, but nobody has started it on a real Mac yet. What step 2 settled:
 
 - The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Step 4 added parts 1, 2 and 4.
 - `dotnet publish` alone would leave the data out, so the build refuses it and names the export command.
 - A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `samples/` does.
 - The export stops if the build makes any other file that the program may need, so a second file can never be forgotten.
-- Exported Windows programs open no console window. Until step 8 adds a message for players, one that cannot start closes without saying why.
+- Exported Windows programs open no console window.
 - On a Mac, the oldest supported version is macOS 14, the same as .NET 11. SDL3, the program and the `.app` all say so.
-- An exported program contains SDL3 and parts of .NET, so step 8 has to ship the license notices of both.
+
+Step 8 did the rest with Breakout. What it settled, and [Exporting.md](../man/Exporting.md) explains it for people who make games:
+
+- **`game.json` names the game.** The file, its properties and its icon come from `title`, `publisher`, `version` and `icon`, read from the pack that goes into the program. The icon is one PNG of 1024 by 1024 pixels, and the export makes the Windows and Mac formats from it.
+- **Development options are gone.** A switch that the export sets removes their code while compiling. An exported game ignores all arguments.
+- **A problem shows a message.** It says what the player can do and has the error text for the people who made the game. It needs neither a window nor a graphics card.
+- **Licenses.** The export puts the licenses of the engine, SDL3 and .NET into the program. `GameWindow.ShowLicenses` opens them in the player's text program, because they are too long for a game's own screen. Every game has to offer this itself.
+- **Not there yet:** a warning when a game never offers its licenses, and signing with a certificate. The program also has the paths of the folders it was built in.
 
 A very large game may need its pack as a separate file.
 
@@ -258,7 +265,6 @@ Step 7 built this. What it settled:
 - **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
 - **The `new` command** copies `samples/Starter` and its tests, and changes the names. The sample is built and tested like everything else, so a new game cannot be out of date.
 - **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
-- **Exported games** still understand `--headless`, `--record` and `--play`. Step 8 takes these out.
 
 ### Sound and text
 
@@ -290,8 +296,9 @@ The menus are in Breakout and not in the engine. Step 11 decides what moves. Bre
 
 | Risk | What we do about it |
 |---|---|
-| Building SDL3 into a Native AOT program works on Windows but has not been tried on a Mac | The automatic Mac build tries it after each push. If it cannot work, the `.app` can carry SDL3 as a separate library, and players still see one icon |
+| An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
+| GitHub does not always have a Mac free. On 2026-12-23 it gave up on several Mac builds after about 15 minutes, and the run turned red although nothing was wrong | Look at the reason before looking for a mistake, and use **Re-run failed jobs** |
 | Mac problems go unnoticed because most work happens on Windows | `.github/workflows/build.yml` builds, tests and exports on a Mac after each push to `development` or `main` |
 | Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
 | An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
@@ -348,8 +355,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
 | [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
 | [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
-| [8. Export Breakout](#step-8-export-breakout) | Next | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
-| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Waiting | A second small game | Sonnet 5.6 | medium |
+| [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
+| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Next | A second small game | Sonnet 5.6 | medium |
 | [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Waiting | A front page that explains the engine | Sonnet 5.6 | medium |
 | [11. Plan the second game](#step-11-plan-the-second-game) | Waiting | The next set of steps | Opus 5.6 | high |
 
@@ -556,6 +563,8 @@ Done when one command plays a recorded Breakout game without a window, gives the
 ### Step 8: Export Breakout
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 2 already solved the hard part, and this adds the data and the finishing touches.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export games/Breakout` makes one `Breakout.exe` of 10.3 MB with its own name, icon, version and publisher. It ran alone in an empty folder that it could not write to. A newer export in the place of an older one used its new data at once and still showed the old high score. Without a usable graphics card it shows a message that says so. These runs were on a hidden desktop of csb's PC, with mouse clicks sent by a script. It has not been tried on a PC without developer tools, and the Windows warning for downloaded files has not been seen. The GitHub workflow exports Breakout for both systems, but has not run since that change. Nobody has started it on a Mac.
 
 ```text
 Do step 8 of the SHVLCHCK game engine: export Breakout as a game that players can start.
