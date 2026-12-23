@@ -223,7 +223,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
 3. Stage the files you changed, and only those. Never commit or push, because csb does both. Another thread may be working in the same folder, so leave its changes alone.
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
-5. Check your work: build without warnings, run all the tests, then run the program. If something could not be checked, say so. A sound, or how a game feels, needs csb.
+5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
 7. Update this document: set the step's status, and correct any part of the design that turned out differently. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
 8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
@@ -259,6 +259,7 @@ SHVLCHCK is a new C# game engine in D:\Repositories\Shovelchick\SHVLCHCK. It has
 
 Build:
 - A solution for .NET 11 with the folder layout from the design. Create only the projects this step needs: Shvlchck.Core, Shvlchck.Platform, Shvlchck.Graphics, Shvlchck.Engine, Shvlchck.Cli, a sample named Window, and tests.
+- A Directory.Build.props that turns on EnforceCodeStyleInBuild, so that every build checks the braces rule in .editorconfig.
 - Shared build settings: nullable reference types on, warnings treated as errors, and the Native AOT compatibility checks on for the libraries.
 - Our own minimal SDL3 bindings, kept internal, with tests for structure sizes and layouts.
 - A "setup" command in Shvlchck.Cli that downloads the pinned SDL3 version into a folder git ignores and verifies its checksum.

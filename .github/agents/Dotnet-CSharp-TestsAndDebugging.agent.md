@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Diagnose failures and create reliable tests. Modify tests when requested and production code only when a fix is authorized.
+Diagnose failures and create reliable tests. Write and update tests when asked, and with every code change, as the code rules in `AGENTS.md` require. Modify production code only when a fix is authorized.
 
 ## Testing standards
 

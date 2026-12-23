@@ -36,7 +36,7 @@ Implement authorized features and fixes or review existing code.  Use the planni
 1. Inspect related code, callers, tests and configuration; identify intended behavior.
 2. Check sibling methods for the same defect without automatically expanding scope.
 3. Implement the change; handle expected failures and edge cases.
-4. Apply Tests and Debugging guidance for changed behavior.
+4. Write or update tests for the changed behavior, following the Tests and Debugging guidance. The code rules in `AGENTS.md` require them.
 
 ## Code review mode
 

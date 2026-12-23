@@ -43,6 +43,15 @@ The user reviews, commits and pushes all work.
 - Leave changes you did not make unstaged, and tell the user about them. If a file holds both your changes and someone else's, say so.
 - Do not unstage or alter what is already staged.
 
+## Code rules
+
+These apply to all code in this repository, including the engine, its tools, games, samples and tests.
+
+- **Always write tests.** Every change to code comes with tests for the behavior it adds or changes, in the same change. If part of it cannot be tested automatically, say which part and why.
+- **Keep code clean and readable.** Write methods that do one thing, and choose the plain solution over the clever one.
+- **Use descriptive names** for classes, methods, variables and everything else that has a name. A name says what the thing is or does without the reader having to look elsewhere.
+- **Always use braces.** Put `{ }` around the body of every `if`, `else`, `for`, `foreach`, `while`, `do`, `using` and `lock` statement, even when the body is one line. `else if` and `using` declarations need no extra braces. `.editorconfig` has the matching setting.
+
 ## Route the task
 
 Read this master file first, then the relevant specialist before acting. Specialists are intentionally complementary, not standalone; load this master whenever a specialist is invoked. Keep shared rules here and domain-specific rules in their owning specialist. Do not load every agent by default. For a mixed task, use the smallest necessary set, apply each role in its appropriate phase, and retain the strictest applicable boundary until the user authorizes broader work.
