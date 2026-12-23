@@ -32,6 +32,30 @@ dotnet test
 
 Windows is the only system this has been run on. The code for macOS on Apple Silicon has never been run.
 
+## Export a program
+
+Exporting makes a program that runs on its own, without .NET or any other file. Windows programs are exported on Windows, and Mac programs on a Mac. It also needs:
+
+- **On Windows:** Visual Studio with **Desktop development with C++**.
+- **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- export samples/Window
+```
+
+The first export downloads SDL3's source and builds it, which can take a few minutes. The results are:
+
+| System | Exported program |
+|---|---|
+| Windows | `artifacts/export/win-x64/Window/Window.exe` |
+| macOS | `artifacts/export/osx-arm64/Window/Window.app` |
+
+The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
+
+## Automatic builds
+
+After a push to `development` or `main`, GitHub builds, tests and exports the Window sample on Windows and on an Apple Silicon Mac. To get the exported programs, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+
 ## Contributing
 
 If you are interested in contributing to this project, please see the:

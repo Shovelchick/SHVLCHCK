@@ -1,0 +1,33 @@
+<Project>
+
+  <!--
+    Builds SDL3 into an exported program. Imported by samples/Directory.Build.targets.
+    The export command in tools/Shvlchck.Cli builds the static library first, in the folder named here.
+  -->
+  <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <Sdl3StaticDirectory>$(RepositoryRoot)artifacts/native/sdl3-static/$(RuntimeIdentifier)/</Sdl3StaticDirectory>
+    <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))">$(Sdl3StaticDirectory)SDL3-static.lib</Sdl3StaticLibrary>
+    <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('osx'))">$(Sdl3StaticDirectory)libSDL3.a</Sdl3StaticLibrary>
+    <!-- Stops Windows from opening a console next to the game. -->
+    <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <!-- Calls SDL3 directly instead of looking for its library when the program starts. -->
+    <DirectPInvoke Include="SDL3" />
+    <NativeLibrary Include="$(Sdl3StaticLibrary)" />
+  </ItemGroup>
+
+  <!-- SDL3 uses parts of the operating system, and its own build says which ones to link. -->
+  <Target Name="AddSdl3LinkerArguments"
+          BeforeTargets="SetupOSSpecificProps"
+          Condition="'$(ShvlchckExport)' == 'true'">
+    <Error Condition="!Exists('$(Sdl3StaticDirectory)linker-arguments.txt')"
+           Code="SHV1004"
+           Text="The SDL3 library for exported programs is not in '$(Sdl3StaticDirectory)'. Use the export command, which builds it: dotnet run --project tools/Shvlchck.Cli -- export &lt;project folder&gt;" />
+    <ReadLinesFromFile File="$(Sdl3StaticDirectory)linker-arguments.txt">
+      <Output TaskParameter="Lines" ItemName="LinkerArg" />
+    </ReadLinesFromFile>
+  </Target>
+
+</Project>

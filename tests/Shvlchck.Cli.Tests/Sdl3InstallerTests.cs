@@ -87,7 +87,7 @@ public sealed class Sdl3InstallerTests : IDisposable
     private async Task InstallAsync(byte[] download, Sdl3Package package, HttpStatusCode status = HttpStatusCode.OK)
     {
         using HttpClient httpClient = new(new FakeDownloads(status, download));
-        await new Sdl3Installer(httpClient).InstallAsync(InstallFolder, package);
+        await new Sdl3Installer(new VerifiedDownloader(httpClient)).InstallAsync(InstallFolder, package);
     }
 
     private static Sdl3Package CreatePackage(byte[] packageBytes)

@@ -12,14 +12,17 @@
     <InternalsVisibleTo Include="Shvlchck.Platform.Tests" />
   </ItemGroup>
 
-  <!-- SDL3 is downloaded by the "setup" command, and copied next to every program that uses this library. -->
+  <!--
+    SDL3 is downloaded by the "setup" command, and copied next to every program that uses this library.
+    An exported program has SDL3 built in instead, which build/Shvlchck.Game.targets does.
+  -->
   <PropertyGroup>
     <Sdl3PlatformName Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</Sdl3PlatformName>
     <Sdl3PlatformName Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</Sdl3PlatformName>
     <Sdl3Directory>$(RepositoryRoot)artifacts/native/sdl3/$(Sdl3PlatformName)/</Sdl3Directory>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(ShvlchckExport)' != 'true'">
     <!-- Matches SDL3.dll on Windows and libSDL3.dylib on macOS. -->
     <None Include="$(Sdl3Directory)*SDL3.d*"
           Link="%(Filename)%(Extension)"
@@ -28,7 +31,7 @@
   </ItemGroup>
 
   <!-- The setup command writes installed.txt last, so an interrupted setup is reported as missing. -->
-  <Target Name="CheckSdl3IsInstalled" BeforeTargets="BeforeBuild">
+  <Target Name="CheckSdl3IsInstalled" BeforeTargets="BeforeBuild" Condition="'$(ShvlchckExport)' != 'true'">
     <Error Condition="!Exists('$(Sdl3Directory)installed.txt')"
            Code="SHV1001"
            Text="SDL3 is not installed in '$(Sdl3Directory)'. Run this from the repository folder, then build again: dotnet run --project tools/Shvlchck.Cli -- setup" />

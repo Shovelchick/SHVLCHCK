@@ -1,11 +1,10 @@
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Security.Cryptography;
 
 namespace Shvlchck.Cli.Setup;
 
 /// <summary>Downloads an SDL3 package, checks it and puts its library where the build looks for it.</summary>
-internal sealed class Sdl3Installer(HttpClient httpClient)
+internal sealed class Sdl3Installer(VerifiedDownloader downloader)
 {
     /// <summary>Written last, so the build can tell a finished setup from an interrupted one.</summary>
     public const string ReceiptFileName = "installed.txt";
@@ -29,8 +28,7 @@ internal sealed class Sdl3Installer(HttpClient httpClient)
 
     public async Task InstallAsync(string installFolder, Sdl3Package package)
     {
-        byte[] packageBytes = await DownloadAsync(package.Url);
-        CheckChecksum(packageBytes, package);
+        byte[] packageBytes = await downloader.DownloadAsync(package.Url, package.Sha256);
 
         Directory.CreateDirectory(installFolder);
         string receiptPath = Path.Combine(installFolder, ReceiptFileName);
@@ -46,32 +44,6 @@ internal sealed class Sdl3Installer(HttpClient httpClient)
         }
 
         await File.WriteAllTextAsync(receiptPath, package.Sha256);
-    }
-
-    private async Task<byte[]> DownloadAsync(Uri url)
-    {
-        try
-        {
-            return await httpClient.GetByteArrayAsync(url);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            throw new SetupException(
-                $"Could not download {url}. Check the internet connection and try again. {exception.Message}", exception);
-        }
-    }
-
-    private static void CheckChecksum(byte[] packageBytes, Sdl3Package package)
-    {
-        string actualChecksum = Convert.ToHexStringLower(SHA256.HashData(packageBytes));
-
-        if (actualChecksum != package.Sha256)
-        {
-            throw new SetupException(
-                $"The file from {package.Url} is not the one the engine expects, so it was not installed. "
-                    + $"Expected SHA-256 {package.Sha256}, but got {actualChecksum}. "
-                    + "The download may be damaged, so try again. If it keeps happening, do not use the file.");
-        }
     }
 
     private static void ExtractFromZip(byte[] packageBytes, Sdl3Package package, string installFolder)

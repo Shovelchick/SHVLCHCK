@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Step 1 is done and has proven the window, the game loop and the project layout on Windows.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 and 2 are done. They have proven the window, the game loop, the project layout and the single-file export on Windows.
 
 | CONTENTS |
 |---|
@@ -81,6 +81,7 @@ src/
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, check, pack, run and export commands
+build/                  build settings shared by every program made with the engine
 samples/                tiny programs that each show one feature
 games/
   Breakout/
@@ -101,9 +102,9 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 - Use the stable 3.4 series, pinned to 3.4.22. SDL 3.6 is in beta and expected in January 2027, so step 11 decides whether to move.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
 - No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
-- During development, SDL3 is a normal separate library next to the program. Only exporting builds it in.
+- During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
 - The `setup` command downloads the pinned version, checks it and puts it in `artifacts/native/sdl3/`, which git ignores. Every fresh copy of the repository needs it once before building, including an automatic build. The command is `dotnet run --project tools/Shvlchck.Cli -- setup`.
-- The version number is in `src/Shvlchck.Platform/Sdl3/SdlVersion.cs`, and the checksums are in `tools/Shvlchck.Cli/Setup/Sdl3Package.cs`. Change them together.
+- The version number is in `src/Shvlchck.Platform/Sdl3/SdlVersion.cs`, and the checksums are in `tools/Shvlchck.Cli/Setup/Sdl3Package.cs` and `tools/Shvlchck.Cli/Export/Sdl3Source.cs`. Change them together.
 
 ### Game loop and time
 
@@ -168,7 +169,16 @@ Exporting turns a game into its own program with its own name, icon and version.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
-If building SDL3 in does not work out, the fallback is the `.exe` plus `SDL3.dll`. A very large game may also need its pack as a separate file.
+Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. The Mac version is written but has never run. What step 2 settled:
+
+- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Parts 1, 2 and 4 are not in it yet.
+- A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `samples/` does.
+- The export stops if the build makes any other file that the program may need, so a second file can never be forgotten.
+- Exported Windows programs open no console window. Until step 8 adds a message for players, one that cannot start closes without saying why.
+- On a Mac, the oldest supported version is macOS 14, the same as .NET 11. SDL3, the program and the `.app` all say so.
+- An exported program contains SDL3 and parts of .NET, so step 8 has to ship the license notices of both.
+
+A very large game may need its pack as a separate file.
 
 ### AI first
 
@@ -192,9 +202,10 @@ Text starts with fonts stored as an image plus a JSON file. Reading TTF files di
 
 | Risk | What we do about it |
 |---|---|
-| Building SDL3 into a Native AOT program has not been tried here, and the FNA project recommends separate library files | Step 2 tries it before anything depends on it, and the fallback is ready |
+| Building SDL3 into a Native AOT program works on Windows but has not been tried on a Mac | The automatic Mac build tries it after each push. If it cannot work, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
-| Mac problems go unnoticed because most work happens on Windows | Step 2 sets up an automatic Mac build that runs after each push |
+| Mac problems go unnoticed because most work happens on Windows | `.github/workflows/build.yml` builds, tests and exports on a Mac after each push to `development` or `main` |
+| Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
 | An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
 | SDL_shadercross had no published release that we could find | Step 3 records the exact version used, and the converted shaders stay in the repository |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
@@ -204,7 +215,7 @@ Text starts with fonts stored as an image plus a JSON file. Reading TTF files di
 
 ## Open questions
 
-1. **Do you have an Apple Silicon Mac?** Step 2 can build for macOS automatically on GitHub, but somebody has to see and play the result.
+1. **Do you have an Apple Silicon Mac?** GitHub builds the Mac version automatically, but somebody has to see and play the result.
 2. **Is the marble game second?** Step 11 plans it unless you choose another.
 3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
@@ -241,8 +252,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | Step | Status | What you can see at the end | Model | Effort |
 |---|---|---|---|---|
 | [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
-| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Next | One `.exe` that opens the window | Opus 5.6 | high |
-| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Waiting | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
+| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high |
+| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Next | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
 | [4. Load and check game data](#step-4-load-and-check-game-data) | Waiting | Clear errors for broken data | Opus 5.6 | medium |
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Waiting | A playable game | Opus 5.6 | medium |
 | [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Waiting | A complete small game | Opus 5.6 | medium |
@@ -286,7 +297,9 @@ Done when one command, given in your report, opens the window on Windows, the te
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is the least certain part of the plan, and linking problems take patience.
 
-**Before you start it:** Windows exports need **Desktop development with C++** in Visual Studio Community 2026. It was installed when step 1 checked on 2026-12-23, so there should be nothing to do.
+**Before you start it:** Windows exports need **Desktop development with C++** in Visual Studio Community 2026. It was installed when step 2 checked on 2026-12-23.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` makes one `Window.exe` of 3.9 MB with SDL3 inside, and it runs from an empty folder with nothing beside it. On csb's PC (Windows 11, NVIDIA GeForce RTX 4070) its window appears after about 0.06 seconds and its first picture after about 0.55 seconds, measured over 10 starts. It has not been tried on a PC without developer tools. The Mac export, the `.app` and the GitHub Actions workflow are written but have not run, because they need a push first.
 
 ```text
 Do step 2 of the SHVLCHCK game engine: prove that a program made with it can be exported as a single file.
@@ -358,6 +371,8 @@ Build in Shvlchck.Core, with nothing that needs a window:
 
 Change the samples to start from a game.json file.
 
+The export command stops when a program needs a second file, so build the sample's pack into the program.
+
 Done when the tests cover good data, each kind of mistake, wrong upper and lower case, and damaged packs, and an exported sample still reads its data. In your report, show csb three real error messages from deliberately broken files, and the command to try it themselves.
 ```
 
@@ -370,7 +385,7 @@ Do step 5 of the SHVLCHCK game engine: make a playable Breakout-style game with 
 
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, including "Rules for every step". Steps 1 to 4 made the window, the game loop, the export command, drawing and data loading.
 
-This is the first real game, and its purpose is to prove the engine. Put it in games/Breakout. Code that only Breakout needs stays in the game, even if it looks reusable. Step 11 decides what moves into the engine.
+This is the first real game, and its purpose is to prove the engine. Put it in games/Breakout. Give the games folder the same Directory.Build.props and Directory.Build.targets as the samples folder, so that games can be exported. Code that only Breakout needs stays in the game, even if it looks reusable. Step 11 decides what moves into the engine.
 
 Build in the engine:
 - Input from keyboard, mouse and gamepad, through named actions such as "move-left" that data files connect to keys and buttons.
@@ -536,6 +551,8 @@ Checked on 2026-12-23:
 - [.NET 11 and C# 15 release](https://infoq.com/news/2026/11/dotnet-11-release)
 - [Native AOT: requirements and limits](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 - [Native AOT: building native libraries in](https://learn.microsoft.com/dotnet/core/deploying/native-aot/interop)
+- [Native AOT: requirements for Windows and macOS](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites)
+- [GitHub's build computers](https://github.com/actions/runner-images) and [their prices](https://docs.github.com/billing/reference/actions-runner-pricing)
 - [Native AOT: building for another system](https://learn.microsoft.com/dotnet/core/deploying/native-aot/cross-compile)
 - [SDL releases](https://github.com/libsdl-org/SDL/releases)
 - [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)

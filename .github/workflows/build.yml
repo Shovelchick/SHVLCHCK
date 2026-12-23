@@ -1,0 +1,103 @@
+name: Build and export
+
+on:
+  push:
+    branches: [development, main]
+
+# This workflow only reads the repository, and uses no secrets.
+permissions:
+  contents: read
+
+# A newer push replaces a run that has not finished.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Download SDL3
+        run: dotnet run --project tools/Shvlchck.Cli -- setup
+
+      - name: Build and test
+        run: dotnet test
+
+      # Runs even when a test fails, because one push should show every problem.
+      - name: Export the Window sample
+        if: ${{ !cancelled() }}
+        run: dotnet run --project tools/Shvlchck.Cli -- export samples/Window
+
+      - name: Keep the exported program
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Window-win-x64
+          path: artifacts/export/win-x64/Window/Window.exe
+          if-no-files-found: error
+
+      # GitHub's computers may have no usable graphics card, so a failure here is only information.
+      - name: See whether the exported program starts
+        continue-on-error: true
+        run: |
+          $program = Start-Process artifacts/export/win-x64/Window/Window.exe -PassThru -RedirectStandardError start-errors.txt
+          if ($program.WaitForExit(5000)) {
+            Get-Content start-errors.txt
+            throw "The program stopped by itself with code $($program.ExitCode)."
+          }
+          "The program was still running after 5 seconds."
+          $program.Kill()
+
+  macos:
+    name: macOS on Apple Silicon
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Download SDL3
+        run: dotnet run --project tools/Shvlchck.Cli -- setup
+
+      - name: Build and test
+        run: dotnet test
+
+      - name: Export the Window sample
+        if: ${{ !cancelled() }}
+        run: dotnet run --project tools/Shvlchck.Cli -- export samples/Window
+
+      # An ordinary upload would forget that the program inside the bundle may be run, and ditto does not.
+      - name: Pack the exported program
+        if: ${{ !cancelled() }}
+        run: ditto -c -k --keepParent artifacts/export/osx-arm64/Window/Window.app Window-osx-arm64.zip
+
+      - name: Keep the exported program
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: Window-osx-arm64.zip
+          archive: false
+          if-no-files-found: error
+
+      # GitHub's computers may have no usable graphics card, so a failure here is only information.
+      - name: See whether the exported program starts
+        continue-on-error: true
+        run: |
+          artifacts/export/osx-arm64/Window/Window.app/Contents/MacOS/Window &
+          program=$!
+          sleep 5
+          if kill -0 "$program"; then
+            echo "The program was still running after 5 seconds."
+            kill "$program"
+          else
+            wait "$program"
+          fi

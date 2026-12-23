@@ -1,4 +1,5 @@
 using System.Net;
+using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
 
 namespace Shvlchck.Cli.Tests;
@@ -26,6 +27,7 @@ public sealed class CommandLineTests : IDisposable
 
         Assert.Equal(ExitCode.Success, exitCode);
         Assert.Contains("setup", output.ToString());
+        Assert.Contains("export", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -42,6 +44,8 @@ public sealed class CommandLineTests : IDisposable
     [Theory]
     [InlineData("'stup' is not a command.", "stup")]
     [InlineData("The setup command takes no arguments.", "setup", "now")]
+    [InlineData("The export command takes one argument", "export")]
+    [InlineData("The export command takes one argument", "export", "samples/Window", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);
@@ -94,11 +98,19 @@ public sealed class CommandLineTests : IDisposable
 
     private CommandLine CreateCommandLine()
     {
-        return new CommandLine(CreateSetupCommand(), output, errors);
+        return new CommandLine(CreateSetupCommand(), CreateExportCommand(), output, errors);
+    }
+
+    private ExportCommand CreateExportCommand()
+    {
+        FakePrograms programs = new((_, _) => "");
+        Sdl3StaticBuilder sdl3Builder = new(
+            new VerifiedDownloader(new HttpClient(downloads)), new CMakeFinder(programs, null), programs, output);
+        return new ExportCommand(sdl3Builder, programs, () => ExportPlatform.Windows, output, errors);
     }
 
     private SetupCommand CreateSetupCommand()
     {
-        return new SetupCommand(new Sdl3Installer(new HttpClient(downloads)), output, errors);
+        return new SetupCommand(new Sdl3Installer(new VerifiedDownloader(new HttpClient(downloads))), output, errors);
     }
 }

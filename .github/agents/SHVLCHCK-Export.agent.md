@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own how a game becomes something a player can start: building, packing data, naming, signing and checking the result. The [Game Data agent](SHVLCHCK-GameData.agent.md) owns the data itself.
 
-**The build approach below is a plan. Nothing in it has been built or tested yet.** Breakout must prove it on both systems. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
+**Only part of the build approach below is proven.** The Window sample has been exported on Windows. Nothing has been checked on a Mac, and no exported program reads game data yet. Breakout must prove the whole approach on both systems. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
 
 ## What the player gets
 
@@ -27,10 +27,13 @@ Own how a game becomes something a player can start: building, packing data, nam
 - Game data is read in place from its pack. Never unpack it to disk, so that an update can never run with old data.
 - Saves and settings go in the user's own application data folder, and survive an update.
 
-## Planned approach
+## Approach
+
+The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `samples/` does.
 
 - Compile with .NET Native AOT.
-- Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items.
+- Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
+- Take the list of system libraries to link from the `sdl3.pc` file that SDL's own build writes. Do not keep a separate list.
 - Put the game's data in one pack: an embedded resource in the Windows `.exe`, and a file in `Contents/Resources` inside the Mac `.app`.
 - If static SDL3 causes trouble, use the standard dynamic SDL3 library with Native AOT. Windows then ships the `.exe` and `SDL3.dll`, and the Mac version carries the library inside the `.app`. Tell the user before switching.
 
@@ -51,10 +54,11 @@ Own how a game becomes something a player can start: building, packing data, nam
 
 | Part | Windows | Apple Silicon Mac |
 | --- | --- | --- |
-| Native AOT build of a game | Not tested | Not tested |
-| SDL3 linked in statically | Not tested | Not tested |
+| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. No game has been exported yet | Not tested. The GitHub Actions workflow tries it after each push |
+| SDL3 linked in statically | Works, 2026-12-23: SDL 3.4.22. The program ran alone in an empty folder on Windows 11 and loaded no library from outside Windows | Not tested. The GitHub Actions workflow tries it after each push |
+| Ad-hoc signed `.app` | Does not apply | Not tested. The GitHub Actions workflow tries it after each push |
 | Data read in place from the pack | Not tested | Not tested |
-| Starts on a computer without developer tools | Not tested | Not tested |
+| Starts on a computer without developer tools | Not tested. The `.exe` asks only for libraries that are part of Windows | Not tested |
 | Player warnings match the description above | Not tested | Not tested |
 
 Replace "Not tested" with the result, the date and the versions used. Record failures as well as successes.
