@@ -12,9 +12,16 @@ internal struct SdlFColor
     public float Blue;
     public float Alpha;
 
-    public static SdlFColor From(Color color)
+    /// <summary>Scales the color by its alpha, which is what the blending expects of the picture behind.</summary>
+    public static SdlFColor FromPremultiplied(Color color)
     {
-        return new SdlFColor { Red = color.Red, Green = color.Green, Blue = color.Blue, Alpha = color.Alpha };
+        return new SdlFColor
+        {
+            Red = color.Red * color.Alpha,
+            Green = color.Green * color.Alpha,
+            Blue = color.Blue * color.Alpha,
+            Alpha = color.Alpha,
+        };
     }
 }
 

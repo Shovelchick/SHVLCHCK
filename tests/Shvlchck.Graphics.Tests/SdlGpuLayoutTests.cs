@@ -55,11 +55,11 @@ public sealed class SdlGpuLayoutTests
     [Fact]
     public void ColorsKeepTheirPartsInOrder()
     {
-        SdlFColor converted = SdlFColor.From(new Color(0.1f, 0.2f, 0.3f, 0.4f));
+        SdlFColor converted = SdlFColor.FromPremultiplied(new Color(0.1f, 0.2f, 0.3f, 1f));
 
         Assert.Equal(0.1f, converted.Red);
         Assert.Equal(0.2f, converted.Green);
         Assert.Equal(0.3f, converted.Blue);
-        Assert.Equal(0.4f, converted.Alpha);
+        Assert.Equal(1f, converted.Alpha);
     }
 }

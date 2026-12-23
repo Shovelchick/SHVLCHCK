@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Samples.ManySprites</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

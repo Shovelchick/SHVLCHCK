@@ -9,6 +9,8 @@
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Graphics" />
     <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Platform.Tests" />
   </ItemGroup>
 

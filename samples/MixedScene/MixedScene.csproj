@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Samples.MixedScene</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Builds the pictures into the program, so that an exported sample is one file. -->
+    <EmbeddedResource Include="Art/*.png" LogicalName="Art/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <!-- A test compares the sample with saved pictures. -->
+    <InternalsVisibleTo Include="Shvlchck.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

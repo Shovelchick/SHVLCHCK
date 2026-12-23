@@ -24,6 +24,18 @@ internal static unsafe partial class SdlTestControl
         Assert.True(PushEvent(&sdlEvent));
     }
 
+    public static void SendKeyDown(SdlScancode scancode, uint windowId, bool isRepeat = false)
+    {
+        SdlEvent sdlEvent = new()
+        {
+            Type = SdlEventType.KeyDown,
+            WindowId = windowId,
+            Scancode = scancode,
+            IsRepeat = (byte)(isRepeat ? 1 : 0),
+        };
+        Assert.True(PushEvent(&sdlEvent));
+    }
+
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_SetHint", StringMarshalling = StringMarshalling.Utf8)]
     [return: MarshalAs(UnmanagedType.U1)]
     private static partial bool SetHint(string name, string value);

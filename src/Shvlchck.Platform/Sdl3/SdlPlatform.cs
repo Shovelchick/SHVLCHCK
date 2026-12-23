@@ -52,6 +52,11 @@ internal static unsafe partial class SdlPlatform
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowFlags")]
     public static partial SdlWindowFlags GetWindowFlags(SdlWindow* window);
 
+    /// <summary>Gives the size of the drawing area in real pixels, which can differ from the size the window was given.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowSizeInPixels")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool GetWindowSizeInPixels(SdlWindow* window, out int width, out int height);
+
     [LibraryImport(LibraryName, EntryPoint = "SDL_PollEvent")]
     [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool PollEvent(out SdlEvent sdlEvent);

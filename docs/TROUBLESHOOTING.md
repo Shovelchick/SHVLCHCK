@@ -18,6 +18,7 @@ Errors from the engine start with a code. Find the code here to see what to do.
 | `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` |
 | `SHV2001` | No suitable graphics card was found | The engine needs Direct3D 12 on Windows or Metal on macOS. Update the graphics driver |
 | `SHV2002` | Drawing failed while the game was running | Read the reason at the end of the message. A graphics driver that crashed or was updated can cause this |
+| `SHV2003` | A picture could not be read, because it is damaged or is not really a PNG file | The message names the picture and the problem. Open it in a paint program and save it as a PNG again. Changing only the file's name does not turn it into a PNG |
 
 ***
 

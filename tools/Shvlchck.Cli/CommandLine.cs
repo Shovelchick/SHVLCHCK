@@ -1,10 +1,12 @@
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Cli.Shaders;
 
 namespace Shvlchck.Cli;
 
 /// <summary>Finds the command that the user typed and runs it.</summary>
-internal sealed class CommandLine(SetupCommand setup, ExportCommand export, TextWriter output, TextWriter errors)
+internal sealed class CommandLine(
+    SetupCommand setup, ExportCommand export, ShadersCommand shaders, TextWriter output, TextWriter errors)
 {
     private const string Usage = """
         Usage: dotnet run --project tools/Shvlchck.Cli -- <command>
@@ -14,6 +16,7 @@ internal sealed class CommandLine(SetupCommand setup, ExportCommand export, Text
           export <program>   Make a program that runs on its own, in artifacts/export. <program> is the folder
                              that holds its project, such as samples/Window. Windows programs are exported
                              on Windows, and Mac programs on a Mac.
+          shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
 
@@ -26,6 +29,9 @@ internal sealed class CommandLine(SetupCommand setup, ExportCommand export, Text
 
             case ["export", string programPath]:
                 return await export.RunAsync(AppContext.BaseDirectory, programPath);
+
+            case ["shaders"]:
+                return await shaders.RunAsync(AppContext.BaseDirectory);
 
             case ["help" or "--help" or "-h"]:
                 output.WriteLine(Usage);
@@ -46,6 +52,7 @@ internal sealed class CommandLine(SetupCommand setup, ExportCommand export, Text
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
+            ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };
     }

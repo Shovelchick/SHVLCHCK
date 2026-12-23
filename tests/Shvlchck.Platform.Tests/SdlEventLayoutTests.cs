@@ -4,7 +4,7 @@ using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Platform.Tests;
 
-/// <summary>Compares our structures with SDL_events.h and SDL_video.h from SDL 3.4.22.</summary>
+/// <summary>Compares our structures with SDL_events.h, SDL_scancode.h and SDL_video.h from SDL 3.4.22.</summary>
 public sealed class SdlEventLayoutTests
 {
     [Fact]
@@ -18,6 +18,8 @@ public sealed class SdlEventLayoutTests
     [InlineData(nameof(SdlEvent.Type), 0)]
     [InlineData(nameof(SdlEvent.Timestamp), 8)]
     [InlineData(nameof(SdlEvent.WindowId), 16)]
+    [InlineData(nameof(SdlEvent.Scancode), 24)]
+    [InlineData(nameof(SdlEvent.IsRepeat), 37)]
     public void EventFieldsAreWhereSdlPutsThem(string fieldName, int expectedOffset)
     {
         Assert.Equal(expectedOffset, (int)Marshal.OffsetOf<SdlEvent>(fieldName));
@@ -27,6 +29,7 @@ public sealed class SdlEventLayoutTests
     public void FlagsAndEventTypesAreAsWideAsInSdl()
     {
         Assert.Equal(4, Unsafe.SizeOf<SdlEventType>());
+        Assert.Equal(4, Unsafe.SizeOf<SdlScancode>());
         Assert.Equal(4, Unsafe.SizeOf<SdlInitFlags>());
         Assert.Equal(8, Unsafe.SizeOf<SdlWindowFlags>());
     }

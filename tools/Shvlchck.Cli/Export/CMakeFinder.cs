@@ -2,7 +2,7 @@ using Shvlchck.Cli.External;
 
 namespace Shvlchck.Cli.Export;
 
-/// <summary>Finds CMake, the program that builds SDL3.</summary>
+/// <summary>Finds CMake, the program that builds SDL3 and the shader converter.</summary>
 internal sealed class CMakeFinder(IProgramRunner programs, string? searchPath)
 {
     private const string PathInVisualStudio =
@@ -35,7 +35,7 @@ internal sealed class CMakeFinder(IProgramRunner programs, string? searchPath)
 
         return FirstLine(output)
             ?? throw new ExportException(
-                "Exporting on Windows needs the C++ tools. Open the Visual Studio Installer, choose Modify, "
+                "This command needs the C++ tools. Open the Visual Studio Installer, choose Modify, "
                     + "tick 'Desktop development with C++' and install it. Then try again.");
     }
 
@@ -47,7 +47,7 @@ internal sealed class CMakeFinder(IProgramRunner programs, string? searchPath)
             .Select(folder => Path.Combine(folder, programName))
             .FirstOrDefault(File.Exists)
             ?? throw new ExportException(
-                "Exporting on macOS needs CMake. Install it with 'brew install cmake' or from https://cmake.org/download. "
+                "This command needs CMake. Install it with 'brew install cmake' or from https://cmake.org/download. "
                     + "It also needs Apple's command line tools, from 'xcode-select --install'. Then try again.");
     }
 

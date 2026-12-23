@@ -14,9 +14,19 @@ internal struct SdlEvent
     [FieldOffset(8)]
     public ulong Timestamp;
 
-    /// <summary>SDL_WindowEvent.windowID. Only valid for window events.</summary>
+    /// <summary>The windowID of SDL_WindowEvent and SDL_KeyboardEvent. Only valid for window and keyboard events.</summary>
     [FieldOffset(16)]
     public uint WindowId;
+
+    /// <summary>SDL_KeyboardEvent.scancode. Only valid for keyboard events.</summary>
+    [FieldOffset(24)]
+    public SdlScancode Scancode;
+
+    /// <summary>
+    /// SDL_KeyboardEvent.repeat, a C bool that is not 0 when the key was already down. Only valid for keyboard events.
+    /// </summary>
+    [FieldOffset(37)]
+    public byte IsRepeat;
 }
 
 /// <summary>The SDL_EventType values that the engine handles.</summary>
@@ -24,4 +34,11 @@ internal enum SdlEventType : uint
 {
     Quit = 0x100,
     WindowCloseRequested = 0x210,
+    KeyDown = 0x300,
+}
+
+/// <summary>The SDL_Scancode values that the engine handles. They stand for places on the keyboard, not for letters.</summary>
+internal enum SdlScancode
+{
+    Space = 44,
 }

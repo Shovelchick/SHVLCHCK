@@ -1,0 +1,11 @@
+The shaders command writes this file. It lists the parts of the converter, then each shader and its checksum.
+
+SDL_shadercross 45ffcfb83004651755c816c196666d0d7456ee63
+SPIRV-Cross f11ba9f0b21ba8fc15153d50a2a1ae31ab1cf8f7
+DirectXShaderCompiler v1.9.2602
+SDL3 development files 3.4.22
+
+Mesh.frag.hlsl efcf5d7f361d22273e215553e3366b7cd7f371885d987e90796942ec533fddbe
+Mesh.vert.hlsl 82b0c16314b082c5df393d7bfced0ad448c7bf94908efa8e3061330eeab51da0
+Sprite.frag.hlsl f1815d682322036b15536b0cb321da1b5464ec3eec5737db11a698002b795804
+Sprite.vert.hlsl fc5de8e89045c8492e1633e1ec406cf19c84f4321c499a6b4b1e663601944c07

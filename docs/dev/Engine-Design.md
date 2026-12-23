@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 and 2 are done. They have proven the window, the game loop, the project layout and the single-file export on Windows.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 3 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, and drawing 2D and 3D together.
 
 | CONTENTS |
 |---|
@@ -80,7 +80,7 @@ src/
   Shvlchck.Audio/       sounds, music, mixing
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
-  Shvlchck.Cli/         setup, check, pack, run and export commands
+  Shvlchck.Cli/         setup, shaders, check, pack, run and export commands
 build/                  build settings shared by every program made with the engine
 samples/                tiny programs that each show one feature
 games/
@@ -112,7 +112,14 @@ Each frame runs in this order: read input, run zero or more simulation steps, up
 
 The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
 
-A game is a class that inherits `Game` and has two methods. `Update` runs one simulation step and gets the step's number and length. `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps. `GameRunner.Run` opens the window and runs the game.
+A game is a class that inherits `Game`. `GameRunner.Run` opens the window and runs the game, and the engine calls these methods:
+
+- `Load` makes the game's textures and meshes. It runs once, at the start, and a game can leave it out.
+- `Update` runs one simulation step and gets the step's number and length.
+- `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
+- `KeyPressed` is a stand-in that knows only the space bar. Step 5 replaces it with named actions.
+
+`GameRunner.TakeScreenshot` runs a game without a window for a number of steps, then draws one picture.
 
 While the window is minimized the game pauses. It does not catch up on that time afterwards.
 
@@ -123,10 +130,22 @@ Game code gets the time, random numbers and input from the engine and never from
 - **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
 - **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down.
 - **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z.
-- **One depth buffer.** Solid sprites and models hide each other correctly. See-through things are drawn afterwards, from back to front. A draw layer lets a 2D game force the order.
+- **One depth buffer.** In each draw layer, the solid models are drawn first. The sprites and see-through models follow from back to front, and the depth buffer hides the parts that are behind a solid model. All sprites count as see-through, because their edges usually are.
+- **Draw layers.** A higher layer always covers a lower one, whatever the positions are, so a 2D game can force the order. Sprites in the same layer with the same Z cover the ones drawn before them.
 - **Graphics access** goes through SDL3's GPU interface, which uses Direct3D 12 on Windows and Metal on macOS. On Windows it needs Windows 10 or newer.
-- **Shaders** are written once in HLSL and converted ahead of time for each system with SDL_shadercross. The converted files are kept in the repository, so only someone changing a shader needs the converter.
+- **Shaders** are written once in HLSL and converted ahead of time for each system with SDL_shadercross. The converted files are kept in the repository, so only someone changing a shader needs the converter. The `shaders` command builds the converter and runs it, and a test fails when a shader changed but was not converted again. [DEVELOPMENT.md](DEVELOPMENT.md#change-a-shader) has the versions.
 - **Drawing without a window** uses the same code and writes to an image instead of the screen. This is how an AI takes screenshots.
+
+Step 3 proved this on Windows with the MixedScene sample. What it settled:
+
+- **Sprites** always face the positive Z direction. They turn only within their own plane, around their center.
+- **Batches.** Sprites that follow each other in the drawing order and use the same texture are drawn with one command. A game with many sprites should put them on few sheets.
+- **Two see-through things that pass through each other** are drawn whole, one after the other, so the overlap can look wrong. A sprite passing through a solid model is right.
+- **Screen and world.** `Camera.WorldToScreen` gives the pixel of a place in the world. `Camera.ScreenToWorld` gives the place under a pixel at a chosen Z, which is 0 for most 2D games. Both can answer that there is no such place.
+- **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
+- **Colors** are mixed in the same values that image files store, as most 2D programs do. Lighting will need a different way of mixing.
+- **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
+- **Not there yet:** screen space, lighting, model files, smaller copies of textures for things that are far away, smoothed model edges, and a way to free a texture or mesh before the game ends.
 
 ### Data outside the engine
 
@@ -169,7 +188,7 @@ Exporting turns a game into its own program with its own name, icon and version.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
-Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. The Mac version is written but has never run. What step 2 settled:
+Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. The Mac version is written, but nobody has started it on a Mac yet. What step 2 settled:
 
 - The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Parts 1, 2 and 4 are not in it yet.
 - A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `samples/` does.
@@ -207,7 +226,9 @@ Text starts with fonts stored as an image plus a JSON file. Reading TTF files di
 | Mac problems go unnoticed because most work happens on Windows | `.github/workflows/build.yml` builds, tests and exports on a Mac after each push to `development` or `main` |
 | Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
 | An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
-| SDL_shadercross had no published release that we could find | Step 3 records the exact version used, and the converted shaders stay in the repository |
+| SDL_shadercross has no published release | The `shaders` command pins exact commits and checks their checksums, and the converted shaders stay in the repository. GitHub makes the archives of the commits itself. If it ever packs them differently, the command refuses them until someone checks the new ones |
+| The Metal shaders have never drawn anything | The automatic Mac build tries to draw MixedScene and keeps the pictures |
+| Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
 | `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models |
 
@@ -253,8 +274,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 |---|---|---|---|---|
 | [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
 | [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high |
-| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Next | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
-| [4. Load and check game data](#step-4-load-and-check-game-data) | Waiting | Clear errors for broken data | Opus 5.6 | medium |
+| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
+| [4. Load and check game data](#step-4-load-and-check-game-data) | Next | Clear errors for broken data | Opus 5.6 | medium |
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Waiting | A playable game | Opus 5.6 | medium |
 | [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Waiting | A complete small game | Opus 5.6 | medium |
 | [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Waiting | A game that is played and pictured by one command | Opus 5.6 | high |
@@ -327,6 +348,8 @@ Done when the exported Window.exe runs on Windows from an empty folder with noth
 
 **Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** adding 3D to a 2D renderer later would mean rewriting it, so this step gets the most thought.
 
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project samples/MixedScene` shows a turning crate with sprites behind it, in front of it and passing through it, and the space bar switches the view. Tests draw both views without a window and compare them with saved pictures. The exported `MixedScene.exe` is 4.3 MB and draws exactly the same pictures. Windows' own checks for Direct3D mistakes were not used, because its optional Graphics Tools are not installed on csb's PC. Nothing was tried on a Mac or on another graphics card.
+
 ```text
 Do step 3 of the SHVLCHCK game engine: draw sprites and a 3D model in the same scene.
 
@@ -369,9 +392,9 @@ Build in Shvlchck.Core, with nothing that needs a window:
 - Reading and writing player settings and saves in the player's own folder, written so that a crash cannot leave a half-written file.
 - "check" and "pack" commands in Shvlchck.Cli. "check" lists every problem at once.
 
-Change the samples to start from a game.json file.
+Change the samples to start from a game.json file, and move the art of MixedScene from the program into its data folder. The tests in tests/Shvlchck.Samples.Tests compare MixedScene with saved pictures, which must stay the same.
 
-The export command stops when a program needs a second file, so build the sample's pack into the program.
+The export command stops when a program needs a second file, so build each sample's pack into the program.
 
 Done when the tests cover good data, each kind of mistake, wrong upper and lower case, and damaged packs, and an exported sample still reads its data. In your report, show csb three real error messages from deliberately broken files, and the command to try it themselves.
 ```
@@ -388,7 +411,7 @@ The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AG
 This is the first real game, and its purpose is to prove the engine. Put it in games/Breakout. Give the games folder the same Directory.Build.props and Directory.Build.targets as the samples folder, so that games can be exported. Code that only Breakout needs stays in the game, even if it looks reusable. Step 11 decides what moves into the engine.
 
 Build in the engine:
-- Input from keyboard, mouse and gamepad, through named actions such as "move-left" that data files connect to keys and buttons.
+- Input from keyboard, mouse and gamepad, through named actions such as "move-left" that data files connect to keys and buttons. This replaces Game.KeyPressed and the Key type, which step 3 added as a stand-in. Change the MixedScene sample to use an action.
 - Recording input to a file and playing it back.
 
 Build in the game:
@@ -415,6 +438,7 @@ For ideas, look at Duack for sound and FontStashSharp for text. docs/dev/Referen
 
 Build in the engine:
 - Shvlchck.Audio: loading WAV files, and a mixer of our own that plays many sounds at once with volume, left-right position and pitch, plus separate volumes for music and effects. SDL3 sends the result to the speakers. The mixer must be testable without a sound device, and a missing sound device must not stop the game.
+- Drawing in screen space, on top of the world, which the engine cannot do yet.
 - Text drawn from an image font described by a JSON file, on the screen or in the world, with measuring and wrapping.
 
 Build in the game:
@@ -434,7 +458,7 @@ Done when csb can start Breakout, change the volume, play, pause, lose, see a hi
 ```text
 Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input, play it back and draw without a window.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window.
 
 AI models will write most of the games made with this engine, and none of them has seen it before.
 

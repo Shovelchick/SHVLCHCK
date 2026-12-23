@@ -101,3 +101,17 @@ jobs:
           else
             wait "$program"
           fi
+
+      # The tests cannot draw on a Mac, so these pictures are the only sign of whether the Metal shaders work.
+      - name: Draw the MixedScene sample without a window
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: dotnet run --project samples/MixedScene -- --save pictures
+
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: MixedScene-osx-arm64
+          path: pictures/*.png
+          if-no-files-found: warn

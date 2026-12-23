@@ -1,3 +1,4 @@
+using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Platform;
@@ -7,6 +8,7 @@ namespace Shvlchck.Platform;
 internal sealed unsafe class PlatformWindow : IDisposable
 {
     private readonly uint id;
+    private readonly List<Key> pressedKeys = [];
 
     public PlatformWindow(string title, int width, int height)
     {
@@ -29,16 +31,36 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
     public bool IsMinimized => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.Minimized);
 
+    /// <summary>The keys that went down during the last <see cref="ProcessEvents"/>, in order.</summary>
+    public IReadOnlyList<Key> PressedKeys => pressedKeys;
+
     /// <summary>Handles everything that happened since the last call.</summary>
     public void ProcessEvents()
     {
+        pressedKeys.Clear();
+
         while (SdlPlatform.PollEvent(out SdlEvent sdlEvent))
         {
             if (IsCloseEvent(sdlEvent))
             {
                 IsCloseRequested = true;
             }
+            else if (TryGetPressedKey(sdlEvent, out Key key))
+            {
+                pressedKeys.Add(key);
+            }
         }
+    }
+
+    /// <summary>Gives the size of the drawing area in pixels. A hidden window can have no area.</summary>
+    public (int Width, int Height) GetSizeInPixels()
+    {
+        if (!SdlPlatform.GetWindowSizeInPixels(Handle, out int width, out int height))
+        {
+            throw SdlError.Create("Could not find out how large the window is.");
+        }
+
+        return (width, height);
     }
 
     /// <summary>Rests until something happens or the time is up. The event stays queued for <see cref="ProcessEvents"/>.</summary>
@@ -56,6 +78,26 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
         SdlPlatform.DestroyWindow(Handle);
         Handle = null;
+    }
+
+    /// <summary>Ignores the repeats that the system sends while a key is held down.</summary>
+    private bool TryGetPressedKey(in SdlEvent sdlEvent, out Key key)
+    {
+        key = default;
+
+        if (sdlEvent.Type != SdlEventType.KeyDown || sdlEvent.WindowId != id || sdlEvent.IsRepeat != 0)
+        {
+            return false;
+        }
+
+        switch (sdlEvent.Scancode)
+        {
+            case SdlScancode.Space:
+                key = Key.Space;
+                return true;
+            default:
+                return false;
+        }
     }
 
     private bool IsCloseEvent(in SdlEvent sdlEvent)

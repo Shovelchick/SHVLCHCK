@@ -1,105 +1,80 @@
+using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
 using Shvlchck.Platform;
-using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Graphics;
 
-/// <summary>Owns the connection to the graphics card and shows frames in one window.</summary>
-/// <remarks>Dispose it before the window, on the thread that created the window.</remarks>
+/// <summary>Shows frames in one window.</summary>
+/// <remarks>Dispose it before the graphics device and the window, on the thread that created the window.</remarks>
 internal sealed unsafe class WindowRenderer : IDisposable
 {
+    private readonly GraphicsDevice device;
     private readonly PlatformWindow window;
-    private SdlGpuDevice* device;
+    private readonly SceneRenderer scene;
+    private bool isDisposed;
 
-    public WindowRenderer(PlatformWindow window)
+    public WindowRenderer(GraphicsDevice device, PlatformWindow window)
     {
+        this.device = device;
         this.window = window;
-        device = SdlGpu.CreateDevice(
-            SdlGpuShaderFormats.Dxil | SdlGpuShaderFormats.Msl, debugMode: false, driverName: null);
 
-        if (device == null)
+        if (!SdlGpu.ClaimWindow(device.Handle, window.Handle))
         {
-            throw SdlError.Create(
-                "No suitable graphics card was found. The engine needs Direct3D 12 on Windows or Metal on macOS. "
-                    + "Updating the graphics driver may help.",
-                GraphicsErrorCodes.NoSuitableGraphicsCard);
+            throw SdlGpuError.Create("Could not connect the window to the graphics card.");
         }
 
-        if (!SdlGpu.ClaimWindow(device, window.Handle))
-        {
-            // Read SDL's error before cleaning up, because cleaning up can replace it.
-            Exception error = CreateDrawingError("Could not connect the window to the graphics card.");
-            SdlGpu.DestroyDevice(device);
-            throw error;
-        }
+        scene = new SceneRenderer(device, SdlGpu.GetSwapchainTextureFormat(device.Handle, window.Handle));
     }
 
     /// <summary>Draws the frame and shows it, waiting for the display when it is not ready for another picture.</summary>
     /// <remarks>Does nothing when the window has no visible area.</remarks>
     public void Present(Frame frame)
     {
-        SdlGpuCommandBuffer* commandBuffer = SdlGpu.AcquireCommandBuffer(device);
+        SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
 
-        if (commandBuffer == null)
+        if (!SdlGpu.WaitAndAcquireSwapchainTexture(
+            commandBuffer, window.Handle, out SdlGpuTexture* texture, out uint width, out uint height))
         {
-            throw CreateDrawingError("Could not start a frame.");
-        }
-
-        if (!SdlGpu.WaitAndAcquireSwapchainTexture(commandBuffer, window.Handle, out SdlGpuTexture* texture, out _, out _))
-        {
-            Exception error = CreateDrawingError("Could not get the window's next picture.");
+            // Read SDL's error before cleaning up, because cleaning up can replace it.
+            Exception error = SdlGpuError.Create("Could not get the window's next picture.");
             SdlGpu.CancelCommandBuffer(commandBuffer);
             throw error;
         }
 
         if (texture != null)
         {
-            DrawBackground(commandBuffer, texture, frame);
+            DrawScene(commandBuffer, texture, new ScreenSize((int)width, (int)height), frame);
         }
 
         if (!SdlGpu.SubmitCommandBuffer(commandBuffer))
         {
-            throw CreateDrawingError("Could not show a frame.");
+            throw SdlGpuError.Create("Could not show a frame.");
         }
     }
 
     public void Dispose()
     {
-        if (device == null)
+        if (isDisposed)
         {
             return;
         }
 
-        SdlGpu.ReleaseWindow(device, window.Handle);
-        SdlGpu.DestroyDevice(device);
-        device = null;
+        isDisposed = true;
+        scene.Dispose();
+        SdlGpu.ReleaseWindow(device.Handle, window.Handle);
     }
 
-    private static void DrawBackground(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* texture, Frame frame)
+    private void DrawScene(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* texture, ScreenSize size, Frame frame)
     {
-        SdlGpuColorTargetInfo target = new()
+        try
         {
-            Texture = texture,
-            ClearColor = SdlFColor.From(frame.BackgroundColor),
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.Store,
-        };
-
-        SdlGpuRenderPass* renderPass = SdlGpu.BeginRenderPass(commandBuffer, in target, colorTargetCount: 1, null);
-
-        if (renderPass == null)
+            scene.Draw(commandBuffer, texture, size, frame);
+        }
+        catch
         {
-            Exception error = CreateDrawingError("Could not draw a frame.");
             // SDL does not allow a command buffer to be canceled once it holds a window picture.
             SdlGpu.SubmitCommandBuffer(commandBuffer);
-            throw error;
+            throw;
         }
-
-        SdlGpu.EndRenderPass(renderPass);
-    }
-
-    private static Exception CreateDrawingError(string failedAction)
-    {
-        return SdlError.Create(failedAction, GraphicsErrorCodes.DrawingFailed);
     }
 }

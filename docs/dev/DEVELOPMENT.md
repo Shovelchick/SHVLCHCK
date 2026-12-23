@@ -24,13 +24,58 @@ Open the Window sample. Its background slowly changes color, and closing the win
 dotnet run --project samples/Window
 ```
 
-Build everything and run all the tests. They open no windows:
+Open the MixedScene sample. It shows sprites behind, in front of and passing through a turning crate, and the space bar switches between the flat and perspective views:
+
+```sh
+dotnet run --project samples/MixedScene
+```
+
+Save pictures of both views without opening a window:
+
+```sh
+dotnet run --project samples/MixedScene -- --save artifacts/pictures
+```
+
+Measure how many sprites the computer can draw. The number at the end is how many to try:
+
+```sh
+dotnet run -c Release --project samples/ManySprites -- 180000
+```
+
+Build everything and run all the tests. They open no windows, and the ones that draw are skipped on a computer without a suitable graphics card and on a Mac:
 
 ```sh
 dotnet test
 ```
 
 Windows is the only system this has been run on. The code for macOS on Apple Silicon has never been run.
+
+## Change a shader
+
+Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- shaders
+```
+
+This works on Windows only, and needs Visual Studio with **Desktop development with C++**. The first run downloads and builds the converter, which took about a minute. It is kept in `artifacts/native/shader-converter/` and is made from these parts:
+
+| Part | Version |
+|---|---|
+| [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross) | Commit `45ffcfb83004651755c816c196666d0d7456ee63`. It has no releases |
+| [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) | Commit `f11ba9f0b21ba8fc15153d50a2a1ae31ab1cf8f7` |
+| [DirectXShaderCompiler](https://github.com/microsoft/DirectXShaderCompiler) | 1.9.2602 |
+| [SDL3](https://github.com/libsdl-org/SDL) | 3.4.22 |
+
+The download addresses and checksums are in `tools/Shvlchck.Cli/Shaders/ShaderConverterSource.cs`. `Converted/converted-from.txt` records which shaders and converter made the files, and a test fails when it is out of date.
+
+## Change what MixedScene looks like
+
+The tests compare MixedScene with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
+
+```sh
+dotnet run --project samples/MixedScene -- --save tests/Shvlchck.Samples.Tests/Pictures
+```
 
 ## Export a program
 
@@ -54,7 +99,7 @@ The files in `artifacts/publish/` are for finding the cause of a crash. Players 
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports the Window sample on Windows and on an Apple Silicon Mac. To get the exported programs, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports the Window sample on Windows and on an Apple Silicon Mac. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
 ## Contributing
 

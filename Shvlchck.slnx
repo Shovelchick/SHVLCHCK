@@ -9,6 +9,8 @@
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/ManySprites/ManySprites.csproj" />
+    <Project Path="samples/MixedScene/MixedScene.csproj" />
     <Project Path="samples/Window/Window.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -17,5 +19,6 @@
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
   </Folder>
 </Solution>

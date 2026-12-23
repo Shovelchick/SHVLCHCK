@@ -1,6 +1,7 @@
 using System.Net;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Cli.Shaders;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -28,6 +29,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Equal(ExitCode.Success, exitCode);
         Assert.Contains("setup", output.ToString());
         Assert.Contains("export", output.ToString());
+        Assert.Contains("shaders", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -45,6 +47,7 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("'stup' is not a command.", "stup")]
     [InlineData("The setup command takes no arguments.", "setup", "now")]
     [InlineData("The export command takes one argument", "export")]
+    [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
     [InlineData("The export command takes one argument", "export", "samples/Window", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
@@ -98,7 +101,7 @@ public sealed class CommandLineTests : IDisposable
 
     private CommandLine CreateCommandLine()
     {
-        return new CommandLine(CreateSetupCommand(), CreateExportCommand(), output, errors);
+        return new CommandLine(CreateSetupCommand(), CreateExportCommand(), CreateShadersCommand(), output, errors);
     }
 
     private ExportCommand CreateExportCommand()
@@ -107,6 +110,14 @@ public sealed class CommandLineTests : IDisposable
         Sdl3StaticBuilder sdl3Builder = new(
             new VerifiedDownloader(new HttpClient(downloads)), new CMakeFinder(programs, null), programs, output);
         return new ExportCommand(sdl3Builder, programs, () => ExportPlatform.Windows, output, errors);
+    }
+
+    private ShadersCommand CreateShadersCommand()
+    {
+        FakePrograms programs = new((_, _) => "");
+        ShaderConverterBuilder converterBuilder = new(
+            new VerifiedDownloader(new HttpClient(downloads)), new CMakeFinder(programs, null), programs, output);
+        return new ShadersCommand(converterBuilder, programs, () => ExportPlatform.Windows, output, errors);
     }
 
     private SetupCommand CreateSetupCommand()

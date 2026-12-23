@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The pictures that the samples are compared with. -->
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../samples/ManySprites/ManySprites.csproj" />
+    <ProjectReference Include="../../samples/MixedScene/MixedScene.csproj" />
+  </ItemGroup>
+
+</Project>
