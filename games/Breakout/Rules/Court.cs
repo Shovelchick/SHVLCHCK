@@ -9,19 +9,20 @@ internal sealed class Court
     /// <summary>A ball between many corners could bounce without moving on. It then waits for the next step.</summary>
     private const int MostBouncesPerStep = 32;
 
-    /// <summary>After this many paddle hits without a brick, each further one turns the ball a little more.</summary>
-    private const int PatientPaddleHits = 6;
-
-    private const float ExtraSlopePerHit = 0.08f;
-
     private readonly LevelFile level;
+    private readonly Field playingField;
+    private readonly int paddleHitsBeforeLoopHelp;
+    private readonly float loopHelpSlope;
     private readonly float widestSlope;
     private readonly float launchSlope;
     private int paddleHitsWithoutBrick;
 
-    public Court(Level level, RulesFile rules, Paddle paddle)
+    public Court(Level level, RulesFile rules, Field playingField, Paddle paddle)
     {
         this.level = level.File;
+        this.playingField = playingField;
+        paddleHitsBeforeLoopHelp = rules.PaddleHitsBeforeLoopHelp;
+        loopHelpSlope = ToSlope(rules.LoopHelpDegrees);
         widestSlope = ToSlope(rules.WidestBounceDegrees);
         launchSlope = ToSlope(rules.LaunchDegrees);
         Bricks = level.CreateBricks();
@@ -38,7 +39,7 @@ internal sealed class Court
 
     public Ball Ball { get; } = new();
 
-    public bool IsBallLost => Ball.Position.Y < Field.Bottom - Field.BallRadius;
+    public bool IsBallLost => Ball.Position.Y < playingField.Bottom - playingField.BallRadius;
 
     /// <summary>Makes a new ball ready.</summary>
     public void PutBallOnPaddle()
@@ -98,7 +99,7 @@ internal sealed class Court
 
     private Vector2 GetPlaceOnPaddle()
     {
-        return new Vector2(Paddle.X, Paddle.Box.Top + Field.BallRadius);
+        return new Vector2(Paddle.X, Paddle.Box.Top + playingField.BallRadius);
     }
 
     private (Contact Contact, Brick? Brick, bool IsPaddle) FindFirstContact()
@@ -109,7 +110,7 @@ internal sealed class Court
         foreach (Brick brick in Bricks)
         {
             if (!brick.IsBroken
-                && Sweep.Find(Ball.Position, Ball.Direction, brick.Box.Grow(Field.BallRadius)) is Contact contact
+                && Sweep.Find(Ball.Position, Ball.Direction, brick.Box.Grow(playingField.BallRadius)) is Contact contact
                 && IsBefore(contact, brick, first, firstBrick))
             {
                 first = contact;
@@ -138,12 +139,12 @@ internal sealed class Court
     private Contact FindWall()
     {
         Vector2 direction = Ball.Direction;
-        float wallX = direction.X > 0f ? Field.Right - Field.BallRadius : Field.Left + Field.BallRadius;
+        float wallX = direction.X > 0f ? playingField.Right - playingField.BallRadius : playingField.Left + playingField.BallRadius;
         float toSide = direction.X == 0f ? float.PositiveInfinity : MathF.Max(0f, (wallX - Ball.Position.X) / direction.X);
-        const float WallY = Field.Top - Field.BallRadius;
-        float toTop = direction.Y <= 0f ? float.PositiveInfinity : MathF.Max(0f, (WallY - Ball.Position.Y) / direction.Y);
+        float wallY = playingField.Top - playingField.BallRadius;
+        float toTop = direction.Y <= 0f ? float.PositiveInfinity : MathF.Max(0f, (wallY - Ball.Position.Y) / direction.Y);
 
-        return toSide < toTop ? new Contact(toSide, Bounce.Sideways, wallX) : new Contact(toTop, Bounce.Upright, WallY);
+        return toSide < toTop ? new Contact(toSide, Bounce.Sideways, wallX) : new Contact(toTop, Bounce.Upright, wallY);
     }
 
     /// <summary>
@@ -157,16 +158,16 @@ internal sealed class Court
             return null;
         }
 
-        Box box = Paddle.Box.Grow(Field.BallRadius);
+        Box box = Paddle.Box.Grow(playingField.BallRadius);
 
         if (box.Contains(Ball.Position))
         {
-            return Ball.Position.Y >= Field.PaddleY ? new Contact(0f, Bounce.Upright, box.Top) : null;
+            return Ball.Position.Y >= playingField.PaddleY ? new Contact(0f, Bounce.Upright, box.Top) : null;
         }
 
         Contact? contact = Sweep.Find(Ball.Position, Ball.Direction, box);
         bool isAboveMiddle = contact is Contact found
-            && Ball.Position.Y + (Ball.Direction.Y * found.Distance) >= Field.PaddleY;
+            && Ball.Position.Y + (Ball.Direction.Y * found.Distance) >= playingField.PaddleY;
         return isAboveMiddle ? contact : null;
     }
 
@@ -184,7 +185,7 @@ internal sealed class Court
     {
         // The ball may have touched the end of the paddle.
         Ball.Position = Ball.Position with { Y = GetPlaceOnPaddle().Y };
-        float reach = (Paddle.Width / 2f) + Field.BallRadius;
+        float reach = (Paddle.Width / 2f) + playingField.BallRadius;
         float slope = Math.Clamp((Ball.Position.X - Paddle.X) / reach, -1f, 1f) * widestSlope;
         Ball.SendUp(Math.Clamp(slope + GetExtraSlope(slope), -widestSlope, widestSlope));
         Ball.Speed = MathF.Min(Ball.Speed + level.BallSpeedGain, level.FastestBallSpeed);
@@ -194,7 +195,7 @@ internal sealed class Court
     /// <summary>Breaks up a loop between a paddle that does not move and the walls.</summary>
     private float GetExtraSlope(float slope)
     {
-        float extraSlope = Math.Max(0, paddleHitsWithoutBrick - PatientPaddleHits) * ExtraSlopePerHit;
+        float extraSlope = Math.Max(0, paddleHitsWithoutBrick - paddleHitsBeforeLoopHelp) * loopHelpSlope;
         return slope < 0f ? -extraSlope : extraSlope;
     }
 

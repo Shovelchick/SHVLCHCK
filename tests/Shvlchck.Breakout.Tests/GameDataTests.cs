@@ -21,6 +21,7 @@ public sealed class GameDataTests : IDisposable
     {
         Assert.Multiple(
             () => SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Breakout/schemas/rules.schema.json"),
+            () => SavedSchema.AssertIsCurrent(FieldFile.Format.CreateSchema(), "games/Breakout/schemas/field.schema.json"),
             () => SavedSchema.AssertIsCurrent(BricksFile.Format.CreateSchema(), "games/Breakout/schemas/bricks.schema.json"),
             () => SavedSchema.AssertIsCurrent(LevelFile.Format.CreateSchema(), "games/Breakout/schemas/level.schema.json"),
             () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/schemas/look.schema.json"));
@@ -36,21 +37,22 @@ public sealed class GameDataTests : IDisposable
     public void EveryLevelCanBeWon()
     {
         RulesFile rules = data.Read(RulesFile.FileName, RulesFile.Format);
-        IReadOnlyList<Level> levels = Level.ReadAll(data, rules);
+        Field field = new(data.Read(FieldFile.FileName, FieldFile.Format), rules);
+        IReadOnlyList<Level> levels = Level.ReadAll(data, rules, field);
         Assert.True(levels.Count >= 3);
 
-        Assert.All(levels, level => AssertCanBeWon(level, rules));
+        Assert.All(levels, level => AssertCanBeWon(level, rules, field));
     }
 
-    private static void AssertCanBeWon(Level level, RulesFile rules)
+    private static void AssertCanBeWon(Level level, RulesFile rules, Field field)
     {
         const int TenMinutes = 60 * 60 * 10;
-        Match match = new([level], rules);
+        Match match = new([level], rules, field);
 
         for (int step = 0; step < TenMinutes && match.Phase != MatchPhase.GameWon; step++)
         {
             bool isReady = match.Phase == MatchPhase.ReadyToLaunch;
-            match.Step(new PlayerMove(TargetX: Bot.ChooseTarget(match.Court, step), IsLaunchPressed: isReady), TestFiles.StepSeconds);
+            match.Step(new PlayerMove(TargetX: Bot.ChooseTarget(match.Court, field, step), IsLaunchPressed: isReady), TestFiles.StepSeconds);
         }
 
         Assert.Equal(MatchPhase.GameWon, match.Phase);

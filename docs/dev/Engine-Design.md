@@ -63,6 +63,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | No C# mods in exported games | Decided | Exported games are compiled to native code, which cannot load new C# |
 | Code names use `Shvlchck` | Decided | Matches the engine's name, SHVLCHCK |
 | "Open Anyway" on Macs is acceptable | Decided | Avoids the $99 a year Apple account |
+| Everything that changes how a game plays or looks is in data files, where possible | Decided | csb wants to tune games without touching code |
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
 | A marble game is the second game | Proposed | It needs physics and mixed 2D and 3D together |
 
@@ -188,6 +189,7 @@ Each game has a `data/` folder next to its project. During development the game 
 }
 ```
 
+- **Everything a person might tune.** Sizes, positions, speeds, timings, colors and counts are in data files, also for things that are only drawn. A number stays in the code only when it is part of how the code works. csb decided this after playing Breakout.
 - **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. A value can be left out only when its C# type can be null.
 - **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
 - **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
@@ -486,6 +488,8 @@ Build in the game:
 - A title screen, pause, game over and a settings screen with volume and full screen. Keyboard, mouse and gamepad must all work in the menus.
 - Score and lives as text instead of the bars and balls in games/Breakout/Drawing/StatusPainter.cs, and high scores that are still there after a restart. PlayerFiles in Shvlchck.Core keeps files in the player's own folder.
 
+Keep every volume, size, position, color, timing and text of the menus in data files, and move what games/Breakout/data/art/look.json holds for the score and lives along with it.
+
 Keep the menu code in the game. Do not build a user interface library yet.
 
 Done when csb can start Breakout, change the volume, play, pause, lose, see a high score, and still see it after restarting. The recorded game in tests/Shvlchck.Breakout.Tests must still end the same way, or be recorded again if the title screen changes its input. Tests must cover the mixer, text measuring and high score saving. You cannot hear the result, so tell csb exactly which sounds to listen for.
@@ -551,7 +555,7 @@ This is a test of the engine and not of you, so work like someone who has only j
 
 Build a Pong-style game in games/Pong for one player against the computer:
 - Create it with the "new" command.
-- Keep speeds, sizes, colors and the winning score in data files.
+- Keep speeds, sizes, positions, timings, colors, texts and the winning score in data files.
 - Give it sound, a score, a title screen and a winner screen.
 - Test its rules, and use the "run" command to play it without a window and look at the screenshots.
 - Export it for Windows.

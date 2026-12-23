@@ -57,7 +57,7 @@ public sealed class CourtTests
 
         StepUntil(court, () => court.Ball.Direction.Y < 0f);
 
-        Assert.InRange(court.Ball.Position.Y, 6f, Field.Top - Field.BallRadius);
+        Assert.InRange(court.Ball.Position.Y, 6f, TestFiles.Field.Top - TestFiles.Field.BallRadius);
     }
 
     [Theory]
@@ -89,8 +89,9 @@ public sealed class CourtTests
         Level level = Level.Create(
             "test.json",
             TestFiles.CreateLevelFile(BrickInTheCorner) with { BallSpeedGain = 5f, FastestBallSpeed = 20f },
-            TestFiles.Bricks);
-        Court court = new(level, TestFiles.Rules, new Paddle(TestFiles.Rules));
+            TestFiles.Bricks,
+            TestFiles.Field);
+        Court court = new(level, TestFiles.Rules, TestFiles.Field, new Paddle(TestFiles.Field, TestFiles.Rules));
         court.Launch();
         List<float> speeds = [court.Ball.Speed];
 
@@ -115,7 +116,7 @@ public sealed class CourtTests
 
         StepUntil(court, () => court.IsBallLost);
 
-        Assert.True(court.Ball.Position.Y < Field.Bottom);
+        Assert.True(court.Ball.Position.Y < TestFiles.Field.Bottom);
     }
 
     [Fact]
@@ -143,14 +144,14 @@ public sealed class CourtTests
         Assert.True(points >= 10);
         Assert.All(
             court.Bricks.Where(brick => !brick.IsBroken),
-            brick => Assert.False(brick.Box.Grow(Field.BallRadius).Contains(court.Ball.Position)));
+            brick => Assert.False(brick.Box.Grow(TestFiles.Field.BallRadius).Contains(court.Ball.Position)));
     }
 
     [Fact]
     public void ABallBetweenTwoBricksHitsOnlyOneOfThem()
     {
         Court court = TestFiles.CreateCourt("aa...........");
-        Send(court, new Vector2(Field.Left + Field.BrickWidth, 0f), slope: 0f);
+        Send(court, new Vector2(TestFiles.Field.Left + TestFiles.Field.BrickWidth, 0f), slope: 0f);
 
         int points = StepUntil(court, () => court.Ball.Direction.Y < 0f);
 
@@ -210,22 +211,22 @@ public sealed class CourtTests
 
         foreach (Brick brick in court.Bricks)
         {
-            Assert.False(!brick.IsBroken && brick.Box.Grow(Field.BallRadius - Tolerance).Contains(position), $"The ball is in a brick at {position}.");
+            Assert.False(!brick.IsBroken && brick.Box.Grow(TestFiles.Field.BallRadius - Tolerance).Contains(position), $"The ball is in a brick at {position}.");
         }
 
-        Assert.InRange(position.X, Field.Left + Field.BallRadius - Tolerance, Field.Right - Field.BallRadius + Tolerance);
-        Assert.True(position.Y <= Field.Top - Field.BallRadius + Tolerance);
+        Assert.InRange(position.X, TestFiles.Field.Left + TestFiles.Field.BallRadius - Tolerance, TestFiles.Field.Right - TestFiles.Field.BallRadius + Tolerance);
+        Assert.True(position.Y <= TestFiles.Field.Top - TestFiles.Field.BallRadius + Tolerance);
     }
 
     private static string[] CreateRandomRows(Random random)
     {
-        string[] rows = [.. Enumerable.Range(0, Field.MostRows).Select(_ => CreateRandomRow(random))];
+        string[] rows = [.. Enumerable.Range(0, TestFiles.Field.MostRows).Select(_ => CreateRandomRow(random))];
         return rows.All(row => row == NoBricks) ? [BrickInTheMiddle] : rows;
     }
 
     private static string CreateRandomRow(Random random)
     {
-        return string.Concat(Enumerable.Range(0, Field.Columns).Select(_ => "..ab"[random.Next(4)]));
+        return string.Concat(Enumerable.Range(0, TestFiles.Field.Columns).Select(_ => "..ab"[random.Next(4)]));
     }
 
     private static int CountHitsLeft(Court court)

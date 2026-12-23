@@ -11,14 +11,17 @@ namespace Shvlchck.Games.Breakout;
 internal sealed class BreakoutGame : Game
 {
     private readonly GameData data;
-    private readonly FieldCamera mouseCamera = new();
+    private readonly Field playingField;
+    private readonly FieldCamera mouseCamera;
     private MatchPainter? painter;
 
     public BreakoutGame(GameData data)
     {
         this.data = data;
         RulesFile rules = data.Read(RulesFile.FileName, RulesFile.Format);
-        Match = new Match(Level.ReadAll(data, rules), rules);
+        playingField = new Field(data.Read(FieldFile.FileName, FieldFile.Format), rules);
+        mouseCamera = new FieldCamera(playingField);
+        Match = new Match(Level.ReadAll(data, rules, playingField), rules, playingField);
     }
 
     public Match Match { get; }
@@ -33,7 +36,7 @@ internal sealed class BreakoutGame : Game
     {
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
         Image picture = Image.FromPng(data.ReadBytes(look.Picture), look.Picture);
-        painter = new MatchPainter(look, graphics.CreateTexture(picture));
+        painter = new MatchPainter(look, playingField, graphics.CreateTexture(picture));
     }
 
     protected override void Update(StepTime time, InputState input)

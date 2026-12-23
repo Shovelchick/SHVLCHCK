@@ -34,9 +34,17 @@ public sealed class LevelTests
     [Fact]
     public void TooManyRowsAreReported()
     {
-        LevelFile file = TestFiles.CreateLevelFile([.. Enumerable.Repeat("a............", Field.MostRows + 1)]);
+        LevelFile file = TestFiles.CreateLevelFile([.. Enumerable.Repeat("a............", TestFiles.Field.MostRows + 1)]);
 
         Assert.Contains("has 10 rows, but only 9 fit", GetMistake(file));
+    }
+
+    [Fact]
+    public void ARowWithTheWrongLengthIsReported()
+    {
+        Assert.Equal(
+            "BREAKOUT1: test.json: 'rows[1]' has 5 characters, but 'brickColumns' in field.json is 13. Each row needs exactly that many.",
+            GetMistake(TestFiles.CreateLevelFile("a............", "aaaaa")));
     }
 
     [Fact]
@@ -54,12 +62,12 @@ public sealed class LevelTests
         };
 
         ShvlchckException exception = Assert.Throws<ShvlchckException>(
-            () => Level.Create("test.json", TestFiles.CreateLevelFile("a............"), bricks));
+            () => Level.Create("test.json", TestFiles.CreateLevelFile("a............"), bricks, TestFiles.Field));
         Assert.Contains("'copy' has the letter 'a', which another brick already has", exception.Message);
     }
 
     private static string GetMistake(LevelFile file)
     {
-        return Assert.Throws<ShvlchckException>(() => Level.Create("test.json", file, TestFiles.Bricks)).Message;
+        return Assert.Throws<ShvlchckException>(() => Level.Create("test.json", file, TestFiles.Bricks, TestFiles.Field)).Message;
     }
 }

@@ -20,7 +20,7 @@
       "format": "color-hex"
     },
     "ballSpeed": {
-      "description": "How far a new ball moves in a second. The field is 26 wide and 16 high.",
+      "description": "How far a new ball moves in a second, in the unit of field.json.",
       "type": "number",
       "minimum": 1,
       "maximum": 60
@@ -38,12 +38,12 @@
       "maximum": 60
     },
     "rows": {
-      "description": "The bricks, as one text for each row, from the top down. At most 9 rows fit. Each letter is a brick from bricks.json, and a dot is a gap.",
+      "description": "The bricks, as one text for each row, from the top down. Each letter is a brick from bricks.json, and a dot is a gap. Every row needs as many characters as 'brickColumns' in field.json says.",
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[a-z.]{13}$",
-        "patternErrorMessage": "13 characters, with a lowercase letter for each brick and a dot for each gap"
+        "pattern": "^[a-z.]+$",
+        "patternErrorMessage": "only lowercase letters for bricks and dots for gaps"
       }
     }
   },

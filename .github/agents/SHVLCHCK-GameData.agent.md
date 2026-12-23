@@ -20,6 +20,7 @@ Own what lives outside the engine and how it is laid out, described, checked and
 ## What goes outside
 
 - Keep content and tuning in data files: settings, levels, characters, items, dialogue, input bindings, art, sound and text shown to players. If someone might want to change a value without changing how the game works, it belongs in data.
+- That includes sizes, positions, distances, speeds, timings, colors and counts, also for things that are only drawn. Leave a number in the code only when it is part of how the code works, such as a limit that keeps a loop from running forever, and say why next to it.
 - Keep game logic in C#. Do not add conditions, expressions or scripting to JSON. If data starts to need them, stop and raise it as a design decision.
 - Engine code never contains a game's content, names or file paths. The engine defines how to load and check data; each game supplies the data and its types.
 

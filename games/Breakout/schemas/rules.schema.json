@@ -27,10 +27,22 @@
       "maximum": 9
     },
     "paddleWidth": {
-      "description": "The width of the paddle. The field is 26 wide, and a brick is 2 wide.",
+      "description": "The width of the paddle, in the unit of field.json.",
       "type": "number",
       "minimum": 1,
       "maximum": 20
+    },
+    "paddleThickness": {
+      "description": "How thick the paddle is.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 5
+    },
+    "paddleAboveBottom": {
+      "description": "How high the middle of the paddle is above the bottom of the picture.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
     },
     "paddleSpeed": {
       "description": "How far the paddle moves in a second with a key or a stick.",
@@ -44,6 +56,12 @@
       "minimum": 1,
       "maximum": 200
     },
+    "ballSize": {
+      "description": "How wide and high the ball is.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 5
+    },
     "widestBounceDegrees": {
       "description": "The angle in degrees at which the ball leaves the very end of the paddle. 0 is straight up. In the middle of the paddle it is always straight up, and in between it is in between.",
       "type": "number",
@@ -55,6 +73,24 @@
       "type": "number",
       "minimum": -75,
       "maximum": 75
+    },
+    "paddleHitsBeforeLoopHelp": {
+      "description": "After this many hits with the paddle in a row without hitting a brick, the ball is helped out of its loop.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "loopHelpDegrees": {
+      "description": "How many degrees that help turns the ball at the next hit with the paddle. Each further hit turns it more.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 45
+    },
+    "secondsBeforeGoingOn": {
+      "description": "How many seconds the stars or the cross stay at least. The player may still be pressing the button when a level ends.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
     }
   },
   "required": [
@@ -62,10 +98,16 @@
     "levels",
     "lives",
     "paddleWidth",
+    "paddleThickness",
+    "paddleAboveBottom",
     "paddleSpeed",
     "paddleMouseSpeed",
+    "ballSize",
     "widestBounceDegrees",
-    "launchDegrees"
+    "launchDegrees",
+    "paddleHitsBeforeLoopHelp",
+    "loopHelpDegrees",
+    "secondsBeforeGoingOn"
   ],
   "additionalProperties": false
 }

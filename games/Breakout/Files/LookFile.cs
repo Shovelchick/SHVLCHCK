@@ -4,13 +4,13 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Breakout.Files;
 
-/// <summary>The contents of <c>art/look.json</c>: the pictures and colors of everything except the bricks.</summary>
+/// <summary>The contents of <c>art/look.json</c>: the pictures, colors and sizes of what is drawn. The colors of bricks are in <c>bricks.json</c>.</summary>
 internal sealed record LookFile
 {
     public const string FileName = "art/look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 1, "The pictures and colors of Breakout.", BreakoutJson.Default.LookFile);
+        "look", version: 1, "The pictures, colors and sizes of what Breakout draws.", BreakoutJson.Default.LookFile);
 
     [DataValue("The picture that holds all the parts.", FileExtension = ".png")]
     public required string Picture { get; init; }
@@ -20,6 +20,9 @@ internal sealed record LookFile
 
     [DataValue("The colors.")]
     public required LookColors Colors { get; init; }
+
+    [DataValue("The sizes of what is only drawn, in the unit of field.json.")]
+    public required LookSizes Sizes { get; init; }
 }
 
 /// <summary>Where each part is in the picture.</summary>

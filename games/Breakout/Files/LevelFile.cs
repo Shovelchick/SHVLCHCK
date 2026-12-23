@@ -11,7 +11,7 @@ internal sealed record LevelFile
     [DataValue("The color behind everything.")]
     public required Color Background { get; init; }
 
-    [DataValue("How far a new ball moves in a second. The field is 26 wide and 16 high.", Minimum = 1, Maximum = 60)]
+    [DataValue("How far a new ball moves in a second, in the unit of field.json.", Minimum = 1, Maximum = 60)]
     public required float BallSpeed { get; init; }
 
     [DataValue("How much faster the ball gets each time it hits the paddle.", Minimum = 0, Maximum = 10)]
@@ -21,9 +21,9 @@ internal sealed record LevelFile
     public required float FastestBallSpeed { get; init; }
 
     [DataValue(
-        "The bricks, as one text for each row, from the top down. At most 9 rows fit. Each letter is a brick from bricks.json, "
-            + "and a dot is a gap.",
-        Pattern = @"^[a-z.]{13}$",
-        PatternMeaning = "13 characters, with a lowercase letter for each brick and a dot for each gap")]
+        "The bricks, as one text for each row, from the top down. Each letter is a brick from bricks.json, and a dot is a gap. "
+            + "Every row needs as many characters as 'brickColumns' in field.json says.",
+        Pattern = @"^[a-z.]+$",
+        PatternMeaning = "only lowercase letters for bricks and dots for gaps")]
     public required IReadOnlyList<string> Rows { get; init; }
 }

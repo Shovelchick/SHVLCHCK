@@ -113,7 +113,7 @@ public sealed class MatchTests
 
     private static Match CreateMatch(params string[][] levels)
     {
-        return new Match([.. levels.Select(TestFiles.CreateLevel)], TestFiles.Rules);
+        return new Match([.. levels.Select(TestFiles.CreateLevel)], TestFiles.Rules, TestFiles.Field);
     }
 
     private static void PlayUntil(Match match, MatchPhase phase)

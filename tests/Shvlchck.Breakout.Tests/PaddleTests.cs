@@ -4,7 +4,7 @@ namespace Shvlchck.Breakout.Tests;
 
 public sealed class PaddleTests
 {
-    private readonly Paddle paddle = new(TestFiles.Rules);
+    private readonly Paddle paddle = new(TestFiles.Field, TestFiles.Rules);
 
     [Fact]
     public void AKeyMovesThePaddleAtItsSpeed()

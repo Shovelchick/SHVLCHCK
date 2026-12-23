@@ -10,28 +10,29 @@ internal static class Bot
 
     /// <summary>Chooses where the paddle should be.</summary>
     /// <param name="court">The court.</param>
+    /// <param name="field">The sizes of the field.</param>
     /// <param name="step">The number of the step, which decides about the angle.</param>
-    public static float ChooseTarget(Court court, int step)
+    public static float ChooseTarget(Court court, Field field, int step)
     {
         Ball ball = court.Ball;
         float target = ball.Position.X;
 
         if (ball.Direction.Y < 0f)
         {
-            float toPaddle = (court.Paddle.Box.Top + Field.BallRadius - ball.Position.Y) / ball.Direction.Y;
-            target = BounceBetweenWalls(ball.Position.X + (ball.Direction.X * toPaddle));
+            float toPaddle = (court.Paddle.Box.Top + field.BallRadius - ball.Position.Y) / ball.Direction.Y;
+            target = BounceBetweenWalls(ball.Position.X + (ball.Direction.X * toPaddle), field);
         }
 
         return target + Offsets[step / 150 % Offsets.Length];
     }
 
-    private static float BounceBetweenWalls(float x)
+    private static float BounceBetweenWalls(float x, Field field)
     {
-        const float Farthest = Field.Right - Field.BallRadius;
+        float farthest = field.Right - field.BallRadius;
 
-        while (MathF.Abs(x) > Farthest)
+        while (MathF.Abs(x) > farthest)
         {
-            x = (2f * MathF.CopySign(Farthest, x)) - x;
+            x = (2f * MathF.CopySign(farthest, x)) - x;
         }
 
         return x;

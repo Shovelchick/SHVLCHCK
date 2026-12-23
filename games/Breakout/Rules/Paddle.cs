@@ -3,7 +3,7 @@ using Shvlchck.Games.Breakout.Files;
 namespace Shvlchck.Games.Breakout.Rules;
 
 /// <summary>What the player moves.</summary>
-internal sealed class Paddle(RulesFile rules)
+internal sealed class Paddle(Field playingField, RulesFile rules)
 {
     private float? targetX;
 
@@ -17,9 +17,9 @@ internal sealed class Paddle(RulesFile rules)
 
     public Box Box => new(
         X - (Width / 2f),
-        Field.PaddleY - (Field.PaddleHeight / 2f),
+        playingField.PaddleY - (playingField.PaddleThickness / 2f),
         X + (Width / 2f),
-        Field.PaddleY + (Field.PaddleHeight / 2f));
+        playingField.PaddleY + (playingField.PaddleThickness / 2f));
 
     /// <summary>Moves with the keys, or else toward the last place of the mouse.</summary>
     public void Step(PlayerMove move, float seconds)
@@ -44,6 +44,6 @@ internal sealed class Paddle(RulesFile rules)
 
     private float KeepInside(float x)
     {
-        return Math.Clamp(x, Field.Left + (Width / 2f), Field.Right - (Width / 2f));
+        return Math.Clamp(x, playingField.Left + (Width / 2f), playingField.Right - (Width / 2f));
     }
 }

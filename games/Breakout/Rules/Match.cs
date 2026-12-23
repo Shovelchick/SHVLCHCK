@@ -23,21 +23,20 @@ internal enum MatchPhase
 /// <summary>A whole game with its levels, lives and score. It needs no window, and never draws.</summary>
 internal sealed class Match
 {
-    /// <summary>The player may still be pressing the button when a level ends, so it does nothing for this long.</summary>
-    private const float SecondsBeforeGoingOn = 0.5f;
-
     private readonly IReadOnlyList<Level> levels;
     private readonly RulesFile rules;
+    private readonly Field playingField;
     private readonly Paddle paddle;
     private float secondsInPhase;
 
-    public Match(IReadOnlyList<Level> levels, RulesFile rules)
+    public Match(IReadOnlyList<Level> levels, RulesFile rules, Field playingField)
     {
         this.levels = levels;
         this.rules = rules;
-        paddle = new Paddle(rules);
+        this.playingField = playingField;
+        paddle = new Paddle(playingField, rules);
         Lives = rules.Lives;
-        Court = new Court(levels[0], rules, paddle);
+        Court = new Court(levels[0], rules, playingField, paddle);
     }
 
     public MatchPhase Phase { get; private set; }
@@ -84,7 +83,7 @@ internal sealed class Match
                 paddle.Step(move, seconds);
                 Court.Ball.BeginStep();
 
-                if (move.IsLaunchPressed && secondsInPhase >= SecondsBeforeGoingOn)
+                if (move.IsLaunchPressed && secondsInPhase >= rules.SecondsBeforeGoingOn)
                 {
                     GoOn();
                 }
@@ -128,7 +127,7 @@ internal sealed class Match
             Lives = rules.Lives;
         }
 
-        Court = new Court(Level, rules, paddle);
+        Court = new Court(Level, rules, playingField, paddle);
         Enter(MatchPhase.ReadyToLaunch);
     }
 

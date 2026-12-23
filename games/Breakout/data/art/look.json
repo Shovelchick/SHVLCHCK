@@ -25,5 +25,21 @@
     "shade": "#000000a6",
     "star": "#ffd257",
     "cross": "#e0524a"
+  },
+  "sizes": {
+    "brickGap": 0.1,
+    "arrow": 1,
+    "arrowDistance": 1,
+    "result": 4,
+    "resultSpacing": 4.8,
+    "digitCount": 6,
+    "digitWidth": 0.55,
+    "digitHeight": 1,
+    "digitThickness": 0.13,
+    "digitSpacing": 0.85,
+    "life": 0.55,
+    "lifeSpacing": 0.75,
+    "level": 0.45,
+    "levelSpacing": 0.75
   }
 }

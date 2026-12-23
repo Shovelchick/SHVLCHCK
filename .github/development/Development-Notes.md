@@ -7,6 +7,10 @@
 </div>
 
 - This game is "Fixin!"
+  - Manual
+  - Instructions on how to change things
+  - If you make a mistake in a file, this lists every problem with its line: <- in manual
+
 
 What do you suggest the next game should be?
 

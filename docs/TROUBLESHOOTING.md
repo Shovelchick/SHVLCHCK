@@ -28,7 +28,7 @@ Errors from the engine start with a code. Find the code here to see what to do.
 | `SHV3006` | A player's settings or save could not be read or written | The message names the file and the reason. A damaged file is never deleted. When a new one is written, the old one is kept with `.unreadable` after its name |
 | `SHV4001` | The game's code asked for an action that its `data/input.json` does not have | The message lists the actions that exist. Add the action to the file, or correct its name in the code |
 | `SHV4002` | A recording of a game could not be read, written or played | The message names the file and the reason. A recording works only with the simulation speed it was made at |
-| `BREAKOUT1` | A level or brick file of Breakout has a mistake that the check command cannot find | The message names the file and the row. The error comes from the game and not from the engine |
+| `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 
 ***
 
