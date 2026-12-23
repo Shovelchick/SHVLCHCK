@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+  </ItemGroup>
+
+</Project>

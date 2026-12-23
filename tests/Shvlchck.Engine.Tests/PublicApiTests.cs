@@ -1,0 +1,85 @@
+using System.Reflection;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.Engine.Tests;
+
+/// <summary>Guards the rules for what games can see. SDL3 can be replaced only if no game depends on it.</summary>
+public sealed class PublicApiTests
+{
+    private const BindingFlags VisibleMembers =
+        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    private static readonly Assembly CoreLibrary = typeof(Color).Assembly;
+    private static readonly Assembly PlatformLibrary = Assembly.Load("Shvlchck.Platform");
+    private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
+    private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
+
+    [Fact]
+    public void PlatformLibraryShowsNothingToGames()
+    {
+        Assert.Empty(PlatformLibrary.GetExportedTypes());
+    }
+
+    [Fact]
+    public void NoPublicMemberUsesSdlOrPointers()
+    {
+        Assembly[] libraries = [CoreLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary];
+
+        IEnumerable<string> leaks =
+            from type in libraries.SelectMany(library => library.GetExportedTypes())
+            from usedType in GetTypesInSignatures(type).Append(type)
+            where IsSdlOrPointer(usedType)
+            select $"{type.FullName} uses {usedType.FullName}";
+
+        Assert.Empty(leaks);
+    }
+
+    [Fact]
+    public void LibrariesDependOnEachOtherInOneDirection()
+    {
+        Assert.Empty(GetEngineReferences(CoreLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PlatformLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Platform"], GetEngineReferences(GraphicsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"], GetEngineReferences(EngineLibrary));
+    }
+
+    private static IEnumerable<string> GetEngineReferences(Assembly library)
+    {
+        return library.GetReferencedAssemblies()
+            .Select(reference => reference.Name!)
+            .Where(name => name.StartsWith("Shvlchck.", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+    }
+
+    private static IEnumerable<Type> GetTypesInSignatures(Type type)
+    {
+        IEnumerable<Type> methodTypes = type.GetMethods(VisibleMembers)
+            .Where(IsVisibleToGames)
+            .SelectMany(method => method.GetParameters().Select(parameter => parameter.ParameterType).Append(method.ReturnType));
+
+        IEnumerable<Type> constructorTypes = type.GetConstructors(VisibleMembers)
+            .Where(IsVisibleToGames)
+            .SelectMany(constructor => constructor.GetParameters().Select(parameter => parameter.ParameterType));
+
+        IEnumerable<Type> fieldTypes = type.GetFields(VisibleMembers)
+            .Where(field => field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly)
+            .Select(field => field.FieldType);
+
+        return methodTypes.Concat(constructorTypes).Concat(fieldTypes);
+    }
+
+    private static bool IsVisibleToGames(MethodBase method)
+    {
+        return method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly;
+    }
+
+    private static bool IsSdlOrPointer(Type type)
+    {
+        return type.IsPointer
+            || type.IsFunctionPointer
+            || type == typeof(nint)
+            || type == typeof(nuint)
+            || type.Name.Contains("Sdl", StringComparison.OrdinalIgnoreCase);
+    }
+}

@@ -1,0 +1,104 @@
+using System.Net;
+using Shvlchck.Cli.Setup;
+
+namespace Shvlchck.Cli.Tests;
+
+public sealed class CommandLineTests : IDisposable
+{
+    private readonly StringWriter output = new();
+    private readonly StringWriter errors = new();
+    private readonly FakeDownloads downloads = new(HttpStatusCode.OK, "not SDL3"u8.ToArray());
+    private readonly TemporaryFolder folder = new();
+
+    public void Dispose()
+    {
+        folder.Dispose();
+        downloads.Dispose();
+    }
+
+    [Theory]
+    [InlineData("help")]
+    [InlineData("--help")]
+    [InlineData("-h")]
+    public async Task HelpListsTheCommands(string argument)
+    {
+        int exitCode = await CreateCommandLine().RunAsync([argument]);
+
+        Assert.Equal(ExitCode.Success, exitCode);
+        Assert.Contains("setup", output.ToString());
+        Assert.Empty(errors.ToString());
+    }
+
+    [Fact]
+    public async Task NoCommandShowsHowToUseTheProgram()
+    {
+        int exitCode = await CreateCommandLine().RunAsync([]);
+
+        Assert.Equal(ExitCode.WrongUsage, exitCode);
+        Assert.Contains("No command was given.", errors.ToString());
+        Assert.Contains("Usage:", errors.ToString());
+    }
+
+    [Theory]
+    [InlineData("'stup' is not a command.", "stup")]
+    [InlineData("The setup command takes no arguments.", "setup", "now")]
+    public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
+    {
+        int exitCode = await CreateCommandLine().RunAsync(arguments);
+
+        Assert.Equal(ExitCode.WrongUsage, exitCode);
+        Assert.Contains(expectedMessage, errors.ToString());
+        Assert.Empty(downloads.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task SetupFailsClearlyOutsideTheRepository()
+    {
+        int exitCode = await CreateSetupCommand().RunAsync(folder.FullPath);
+
+        Assert.Equal(ExitCode.Failed, exitCode);
+        Assert.Contains("Could not find Shvlchck.slnx", errors.ToString());
+        Assert.Empty(downloads.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task SetupFindsTheRepositoryAboveItAndRejectsAFakeDownload()
+    {
+        File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
+        string startingFolder = Directory.CreateDirectory(folder.PathTo("tools", "bin")).FullName;
+
+        int exitCode = await CreateSetupCommand().RunAsync(startingFolder);
+
+        Assert.Equal(ExitCode.Failed, exitCode);
+        Assert.Contains("not the one the engine expects", errors.ToString());
+        Assert.Single(downloads.RequestedUrls);
+        Assert.False(Directory.Exists(folder.PathTo("artifacts")));
+    }
+
+    [Fact]
+    public async Task SetupDownloadsNothingWhenSdl3IsAlreadyInstalled()
+    {
+        File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
+        Sdl3Package package = Sdl3Package.ForThisComputer();
+        string installFolder = Sdl3Installer.GetInstallFolder(folder.FullPath, package);
+        Directory.CreateDirectory(installFolder);
+        File.WriteAllText(Path.Combine(installFolder, package.LibraryFileName), "library");
+        File.WriteAllText(Path.Combine(installFolder, Sdl3Installer.ReceiptFileName), package.Sha256);
+
+        int exitCode = await CreateSetupCommand().RunAsync(folder.FullPath);
+
+        Assert.Equal(ExitCode.Success, exitCode);
+        Assert.Contains("already installed", output.ToString());
+        Assert.Empty(downloads.RequestedUrls);
+    }
+
+    private CommandLine CreateCommandLine()
+    {
+        return new CommandLine(CreateSetupCommand(), output, errors);
+    }
+
+    private SetupCommand CreateSetupCommand()
+    {
+        return new SetupCommand(new Sdl3Installer(new HttpClient(downloads)), output, errors);
+    }
+}

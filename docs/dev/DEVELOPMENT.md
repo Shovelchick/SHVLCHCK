@@ -8,6 +8,30 @@
 
 A blurb about development goes here.
 
+## Build and run
+
+You need the .NET 11 SDK. Run these from the repository folder.
+
+Download SDL3 and check it. This is needed once, and again when the engine moves to a new SDL3 version:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- setup
+```
+
+Open the Window sample. Its background slowly changes color, and closing the window ends it:
+
+```sh
+dotnet run --project samples/Window
+```
+
+Build everything and run all the tests. They open no windows:
+
+```sh
+dotnet test
+```
+
+Windows is the only system this has been run on. The code for macOS on Apple Silicon has never been run.
+
 ## Contributing
 
 If you are interested in contributing to this project, please see the:

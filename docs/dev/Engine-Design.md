@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Step 1 is done and has proven the window, the game loop and the project layout on Windows.
 
 | CONTENTS |
 |---|
@@ -100,14 +100,20 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 
 - Use the stable 3.4 series, pinned to 3.4.22. SDL 3.6 is in beta and expected in January 2027, so step 11 decides whether to move.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
-- No SDL type appears in the public API.
+- No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
 - During development, SDL3 is a normal separate library next to the program. Only exporting builds it in.
+- The `setup` command downloads the pinned version, checks it and puts it in `artifacts/native/sdl3/`, which git ignores. Every fresh copy of the repository needs it once before building, including an automatic build. The command is `dotnet run --project tools/Shvlchck.Cli -- setup`.
+- The version number is in `src/Shvlchck.Platform/Sdl3/SdlVersion.cs`, and the checksums are in `tools/Shvlchck.Cli/Setup/Sdl3Package.cs`. Change them together.
 
 ### Game loop and time
 
 Each frame runs in this order: read input, run zero or more simulation steps, update sound, draw, present.
 
 The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
+
+A game is a class that inherits `Game` and has two methods. `Update` runs one simulation step and gets the step's number and length. `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps. `GameRunner.Run` opens the window and runs the game.
+
+While the window is minimized the game pauses. It does not catch up on that time afterwards.
 
 Game code gets the time, random numbers and input from the engine and never from the system. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
 
@@ -234,8 +240,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 
 | Step | Status | What you can see at the end | Model | Effort |
 |---|---|---|---|---|
-| [1. Open a window](#step-1-open-a-window) | Next | A colored window | Opus 5.6 | high |
-| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Waiting | One `.exe` that opens the window | Opus 5.6 | high |
+| [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
+| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Next | One `.exe` that opens the window | Opus 5.6 | high |
 | [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Waiting | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
 | [4. Load and check game data](#step-4-load-and-check-game-data) | Waiting | Clear errors for broken data | Opus 5.6 | medium |
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Waiting | A playable game | Opus 5.6 | medium |
@@ -251,6 +257,8 @@ Status is one of Waiting, Next, In progress or Done.
 ### Step 1: Open a window
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the project layout, the game loop and the SDL3 layer are hard to change later.
+
+**Result:** done on 2026-12-23. `dotnet run --project samples/Window` opens the window on Windows, and `dotnet test` runs the tests. macOS is untested: the code and the setup command have a macOS path that has never been run. Drawing to a real window is not covered by the automatic tests, and was checked by running the sample.
 
 ```text
 Do step 1 of the SHVLCHCK game engine: open a window.
@@ -278,7 +286,7 @@ Done when one command, given in your report, opens the window on Windows, the te
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is the least certain part of the plan, and linking problems take patience.
 
-**Before you start it:** in the Visual Studio Installer, add **Desktop development with C++** to Visual Studio Community 2026. It was not installed when this was written, and Windows exports need it.
+**Before you start it:** Windows exports need **Desktop development with C++** in Visual Studio Community 2026. It was installed when step 1 checked on 2026-12-23, so there should be nothing to do.
 
 ```text
 Do step 2 of the SHVLCHCK game engine: prove that a program made with it can be exported as a single file.

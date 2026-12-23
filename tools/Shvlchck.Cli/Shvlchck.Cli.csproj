@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared as source, because the setup command must build before SDL3 is installed. -->
+    <Compile Include="../../src/Shvlchck.Platform/Sdl3/SdlVersion.cs" Link="Setup/SdlVersion.cs" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+  </ItemGroup>
+
+</Project>
