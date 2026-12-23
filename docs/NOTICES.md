@@ -1,0 +1,15 @@
+❰ [Back to repository main page](../README.md)
+
+<div align="center">
+
+  <img src="../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+
+  <h1>Notices</h1>
+
+</div>
+
+Nothing to see here.
+
+***
+
+❰ [Back to repository main page](../README.md)
