@@ -24,6 +24,14 @@ Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. 
 dotnet run --project games/Breakout
 ```
 
+Make a new game that runs right away. It is a copy of `samples/Starter`, a small game about catching stars, with a test project next to it:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
+```
+
+[The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
+
 Open the Window sample. Its background slowly changes color, and closing the window ends it:
 
 ```sh
@@ -70,12 +78,13 @@ Put the data into one file, which is `artifacts/pack/mixed-scene-sample.pack` he
 dotnet run --project tools/Shvlchck.Cli -- pack samples/MixedScene
 ```
 
-A program reads its data with `GameData`, which works the same for the folder and for a pack:
+The engine opens the data, which works the same for the folder and for a pack. `Program.cs` only starts the game:
 
 ```csharp
-using GameData data = GameData.Open(typeof(MyGame).Assembly);
-GameRunner.Run(new MyGame(data), GameSettings.From(data));
+return GameRunner.Run(args, start => new MyGame(start));
 ```
+
+The game gets its data as `start.Data`, together with `start.PlayerFiles` for settings and saves and `start.Random` for random numbers.
 
 File names use only lowercase letters, digits, hyphens and dots, with `/` between folders.
 
@@ -83,7 +92,7 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 
 `samples/MixedScene/SceneArt.cs` is a complete example. A new kind of file needs four things:
 
-1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataNameConverter`.
+1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataEnumConverter`.
 2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
 3. A `DataFormat`, which gives the kind of file a name and a version. `data.Read("levels/first.json", LevelFile.Format)` then reads and checks a file.
 4. A saved schema, and a test that calls `SavedSchema.AssertIsCurrent`. The first run fails, and its message gives the command that saves the schema.
@@ -108,7 +117,7 @@ protected override void Update(StepTime time, InputState input)
 
 ### Player files
 
-`PlayerFiles.ForGame(game)` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Tests should use `PlayerFiles.InFolder` with a temporary folder.
+`start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
 Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows. Delete a file there to start fresh.
 
@@ -119,8 +128,8 @@ A game makes its sounds and fonts in `Load`. `Sound` and `SoundMixer` are in `Sh
 ```csharp
 protected override void Load(GameDevices devices)
 {
-    mixer = devices.Sound;
-    hit = Sound.FromWav(data.ReadBytes("sounds/hit.wav"), "sounds/hit.wav");
+    mixer = devices.Mixer;
+    hit = Sound.Load(data, "sounds/hit.wav");
     font = Font.Load(data, "fonts/plain.json", devices.Graphics);
 }
 ```
@@ -136,9 +145,21 @@ frame.DrawOnScreen(score);
 
 `score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Breakout/data/fonts/plain.json` is a complete example.
 
+## Play a game without a window
+
+The run command plays a game much faster than real time, with a recording or a script as its input. It prints what the game reports about itself and saves pictures of the steps you choose:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
+```
+
+The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. `dotnet run --project tools/Shvlchck.Cli -- help` lists the options, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
+
+A game decides what it reports in `ReportState`. `games/Breakout/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
+
 ## Record a game and play it back
 
-Breakout can write down everything the player does and play it back in the window. The recording ends when the window closes:
+Every game can write down what the player does and play it back in the window. The recording ends when the window closes:
 
 ```sh
 dotnet run --project games/Breakout -- --record artifacts/my-game.json
@@ -148,7 +169,11 @@ dotnet run --project games/Breakout -- --record artifacts/my-game.json
 dotnet run --project games/Breakout -- --play artifacts/my-game.json
 ```
 
-A recording starts like a new player and does not change the settings or high scores that are kept. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
+A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
+
+## Change the guide for AI models
+
+Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that the tests build. The comment above an example names that file. Change the file first, then copy the new lines into the guide. `GuideTests.cs` in `tests/Shvlchck.Samples.Tests/Guide/` fails when the two differ, plays the examples and tries every script. `GuideCommandTests.cs` looks for commands and options that do not exist.
 
 ## Change a shader
 

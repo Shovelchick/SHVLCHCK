@@ -40,7 +40,20 @@ public sealed class Image
     /// <summary>All pixels as red, green, blue and alpha bytes, in rows from left to right that start at the top.</summary>
     internal Span<byte> Pixels => pixels;
 
-    /// <summary>Reads a PNG picture.</summary>
+    /// <summary>Reads a PNG picture from the game's data.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="name">The name of the PNG file, such as "art/ball.png".</param>
+    /// <returns>The picture.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the file is missing, is damaged, is not a PNG picture, or is larger than <see cref="MaximumSize"/>.
+    /// </exception>
+    public static Image Load(GameData data, string name)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return FromPng(data.ReadBytes(name), name);
+    }
+
+    /// <summary>Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with.</summary>
     /// <remarks>
     /// Every kind of PNG works. Pictures with 16 bits for each color are reduced to 8. Color profiles and gamma values
     /// inside the file are ignored, so save pictures as ordinary sRGB.

@@ -7,7 +7,7 @@ namespace Shvlchck.Core;
 /// Keys are named after their place on a US keyboard, so the keys around W stay together on every keyboard.<br/>
 /// In data files the names start with a lowercase letter, such as "keyLeft".
 /// </remarks>
-[JsonConverter(typeof(DataNameConverter<InputControl>))]
+[JsonConverter(typeof(DataEnumConverter<InputControl>))]
 public enum InputControl
 {
     /// <summary>The A key.</summary>

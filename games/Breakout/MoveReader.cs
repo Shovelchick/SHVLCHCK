@@ -19,7 +19,7 @@ internal sealed class MoveReader(Field playingField)
 
     private float? FindMouseTarget(InputState input)
     {
-        return input is { HasPointerMoved: true, PointerPosition: { } pointer }
+        return input is { HasMouseMoved: true, MousePosition: { } pointer }
             ? mouseCamera.Fit(input.ScreenSize).ScreenToWorld(pointer, input.ScreenSize)?.X
             : null;
     }

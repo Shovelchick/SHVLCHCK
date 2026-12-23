@@ -1,5 +1,7 @@
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.New;
+using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 
@@ -8,6 +10,8 @@ namespace Shvlchck.Cli;
 /// <summary>Finds the command that the user typed and runs it.</summary>
 internal sealed class CommandLine(
     SetupCommand setup,
+    NewCommand newGame,
+    RunCommand run,
     CheckCommand check,
     PackCommand pack,
     ExportCommand export,
@@ -22,6 +26,20 @@ internal sealed class CommandLine(
           setup              Download the version of SDL3 that the engine needs, and check it.
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
                              folder that holds its project, such as samples/Window.
+          new <Name>         Make a small game that works right away, in games/<Name>, with a test. The name looks like
+                             this: SpaceRocks.
+          run <program> <options>
+                             Build a game and play it without a window, faster than real time. Prints the game's state,
+                             and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
+                               --steps <number>       How many steps to play. Without it, as many as the input has.
+                               --input <file>         What the player does: a script (.txt) or a recording (.json).
+                               --seed <number>        What the random numbers follow from. 0 if it is not given.
+                               --screenshots <steps>  After which steps to save a picture, such as 0,60,end.
+                               --size <size>          The size of the pictures, such as 640x360.
+                               --output <folder>      Where to save instead. Files there with the same names are replaced.
+                             It returns 0 when all went well, 1 for a problem that is not in the game's code, such as a
+                             data file, 2 for wrong options, 3 when the game's code failed or never finished, and 4 when
+                             the game does not build.
           pack <program>     Check a program's data, and put it into one file in artifacts/pack. The export command
                              does this by itself.
           export <program>   Make a program that runs on its own, in artifacts/export. Windows programs
@@ -36,6 +54,12 @@ internal sealed class CommandLine(
         {
             case ["setup"]:
                 return await setup.RunAsync(AppContext.BaseDirectory);
+
+            case ["new", string name]:
+                return newGame.Run(AppContext.BaseDirectory, name);
+
+            case ["run", string programPath, .. string[] options] when !programPath.StartsWith('-'):
+                return await run.RunAsync(AppContext.BaseDirectory, programPath, options);
 
             case ["check", string programPath]:
                 return check.Run(programPath);
@@ -67,6 +91,8 @@ internal sealed class CommandLine(
         {
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
+            ["new", ..] => "The new command takes one argument, the name of the game, such as SpaceRocks.",
+            ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",

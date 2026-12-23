@@ -134,8 +134,8 @@ public sealed class TextTests
         Text text = CreateText("a");
 
         Assert.Throws<ArgumentException>(() => default(Text).Measure());
-        Assert.Throws<ArgumentException>(() => new Text(font, null!).Measure());
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Text(font, "a").Measure());
+        Assert.Throws<ArgumentException>(() => new Text(font, null!) { LineHeight = 1f }.Measure());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Text(font, "a") { LineHeight = 0f }.Measure());
         Assert.Throws<ArgumentOutOfRangeException>(() => (text with { WrapWidth = 0f }).Measure());
         Assert.Throws<ArgumentException>(() => (text with { Position = new Vector3(float.NaN) }).Measure());
     }

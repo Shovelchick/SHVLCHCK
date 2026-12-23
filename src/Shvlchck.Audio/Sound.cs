@@ -27,18 +27,25 @@ public sealed class Sound
     /// <summary>How many samples each channel has.</summary>
     internal int Length => samples.Length / ChannelCount;
 
-    /// <summary>Reads a WAV file.</summary>
+    /// <summary>Reads a WAV file from the game's data.</summary>
     /// <remarks>
     /// The file can have one or two channels. The samples can be whole numbers of 8, 16, 24 or 32 bits, or floating-point
     /// numbers of 32 bits. Compressed WAV files do not work.
     /// </remarks>
-    /// <param name="wav">The contents of the WAV file.</param>
-    /// <param name="name">The file's name, which error messages mention.</param>
+    /// <param name="data">The game's data.</param>
+    /// <param name="name">The name of the WAV file, such as "sounds/hit.wav".</param>
     /// <returns>The sound.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the contents are damaged, are not a WAV file or are of a kind that is not supported.
+    /// Thrown when the file is missing, is damaged, is not a WAV file or is of a kind that is not supported.
     /// </exception>
-    public static Sound FromWav(ReadOnlySpan<byte> wav, string name)
+    public static Sound Load(GameData data, string name)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return FromWav(data.ReadBytes(name), name);
+    }
+
+    /// <summary>Reads the contents of a WAV file. The name is only for error messages.</summary>
+    internal static Sound FromWav(ReadOnlySpan<byte> wav, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         return WavReader.Read(wav, name);

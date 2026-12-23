@@ -115,7 +115,7 @@ public sealed class Frame
     /// <summary>Draws a sprite on top of the world, at a place on the screen that no camera changes.</summary>
     /// <remarks>
     /// Positions and sizes are in pixels, from the top left corner of the screen, with Y pointing down.
-    /// <see cref="Core.InputState.PointerPosition"/> and <see cref="Camera.WorldToScreen"/> use the same places. Work with
+    /// <see cref="Core.InputState.MousePosition"/> and <see cref="Camera.WorldToScreen"/> use the same places. Work with
     /// <see cref="ScreenSize"/>, because every player's screen is different.<br/>
     /// Layers and Z decide what covers what on the screen, but nothing of the world ever covers it.
     /// </remarks>

@@ -24,7 +24,7 @@ internal sealed class SoundPlayer
         this.mixer = mixer;
         file = data.Read(SoundsFile.FileName, SoundsFile.Format);
         chooser = new EffectChooser(file, playingField);
-        tune = ReadSound(data, file.Music.File);
+        tune = Sound.Load(data, file.Music.File);
 
         EffectSounds effects = file.Effects;
         EffectSound[] all =
@@ -32,7 +32,7 @@ internal sealed class SoundPlayer
             effects.Paddle, effects.Wall, effects.BrickHit, effects.BrickBroken, effects.BallLost,
             effects.LevelWon, effects.GameWon, effects.GameLost, effects.MenuMove, effects.MenuSelect,
         ];
-        sounds = all.Distinct().ToDictionary(effect => effect, effect => ReadSound(data, effect.File));
+        sounds = all.Distinct().ToDictionary(effect => effect, effect => Sound.Load(data, effect.File));
     }
 
     /// <summary>Plays what the last step needs. Call this once after every step.</summary>
@@ -58,11 +58,6 @@ internal sealed class SoundPlayer
     {
         float part = percent / 100f;
         return part * part;
-    }
-
-    private static Sound ReadSound(GameData data, string name)
-    {
-        return Sound.FromWav(data.ReadBytes(name), name);
     }
 
     private void Play(EffectChoice choice)

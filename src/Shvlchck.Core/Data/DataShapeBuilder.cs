@@ -109,7 +109,8 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options)
 
         return typeInfo.Kind switch
         {
-            JsonTypeInfoKind.Object => BuildGroup(typeInfo),
+            // Types such as Vector2 have fields and no properties. A file could never give them a value.
+            JsonTypeInfoKind.Object when typeInfo.Properties.Any(IsUsed) => BuildGroup(typeInfo),
             JsonTypeInfoKind.Enumerable => new ListShape(BuildValue(typeInfo.ElementType!, rules, fullName)),
             JsonTypeInfoKind.Dictionary when typeInfo.KeyType == typeof(string) =>
                 new NamedValuesShape(BuildValue(typeInfo.ElementType!, rules, fullName)),
@@ -138,7 +139,7 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options)
             if (written.ValueKind != JsonValueKind.String)
             {
                 throw new NotSupportedException(
-                    $"{fullName} would be written as a number. Put [JsonConverter(typeof(DataNameConverter<{typeInfo.Type.Name}>))] "
+                    $"{fullName} would be written as a number. Put [JsonConverter(typeof(DataEnumConverter<{typeInfo.Type.Name}>))] "
                         + "on the enum.");
             }
 

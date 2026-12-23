@@ -21,12 +21,12 @@ public sealed class PictureTests : IDisposable
     [Fact]
     public void TheWallsAndTheBackgroundAreWhereTheyBelong()
     {
-        BreakoutGame game = CreateGame();
-        Image picture = Draw(game);
+        using HeadlessGame<BreakoutGame> game = StartMatch();
+        Image picture = game.TakeScreenshot();
 
         // At 1280 x 720 one unit is 40 pixels, so the left wall is from 100 to 120.
         Assert.Equal((1280, 720), (picture.Width, picture.Height));
-        AssertSimilar(game.Flow.Match.Level.File.Background, picture.GetPixel(50, 400));
+        AssertSimilar(game.Game.Flow.Match.Level.File.Background, picture.GetPixel(50, 400));
         AssertSimilar(data.Read(LookFile.FileName, LookFile.Format).Colors.Walls, picture.GetPixel(110, 400));
         AssertSimilar(data.Read(LookFile.FileName, LookFile.Format).Colors.Walls, picture.GetPixel(1170, 400));
     }
@@ -34,44 +34,46 @@ public sealed class PictureTests : IDisposable
     [Fact]
     public void ABrokenBrickIsNoLongerDrawn()
     {
-        BreakoutGame game = CreateGame();
-        Color whole = GetPixelAtFirstBrick(game);
+        using HeadlessGame<BreakoutGame> game = StartMatch();
+        Brick brick = game.Game.Flow.Match.Court.Bricks[0];
+        Color whole = GetPixelAt(brick, game.TakeScreenshot());
 
-        game.Flow.Match.Court.Bricks[0].Hit();
+        brick.Hit();
 
-        Assert.NotEqual(whole, GetPixelAtFirstBrick(game));
+        Assert.NotEqual(whole, GetPixelAt(brick, game.TakeScreenshot()));
     }
 
     [Fact]
     public void TheScoreIsWrittenAboveTheField()
     {
-        BreakoutGame game = CreateGame();
-        Color[] before = GetStatusRow(Draw(game));
+        using HeadlessGame<BreakoutGame> game = StartMatch();
+        Color[] before = GetStatusRow(game.TakeScreenshot());
 
-        while (game.Flow.Match.Score == 0)
+        while (game.Game.Flow.Match.Score == 0)
         {
-            game.Flow.Step(new PlayerMove(IsLaunchPressed: true), default, TestFiles.StepSeconds);
+            game.Play("press launch");
         }
 
         Assert.Contains(before, color => color != before[0]);
-        Assert.NotEqual(before, GetStatusRow(Draw(game)));
+        Assert.NotEqual(before, GetStatusRow(game.TakeScreenshot()));
     }
 
     [Fact]
     public void AMenuCoversTheGame()
     {
-        BreakoutGame title = new(data, playerFiles: null);
         MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
         MenuBox selectedRow = new MenuLayout(menus).GetRow(menus.Screens.Title, index: 0);
 
-        Image picture = Draw(title);
-        Image game = Draw(CreateGame());
+        using HeadlessGame<BreakoutGame> game = Start();
+        Image title = game.TakeScreenshot();
+        game.Play("press menu-select");
+        Image match = game.TakeScreenshot();
 
         // At this size a pixel is one unit of the menus. The left end of a line has no text.
-        Color atRow = picture.GetPixel((int)selectedRow.Left + 5, (int)selectedRow.Center.Y);
-        Color besideRow = picture.GetPixel((int)selectedRow.Left - 5, (int)selectedRow.Center.Y);
+        Color atRow = title.GetPixel((int)selectedRow.Left + 5, (int)selectedRow.Center.Y);
+        Color besideRow = title.GetPixel((int)selectedRow.Left - 5, (int)selectedRow.Center.Y);
         Assert.NotEqual(besideRow, atRow);
-        Assert.NotEqual(game.GetPixel(110, 400), picture.GetPixel(110, 400));
+        Assert.NotEqual(match.GetPixel(110, 400), title.GetPixel(110, 400));
     }
 
     /// <summary>The pixels through the middle of the score.</summary>
@@ -80,29 +82,28 @@ public sealed class PictureTests : IDisposable
         return [.. Enumerable.Range(120, 300).Select(x => picture.GetPixel(x, 30))];
     }
 
-    /// <summary>A new match without a menu in front of it.</summary>
-    private BreakoutGame CreateGame()
+    private static Color GetPixelAt(Brick brick, Image picture)
     {
-        BreakoutGame game = new(data, playerFiles: null);
-        game.Flow.Step(default, new MenuInput { IsSelectPressed = true }, TestFiles.StepSeconds);
-        Assert.Equal(GameScreen.Playing, game.Flow.Screen);
+        return picture.GetPixel((int)(640f + (brick.Box.Center.X * 40f)), (int)(360f - (brick.Box.Center.Y * 40f)));
+    }
+
+    /// <summary>Starts a match, without a menu in front of it.</summary>
+    private HeadlessGame<BreakoutGame> StartMatch()
+    {
+        HeadlessGame<BreakoutGame> game = Start();
+        game.Play("press menu-select");
+        Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         return game;
     }
 
-    private Color GetPixelAtFirstBrick(BreakoutGame game)
-    {
-        Box box = game.Flow.Match.Court.Bricks[0].Box;
-        return Draw(game).GetPixel((int)(640f + (box.Center.X * 40f)), (int)(360f - (box.Center.Y * 40f)));
-    }
-
-    private Image Draw(BreakoutGame game)
+    private HeadlessGame<BreakoutGame> Start()
     {
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
 
         try
         {
-            GameSettings settings = GameSettings.From(data) with { WindowWidth = 1280, WindowHeight = 720 };
-            return GameRunner.TakeScreenshot(game, settings, steps: 0);
+            return HeadlessGame.Start(
+                start => new BreakoutGame(start), canTakeScreenshots: true, screenSize: new ScreenSize(1280, 720), data: data);
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {

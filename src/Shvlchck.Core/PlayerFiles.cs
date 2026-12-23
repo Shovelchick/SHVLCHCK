@@ -13,21 +13,30 @@ public sealed class PlayerFiles
     private const string UnfinishedExtension = ".unfinished";
     private const string UnreadableExtension = ".unreadable";
 
+    /// <summary>The files by name when they are only in memory, or null when they are on the disk.</summary>
+    private readonly Dictionary<string, byte[]>? memory;
+
     private PlayerFiles(string folder)
     {
         Folder = Path.GetFullPath(folder);
     }
 
-    /// <summary>Gets the full path of the folder.</summary>
-    public string Folder { get; }
+    private PlayerFiles()
+    {
+        Folder = "";
+        memory = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    }
 
-    /// <summary>Finds the folder for a game.</summary>
+    /// <summary>The full path of the folder. It is empty when the files are only in memory.</summary>
+    internal string Folder { get; }
+
+    /// <summary>Finds the folder for a game. A game gets the result in its <c>GameStart</c>.</summary>
     /// <param name="game">The game, which <see cref="GameData.ReadGameFile"/> gives.</param>
     /// <returns>The player's files for that game.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the system does not say where the player's folder is.
     /// </exception>
-    public static PlayerFiles ForGame(GameFile game)
+    internal static PlayerFiles ForGame(GameFile game)
     {
         ArgumentNullException.ThrowIfNull(game);
         string systemFolder = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -42,7 +51,17 @@ public sealed class PlayerFiles
         return InFolder(Path.Combine(systemFolder, game.Publisher, game.Id));
     }
 
-    /// <summary>Uses a folder of your choice. This is for tests, so that they leave the player's real files alone.</summary>
+    /// <summary>Starts without files, and forgets new ones at the end. This is what most tests need.</summary>
+    /// <remarks>
+    /// Two games in the same test can share them, to find out whether the second one still knows what the first one kept.
+    /// </remarks>
+    /// <returns>Files that are only in memory.</returns>
+    public static PlayerFiles InMemory()
+    {
+        return new PlayerFiles();
+    }
+
+    /// <summary>Uses a folder of your choice. This is for tests of damaged files. Others can use <see cref="InMemory"/>.</summary>
     /// <param name="folder">The path of the folder, which does not have to exist yet.</param>
     /// <returns>The files in that folder.</returns>
     public static PlayerFiles InFolder(string folder)
@@ -64,6 +83,13 @@ public sealed class PlayerFiles
     {
         ArgumentNullException.ThrowIfNull(format);
         string path = GetPath(name);
+
+        if (memory is not null)
+        {
+            return memory.TryGetValue(name, out byte[]? contents)
+                ? format.Read(contents, name, otherFiles: null, DataErrorCodes.PlayerFileFailed)
+                : null;
+        }
 
         try
         {
@@ -102,6 +128,12 @@ public sealed class PlayerFiles
 
         // Refuses contents that could not be read back, before anything on the disk changes.
         format.Read(bytes, $"The new contents of {name}", otherFiles: null, DataErrorCodes.PlayerFileFailed);
+
+        if (memory is not null)
+        {
+            memory[name] = bytes;
+            return;
+        }
 
         try
         {

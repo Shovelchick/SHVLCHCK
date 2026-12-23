@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
@@ -15,13 +14,6 @@ namespace Shvlchck.Core;
 public sealed class DataFormat<T>
     where T : class
 {
-    private static readonly JsonWriterOptions WriterOptions = new()
-    {
-        Indented = true,
-        NewLine = "\n",
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
     private readonly JsonTypeInfo<T> typeInfo;
     private readonly Lazy<DataFileShape> shape;
 
@@ -83,7 +75,7 @@ public sealed class DataFormat<T>
         JsonObject values = JsonSerializer.SerializeToNode(value, typeInfo)!.AsObject();
         using MemoryStream stream = new();
 
-        using (Utf8JsonWriter writer = new(stream, WriterOptions))
+        using (Utf8JsonWriter writer = new(stream, ReadableJson.WriterOptions))
         {
             writer.WriteStartObject();
             writer.WriteNumber(DataFileShape.VersionProperty, Shape.Version);

@@ -1,6 +1,8 @@
 using System.Net;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.New;
+using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 
@@ -29,6 +31,8 @@ public sealed class CommandLineTests : IDisposable
 
         Assert.Equal(ExitCode.Success, exitCode);
         Assert.Contains("setup", output.ToString());
+        Assert.Contains("new <Name>", output.ToString());
+        Assert.Contains("run <program>", output.ToString());
         Assert.Contains("check", output.ToString());
         Assert.Contains("pack", output.ToString());
         Assert.Contains("export", output.ToString());
@@ -49,6 +53,10 @@ public sealed class CommandLineTests : IDisposable
     [Theory]
     [InlineData("'stup' is not a command.", "stup")]
     [InlineData("The setup command takes no arguments.", "setup", "now")]
+    [InlineData("The new command takes one argument", "new")]
+    [InlineData("The new command takes one argument", "new", "Space", "Rocks")]
+    [InlineData("The run command takes the program's folder first", "run")]
+    [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
     [InlineData("The pack command takes one argument", "pack", "samples/Window", "now")]
     [InlineData("The export command takes one argument", "export")]
@@ -115,17 +123,24 @@ public sealed class CommandLineTests : IDisposable
 
     private CommandLine CreateCommandLine()
     {
+        return CreateCommandLine(downloads, output, errors);
+    }
+
+    internal static CommandLine CreateCommandLine(FakeDownloads downloads, TextWriter output, TextWriter errors)
+    {
         return new CommandLine(
-            CreateSetupCommand(),
+            new SetupCommand(new Sdl3Installer(new VerifiedDownloader(new HttpClient(downloads))), output, errors),
+            new NewCommand(output, errors),
+            new RunCommand(new FakePrograms((_, _) => ""), output, errors),
             new CheckCommand(output, errors),
             new PackCommand(output, errors),
-            CreateExportCommand(),
-            CreateShadersCommand(),
+            CreateExportCommand(downloads, output, errors),
+            CreateShadersCommand(downloads, output, errors),
             output,
             errors);
     }
 
-    private ExportCommand CreateExportCommand()
+    private static ExportCommand CreateExportCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)
     {
         FakePrograms programs = new((_, _) => "");
         Sdl3StaticBuilder sdl3Builder = new(
@@ -133,7 +148,7 @@ public sealed class CommandLineTests : IDisposable
         return new ExportCommand(sdl3Builder, programs, () => ExportPlatform.Windows, output, errors);
     }
 
-    private ShadersCommand CreateShadersCommand()
+    private static ShadersCommand CreateShadersCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)
     {
         FakePrograms programs = new((_, _) => "");
         ShaderConverterBuilder converterBuilder = new(

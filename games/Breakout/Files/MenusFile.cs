@@ -256,7 +256,7 @@ internal sealed record MenuItem
 }
 
 /// <summary>What a line of a menu does.</summary>
-[JsonConverter(typeof(DataNameConverter<MenuAction>))]
+[JsonConverter(typeof(DataEnumConverter<MenuAction>))]
 internal enum MenuAction
 {
     /// <summary>Starts a new game.</summary>

@@ -19,8 +19,8 @@ internal sealed class MenuInputReader(MenuLayout layout)
             IsPausePressed = input.WasPressed("pause"),
             IsClickPressed = input.WasPressed("menu-click"),
             IsClickDown = input.IsDown("menu-click"),
-            HasPointerMoved = input.HasPointerMoved,
-            Pointer = input.PointerPosition is Vector2 pointer ? layout.Fit(input.ScreenSize).FromScreen(pointer) : null,
+            HasMouseMoved = input.HasMouseMoved,
+            Pointer = input.MousePosition is Vector2 pointer ? layout.Fit(input.ScreenSize).FromScreen(pointer) : null,
         };
     }
 }

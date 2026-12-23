@@ -6,6 +6,13 @@
 
 </div>
 
+- README.md
+- CHANGELOG.md
+- Release Notes
+- Manual
+- Did you review other projects?
+
+
 - This game is "Fixin!"
   - Manual
   - Instructions on how to change things

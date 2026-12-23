@@ -66,14 +66,14 @@ public sealed class WindowedGameTests : IDisposable
 
         InputState state = input.Next();
 
-        Assert.Equal(new Vector2(30f, 40f), state.PointerPosition);
+        Assert.Equal(new Vector2(30f, 40f), state.MousePosition);
         Assert.Equal(new ScreenSize(320, 200), state.ScreenSize);
     }
 
     [Fact]
     public void ARecordedGameGetsTheSameInputAgain()
     {
-        InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60);
+        InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
         WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
         RunStep(windowedGame);
         SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
@@ -83,7 +83,7 @@ public sealed class WindowedGameTests : IDisposable
         Assert.Equal([0f, 1f, 0f], game.JumpStrengths);
 
         game.JumpStrengths.Clear();
-        windowedGame = Create(new RecordedInput(recorder.Finish()));
+        windowedGame = Create(new RecordedInput(recorder.Finish(), new InputState(Input.Actions.Keys)));
 
         for (int step = 0; step < 3; step++)
         {

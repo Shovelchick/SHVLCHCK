@@ -3,7 +3,7 @@ using Shvlchck.Platform;
 namespace Shvlchck.Engine;
 
 /// <summary>The window that shows a game.</summary>
-/// <remarks><see cref="GameRunner.TakeScreenshot"/> has no window. There, the game can use this too, but nothing happens.</remarks>
+/// <remarks>A game that runs without a window, such as in a test, can use this too. It only remembers what the game asked for.</remarks>
 public sealed class GameWindow
 {
     private readonly PlatformWindow? window;

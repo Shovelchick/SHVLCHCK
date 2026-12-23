@@ -17,7 +17,7 @@ internal sealed class LiveInput : IStepInput
         this.window = window;
         controlsByAction = file is null ? [] : [.. file.Actions.Values.Select(controls => controls.ToArray())];
         strengths = new float[controlsByAction.Length];
-        state = new InputState(InputNames.GetActions(file));
+        state = new InputState(file is null ? [] : file.Actions.Keys);
     }
 
     public bool IsFinished => false;

@@ -11,10 +11,12 @@
   </Folder>
   <Folder Name="/games/">
     <Project Path="games/Breakout/Breakout.csproj" />
+    <Project Path="games/SpaceRocks/SpaceRocks.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/ManySprites/ManySprites.csproj" />
     <Project Path="samples/MixedScene/MixedScene.csproj" />
+    <Project Path="samples/Starter/Starter.csproj" />
     <Project Path="samples/Window/Window.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -26,5 +28,7 @@
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />
+    <Project Path="tests/Shvlchck.SpaceRocks.Tests/Shvlchck.SpaceRocks.Tests.csproj" />
   </Folder>
 </Solution>

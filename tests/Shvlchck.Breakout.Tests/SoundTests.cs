@@ -68,7 +68,7 @@ public sealed class SoundTests : IDisposable
         SoundPlayer player = new(data, mixer, TestFiles.Field);
         MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
         SettingsFile settings = new() { MusicVolume = 50, EffectsVolume = 0, IsFullScreen = false };
-        PlayerRecords records = new(files: null, settings, mostScores: 1, TextWriter.Null);
+        PlayerRecords records = new(PlayerFiles.InMemory(), settings, mostScores: 1, TextWriter.Null);
 
         player.Play(new GameFlow(new MatchMaker(data), menus, new MenuLayout(menus), records));
 

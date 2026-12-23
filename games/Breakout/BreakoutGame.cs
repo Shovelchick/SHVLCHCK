@@ -20,14 +20,9 @@ internal sealed class BreakoutGame : Game
     private readonly MenuInputReader menuInputReader;
     private LoadedParts? parts;
 
-    /// <param name="data">The game's data.</param>
-    /// <param name="playerFiles">
-    /// Where the settings and high scores are, or null to start like a new player and keep nothing. A recorded game needs that
-    /// to be the same each time.
-    /// </param>
-    public BreakoutGame(GameData data, PlayerFiles? playerFiles)
+    public BreakoutGame(GameStart start)
     {
-        this.data = data;
+        data = start.Data;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
         layout = new MenuLayout(menus);
         matchMaker = new MatchMaker(data);
@@ -35,29 +30,22 @@ internal sealed class BreakoutGame : Game
         menuInputReader = new MenuInputReader(layout);
 
         SettingsFile newPlayerSettings = data.Read(SettingsFile.FileName, SettingsFile.Format);
-        PlayerRecords records = new(playerFiles, newPlayerSettings, menus.HighScores.Count, Console.Error);
+        PlayerRecords records = new(start.PlayerFiles, newPlayerSettings, menus.HighScores.Count, Console.Error);
         Flow = new GameFlow(matchMaker, menus, layout, records);
     }
 
     public GameFlow Flow { get; }
 
-    /// <summary>Plays one step. Tests use this to play a recording without a window.</summary>
-    public void Play(InputState input, float seconds)
-    {
-        Flow.Step(moveReader.Read(input), menuInputReader.Read(input), seconds);
-    }
-
     protected override void Load(GameDevices devices)
     {
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
-        Image picture = Image.FromPng(data.ReadBytes(look.Picture), look.Picture);
-        PartPainter painter = new(devices.Graphics.CreateTexture(picture));
+        PartPainter painter = new(devices.Graphics.CreateTexture(Image.Load(data, look.Picture)));
         Font font = Font.Load(data, menus.Font, devices.Graphics);
         StatusPainter statusPainter = new(menus.Status, font, matchMaker.Field, Flow.Match.LevelCount);
 
         parts = new LoadedParts(
             devices.Window,
-            new SoundPlayer(data, devices.Sound, matchMaker.Field),
+            new SoundPlayer(data, devices.Mixer, matchMaker.Field),
             new MatchPainter(look, matchMaker.Field, painter, statusPainter),
             new MenuPainter(menus, layout, font, painter, look.Parts.Plain));
 
@@ -69,7 +57,7 @@ internal sealed class BreakoutGame : Game
     {
         LoadedParts loaded = GetParts();
         bool wasFullScreen = Flow.Records.Settings.IsFullScreen;
-        Play(input, time.StepSeconds);
+        Flow.Step(moveReader.Read(input), menuInputReader.Read(input), time.StepSeconds);
         loaded.SoundPlayer.Play(Flow);
 
         if (Flow.Records.Settings.IsFullScreen != wasFullScreen)
@@ -88,6 +76,11 @@ internal sealed class BreakoutGame : Game
         LoadedParts loaded = GetParts();
         loaded.MatchPainter.Draw(frame, Flow.Match, isPlaying: Flow.Screen == GameScreen.Playing);
         loaded.MenuPainter.Draw(frame, Flow);
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        StateReport.Write(state, Flow);
     }
 
     private LoadedParts GetParts()

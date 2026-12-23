@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Samples.ManySprites;
 
 namespace Shvlchck.Samples.Tests;
@@ -8,7 +9,7 @@ public sealed class MoverTests
     [Fact]
     public void DotsKeepMovingAndStayInTheView()
     {
-        Random random = new(Seed: 3);
+        RandomNumbers random = new(seed: 3);
 
         for (int count = 0; count < 100; count++)
         {

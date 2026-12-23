@@ -3,7 +3,16 @@
   <ItemGroup>
     <!-- A recorded game, and a copy of the data files that it was recorded with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The copy names the font. What is in the font does not change a game. -->
+    <!-- The copy has only the files that change a game. These belong to the real game, which cannot start without them. -->
+    <None Include="../../games/Breakout/data/game.json;../../games/Breakout/data/input.json"
+          Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Breakout/data/art/*"
+          Link="Recordings/data/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Breakout/data/sounds/*"
+          Link="Recordings/data/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Breakout/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />

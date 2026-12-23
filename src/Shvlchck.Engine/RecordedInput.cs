@@ -3,16 +3,12 @@ using Shvlchck.Core;
 namespace Shvlchck.Engine;
 
 /// <summary>Plays a recording instead of listening to the player.</summary>
-internal sealed class RecordedInput : IStepInput
+/// <param name="recording">What the player did.</param>
+/// <param name="input">The input of the game, with all of its actions.</param>
+internal sealed class RecordedInput(InputRecording recording, InputState input) : IStepInput
 {
-    private readonly IEnumerator<InputState> steps;
-    private int stepsLeft;
-
-    public RecordedInput(InputRecording recording)
-    {
-        steps = recording.Play().GetEnumerator();
-        stepsLeft = recording.StepCount;
-    }
+    private readonly IEnumerator<InputState> steps = recording.Play(input).GetEnumerator();
+    private int stepsLeft = recording.StepCount;
 
     public bool IsFinished => stepsLeft == 0;
 

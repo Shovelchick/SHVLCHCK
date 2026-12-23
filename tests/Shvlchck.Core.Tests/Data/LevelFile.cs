@@ -74,7 +74,7 @@ internal sealed record Brick
     public required int Hits { get; init; }
 }
 
-[JsonConverter(typeof(DataNameConverter<Mood>))]
+[JsonConverter(typeof(DataEnumConverter<Mood>))]
 internal enum Mood
 {
     VeryCalm,

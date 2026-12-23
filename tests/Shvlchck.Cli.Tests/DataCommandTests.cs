@@ -41,6 +41,7 @@ public sealed class DataCommandTests : IDisposable
     [InlineData("samples/Window")]
     [InlineData("samples/ManySprites")]
     [InlineData("samples/MixedScene")]
+    [InlineData("samples/Starter")]
     [InlineData("games/Breakout")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {

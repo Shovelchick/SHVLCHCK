@@ -17,16 +17,16 @@ internal enum PlayerFileProblem
 /// <summary>The player's settings and high scores, which are still there after a restart.</summary>
 internal sealed class PlayerRecords
 {
-    private readonly PlayerFiles? files;
+    private readonly PlayerFiles files;
     private readonly TextWriter warnings;
     private readonly HighScoreTable highScores;
     private SettingsFile savedSettings;
 
-    /// <param name="files">The player's files, or null to forget everything at the end.</param>
+    /// <param name="files">Where the settings and high scores are.</param>
     /// <param name="newPlayerSettings">The settings of someone who never changed them.</param>
     /// <param name="mostScores">How many high scores to keep.</param>
     /// <param name="warnings">Gets the details when a file cannot be read or saved.</param>
-    public PlayerRecords(PlayerFiles? files, SettingsFile newPlayerSettings, int mostScores, TextWriter warnings)
+    public PlayerRecords(PlayerFiles files, SettingsFile newPlayerSettings, int mostScores, TextWriter warnings)
     {
         this.files = files;
         this.warnings = warnings;
@@ -73,7 +73,7 @@ internal sealed class PlayerRecords
     {
         try
         {
-            return files?.Read(name, format);
+            return files.Read(name, format);
         }
         catch (ShvlchckException exception)
         {
@@ -87,7 +87,7 @@ internal sealed class PlayerRecords
     {
         try
         {
-            files?.Write(name, contents, format);
+            files.Write(name, contents, format);
         }
         catch (ShvlchckException exception)
         {

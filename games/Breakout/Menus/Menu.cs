@@ -61,7 +61,7 @@ internal sealed class Menu(MenuScreen screen, MenuLayout layout)
         int steps = (input.IsDownPressed ? 1 : 0) - (input.IsUpPressed ? 1 : 0);
         SelectedIndex = (SelectedIndex + steps + count) % count;
 
-        if ((input.HasPointerMoved || input.IsClickPressed) && pointedIndex is int index)
+        if ((input.HasMouseMoved || input.IsClickPressed) && pointedIndex is int index)
         {
             SelectedIndex = index;
         }

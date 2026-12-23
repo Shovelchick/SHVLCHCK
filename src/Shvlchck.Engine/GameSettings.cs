@@ -3,7 +3,7 @@ using Shvlchck.Core;
 namespace Shvlchck.Engine;
 
 /// <summary>How a game starts.</summary>
-public sealed record GameSettings
+internal sealed record GameSettings
 {
     /// <summary>Gets the text in the window's title bar.</summary>
     /// <exception cref="ArgumentException">
@@ -64,6 +64,11 @@ public sealed record GameSettings
 
     /// <summary>Gets the game's actions with their keys and buttons, or null when the player controls nothing.</summary>
     public InputFile? Input { get; init; }
+
+    public ScreenSize WindowSize => new(WindowWidth, WindowHeight);
+
+    /// <summary>The names of the actions. A game without an input file has none.</summary>
+    public IReadOnlyList<string> ActionNames => Input is null ? [] : [.. Input.Actions.Keys];
 
     /// <summary>Takes the settings from a game's <c>game.json</c> and, if it has one, its <c>input.json</c>.</summary>
     /// <param name="data">The game's data.</param>

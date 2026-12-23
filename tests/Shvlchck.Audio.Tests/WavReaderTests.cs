@@ -1,3 +1,4 @@
+using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 
 namespace Shvlchck.Audio.Tests;
@@ -124,6 +125,17 @@ public sealed class WavReaderTests
         {
             Assert.Contains("SHV5001", GetError(file[..length]));
         }
+    }
+
+    [Fact]
+    public void LoadReadsASoundFromTheGamesData()
+    {
+        using TemporaryFolder folder = new();
+        File.WriteAllBytes(folder.PathTo("hit.wav"), WavFileBuilder.Create(WavFileBuilder.ToBytes(0, 16384)));
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        Assert.Equal([0f, 0.5f], GetSamples(Sound.Load(data, "hit.wav"), side: 0));
+        Assert.Contains("missing.wav", Assert.Throws<ShvlchckException>(() => Sound.Load(data, "missing.wav")).Message);
     }
 
     private static string GetError(byte[] file)

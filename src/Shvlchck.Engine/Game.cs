@@ -5,9 +5,12 @@ namespace Shvlchck.Engine;
 
 /// <summary>
 /// The base for every game. Override <see cref="Update"/> and <see cref="Draw"/>, then start the game with
-/// <see cref="GameRunner"/>.
+/// <see cref="GameRunner.Run"/>.
 /// </summary>
-/// <remarks>The engine calls every method on the thread that called <see cref="GameRunner"/>.</remarks>
+/// <remarks>
+/// The engine calls every method on the thread that called <see cref="GameRunner"/>.<br/>
+/// Write <c>protected override</c> in front of each method.
+/// </remarks>
 public abstract class Game
 {
     /// <summary>Makes the game's textures and meshes, and reads its sounds. The engine calls this once, before everything else.</summary>
@@ -30,4 +33,11 @@ public abstract class Game
     /// <summary>Draws one picture. Do not change the state of the game here.</summary>
     /// <param name="frame">The picture to draw on. <see cref="Frame.Blend"/> helps make movement smooth.</param>
     protected internal abstract void Draw(Frame frame);
+
+    /// <summary>Says what is going on, for someone who cannot see the picture. The run command writes it as JSON.</summary>
+    /// <remarks>Do not change the state of the game here. The engine calls this only while the game runs without a window.</remarks>
+    /// <param name="state">Add the values to this, such as <c>state.Add("score", score)</c>.</param>
+    protected internal virtual void ReportState(GameState state)
+    {
+    }
 }

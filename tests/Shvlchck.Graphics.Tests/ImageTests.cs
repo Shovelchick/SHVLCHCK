@@ -1,3 +1,4 @@
+using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Tests;
@@ -48,6 +49,18 @@ public sealed class ImageTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => image.GetPixel(x, y));
         Assert.Throws<ArgumentOutOfRangeException>(() => image.SetPixel(x, y, Color.White));
+    }
+
+    [Fact]
+    public void LoadReadsAPictureFromTheGamesData()
+    {
+        using TemporaryFolder folder = new();
+        Image image = TestImages.CreateVaried(9, 5);
+        image.SavePng(folder.PathTo("ball.png"));
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        Assert.Equal(image.Pixels.ToArray(), Image.Load(data, "ball.png").Pixels.ToArray());
+        Assert.Contains("missing.png", Assert.Throws<ShvlchckException>(() => Image.Load(data, "missing.png")).Message);
     }
 
     [Fact]

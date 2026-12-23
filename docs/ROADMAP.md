@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+  <img src="../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
   <h1>Roadmap</h1>
 

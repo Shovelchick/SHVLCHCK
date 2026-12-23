@@ -25,7 +25,7 @@ internal readonly record struct MenuInput
     /// <summary>True as long as the mouse button is held.</summary>
     public bool IsClickDown { get; init; }
 
-    public bool HasPointerMoved { get; init; }
+    public bool HasMouseMoved { get; init; }
 
     /// <summary>The place of the mouse in the menus, or null when it was never over the window.</summary>
     public Vector2? Pointer { get; init; }

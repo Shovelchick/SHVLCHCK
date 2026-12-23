@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text;
 using System.Text.Json.Serialization;
 using Shvlchck.Core.Data;
@@ -100,10 +101,11 @@ public sealed partial class DataFormatTests
     {
         AssertRefused("needs a [DataValue", new DataFormat<Undescribed>("a", 1, "A.", BadJson.Default.Undescribed));
         AssertRefused("data files do not support", new DataFormat<Dated>("a", 1, "A.", BadJson.Default.Dated));
+        AssertRefused("Placed.place is a System.Numerics.Vector2", new DataFormat<Placed>("a", 1, "A.", BadJson.Default.Placed));
         AssertRefused("contains itself", new DataFormat<Endless>("a", 1, "A.", BadJson.Default.Endless));
         AssertRefused("cannot be set", new DataFormat<Calculated>("a", 1, "A.", BadJson.Default.Calculated));
         AssertRefused("needs both Pattern and PatternMeaning", new DataFormat<Unexplained>("a", 1, "A.", BadJson.Default.Unexplained));
-        AssertRefused("DataNameConverter<DayOfWeek>", new DataFormat<Weekly>("a", 1, "A.", BadJson.Default.Weekly));
+        AssertRefused("DataEnumConverter<DayOfWeek>", new DataFormat<Weekly>("a", 1, "A.", BadJson.Default.Weekly));
         AssertRefused("must start with a lowercase letter", new DataFormat<Weekly>("a", 1, "A.", CapitalJson.Default.Weekly));
     }
 
@@ -129,6 +131,8 @@ public sealed partial class DataFormatTests
 
     internal sealed record Undescribed(string Name);
 
+    internal sealed record Placed([property: DataValue("A place.")] Vector2 Place);
+
     internal sealed record Dated([property: DataValue("A day.")] DateTime Day);
 
     internal sealed record Endless([property: DataValue("The next one.")] Endless Next, [property: DataValue("A number.")] int Number);
@@ -146,6 +150,7 @@ public sealed partial class DataFormatTests
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
     [JsonSerializable(typeof(Undescribed))]
     [JsonSerializable(typeof(Dated))]
+    [JsonSerializable(typeof(Placed))]
     [JsonSerializable(typeof(Endless))]
     [JsonSerializable(typeof(Calculated))]
     [JsonSerializable(typeof(Unexplained))]

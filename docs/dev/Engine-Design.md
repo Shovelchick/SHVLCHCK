@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+  <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
   <h1>Engine Design</h1>
 
@@ -81,9 +81,9 @@ src/
   Shvlchck.Audio/       sounds, music, mixing
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
-  Shvlchck.Cli/         setup, shaders, check, pack, run and export commands
+  Shvlchck.Cli/         setup, new, check, run, pack, export and shaders commands
 build/                  build settings shared by every program made with the engine
-samples/                tiny programs that each show one feature
+samples/                tiny programs that each show one feature, and Starter, which the new command copies
 games/
   Breakout/
     data/               everything a person or an AI might want to change
@@ -113,17 +113,18 @@ Each frame runs in this order: read input, run zero or more simulation steps, up
 
 The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
 
-A game is a class that inherits `Game`. `GameRunner.Run` opens the window and runs the game, and the engine calls these methods:
+A game is a class that inherits `Game`. Its `Program.cs` has one line, `return GameRunner.Run(args, start => new MyGame(start));`. The `GameStart` holds the game's data, the player's files and the random numbers. The engine opens the window and calls these methods:
 
 - `Load` makes the game's textures, meshes, fonts and sounds. It runs once, at the start, and a game can leave it out. It gets the `GameDevices`: the graphics card, the sound mixer and the window. Through the window a game can switch to full screen or end itself.
 - `Update` runs one simulation step. It gets the step's number and length, and what the player does in that step.
 - `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
+- `ReportState` adds what someone who cannot see the picture needs to know, such as the score and the places of things. A game can leave it out.
 
-`GameRunner.TakeScreenshot` runs a game without a window for a number of steps, with recorded input if wanted, then draws one picture. `GameRunner.Record` and `GameRunner.PlayBack` are described under [Input](#input).
+The options after the program's name decide how it runs. Without any, it opens a window. `--record` and `--play` are described under [Input](#input), and `--headless` under [AI first](#ai-first).
 
 While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
 
-Game code gets the time, random numbers and input from the engine and never from the system. The engine has no random numbers yet, because Breakout does not need any. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
+Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
 
 ### Input
 
@@ -146,8 +147,9 @@ Step 5 built this. What it settled:
 - **Keys go by their place on the keyboard,** named after the letters of a US keyboard, so "keyA" is in the same place on every keyboard.
 - **Short presses count.** A key that is pressed and let go between two steps is still down for one step.
 - **All connected gamepads** control the same player. Several players on one computer wait for a game that needs them.
-- **Recordings** hold the actions of each step, not the keys. They still work after `input.json` connects other keys, but only with the same program and data. They are JSON and list only what changed.
-- **Playing back** works in a window with `GameRunner.PlayBack`, and in tests with `InputRecording.Play`, which needs no window.
+- **Recordings** hold the seed and the actions of each step, not the keys. They still work after `input.json` connects other keys, but only with the same program and data. They are JSON and list only what changed.
+- **Recording and playing back** work in a window with `--record <file>` and `--play <file>`, for every game. Runs and tests without a window can use the same recordings.
+- **Scripts** are written input, such as `hold move-left for 30 steps`. They work wherever a recording does. Step 7 added them.
 - **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
 
 ### Drawing 2D and 3D together
@@ -247,6 +249,17 @@ No AI model has seen this engine before, so these are core features:
 - **A guide for AI** at `docs/man/AI-Guide.md`. It is short enough to read in one go, and every example in it is built by the tests.
 - **A real test.** In step 9, a model that knows only the guide has to build a small game.
 
+Step 7 built this. What it settled:
+
+- **The `run` command** builds a game, starts it as a separate program with `--headless` and shows what it says. A game that crashes completely can therefore still be reported. The exit code tells a mistake in the data (1) from wrong options (2), a mistake in the game's code (3) and one that keeps it from building (4).
+- **A step that takes longer than 30 seconds** ends the run, because it is most likely an endless loop.
+- **`state.json`** holds the seed, the number of steps and what the game reported at the end and at each screenshot. Two equal runs give the same file, byte for byte, so it has no times or dates in it.
+- **Runs, recordings and tests** start like a new player. They keep the player's files in memory, so they never read or change the real ones.
+- **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
+- **The `new` command** copies `samples/Starter` and its tests, and changes the names. The sample is built and tested like everything else, so a new game cannot be out of date.
+- **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
+- **Exported games** still understand `--headless`, `--record` and `--play`. Step 8 takes these out.
+
 ### Sound and text
 
 Our own mixer combines sounds, and SDL3 sends the result to the speakers. WAV comes first, because Breakout needs only short sounds. Compressed music waits for a game that needs it.
@@ -334,8 +347,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium |
 | [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
 | [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
-| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Next | A game that is played and pictured by one command | Opus 5.6 | high |
-| [8. Export Breakout](#step-8-export-breakout) | Waiting | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
+| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
+| [8. Export Breakout](#step-8-export-breakout) | Next | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
 | [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Waiting | A second small game | Sonnet 5.6 | medium |
 | [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Waiting | A front page that explains the engine | Sonnet 5.6 | medium |
 | [11. Plan the second game](#step-11-plan-the-second-game) | Waiting | The next set of steps | Opus 5.6 | high |
@@ -519,6 +532,8 @@ Done when csb can start Breakout, change the volume, play, pause, lose, see a hi
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is what sets the engine apart, and it needs good judgment about what another model will find confusing.
 
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end` plays 700 steps in about 0.3 seconds. Two runs gave the same state and the same pictures, byte for byte. `new` makes a small game about catching stars that builds, runs, and passes `check` and its own four tests. One trial game was exported, and its `.exe` gave the same state and picture as the normal build. Another got a new kind of data file by following the steps in the guide, but the Claude that did this had written the guide. Several names in the public API changed, and [the making of 26.12.0.3](makingof/R26.12.00.03.md) lists them with the reasons. Step 9 has the guide read by a model that does not know the engine. Nothing was tried on a Mac.
+
 ```text
 Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
 
@@ -551,8 +566,8 @@ Players should start "Breakout", not the engine.
 
 Build:
 - A test of the data in the exported game: it must come from the pack inside the program, and a problem that "check" finds must stop the export. Both already work for the samples.
-- The game's own name, icon, version and publisher, taken from game.json. Make a simple original icon.
-- Exported games leave out the development commands and never write next to themselves.
+- The game's own name, icon, version and publisher, taken from game.json. Today the export takes the version from the project instead. Make a simple original icon.
+- Exported games leave out the development options and never write next to themselves. Today an exported game still understands --headless, --record and --play, which GameArguments in src/Shvlchck.Engine reads.
 - The license notices an exported game must include, available to the player.
 - A clear message when the game cannot start, for example when the graphics card is not supported.
 - The Mac export added to the GitHub Actions workflow.

@@ -379,7 +379,7 @@ public sealed class DrawingTests : IDisposable
     [Fact]
     public void ADisposedDeviceMakesNothing()
     {
-        GraphicsDevice otherDevice = new();
+        GraphicsDevice otherDevice = new(debugMode: true);
         ((IDisposable)otherDevice).Dispose();
 
         Assert.Throws<ObjectDisposedException>(() => otherDevice.CreateTexture(new Image(1, 1)));

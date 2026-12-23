@@ -1,5 +1,6 @@
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Engine;
 using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
@@ -12,16 +13,16 @@ namespace Shvlchck.Breakout.Tests;
 /// goes through the menus.
 /// </summary>
 /// <remarks>
-/// The first recording only has the moves of the match, and its own copy of the data files in <c>Recordings/data</c>, so changing a level of the real game does not
-/// break these tests. Changing the rules in the code does. When the change is right, copy the new data files there, record a new
-/// game with <c>dotnet run --project games/Breakout -- --record &lt;file&gt;</c>, and correct the expected end.
+/// The recordings have their own copy of the data files that change a game, in <c>Recordings/data</c>, so changing a level of
+/// the real game does not break these tests. Changing the rules in the code does. When the change is right, copy the new data
+/// files there, record a new game with <c>dotnet run --project games/Breakout -- --record &lt;file&gt;</c>, and correct the
+/// expected end.
 /// </remarks>
 public sealed class RecordedGameTests : IDisposable
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Recordings");
 
     private readonly GameData data = GameData.OpenFolder(Path.Combine(Folder, "data"));
-    private readonly InputRecording recording = InputRecording.Load(Path.Combine(Folder, "three-levels.json"));
 
     public void Dispose()
     {
@@ -31,8 +32,11 @@ public sealed class RecordedGameTests : IDisposable
     [Fact]
     public void TheRecordedGameEndsTheWayItDidWhenItWasRecorded()
     {
-        Match match = PlayRecording().Match;
+        using HeadlessGame<BreakoutGame> game = Start();
 
+        PlayThreeLevels(game);
+
+        Match match = game.Game.Flow.Match;
         Assert.Equal(MatchPhase.GameWon, match.Phase);
         Assert.Equal((3710, 2, 2), (match.Score, match.Lives, match.LevelIndex));
     }
@@ -40,7 +44,11 @@ public sealed class RecordedGameTests : IDisposable
     [Fact]
     public void EveryStepIsExactlyTheSameEachTime()
     {
-        Assert.Equal(PlayRecording().BallPlaces, PlayRecording().BallPlaces);
+        using HeadlessGame<BreakoutGame> firstGame = Start();
+        using HeadlessGame<BreakoutGame> secondGame = Start();
+
+        Assert.Equal(PlayThreeLevels(firstGame), PlayThreeLevels(secondGame));
+        Assert.Equal(firstGame.GetState().ToJson(), secondGame.GetState().ToJson());
     }
 
     /// <summary>
@@ -50,19 +58,17 @@ public sealed class RecordedGameTests : IDisposable
     [Fact]
     public void TheRecordedMenusLeadToTheSameHighScore()
     {
-        InputRecording menuRecording = InputRecording.Load(Path.Combine(Folder, "menus-and-losing.json"));
-        BreakoutGame game = new(data, playerFiles: null);
-        List<GameScreen> screens = [game.Flow.Screen];
+        using HeadlessGame<BreakoutGame> game = Start();
+        GameFlow flow = game.Game.Flow;
+        List<GameScreen> screens = [flow.Screen];
 
-        foreach (InputState input in menuRecording.Play())
+        game.Play(InputRecording.Load(Path.Combine(Folder, "menus-and-losing.json")), afterStep: () =>
         {
-            game.Play(input, 1f / menuRecording.StepsPerSecond);
-
-            if (game.Flow.Screen != screens[^1])
+            if (flow.Screen != screens[^1])
             {
-                screens.Add(game.Flow.Screen);
+                screens.Add(flow.Screen);
             }
-        }
+        });
 
         Assert.Equal(
             [
@@ -70,23 +76,24 @@ public sealed class RecordedGameTests : IDisposable
                 GameScreen.Playing, GameScreen.GameLost,
             ],
             screens);
-        Assert.Equal((50, 25), (game.Flow.Records.Settings.MusicVolume, game.Flow.Records.Settings.EffectsVolume));
-        Assert.Equal(new HighScore { Score = 60, Level = 1 }, Assert.Single(game.Flow.Records.HighScores));
+        Assert.Equal((50, 25), (flow.Records.Settings.MusicVolume, flow.Records.Settings.EffectsVolume));
+        Assert.Equal(new HighScore { Score = 60, Level = 1 }, Assert.Single(flow.Records.HighScores));
     }
 
-    private (Match Match, List<Vector2> BallPlaces) PlayRecording()
+    private HeadlessGame<BreakoutGame> Start()
     {
-        MatchMaker matchMaker = new(data);
-        MoveReader moveReader = new(matchMaker.Field);
-        Match match = matchMaker.CreateMatch();
+        return HeadlessGame.Start(start => new BreakoutGame(start), data: data);
+    }
+
+    /// <summary>The recording is older than the menus, so it begins with the first level.</summary>
+    /// <returns>Where the ball was after every step.</returns>
+    private static List<Vector2> PlayThreeLevels(HeadlessGame<BreakoutGame> game)
+    {
         List<Vector2> ballPlaces = [];
-
-        foreach (InputState input in recording.Play())
-        {
-            match.Step(moveReader.Read(input), 1f / recording.StepsPerSecond);
-            ballPlaces.Add(match.Court.Ball.Position);
-        }
-
-        return (match, ballPlaces);
+        game.Play("press menu-select");
+        game.Play(
+            InputRecording.Load(Path.Combine(Folder, "three-levels.json")),
+            afterStep: () => ballPlaces.Add(game.Game.Flow.Match.Court.Ball.Position));
+        return ballPlaces;
     }
 }

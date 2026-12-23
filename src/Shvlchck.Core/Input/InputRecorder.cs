@@ -6,6 +6,7 @@ namespace Shvlchck.Core.Input;
 internal sealed class InputRecorder
 {
     private readonly int stepsPerSecond;
+    private readonly int seed;
     private readonly string[] actionNames;
     private readonly float[] lastStrengths;
     private readonly List<RecordedChange> changes = [];
@@ -13,10 +14,11 @@ internal sealed class InputRecorder
     private ScreenSize? lastScreen;
     private int stepCount;
 
-    public InputRecorder(IEnumerable<string> actionNames, int stepsPerSecond)
+    public InputRecorder(IEnumerable<string> actionNames, int stepsPerSecond, int seed)
     {
         this.actionNames = [.. actionNames];
         this.stepsPerSecond = stepsPerSecond;
+        this.seed = seed;
         lastStrengths = new float[this.actionNames.Length];
     }
 
@@ -27,7 +29,7 @@ internal sealed class InputRecorder
         {
             Step = stepCount,
             Strengths = TakeChangedStrengths(input.Strengths),
-            Pointer = TakeChangedPointer(input.PointerPosition),
+            Pointer = TakeChangedPointer(input.MousePosition),
             Screen = TakeChangedScreen(input.ScreenSize),
         };
 
@@ -44,6 +46,7 @@ internal sealed class InputRecorder
         return new InputRecording(new RecordingFile
         {
             StepsPerSecond = stepsPerSecond,
+            Seed = seed,
             StepCount = stepCount,
             Actions = actionNames,
             Changes = [.. changes],

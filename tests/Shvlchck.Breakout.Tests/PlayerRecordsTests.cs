@@ -93,15 +93,16 @@ public sealed class PlayerRecordsTests : IDisposable
     }
 
     [Fact]
-    public void WithoutFilesNothingIsKept()
+    public void FilesInMemoryKeepNothingOnTheDisk()
     {
-        PlayerRecords records = new(files: null, NewPlayer, mostScores: 5, warnings);
+        PlayerRecords records = new(PlayerFiles.InMemory(), NewPlayer, mostScores: 5, warnings);
         records.AddScore(10, level: 1);
         records.Settings = NewPlayer with { MusicVolume = 1 };
         records.SaveSettings();
 
         Assert.Single(records.HighScores);
         Assert.Equal(PlayerFileProblem.None, records.Problem);
+        Assert.Empty(Directory.GetFiles(folder.FullPath));
     }
 
     private PlayerRecords Open(int mostScores = 5)

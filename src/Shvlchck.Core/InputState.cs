@@ -19,8 +19,11 @@ public sealed class InputState
     private float[] strengths;
     private float[] previousStrengths;
 
-    internal InputState(IEnumerable<string> actionNames)
+    /// <param name="actionNames">The names of the game's actions.</param>
+    /// <param name="screenSize">The size of the picture before the first step, or null when it does not matter.</param>
+    internal InputState(IEnumerable<string> actionNames, ScreenSize? screenSize = null)
     {
+        ScreenSize = screenSize ?? new ScreenSize(1, 1);
         this.actionNames = [.. actionNames];
         indexesByName = this.actionNames.Index().ToDictionary(action => action.Item, action => action.Index, StringComparer.Ordinal);
         strengths = new float[this.actionNames.Length];
@@ -32,14 +35,14 @@ public sealed class InputState
     /// It is the distance in pixels from the top left corner of the picture. Give it to the camera's <c>ScreenToWorld</c>
     /// method, together with <see cref="ScreenSize"/>, to find the place in the world.
     /// </remarks>
-    public Vector2? PointerPosition { get; private set; }
+    public Vector2? MousePosition { get; private set; }
 
     /// <summary>Gets whether the mouse moved since the step before.</summary>
-    public bool HasPointerMoved { get; private set; }
+    public bool HasMouseMoved { get; private set; }
 
     /// <summary>Gets the size of the picture during this step.</summary>
     /// <remarks>Rules must use this one and not the size of the frame, so that a recording gives the same result again.</remarks>
-    public ScreenSize ScreenSize { get; private set; } = new(1, 1);
+    public ScreenSize ScreenSize { get; private set; }
 
     internal IReadOnlyList<string> ActionNames => actionNames;
 
@@ -81,14 +84,14 @@ public sealed class InputState
 
     /// <summary>Moves on to the next step.</summary>
     /// <param name="newStrengths">One strength for each action, in the order of <see cref="ActionNames"/>.</param>
-    /// <param name="pointerPosition">Where the mouse is.</param>
+    /// <param name="mousePosition">Where the mouse is.</param>
     /// <param name="screenSize">The size of the picture.</param>
-    internal void Advance(ReadOnlySpan<float> newStrengths, Vector2? pointerPosition, ScreenSize screenSize)
+    internal void Advance(ReadOnlySpan<float> newStrengths, Vector2? mousePosition, ScreenSize screenSize)
     {
         (previousStrengths, strengths) = (strengths, previousStrengths);
         newStrengths.CopyTo(strengths);
-        HasPointerMoved = PointerPosition is not null && pointerPosition != PointerPosition;
-        PointerPosition = pointerPosition;
+        HasMouseMoved = MousePosition is not null && mousePosition != MousePosition;
+        MousePosition = mousePosition;
         ScreenSize = screenSize;
     }
 
@@ -102,8 +105,14 @@ public sealed class InputState
     {
         string advice = CloseName.Find(action, actionNames) is string closeName
             ? $"Did you mean '{closeName}'?"
-            : $"Add it to {InputFile.FileName} in the game's data folder, and start the game with GameSettings.From(data). "
-                + "A recording has the actions from when it was made, so record it again after adding one.";
+            : $"Add it to {InputFile.FileName} in the game's data folder, or correct the name in the code. {DescribeActions()}";
         return new ShvlchckException(InputErrorCodes.UnknownAction, $"There is no action named '{action}'. {advice}");
+    }
+
+    private string DescribeActions()
+    {
+        return actionNames.Length == 0
+            ? "The game has no actions yet."
+            : $"The game's actions are: {string.Join(", ", actionNames)}.";
     }
 }

@@ -70,7 +70,7 @@ Use this only if `docs/CHANGELOG.md` does not exist. Paths are relative to `docs
 
 <div align="center">
 
-  <img src="../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+  <img src="../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
   <h1>Changelog</h1>
 

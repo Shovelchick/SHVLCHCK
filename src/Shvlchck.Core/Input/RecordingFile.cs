@@ -9,6 +9,9 @@ internal sealed record RecordingFile
     [DataValue("How many simulation steps made one second of game time.", Minimum = 1, Maximum = 1000)]
     public required int StepsPerSecond { get; init; }
 
+    [DataValue("The seed that the game's random numbers started with. It is 0 when it is left out.", Minimum = 0)]
+    public int? Seed { get; init; }
+
     [DataValue("How many simulation steps the recording has.", Minimum = 0)]
     public required int StepCount { get; init; }
 

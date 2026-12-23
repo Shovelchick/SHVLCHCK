@@ -14,8 +14,8 @@ public sealed class InputStateTests
         Assert.False(input.IsDown("jump"));
         Assert.False(input.WasPressed("jump"));
         Assert.Equal(0f, input.GetStrength("jump"));
-        Assert.Null(input.PointerPosition);
-        Assert.False(input.HasPointerMoved);
+        Assert.Null(input.MousePosition);
+        Assert.False(input.HasMouseMoved);
     }
 
     [Fact]
@@ -61,15 +61,15 @@ public sealed class InputStateTests
     {
         // The first place is where the mouse already was, so it is not a movement.
         input.Advance([0f, 0f], new Vector2(10f, 20f), Screen);
-        Assert.False(input.HasPointerMoved);
+        Assert.False(input.HasMouseMoved);
 
         input.Advance([0f, 0f], new Vector2(11f, 20f), Screen);
-        Assert.True(input.HasPointerMoved);
-        Assert.Equal(new Vector2(11f, 20f), input.PointerPosition);
+        Assert.True(input.HasMouseMoved);
+        Assert.Equal(new Vector2(11f, 20f), input.MousePosition);
         Assert.Equal(Screen, input.ScreenSize);
 
         input.Advance([0f, 0f], new Vector2(11f, 20f), Screen);
-        Assert.False(input.HasPointerMoved);
+        Assert.False(input.HasMouseMoved);
     }
 
     [Theory]

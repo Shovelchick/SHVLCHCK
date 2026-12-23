@@ -80,7 +80,7 @@ internal sealed unsafe class PlatformWindow : IDisposable
     /// <summary>Gives the place of the mouse in pixels, or null when it has not been over the window.</summary>
     public Vector2? GetPointerInPixels()
     {
-        return Input.PointerPosition * SdlPlatform.GetWindowPixelDensity(Handle);
+        return Input.MousePosition * SdlPlatform.GetWindowPixelDensity(Handle);
     }
 
     /// <summary>Rests until something happens or the time is up. The event stays queued for <see cref="ProcessEvents"/>.</summary>

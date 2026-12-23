@@ -23,6 +23,13 @@ public sealed class ProgramRunnerTests
     }
 
     [Fact]
+    public async Task AProgramThatIsShownReturnsItsExitCode()
+    {
+        Assert.Equal(0, await new ProgramRunner().RunVisiblyAsync("dotnet", "--version"));
+        Assert.NotEqual(0, await new ProgramRunner().RunVisiblyAsync("dotnet", "a-command-that-does-not-exist"));
+    }
+
+    [Fact]
     public async Task AMissingProgramIsNamed()
     {
         ProgramFailedException error = await Assert.ThrowsAsync<ProgramFailedException>(

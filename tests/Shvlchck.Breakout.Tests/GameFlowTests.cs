@@ -133,11 +133,11 @@ public sealed class GameFlowTests : IDisposable
 
         // Down over the other lines, and far beyond the right end.
         Vector2 outside = new(slider.Right + 500f, harness.GetPlace(MenuAction.Back).Y);
-        harness.Press(new MenuInput { Pointer = outside, HasPointerMoved = true, IsClickDown = true });
+        harness.Press(new MenuInput { Pointer = outside, HasMouseMoved = true, IsClickDown = true });
         Assert.Equal(100, Flow.Records.Settings.MusicVolume);
         Assert.Equal(MenuAction.MusicVolume, Flow.Menu!.SelectedAction);
 
-        harness.Press(new MenuInput { Pointer = quarter, HasPointerMoved = true });
+        harness.Press(new MenuInput { Pointer = quarter, HasMouseMoved = true });
         Assert.Equal(100, Flow.Records.Settings.MusicVolume);
     }
 
@@ -178,7 +178,7 @@ public sealed class GameFlowTests : IDisposable
     {
         Vector2 place = harness.GetPlace(MenuAction.Quit);
 
-        harness.Press(new MenuInput { Pointer = place, HasPointerMoved = true });
+        harness.Press(new MenuInput { Pointer = place, HasMouseMoved = true });
         Assert.Equal(MenuAction.Quit, Flow.Menu!.SelectedAction);
         Assert.False(Flow.IsQuitRequested);
 

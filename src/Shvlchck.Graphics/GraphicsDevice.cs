@@ -15,9 +15,20 @@ public sealed unsafe class GraphicsDevice : IDisposable
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
 
-    /// <param name="debugMode">Makes SDL check every call. It is slow, so only tests use it.</param>
-    internal GraphicsDevice(bool debugMode = false)
+    /// <summary>False for a device that only pretends, so that a game can run on a computer without a graphics card.</summary>
+    private readonly bool hasCard;
+
+    private bool isDisposed;
+
+    private GraphicsDevice()
     {
+        hasCard = false;
+    }
+
+    /// <param name="debugMode">Makes SDL check every call. It is slow, so only tests use it.</param>
+    internal GraphicsDevice(bool debugMode)
+    {
+        hasCard = true;
         Handle = SdlGpu.CreateDevice(SdlGpuShaderFormats.Dxil | SdlGpuShaderFormats.Msl, debugMode, driverName: null);
 
         if (Handle == null)
@@ -32,8 +43,14 @@ public sealed unsafe class GraphicsDevice : IDisposable
         pixelatedSampler = CreateSampler(SdlGpuFilter.Nearest);
     }
 
-    /// <summary>The SDL device, or null after the device is disposed.</summary>
+    /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
     internal SdlGpuDevice* Handle { get; private set; }
+
+    /// <summary>Makes a device that needs no graphics card. Its textures and meshes can be put on a frame, but nobody sees them.</summary>
+    internal static GraphicsDevice CreateWithoutCard()
+    {
+        return new GraphicsDevice();
+    }
 
     /// <summary>Copies a picture to the graphics card, so that it can be drawn.</summary>
     /// <param name="image">The picture. Changing it later does not change the texture.</param>
@@ -45,7 +62,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
     public Texture CreateTexture(Image image, TextureFilter filter = TextureFilter.Smooth)
     {
         ArgumentNullException.ThrowIfNull(image);
-        ObjectDisposedException.ThrowIf(Handle == null, this);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+
+        if (!hasCard)
+        {
+            return new Texture(this, null, image.Width, image.Height, filter, IsSeeThrough(image));
+        }
 
         SdlGpuTextureCreateInfo createInfo = new()
         {
@@ -76,7 +98,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
     public Mesh CreateMesh(MeshData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        ObjectDisposedException.ThrowIf(Handle == null, this);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
 
         GpuMeshVertex[] vertices = new GpuMeshVertex[data.Vertices.Length];
         bool isSeeThrough = false;
@@ -85,6 +107,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
         {
             vertices[index] = GpuMeshVertex.From(data.Vertices[index]);
             isSeeThrough |= vertices[index].Color.Alpha < byte.MaxValue;
+        }
+
+        if (!hasCard)
+        {
+            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough);
         }
 
         SdlGpuBuffer* vertexBuffer = CreateBuffer(SdlGpuBufferUsages.Vertex, vertices.Length * sizeof(GpuMeshVertex));
@@ -100,6 +127,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
     /// <summary>The engine calls this when the game ends. It is hidden from games, which must not call it.</summary>
     void IDisposable.Dispose()
     {
+        isDisposed = true;
+
         if (Handle == null)
         {
             return;

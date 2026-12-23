@@ -3,12 +3,12 @@ using System.Diagnostics;
 
 namespace Shvlchck.Cli.External;
 
-/// <summary>Runs real programs. Their output is shown only when they fail.</summary>
+/// <summary>Runs real programs.</summary>
 internal sealed class ProgramRunner : IProgramRunner
 {
     public async Task<string> RunAsync(string program, params IReadOnlyList<string> arguments)
     {
-        using Process process = Start(program, arguments);
+        using Process process = Start(program, arguments, isOutputHidden: true);
 
         // Both are read at the same time, because a program stops when the output nobody reads fills up.
         Task<string> output = process.StandardOutput.ReadToEndAsync();
@@ -25,12 +25,19 @@ internal sealed class ProgramRunner : IProgramRunner
         return await output;
     }
 
-    private static Process Start(string program, IReadOnlyList<string> arguments)
+    public async Task<int> RunVisiblyAsync(string program, params IReadOnlyList<string> arguments)
+    {
+        using Process process = Start(program, arguments, isOutputHidden: false);
+        await process.WaitForExitAsync();
+        return process.ExitCode;
+    }
+
+    private static Process Start(string program, IReadOnlyList<string> arguments, bool isOutputHidden)
     {
         ProcessStartInfo startInfo = new(program, arguments)
         {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
+            RedirectStandardOutput = isOutputHidden,
+            RedirectStandardError = isOutputHidden,
         };
 
         try

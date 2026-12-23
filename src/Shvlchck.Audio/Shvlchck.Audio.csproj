@@ -4,6 +4,8 @@
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <!-- The engine connects the mixer to the speakers. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <!-- The check command reads sounds the way a game does. -->
+    <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Audio.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
   </ItemGroup>

@@ -1,7 +1,7 @@
 
 <div align="center">
 
-  <img src=".github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+  <img src=".github/logo/SHVLCHCK-ENGN-Red-RedShirt.jpeg" alt="SHVLCHCK-ENGN">
 
   ![RELEASE](https://img.shields.io/badge/Release-26.12.0.3-teal)&nbsp;
   ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;

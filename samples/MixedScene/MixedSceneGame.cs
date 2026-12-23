@@ -29,13 +29,6 @@ internal sealed class MixedSceneGame(GameData data, CameraView startingView) : G
     private float previousTurn;
     private float currentTurn;
 
-    public CameraView View => camera.View;
-
-    public void SwitchView()
-    {
-        camera.View = View == CameraView.Flat ? CameraView.Perspective : CameraView.Flat;
-    }
-
     protected override void Load(GameDevices devices)
     {
         SceneArt art = data.Read(SceneArt.FileName, SceneArt.Format);
@@ -49,7 +42,7 @@ internal sealed class MixedSceneGame(GameData data, CameraView startingView) : G
     {
         if (input.WasPressed("switch-view"))
         {
-            SwitchView();
+            camera.View = camera.View == CameraView.Flat ? CameraView.Perspective : CameraView.Flat;
         }
 
         previousTurn = currentTurn;
@@ -69,9 +62,15 @@ internal sealed class MixedSceneGame(GameData data, CameraView startingView) : G
         DrawSprites(frame, sprites, regions);
     }
 
+    protected override void ReportState(GameState state)
+    {
+        state.Add("view", camera.View);
+        state.Add("cubeTurn", currentTurn);
+    }
+
     private Texture CreateTexture(GraphicsDevice graphics, string pictureName)
     {
-        return graphics.CreateTexture(Image.FromPng(data.ReadBytes(pictureName), pictureName));
+        return graphics.CreateTexture(Image.Load(data, pictureName));
     }
 
     private void DrawCube(Frame frame, Mesh cube, Texture crate)

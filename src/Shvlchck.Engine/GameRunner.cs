@@ -9,44 +9,90 @@ namespace Shvlchck.Engine;
 /// <summary>Starts games.</summary>
 public static class GameRunner
 {
-    /// <summary>Opens a window and runs the game in it until the player closes the window.</summary>
-    /// <remarks>Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.</remarks>
-    /// <param name="game">The game to run.</param>
-    /// <param name="settings">The window's title and size, the speed of the simulation and the keys for the actions.</param>
-    /// <exception cref="ShvlchckException">
-    /// Thrown when SDL3 is missing, the window cannot be opened or the graphics card cannot be used.
-    /// </exception>
-    public static void Run(Game game, GameSettings settings)
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
+    /// <summary>The seed when nobody chose one and the game must repeat.</summary>
+    internal const int DefaultSeed = 0;
 
-        RunInWindow(game, settings, window => new LiveInput(window, settings.Input));
+    /// <summary>Runs a game. This is all that a game's <c>Program.cs</c> needs.</summary>
+    /// <remarks>
+    /// It reads <c>game.json</c> and <c>input.json</c>, opens the window and runs until the player closes it. The arguments can
+    /// ask for something else instead: <c>--record</c> and <c>--play</c> save and show what a player does, and the run command
+    /// uses <c>--headless</c> to play without a window.<br/>
+    /// Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.
+    /// </remarks>
+    /// <typeparam name="TGame">The game's class. Its data is looked for next to the project that has this class.</typeparam>
+    /// <param name="args">The arguments of the program.</param>
+    /// <param name="createGame">Creates the game, such as <c>start => new MyGame(start)</c>.</param>
+    /// <returns>The number that the program must return. It is 0 when everything went well.</returns>
+    public static int Run<TGame>(string[] args, Func<GameStart, TGame> createGame)
+        where TGame : Game
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(createGame);
+
+        try
+        {
+            GameArguments arguments = GameArguments.Parse(args);
+            using GameData data = GameData.Open(typeof(TGame).Assembly);
+
+            if (arguments is HeadlessArguments headless)
+            {
+                return new HeadlessRun(headless, data, Console.Out, Console.Error).Run(createGame);
+            }
+
+            RunInWindow(arguments, data, createGame);
+            return GameExitCode.Success;
+        }
+        catch (WrongArgumentsException exception)
+        {
+            Console.Error.WriteLine(exception.Message);
+            return GameExitCode.WrongUsage;
+        }
+        catch (ShvlchckException exception)
+        {
+            Console.Error.WriteLine(exception.Message);
+            return GameExitCode.Failed;
+        }
     }
 
-    /// <summary>Runs the game like <see cref="Run"/>, and saves what the player does to a file.</summary>
-    /// <remarks>
-    /// The file is written when the game ends, also when an error ends it. <see cref="PlayBack"/> shows the same game again.
-    /// </remarks>
-    /// <param name="game">The game to run.</param>
-    /// <param name="settings">The window's title and size, the speed of the simulation and the keys for the actions.</param>
-    /// <param name="path">Where to save the recording, such as "recordings/first.json". A file that is there is replaced.</param>
-    /// <exception cref="ShvlchckException">
-    /// Thrown when the file cannot be written, and for the same reasons as <see cref="Run"/>.
-    /// </exception>
-    public static void Record(Game game, GameSettings settings, string path)
+    private static void RunInWindow(GameArguments arguments, GameData data, Func<GameStart, Game> createGame)
     {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
+        GameSettings settings = GameSettings.From(data);
 
-        InputRecorder recorder = new(InputNames.GetActions(settings.Input), settings.StepsPerSecond);
+        switch (arguments)
+        {
+            case RecordArguments record:
+                Record(data, settings, createGame, record.RecordingPath);
+                break;
+
+            case PlayBackArguments playBack:
+                InputRecording recording = InputPath.Load(playBack.InputPath, settings, seed: null);
+                InputState input = new(settings.ActionNames, settings.WindowSize);
+                RunInWindow(
+                    createGame(CreateRepeatableStart(data, recording.Seed)), settings, _ => new RecordedInput(recording, input));
+                break;
+
+            default:
+                GameStart start = new(data, PlayerFiles.ForGame(data.ReadGameFile()), new RandomNumbers(ChooseSeed()));
+                RunInWindow(createGame(start), settings, window => new LiveInput(window, settings.Input));
+                break;
+        }
+    }
+
+    /// <summary>Runs the game and writes down what the player does. The file is also written when an error ends the game.</summary>
+    internal static void Record(GameData data, GameSettings settings, Func<GameStart, Game> createGame, string path)
+    {
+        int seed = ChooseSeed();
+        InputRecorder recorder = new(settings.ActionNames, settings.StepsPerSecond, seed);
 
         // A path that does not work must be noticed before someone plays for an hour.
         recorder.Finish().Save(path);
 
         try
         {
-            RunInWindow(game, settings, window => new RecordingInput(new LiveInput(window, settings.Input), recorder));
+            RunInWindow(
+                createGame(CreateRepeatableStart(data, seed)),
+                settings,
+                window => new RecordingInput(new LiveInput(window, settings.Input), recorder));
         }
         finally
         {
@@ -54,80 +100,12 @@ public static class GameRunner
         }
     }
 
-    /// <summary>Opens a window and shows a recorded game in it. The window closes when the recording ends.</summary>
-    /// <remarks>Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.</remarks>
-    /// <param name="game">A new game, in the same state as the one that was recorded.</param>
-    /// <param name="settings">The window's title and size, and the speed of the simulation.</param>
-    /// <param name="recording">What the player did.</param>
-    /// <exception cref="ShvlchckException">
-    /// Thrown when the recording was made at another speed, and for the same reasons as <see cref="Run"/>.
-    /// </exception>
-    public static void PlayBack(Game game, GameSettings settings, InputRecording recording)
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(recording);
-        ThrowIfOtherSpeed(settings, recording);
-
-        RunInWindow(game, settings, _ => new RecordedInput(recording));
-    }
-
-    /// <summary>Runs the game without a window for a number of steps, and draws one picture at the end.</summary>
-    /// <remarks>
-    /// The picture is as large as the window would be. The same steps give the same picture, apart from tiny differences
-    /// between graphics cards.<br/>
-    /// Call this from the program's <c>Main</c> method, because macOS allows it only on that thread.
-    /// </remarks>
-    /// <param name="game">The game to run. Use a new one for each picture.</param>
-    /// <param name="settings">The size of the picture and the speed of the simulation.</param>
-    /// <param name="steps">How many simulation steps to run first.</param>
-    /// <param name="recording">What the player does during the steps, or null for nothing at all.</param>
-    /// <returns>The picture, which <see cref="Image.SavePng"/> can save.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="steps"/> is below 0, or higher than the number of steps in the recording.
-    /// </exception>
-    /// <exception cref="ShvlchckException">
-    /// Thrown when SDL3 is missing, the graphics card cannot be used or the recording was made at another speed.
-    /// </exception>
-    public static Image TakeScreenshot(Game game, GameSettings settings, int steps, InputRecording? recording = null)
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentOutOfRangeException.ThrowIfNegative(steps);
-
-        if (recording is not null)
-        {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(steps, recording.StepCount);
-            ThrowIfOtherSpeed(settings, recording);
-        }
-
-        ScreenSize size = new(settings.WindowWidth, settings.WindowHeight);
-        IStepInput input = recording is null ? new IdleInput(settings.Input, size) : new RecordedInput(recording);
-
-        using PlatformSession platform = new();
-        using GraphicsDevice graphics = new();
-        using ImageRenderer renderer = new(graphics, size);
-
-        game.Load(new GameDevices(graphics, new SoundMixer(), new GameWindow(window: null)));
-
-        for (int stepNumber = 0; stepNumber < steps; stepNumber++)
-        {
-            game.Update(new StepTime(stepNumber, settings.StepsPerSecond), input.Next());
-        }
-
-        // A blend of 1 shows the game exactly as the last step left it.
-        Frame frame = new(graphics);
-        frame.Begin(blend: 1f, size);
-        game.Draw(frame);
-        return renderer.Draw(frame);
-    }
-
     private static void RunInWindow(Game game, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
-        using GraphicsDevice graphics = new();
+        using GraphicsDevice graphics = new(debugMode: false);
         using WindowRenderer renderer = new(graphics, window);
 
         SoundMixer mixer = new();
@@ -140,14 +118,15 @@ public static class GameRunner
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 
-    private static void ThrowIfOtherSpeed(GameSettings settings, InputRecording recording)
+    /// <summary>The player's own files could be different each time, so a game that must repeat never sees them.</summary>
+    private static GameStart CreateRepeatableStart(GameData data, int seed)
     {
-        if (settings.StepsPerSecond != recording.StepsPerSecond)
-        {
-            throw new ShvlchckException(
-                InputErrorCodes.RecordingFailed,
-                $"The recording was made with {recording.StepsPerSecond} steps per second, but the game now runs with "
-                    + $"{settings.StepsPerSecond}, so it would not be the same game. Change stepsPerSecond back, or record it again.");
-        }
+        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed));
+    }
+
+    /// <summary>The one place where chance enters the engine. Everything else follows from this number.</summary>
+    private static int ChooseSeed()
+    {
+        return Random.Shared.Next();
     }
 }

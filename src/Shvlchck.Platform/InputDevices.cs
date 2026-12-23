@@ -25,7 +25,7 @@ internal sealed class InputDevices : IDisposable
     }
 
     /// <summary>Where the mouse last was, in units of the window, or null when it has not been over the window.</summary>
-    public Vector2? PointerPosition { get; private set; }
+    public Vector2? MousePosition { get; private set; }
 
     /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
     public float GetStrength(InputControl control)
@@ -103,7 +103,7 @@ internal sealed class InputDevices : IDisposable
                 Set(ControlTable.Find(sdlEvent.MouseButton), sdlEvent.Type == SdlEventType.MouseButtonDown);
                 break;
             case SdlEventType.MouseMotion when sdlEvent.WindowId == windowId:
-                PointerPosition = new Vector2(sdlEvent.MouseX, sdlEvent.MouseY);
+                MousePosition = new Vector2(sdlEvent.MouseX, sdlEvent.MouseY);
                 break;
             case SdlEventType.WindowFocusLost when sdlEvent.WindowId == windowId:
                 // Another window gets the news when these are let go, so they would seem to be held down forever.

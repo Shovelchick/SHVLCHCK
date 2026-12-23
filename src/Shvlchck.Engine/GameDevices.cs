@@ -6,10 +6,10 @@ namespace Shvlchck.Engine;
 /// <summary>What a game can use to be seen and heard. It gets this in <see cref="Game.Load"/>.</summary>
 public sealed class GameDevices
 {
-    internal GameDevices(GraphicsDevice graphics, SoundMixer sound, GameWindow window)
+    internal GameDevices(GraphicsDevice graphics, SoundMixer mixer, GameWindow window)
     {
         Graphics = graphics;
-        Sound = sound;
+        Mixer = mixer;
         Window = window;
     }
 
@@ -17,7 +17,7 @@ public sealed class GameDevices
     public GraphicsDevice Graphics { get; }
 
     /// <summary>Gets what plays sounds. On a computer without a sound device it works the same, but nothing is heard.</summary>
-    public SoundMixer Sound { get; }
+    public SoundMixer Mixer { get; }
 
     /// <summary>Gets the window that shows the game.</summary>
     public GameWindow Window { get; }

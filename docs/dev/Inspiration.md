@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../../.github/logo/SHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
+  <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
   <h1>Inspiration</h1>
 
@@ -24,7 +24,9 @@ Ideas we took from other projects. We take ideas and write our own code, as `AGE
 
 The game loop also uses a well-known technique: saving up real time, spending it in equal steps and blending what is left over. Glenn Fiedler's article [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/) describes it. Ours counts time in whole clock ticks, so rounding errors never build up.
 
-No source code from any project was read for the game class or the loop. For the data idea, only Dungine's documents and a few of its data files were read, not its code. For the drawing ideas above, parts of the source of all four projects were read, and the code was then written from our own design. For input, only MLEM's `Keybind` class was read. For sound and text, parts of the source of Duack and FontStashSharp were read. Breakout's sounds, tune and font were made for it by small scripts. Breakout is a well-known kind of game, and no other version's code or art was looked at.
+The random numbers use SplitMix64, a published method by Guy Steele, Doug Lea and Christine Flood, described in their paper *Fast Splittable Pseudorandom Number Generators*. The code is written from the description of the method, whose constants are part of it.
+
+No source code from any project was read for the game class, the loop, the random numbers or anything else in step 7. For the data idea, only Dungine's documents and a few of its data files were read, not its code. For the drawing ideas above, parts of the source of all four projects were read, and the code was then written from our own design. For input, only MLEM's `Keybind` class was read. For sound and text, parts of the source of Duack and FontStashSharp were read. Breakout's sounds, tune and font were made for it by small scripts. Breakout is a well-known kind of game, and no other version's code or art was looked at.
 
 ***
 

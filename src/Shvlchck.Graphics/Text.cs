@@ -21,7 +21,7 @@ public readonly record struct Text(Font Font, string Content)
 
     /// <summary>Gets the distance from the top of one line to the top of the next, which must be above 0.</summary>
     /// <remarks>It includes the space between the lines, so the letters are smaller.</remarks>
-    public float LineHeight { get; init; }
+    public required float LineHeight { get; init; }
 
     /// <summary>Gets the color. The font's pictures are multiplied by it, and a lower alpha fades the text.</summary>
     public Color Color { get; init; } = Color.White;

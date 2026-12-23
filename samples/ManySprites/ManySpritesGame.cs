@@ -6,13 +6,13 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Samples.ManySprites;
 
 /// <summary>Moves many see-through sprites around, each at its own distance, to find out how many the engine can draw.</summary>
-internal sealed class ManySpritesGame(int spriteCount) : Game
+internal sealed class ManySpritesGame(GameStart start, int spriteCount) : Game
 {
     private const int DotSize = 32;
     private const float PixelsPerUnit = 80f;
 
     private readonly SpeedMeter meter = new($"{spriteCount} sprites");
-    private readonly Mover[] movers = CreateMovers(spriteCount);
+    private readonly Mover[] movers = CreateMovers(start.Random, spriteCount);
     private SpriteSheet? dots;
 
     protected override void Load(GameDevices devices)
@@ -45,10 +45,8 @@ internal sealed class ManySpritesGame(int spriteCount) : Game
         meter.CountPicture();
     }
 
-    private static Mover[] CreateMovers(int count)
+    private static Mover[] CreateMovers(RandomNumbers random, int count)
     {
-        // The same number every time gives the same scene every time.
-        Random random = new(Seed: 1);
         Mover[] movers = new Mover[count];
 
         for (int index = 0; index < count; index++)
@@ -57,6 +55,12 @@ internal sealed class ManySpritesGame(int spriteCount) : Game
         }
 
         return movers;
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("sprites", spriteCount);
+        state.Add("firstSprite", movers[0].Position);
     }
 
     /// <summary>Makes a white dot with a soft edge.</summary>

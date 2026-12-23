@@ -23,6 +23,9 @@ public sealed class InputRecording
     /// <summary>Gets how many simulation steps made one second of game time.</summary>
     public int StepsPerSecond => file.StepsPerSecond;
 
+    /// <summary>Gets the seed that the game's random numbers started with. A game must start with it to be the same again.</summary>
+    public int Seed => file.Seed ?? 0;
+
     /// <summary>Reads a recording.</summary>
     /// <param name="path">The path of the file.</param>
     /// <returns>The recording.</returns>
@@ -54,7 +57,7 @@ public sealed class InputRecording
     /// <exception cref="ShvlchckException">
     /// Thrown when the file cannot be written.
     /// </exception>
-    public void Save(string path)
+    internal void Save(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
@@ -72,13 +75,42 @@ public sealed class InputRecording
         }
     }
 
-    /// <summary>Gives the input of every step in order. Tests can use this to play a game without a window.</summary>
-    /// <returns>The input of each step. It is the same object each time, so do not keep it.</returns>
-    public IEnumerable<InputState> Play()
+    /// <summary>Makes a recording of only the first steps. One that is shorter already stays as it is.</summary>
+    internal InputRecording TakeFirst(int stepCount)
     {
-        InputState input = new(file.Actions);
-        float[] strengths = new float[file.Actions.Count];
-        Vector2? pointer = null;
+        return stepCount >= file.StepCount
+            ? this
+            : new InputRecording(file with
+            {
+                StepCount = stepCount,
+                Changes = [.. file.Changes.TakeWhile(change => change.Step < stepCount)],
+            });
+    }
+
+    /// <summary>Gives the input of every step in order, for a game that has exactly the recorded actions.</summary>
+    internal IEnumerable<InputState> Play()
+    {
+        return Play(new InputState(file.Actions));
+    }
+
+    /// <summary>Gives the input of every step in order.</summary>
+    /// <param name="input">
+    /// The input of the game, with all of its actions. An action that the recording does not have is never done.
+    /// </param>
+    /// <returns>The same object each time, moved on by one step.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the recording has an action that the game does not have.
+    /// </exception>
+    internal IEnumerable<InputState> Play(InputState input)
+    {
+        ThrowIfActionIsMissing(input.ActionNames);
+        return PlaySteps(input);
+    }
+
+    private IEnumerable<InputState> PlaySteps(InputState input)
+    {
+        float[] strengths = new float[input.ActionNames.Count];
+        Vector2? pointer = input.MousePosition;
         ScreenSize screen = input.ScreenSize;
         int nextChange = 0;
 
@@ -87,7 +119,7 @@ public sealed class InputRecording
             while (nextChange < file.Changes.Count && file.Changes[nextChange].Step == step)
             {
                 RecordedChange change = file.Changes[nextChange];
-                ApplyStrengths(change, strengths);
+                ApplyStrengths(change, input.ActionNames, strengths);
                 pointer = change.Pointer is RecordedPointer place ? new Vector2(place.X, place.Y) : pointer;
                 screen = change.Screen is WindowSize size ? new ScreenSize(size.Width, size.Height) : screen;
                 nextChange++;
@@ -98,7 +130,7 @@ public sealed class InputRecording
         }
     }
 
-    private void ApplyStrengths(RecordedChange change, float[] strengths)
+    private static void ApplyStrengths(RecordedChange change, IReadOnlyList<string> actions, float[] strengths)
     {
         if (change.Strengths is null)
         {
@@ -107,7 +139,20 @@ public sealed class InputRecording
 
         for (int index = 0; index < strengths.Length; index++)
         {
-            strengths[index] = change.Strengths.GetValueOrDefault(file.Actions[index], strengths[index]);
+            strengths[index] = change.Strengths.GetValueOrDefault(actions[index], strengths[index]);
+        }
+    }
+
+    private void ThrowIfActionIsMissing(IReadOnlyList<string> actionNames)
+    {
+        string? missing = file.Actions.FirstOrDefault(action => !actionNames.Contains(action));
+
+        if (missing is not null)
+        {
+            throw new ShvlchckException(
+                InputErrorCodes.RecordingFailed,
+                $"The recording has the action '{missing}', which the game does not have. The game's actions are: "
+                    + $"{string.Join(", ", actionNames)}. Correct the name in the recording or in {InputFile.FileName}.");
         }
     }
 

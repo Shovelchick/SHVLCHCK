@@ -51,6 +51,20 @@ public sealed class PlayerFilesTests : IDisposable
     }
 
     [Fact]
+    public void FilesInMemoryWorkTheSameWithoutTheDisk()
+    {
+        PlayerFiles memory = PlayerFiles.InMemory();
+        Assert.Null(memory.Read("saves/first.json", LevelFile.Format));
+
+        memory.Write("saves/first.json", FirstSave, LevelFile.Format);
+        memory.Write("saves/first.json", FirstSave with { Lives = 1 }, LevelFile.Format);
+
+        Assert.Equal(1, memory.Read("saves/first.json", LevelFile.Format)?.Lives);
+        Assert.Null(memory.Read("saves/second.json", LevelFile.Format));
+        Assert.Null(PlayerFiles.InMemory().Read("saves/first.json", LevelFile.Format));
+    }
+
+    [Fact]
     public void AWriteThatStoppedHalfwayDoesNotTouchTheOldFile()
     {
         Write(FirstSave);

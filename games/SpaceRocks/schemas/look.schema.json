@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "How everything in the game looks and sounds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture that holds all the parts.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "starPart": {
+      "description": "Where the star is in the picture.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How many pixels it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "y": {
+          "description": "How many pixels it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "basketPart": {
+      "description": "Where the basket is in the picture.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How many pixels it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "y": {
+          "description": "How many pixels it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "starSize": {
+      "description": "The width and height of a star.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "basketHeight": {
+      "description": "The height of the basket. Its width is in rules.json, because it changes how the game plays.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "background": {
+      "description": "The color behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "starColor": {
+      "description": "The color of the stars. The picture is gray.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "basketColor": {
+      "description": "The color of the basket. The picture is gray.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "font": {
+      "description": "The font of all texts.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "textColor": {
+      "description": "The color of all texts.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "textLineHeight": {
+      "description": "The height of the line with the score.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "textTop": {
+      "description": "The top of the line with the score. 5 is the top of the picture.",
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "messageLineHeight": {
+      "description": "The height of each line of the message after the game.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "catchSound": {
+      "description": "The sound of a star that is caught.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "missSound": {
+      "description": "The sound of a star that is missed.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "starPart",
+    "basketPart",
+    "starSize",
+    "basketHeight",
+    "background",
+    "starColor",
+    "basketColor",
+    "font",
+    "textColor",
+    "textLineHeight",
+    "textTop",
+    "messageLineHeight",
+    "catchSound",
+    "missSound"
+  ],
+  "additionalProperties": false
+}

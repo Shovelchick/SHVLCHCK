@@ -5,12 +5,24 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Engine.Tests;
 
 /// <summary>Remembers what the engine asks it to do, and draws a red square on a blue background.</summary>
-internal sealed class RecordingGame : Game
+internal sealed class RecordingGame(GameStart? start = null) : Game
 {
     private SpriteSheet? square;
+    private GameWindow? window;
 
     /// <summary>What the engine called, in order.</summary>
     public List<string> Calls { get; } = [];
+
+    /// <summary>A random number from each step.</summary>
+    public List<int> Rolls { get; } = [];
+
+    /// <summary>The game closes its window in this step.</summary>
+    public long? LastStep { get; init; }
+
+    /// <summary>The game throws an error in this step.</summary>
+    public long? BrokenStep { get; init; }
+
+    public bool SaysNothing { get; init; }
 
     /// <summary>How strong the action "jump" was in each step.</summary>
     public List<float> JumpStrengths { get; } = [];
@@ -22,6 +34,7 @@ internal sealed class RecordingGame : Game
     protected internal override void Load(GameDevices devices)
     {
         Calls.Add("load");
+        window = devices.Window;
         Image white = new(1, 1);
         white.SetPixel(0, 0, Color.White);
         square = new SpriteSheet(devices.Graphics.CreateTexture(white), pixelsPerUnit: 1f);
@@ -35,6 +48,30 @@ internal sealed class RecordingGame : Game
         if (input.ActionNames.Contains("jump"))
         {
             JumpStrengths.Add(input.GetStrength("jump"));
+        }
+
+        if (start is not null)
+        {
+            Rolls.Add(start.Random.NextInteger(1, 1_000_000));
+        }
+
+        if (time.StepNumber == BrokenStep)
+        {
+            throw new InvalidOperationException("The game is broken.");
+        }
+
+        if (time.StepNumber == LastStep)
+        {
+            window!.Close();
+        }
+    }
+
+    protected internal override void ReportState(GameState state)
+    {
+        if (!SaysNothing)
+        {
+            state.Add("jumps", JumpStrengths.Count(strength => strength > 0f));
+            state.Add("lastRoll", Rolls.LastOrDefault());
         }
     }
 

@@ -52,7 +52,7 @@ public sealed class InputRecordingTests : IDisposable
         // Numbers such as a third have many digits, and losing one of them could change how a game ends.
         Random random = new(Seed: 5);
         InputState input = new(["jump", "move-left"]);
-        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
         List<Seen> expected = [];
 
         for (int step = 0; step < 500; step++)
@@ -66,14 +66,47 @@ public sealed class InputRecordingTests : IDisposable
 
         recorder.Finish().Save(RecordingPath);
 
-        Assert.Equal(expected, Play(InputRecording.Load(RecordingPath)));
+        InputRecording loaded = InputRecording.Load(RecordingPath);
+        Assert.Equal(expected, Play(loaded));
+        Assert.Equal(7, loaded.Seed);
+    }
+
+    [Fact]
+    public void ARecordingFitsAGameWhoseActionsHaveAnotherOrder()
+    {
+        InputState input = new(["duck", "move-left", "jump"], new ScreenSize(320, 200));
+
+        List<(Seen Seen, float Duck)> steps = [.. Load(Good).Play(input).Select(step => (See(step), step.GetStrength("duck")))];
+
+        Assert.Equal(new Seen(0f, 0f, null, new ScreenSize(320, 200)), steps[0].Seen);
+        Assert.Equal(new Seen(0f, 0.5f, new Vector2(4.5f, 6f), new ScreenSize(640, 480)), steps[^1].Seen);
+        Assert.All(steps, step => Assert.Equal(0f, step.Duck));
+    }
+
+    [Fact]
+    public void AnActionThatTheGameDoesNotHaveIsExplained()
+    {
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Load(Good).Play(new InputState(["jump", "walk-left"])));
+
+        Assert.Equal("SHV4002", error.Code);
+        Assert.Contains("'move-left', which the game does not have. The game's actions are: jump, walk-left.", error.Message);
+    }
+
+    [Fact]
+    public void OnlyTheFirstStepsCanBeTaken()
+    {
+        InputRecording recording = Load(Good);
+
+        Assert.Equal(Play(recording)[..3], Play(recording.TakeFirst(3)));
+        Assert.Equal(3, recording.TakeFirst(3).StepCount);
+        Assert.Same(recording, recording.TakeFirst(5));
     }
 
     [Fact]
     public void StepsWithoutChangesTakeNoSpace()
     {
         InputState input = new(["jump"]);
-        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
 
         for (int step = 0; step < 100_000; step++)
         {
@@ -127,7 +160,7 @@ public sealed class InputRecordingTests : IDisposable
 
     private static Seen See(InputState input)
     {
-        return new Seen(input.GetStrength("jump"), input.GetStrength("move-left"), input.PointerPosition, input.ScreenSize);
+        return new Seen(input.GetStrength("jump"), input.GetStrength("move-left"), input.MousePosition, input.ScreenSize);
     }
 
     private sealed record Seen(float Jump, float MoveLeft, Vector2? Pointer, ScreenSize Screen);
