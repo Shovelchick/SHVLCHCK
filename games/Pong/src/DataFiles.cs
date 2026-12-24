@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -136,25 +137,6 @@ internal sealed record LookFile
     public required TextPlace Score { get; init; }
 }
 
-/// <summary>A rectangle in the picture.</summary>
-internal sealed record PicturePart
-{
-    [DataValue("How many pixels it is from the left side of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int X { get; init; }
-
-    [DataValue("How many pixels it is from the top of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int Y { get; init; }
-
-    [DataValue("The width in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Width { get; init; }
-
-    [DataValue("The height in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Height { get; init; }
-
-    [JsonIgnore]
-    public PixelRegion Pixels => new(X, Y, Width, Height);
-}
-
 /// <summary>Where a text is, and how large.</summary>
 internal sealed record TextPlace
 {
@@ -229,16 +211,6 @@ internal sealed record SoundsFile
 
     [DataValue("The computer wins.")]
     public required SoundEntry Lose { get; init; }
-}
-
-/// <summary>One sound.</summary>
-internal sealed record SoundEntry
-{
-    [DataValue("The WAV file.", FileExtension = ".wav")]
-    public required string File { get; init; }
-
-    [DataValue("How loud it is, from 0 to 1.", Minimum = 0, Maximum = 1)]
-    public required float Volume { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading and writing these files. Add a line for each new kind of file.</summary>

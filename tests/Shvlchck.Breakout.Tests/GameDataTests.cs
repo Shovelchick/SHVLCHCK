@@ -19,15 +19,15 @@ public sealed class GameDataTests : IDisposable
     [Fact]
     public void TheSavedSchemasAreCurrent()
     {
-        Assert.Multiple(
-            () => SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Breakout/src/schemas/rules.schema.json"),
-            () => SavedSchema.AssertIsCurrent(FieldFile.Format.CreateSchema(), "games/Breakout/src/schemas/field.schema.json"),
-            () => SavedSchema.AssertIsCurrent(BricksFile.Format.CreateSchema(), "games/Breakout/src/schemas/bricks.schema.json"),
-            () => SavedSchema.AssertIsCurrent(LevelFile.Format.CreateSchema(), "games/Breakout/src/schemas/level.schema.json"),
-            () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/src/schemas/look.schema.json"),
-            () => SavedSchema.AssertIsCurrent(MenusFile.Format.CreateSchema(), "games/Breakout/src/schemas/menus.schema.json"),
-            () => SavedSchema.AssertIsCurrent(SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"),
-            () => SavedSchema.AssertIsCurrent(SettingsFile.Format.CreateSchema(), "games/Breakout/src/schemas/settings.schema.json"));
+        SavedSchema.AssertAreCurrent(
+            (RulesFile.Format.CreateSchema(), "games/Breakout/src/schemas/rules.schema.json"),
+            (FieldFile.Format.CreateSchema(), "games/Breakout/src/schemas/field.schema.json"),
+            (BricksFile.Format.CreateSchema(), "games/Breakout/src/schemas/bricks.schema.json"),
+            (LevelFile.Format.CreateSchema(), "games/Breakout/src/schemas/level.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/Breakout/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/Breakout/src/schemas/menus.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"),
+            (SettingsFile.Format.CreateSchema(), "games/Breakout/src/schemas/settings.schema.json"));
     }
 
     [Fact]

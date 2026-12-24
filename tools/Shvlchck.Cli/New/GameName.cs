@@ -5,7 +5,7 @@ namespace Shvlchck.Cli.New;
 /// <summary>The name of a new game, in each of the ways it is written.</summary>
 internal sealed partial class GameName
 {
-    /// <summary>The class of the game SpaceRocks is SpaceRocksGame.</summary>
+    /// <summary>The class of the game StarCatch is StarCatchGame.</summary>
     private const string ClassEnding = "Game";
 
     /// <summary>A game's namespace ends with its name, which would hide the thing with the same name from the game's code.</summary>
@@ -23,7 +23,7 @@ internal sealed partial class GameName
         {
             throw new NewGameException(
                 $"'{name}' cannot be the name of a game. Start with an uppercase letter, and use only the letters A to Z and "
-                    + "digits, such as SpaceRocks. The title that players see can be changed later.");
+                    + "digits, such as StarCatch. The title that players see can be changed later.");
         }
 
         if (name.Length > ClassEnding.Length && name.EndsWith(ClassEnding, StringComparison.Ordinal))
@@ -43,13 +43,13 @@ internal sealed partial class GameName
         Id = Title.Replace(' ', '-').ToLowerInvariant();
     }
 
-    /// <summary>The name in the code and of the folders, such as SpaceRocks.</summary>
+    /// <summary>The name in the code and of the folders, such as StarCatch.</summary>
     public string Code { get; }
 
-    /// <summary>The name that players see, such as Space Rocks.</summary>
+    /// <summary>The name that players see, such as Star Catch.</summary>
     public string Title { get; }
 
-    /// <summary>The name in game.json, such as space-rocks.</summary>
+    /// <summary>The name in game.json, such as star-catch.</summary>
     public string Id { get; }
 
     [GeneratedRegex("^[A-Z][A-Za-z0-9]*\\z")]

@@ -25,7 +25,7 @@ public sealed class SpeakersTests
     {
         SdlTestControl.UseSoundDriver(SdlTestControl.FakeSpeakers);
         SoundMixer mixer = new();
-        mixer.PlayEffect(new Sound(new float[100], channelCount: 1, SoundMixer.SamplesPerSecond));
+        mixer.PlayEffect(new Sound("test.wav", new float[100], channelCount: 1, SoundMixer.SamplesPerSecond));
 
         using SoundDevice? device = Speakers.TryOpen(mixer, warnings);
         device!.Play();

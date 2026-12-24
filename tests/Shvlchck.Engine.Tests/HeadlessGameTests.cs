@@ -88,6 +88,22 @@ public sealed class HeadlessGameTests : IDisposable
     }
 
     [Fact]
+    public void TheSoundsAreListedWithTheirSteps()
+    {
+        using HeadlessGame<NoisyGame> game = HeadlessGame.Start(_ => new NoisyGame(), data: files.Data);
+        PlayedSound tune = new(Step: 0, "tune.wav", IsMusic: true, Volume: 0.5f, Pan: 0f, Pitch: 1f);
+        Assert.Equal([tune], game.PlayedSounds);
+
+        game.Play("wait 2 steps\nhold jump for 1 step");
+        PlayedSound hit = new(Step: 3, "hit.wav", IsMusic: false, Volume: 0.75f, Pan: 1f, Pitch: 2f);
+        Assert.Equal([tune, hit], game.PlayedSounds);
+        Assert.Equal(hit.Step, game.StepCount);
+
+        game.Play("wait 5 steps\npress jump");
+        Assert.Equal([tune, hit, hit with { Step = 9 }], game.PlayedSounds);
+    }
+
+    [Fact]
     public void AScreenshotWithoutTheGraphicsCardIsExplained()
     {
         using HeadlessGame<RecordingGame> game = Start();

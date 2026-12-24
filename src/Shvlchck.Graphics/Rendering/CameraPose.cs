@@ -29,10 +29,12 @@ internal readonly struct CameraPose
     /// <summary>The distance to the target of a perspective camera.</summary>
     private readonly float targetDistance;
 
-    public CameraPose(Camera camera)
+    /// <param name="camera">The camera.</param>
+    /// <param name="aspectRatio">How many times wider than high the picture is. It decides how much height is visible.</param>
+    public CameraPose(Camera camera, float aspectRatio)
     {
         isFlat = camera.View == CameraView.Flat;
-        viewHeight = camera.ViewHeight;
+        viewHeight = FindViewHeight(camera, aspectRatio);
         rotation = camera.Rotation;
         forward = Vector3.Transform(-Vector3.UnitZ, rotation);
         targetDistance = viewHeight / 2f / MathF.Tan(camera.FieldOfView / 2f);
@@ -40,6 +42,10 @@ internal readonly struct CameraPose
     }
 
     /// <summary>Gives the matrix that places the world on the picture, for multiplying with a row vector on the left.</summary>
+    /// <param name="aspectRatio">
+    /// The shape of the picture. While the player resizes the window, it can differ a little from the one that the pose was made
+    /// for.
+    /// </param>
     public Matrix4x4 GetWorldToClip(float aspectRatio)
     {
         Matrix4x4 worldToCamera =
@@ -95,6 +101,14 @@ internal readonly struct CameraPose
         }
 
         return (start + (direction * steps)) with { Z = z };
+    }
+
+    /// <summary>A narrow picture needs more height, so that the smallest width still fits.</summary>
+    private static float FindViewHeight(Camera camera, float aspectRatio)
+    {
+        return camera.MinimumViewWidth is float width
+            ? MathF.Max(camera.ViewHeight, width / aspectRatio)
+            : camera.ViewHeight;
     }
 
     /// <summary>A flat view shows both sides of its target. A perspective view has two sides that never overlap.</summary>

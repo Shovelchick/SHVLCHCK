@@ -6,7 +6,7 @@
   <br>
   <br>
 
-  ![Release 26.12.0.3](https://img.shields.io/badge/Release-26.12.0.3-teal)&nbsp;
+  ![Release 26.12.0.4](https://img.shields.io/badge/Release-26.12.0.4-teal)&nbsp;
   ![Apache 2.0 license](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey)&nbsp;
 
@@ -56,7 +56,7 @@ It is made for AI models, which are expected to write most of the games, and for
 | Input | Keyboard, mouse and gamepad through named actions, with recording and playback |
 | Sound | WAV effects and one looping piece of music |
 | Data | Settings, levels and art in files outside the code, checked before you play |
-| Testing | Runs without a window, repeatable results, screenshots and a test helper |
+| Testing | Runs without a window, repeatable results, screenshots, a list of the sounds that started and a test helper |
 | Export | One program with the game's own name, which players start without installing anything |
 
 It is not there yet: lighting, model files, physics, built-in menus and more. [Known issues](docs/KNOWN-ISSUES.md) lists what is missing, and the [roadmap](docs/ROADMAP.md) says what comes next.

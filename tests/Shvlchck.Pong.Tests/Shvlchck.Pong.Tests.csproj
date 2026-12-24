@@ -1,6 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <!-- The written input of a whole match, and a copy of the rules that it was written for. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- These belong to the real game, which cannot start without them. They do not change who wins. -->
+    <None Include="../../games/Pong/src/data/**"
+          Exclude="../../games/Pong/src/data/rules.json"
+          Link="Recordings/data/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <ProjectReference Include="../../games/Pong/src/Pong.csproj" />
   </ItemGroup>

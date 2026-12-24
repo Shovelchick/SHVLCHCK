@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 11 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 12 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine.
 
 | CONTENTS |
 |---|
@@ -168,7 +168,7 @@ Step 5 built this. What it settled:
 
 - **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
 - **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down, and is measured in pixels. `Frame.DrawOnScreen` draws there, always on top of the whole world. The mouse and `Camera.WorldToScreen` use the same places.
-- **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z.
+- **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z. `ViewHeight` says how much of the world is visible from bottom to top. `MinimumViewWidth`, which a game can leave out, is a width that is always visible: in a narrow window the camera then shows more height. Drawing and the mouse follow the same rule.
 - **One depth buffer.** In each draw layer, the solid models are drawn first. The sprites and see-through models follow from back to front, and the depth buffer hides the parts that are behind a solid model. All sprites count as see-through, because their edges usually are.
 - **Draw layers.** A higher layer always covers a lower one, whatever the positions are, so a 2D game can force the order. Sprites in the same layer with the same Z cover the ones drawn before them.
 - **Graphics access** goes through SDL3's GPU interface, which uses Direct3D 12 on Windows and Metal on macOS. On Windows it needs Windows 10 or newer.
@@ -273,9 +273,10 @@ Step 7 built this. What it settled:
 
 - **The `run` command** builds a game, starts it as a separate program with `--headless` and shows what it says. A game that crashes completely can therefore still be reported. The exit code tells a mistake in the data (1) from wrong options (2), a mistake in the game's code (3) and one that keeps it from building (4).
 - **A step that takes longer than 30 seconds** ends the run, because it is most likely an endless loop.
-- **`state.json`** holds the seed, the number of steps and what the game reported at the end and at each screenshot. Two equal runs give the same file, byte for byte, so it has no times or dates in it.
+- **`state.json`** holds the seed, the number of steps and what the game reported at the end and at each screenshot, and every sound that started. Two equal runs give the same file, byte for byte, so it has no times or dates in it.
 - **Runs, recordings and tests** start like a new player. They keep the player's files in memory, so they never read or change the real ones.
 - **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
+- **Sounds can be checked without hearing them.** Since step 12, `HeadlessGame.PlayedSounds` and the list `sounds` in `state.json` have the step, file, volume, pan and pitch of every effect and all music that started. The volume leaves out the player's own settings. Music that a game asks for in every step is listed only when it starts. Nothing is collected while a person plays.
 - **The `new` command** copies `games/Starter` and its tests, and changes the names. Starter is built and tested like everything else, so a new game cannot be out of date.
 - **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
 
@@ -288,6 +289,7 @@ Text uses fonts stored as an image plus a JSON file. Reading TTF files directly 
 Step 6 built both. What it settled for sound:
 
 - **`SoundMixer`** plays effects and one piece of music, which repeats. Each effect has a volume, a left-right position and a pitch. Effects and music also have a volume of their own, for the player's settings.
+- **`SoundEntry`** is the data record for a sound file with its volume, which any game can use in its own files. Choosing which sound to play stays in the game.
 - **Up to 64 effects** play at once. One more takes the place of an older one, so a game never has to count them.
 - **Loud moments** are squeezed instead of cut off, so many sounds at once do not crackle.
 - **WAV files** can be mono or stereo with 8, 16, 24 or 32 bits, at any common speed. The mixer works at 48,000 samples a second.
@@ -324,6 +326,8 @@ Step 11 compared Breakout and Paddle Duel, which is in `games/Pong`. The rule fo
 | Choosing which sound to play, and drawing one part of a picture | Stays | A few lines, and each game wants something else |
 | High scores, levels, rules, the computer player and the order of the screens | Stays | They are the game itself |
 
+Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
+
 ### Problems found while building Paddle Duel
 
 The numbers are those in [Engine feedback](Engine-Feedback.md).
@@ -340,6 +344,8 @@ The numbers are those in [Engine feedback](Engine-Feedback.md).
 | 3 | A run cannot react to the game | Leave | A test can already look at the game and play one step at a time, with a strength for each direction. That is enough for the automatic player of step 16. A second way to do it would be one too many |
 | 4 | The guide left things out | Leave | The guide is corrected. Its readers can find the comments in the XML files |
 | 5 | A game cannot add its own checks to `check` | Leave | `check` reads schemas and does not run the game's code. The game's tests find these mistakes. A game that lets players make levels would change this |
+
+Step 12 fixed the first five. A real gamepad on the PC can change what the engine's gamepad tests read, which most likely caused problem 10, so those tests now see only their own pretend gamepads.
 
 ### What was wrong in this plan
 
@@ -443,11 +449,12 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 
 ## Open questions
 
-1. **Do you have an Apple Silicon Mac?** GitHub builds the Mac version automatically, but somebody has to see and play the result.
-2. **What is the marble game called?** `MarbleRun` is a working name. The real one is needed before step 13, because the project, the folder and the player's saved files are named after it.
-3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-4. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
-5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **What is the marble game called?** `MarbleRun` is a working name. The real one is needed before step 13, because the project, the folder and the player's saved files are named after it.
+2. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+3. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
+4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+
+Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported.
 
 ***
 
@@ -490,8 +497,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium |
 | [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium |
 | [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high |
-| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Next | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
-| [13. Roll a marble](#step-13-roll-a-marble) | Waiting | A marble to roll around a plain test course | Opus 5.6 | xhigh |
+| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
+| [13. Roll a marble](#step-13-roll-a-marble) | Next | A marble to roll around a plain test course | Opus 5.6 | xhigh |
 | [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Waiting | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
 | [15. Light the course](#step-15-light-the-course) | Waiting | The same course with light, shadows and standing sprites | Opus 5.6 | high |
 | [16. Build the three courses](#step-16-build-the-three-courses) | Waiting | A game to win and lose | Sonnet 5.6 | high |
@@ -803,6 +810,8 @@ Done when the document is corrected and step 12 is marked Next. In your report, 
 ### Step 12: Move shared code into the engine
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 11 has already decided what moves, and the tests of both games show whether anything broke.
+
+**Result:** done on 2026-12-24 for Windows. All four games run on the moved code. Breakout lost 46 lines of C#, Paddle Duel 32, and Starter and Space Rocks 19 each. 48 pictures of the four games, in a wide, a normal and a narrow window, are the same byte for byte before and after, and Breakout's recordings end the same way. The moved camera width takes the place of `FieldCamera` in Breakout and `FitFieldIntoWindow` in Paddle Duel. [Problems found while building Paddle Duel](#problems-found-while-building-paddle-duel) says what came out about the gamepad test. Nobody has listened to the games since, and nothing was tried on a Mac.
 
 ```text
 Do step 12 of the SHVLCHCK game engine: move the code that Breakout and Pong share into the engine, and fix the worst problems that building Pong found.

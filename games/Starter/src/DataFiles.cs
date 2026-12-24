@@ -94,25 +94,6 @@ internal sealed record LookFile
     public required string MissSound { get; init; }
 }
 
-/// <summary>A rectangle in the picture.</summary>
-internal sealed record PicturePart
-{
-    [DataValue("How many pixels it is from the left side of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int X { get; init; }
-
-    [DataValue("How many pixels it is from the top of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int Y { get; init; }
-
-    [DataValue("The width in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Width { get; init; }
-
-    [DataValue("The height in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Height { get; init; }
-
-    [JsonIgnore]
-    public PixelRegion Pixels => new(X, Y, Width, Height);
-}
-
 /// <summary>The contents of the player's <c>best-score.json</c>. The game writes it into the player's own folder.</summary>
 internal sealed record BestScoreFile
 {

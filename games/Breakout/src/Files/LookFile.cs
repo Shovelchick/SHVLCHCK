@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -80,23 +79,4 @@ internal sealed record LookColors
 
     [DataValue("The star for winning a level.")]
     public required Color Star { get; init; }
-}
-
-/// <summary>A rectangle in the picture.</summary>
-internal sealed record PicturePart
-{
-    [DataValue("How many pixels it is from the left side of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int X { get; init; }
-
-    [DataValue("How many pixels it is from the top of the picture.", Minimum = 0, Maximum = Image.MaximumSize)]
-    public required int Y { get; init; }
-
-    [DataValue("The width in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Width { get; init; }
-
-    [DataValue("The height in pixels.", Minimum = 1, Maximum = Image.MaximumSize)]
-    public required int Height { get; init; }
-
-    [JsonIgnore]
-    public PixelRegion Pixels => new(X, Y, Width, Height);
 }

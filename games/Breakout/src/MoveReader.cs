@@ -1,14 +1,13 @@
 using Shvlchck.Core;
-using Shvlchck.Games.Breakout.Drawing;
 using Shvlchck.Games.Breakout.Rules;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Breakout;
 
 /// <summary>Finds out how the player moves the paddle.</summary>
-internal sealed class MoveReader(Field playingField)
+/// <param name="camera">The camera that shows the field, so that the paddle goes to the place under the mouse.</param>
+internal sealed class MoveReader(Camera camera)
 {
-    private readonly FieldCamera mouseCamera = new(playingField);
-
     public PlayerMove Read(InputState input)
     {
         return new PlayerMove(
@@ -20,7 +19,7 @@ internal sealed class MoveReader(Field playingField)
     private float? FindMouseTarget(InputState input)
     {
         return input is { HasMouseMoved: true, MousePosition: { } pointer }
-            ? mouseCamera.Fit(input.ScreenSize).ScreenToWorld(pointer, input.ScreenSize)?.X
+            ? camera.ScreenToWorld(pointer, input.ScreenSize)?.X
             : null;
     }
 }

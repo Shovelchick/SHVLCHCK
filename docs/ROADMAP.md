@@ -25,6 +25,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
 | 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
+| 12 | A camera that keeps a whole field visible, tests that can check sounds, and less code in each game |
 
 All of it was made and tried on Windows.
 
@@ -32,7 +33,7 @@ All of it was made and tried on Windows.
 
 | Step | What you will see |
 |---|---|
-| 12. Move shared code into the engine | Both games play as before with less code of their own, and the worst problems of [the feedback](dev/Engine-Feedback.md) are fixed |
+| 13. Roll a marble | A marble on a plain test course, the first part of the marble game below |
 
 ## Later: a marble game
 
@@ -40,7 +41,6 @@ The next game is a marble that you roll to the finish of a 3D course before time
 
 | Step | What you will see |
 |---|---|
-| 13. Roll a marble | A marble on a plain test course |
 | 14. Add the moving pieces | Moving platforms, bumpers and loose marbles |
 | 15. Light the course | Light, shadows and standing sprites |
 | 16. Build the three courses | A game to win and lose |

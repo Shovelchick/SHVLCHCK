@@ -41,7 +41,7 @@ public sealed class SoundMixerTests
     [Fact]
     public void BothChannelsOfASoundStayOnTheirSide()
     {
-        mixer.PlayEffect(new Sound([0.1f, 0.2f, 0.3f, 0.4f], channelCount: 2, Rate));
+        mixer.PlayEffect(new Sound("test.wav", [0.1f, 0.2f, 0.3f, 0.4f], channelCount: 2, Rate));
 
         Assert.Equal([0.1f, 0.2f, 0.3f, 0.4f], Mix(frames: 2));
     }
@@ -89,7 +89,7 @@ public sealed class SoundMixerTests
     [Fact]
     public void AFileWithFewerSamplesPerSecondLastsAsLong()
     {
-        mixer.PlayEffect(new Sound([0.2f, 0.4f], channelCount: 1, Rate / 2));
+        mixer.PlayEffect(new Sound("test.wav", [0.2f, 0.4f], channelCount: 1, Rate / 2));
 
         AssertSimilar([0.2f, 0.3f, 0.4f, 0.2f, 0f], GetLeft(Mix(frames: 5)));
     }
@@ -259,6 +259,43 @@ public sealed class SoundMixerTests
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
     }
 
+    [Fact]
+    public void EveryEffectThatStartsIsTold()
+    {
+        List<StartedSound> started = [];
+        SoundMixer told = new() { SoundStarted = started.Add, EffectsVolume = 0.5f };
+        Sound sound = CreateSound(0.1f);
+
+        told.PlayEffect(sound);
+        told.PlayEffect(sound, volume: 0.25f, pan: -1f, pitch: 2f);
+
+        Assert.Equal(
+            [
+                new StartedSound("test.wav", IsMusic: false, Volume: 1f, Pan: 0f, Pitch: 1f),
+                new StartedSound("test.wav", IsMusic: false, Volume: 0.25f, Pan: -1f, Pitch: 2f),
+            ],
+            started);
+    }
+
+    [Fact]
+    public void MusicIsToldOnlyWhenItStarts()
+    {
+        List<StartedSound> started = [];
+        SoundMixer told = new() { SoundStarted = started.Add };
+        Sound tune = CreateSound(0.1f);
+        Sound otherTune = CreateSound(0.2f);
+
+        told.PlayMusic(tune, volume: 0.5f);
+        told.PlayMusic(tune, volume: 0.25f);
+        Assert.Equal([new StartedSound("test.wav", IsMusic: true, Volume: 0.5f, Pan: 0f, Pitch: 1f)], started);
+
+        told.PlayMusic(otherTune);
+        told.StopMusic();
+        told.StopMusic();
+        told.PlayMusic(otherTune);
+        Assert.Equal([0.5f, 1f, 1f], started.Select(sound => sound.Volume));
+    }
+
     /// <summary>The speakers ask for sound on another thread than the one of the game.</summary>
     [Fact]
     public async Task TheGameCanPlayWhileTheSpeakersListen()
@@ -288,7 +325,7 @@ public sealed class SoundMixerTests
 
     private static Sound CreateSound(params float[] samples)
     {
-        return new Sound(samples, channelCount: 1, Rate);
+        return new Sound("test.wav", samples, channelCount: 1, Rate);
     }
 
     private static float[] GetLeft(float[] output)

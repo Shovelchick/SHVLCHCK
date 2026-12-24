@@ -12,7 +12,7 @@ internal sealed class SoundPlayer
     private readonly SoundMixer mixer;
     private readonly SoundsFile file;
     private readonly EffectChooser chooser;
-    private readonly Dictionary<EffectSound, Sound> sounds;
+    private readonly Dictionary<SoundEntry, Sound> sounds;
     private readonly Sound tune;
 
     /// <summary>Reads all the sounds.</summary>
@@ -27,7 +27,7 @@ internal sealed class SoundPlayer
         tune = Sound.Load(data, file.Music.File);
 
         EffectSounds effects = file.Effects;
-        EffectSound[] all =
+        SoundEntry[] all =
         [
             effects.Paddle, effects.Wall, effects.BrickHit, effects.BrickBroken, effects.BallLost,
             effects.LevelWon, effects.GameWon, effects.GameLost, effects.MenuMove, effects.MenuSelect,

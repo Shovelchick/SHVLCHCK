@@ -14,7 +14,7 @@ public sealed class SampleDataTests
     [Fact]
     public void TheSavedSchemaOfTheSceneIsCurrent()
     {
-        SavedSchema.AssertIsCurrent(SceneArt.Format.CreateSchema(), "games/MixedScene/src/schemas/scene-art.schema.json");
+        SavedSchema.AssertAreCurrent((SceneArt.Format.CreateSchema(), "games/MixedScene/src/schemas/scene-art.schema.json"));
     }
 
     [Fact]

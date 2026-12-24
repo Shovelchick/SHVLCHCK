@@ -1,3 +1,4 @@
+using Shvlchck.Audio;
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Breakout.Files;
@@ -50,42 +51,32 @@ internal sealed record MusicSettings
 internal sealed record EffectSounds
 {
     [DataValue("The ball touches the paddle.")]
-    public required EffectSound Paddle { get; init; }
+    public required SoundEntry Paddle { get; init; }
 
     [DataValue("The ball touches a wall.")]
-    public required EffectSound Wall { get; init; }
+    public required SoundEntry Wall { get; init; }
 
     [DataValue("The ball hits a brick that does not break yet.")]
-    public required EffectSound BrickHit { get; init; }
+    public required SoundEntry BrickHit { get; init; }
 
     [DataValue("A brick breaks.")]
-    public required EffectSound BrickBroken { get; init; }
+    public required SoundEntry BrickBroken { get; init; }
 
     [DataValue("A ball is lost, and there is another one.")]
-    public required EffectSound BallLost { get; init; }
+    public required SoundEntry BallLost { get; init; }
 
     [DataValue("A level is won, and there is another one.")]
-    public required EffectSound LevelWon { get; init; }
+    public required SoundEntry LevelWon { get; init; }
 
     [DataValue("The last level is won.")]
-    public required EffectSound GameWon { get; init; }
+    public required SoundEntry GameWon { get; init; }
 
     [DataValue("The last ball is lost.")]
-    public required EffectSound GameLost { get; init; }
+    public required SoundEntry GameLost { get; init; }
 
     [DataValue("Another line of a menu is selected, or a volume changes.")]
-    public required EffectSound MenuMove { get; init; }
+    public required SoundEntry MenuMove { get; init; }
 
     [DataValue("A line of a menu is chosen.")]
-    public required EffectSound MenuSelect { get; init; }
-}
-
-/// <summary>A sound file and its volume.</summary>
-internal sealed record EffectSound
-{
-    [DataValue("The sound file.", FileExtension = ".wav")]
-    public required string File { get; init; }
-
-    [DataValue("The volume, from 0 for silent to 1 for as loud as in the file.", Minimum = 0, Maximum = 1)]
-    public required float Volume { get; init; }
+    public required SoundEntry MenuSelect { get; init; }
 }

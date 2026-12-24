@@ -7,11 +7,13 @@ public sealed class Sound
 {
     private readonly float[] samples;
 
+    /// <param name="name">The name of its file.</param>
     /// <param name="samples">The samples from -1 to 1. A sound with two channels has left and right in turns.</param>
     /// <param name="channelCount">1 or 2.</param>
     /// <param name="samplesPerSecond">How many samples each channel has for one second.</param>
-    internal Sound(float[] samples, int channelCount, int samplesPerSecond)
+    internal Sound(string name, float[] samples, int channelCount, int samplesPerSecond)
     {
+        Name = name;
         this.samples = samples;
         ChannelCount = channelCount;
         SamplesPerSecond = samplesPerSecond;
@@ -19,6 +21,9 @@ public sealed class Sound
 
     /// <summary>Gets how long the sound is at its normal pitch, in seconds.</summary>
     public float Seconds => (float)Length / SamplesPerSecond;
+
+    /// <summary>The name of the file, such as "sounds/hit.wav".</summary>
+    internal string Name { get; }
 
     internal int ChannelCount { get; }
 
@@ -44,7 +49,7 @@ public sealed class Sound
         return FromWav(data.ReadBytes(name), name);
     }
 
-    /// <summary>Reads the contents of a WAV file. The name is only for error messages.</summary>
+    /// <summary>Reads the contents of a WAV file. The name tells sounds and error messages apart.</summary>
     internal static Sound FromWav(ReadOnlySpan<byte> wav, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

@@ -19,7 +19,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
     private static readonly string[] TextExtensions = [".cs", ".csproj", ".json", ".md", ".txt"];
 
     /// <param name="startingFolder">Any folder inside the engine's repository.</param>
-    /// <param name="name">The name of the game, such as SpaceRocks.</param>
+    /// <param name="name">The name of the game, such as StarCatch.</param>
     public int Run(string startingFolder, string name)
     {
         try

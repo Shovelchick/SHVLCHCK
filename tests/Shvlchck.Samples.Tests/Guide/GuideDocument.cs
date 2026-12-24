@@ -17,7 +17,7 @@ internal static partial class GuideDocument
 
     public static IReadOnlyList<GuideExample> ReadExamples()
     {
-        string guide = File.ReadAllText(Path.Combine(SavedSchema.FindRepository(), GuidePath)).ReplaceLineEndings("\n");
+        string guide = ReadGuide();
         return
         [
             .. Examples().Matches(guide).Select(match => new GuideExample(
@@ -27,6 +27,22 @@ internal static partial class GuideDocument
                 guide[..match.Index].Count(character => character == '\n') + 1)),
         ];
     }
+
+    /// <summary>Gives the name of the game that the guide makes with the new command.</summary>
+    public static string ReadExampleName()
+    {
+        Match command = NewCommand().Match(ReadGuide());
+        Assert.True(command.Success, $"{GuidePath} has no example of the new command.");
+        return command.Groups["name"].Value;
+    }
+
+    private static string ReadGuide()
+    {
+        return File.ReadAllText(Path.Combine(SavedSchema.FindRepository(), GuidePath)).ReplaceLineEndings("\n");
+    }
+
+    [GeneratedRegex(@"tools/Shvlchck\.Cli -- new (?<name>\w+)")]
+    private static partial Regex NewCommand();
 
     /// <summary>An example, with the comment above it that names the file, such as "&lt;!-- from games/Starter/src/Program.cs --&gt;".</summary>
     [GeneratedRegex(@"(^<!-- from (?<source>\S+) -->\n)?^```(?<language>\w+)\n(?<code>.*?)^```$", RegexOptions.Multiline | RegexOptions.Singleline)]

@@ -146,6 +146,7 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
             output.WriteLine($"Screenshot: {Describe(Path.Combine(arguments.OutputFolder, screenshot.FileName))}");
         }
 
+        output.WriteLine(DescribeSounds(game.PlayedSounds));
         output.WriteLine($"State: {Describe(statePath)}");
         output.WriteLine(state.IsEmpty
             ? "The game says nothing about its state. Override ReportState in the game's class to change that."
@@ -179,6 +180,15 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         report.Add("seed", seed);
         report.Add("closedItself", game.IsClosed);
         report.AddGroup("state", state);
+        report.AddList("sounds", game.PlayedSounds, (group, sound) =>
+        {
+            group.Add("step", sound.Step);
+            group.Add("file", sound.File);
+            group.Add("isMusic", sound.IsMusic);
+            group.Add("volume", sound.Volume);
+            group.Add("pan", sound.Pan);
+            group.Add("pitch", sound.Pitch);
+        });
         report.AddList("screenshots", screenshots, (group, screenshot) =>
         {
             group.Add("step", screenshot.Step);
@@ -216,6 +226,20 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
     {
         return string.Create(
             CultureInfo.InvariantCulture, $"running step {stepNumber} (at {(double)stepNumber / stepsPerSecond:0.00} seconds)");
+    }
+
+    /// <summary>Counts how often each file started. The whole list can be very long, so only the file has it.</summary>
+    private static string DescribeSounds(IReadOnlyList<PlayedSound> sounds)
+    {
+        if (sounds.Count == 0)
+        {
+            return "Sounds: the game started none.";
+        }
+
+        IEnumerable<string> counts = sounds
+            .GroupBy(sound => sound.File)
+            .Select(group => string.Create(CultureInfo.InvariantCulture, $"{group.Key} ({group.Count()})"));
+        return $"Sounds started: {string.Join(", ", counts)}. The state file lists the step of each one.";
     }
 
     private static string Describe(string path)

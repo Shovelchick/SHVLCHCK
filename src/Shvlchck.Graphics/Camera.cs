@@ -45,8 +45,9 @@ public sealed class Camera
 
     /// <summary>Gets or sets how much of the world fits between the bottom and the top of the picture at the target.</summary>
     /// <remarks>
-    /// The width follows from the shape of the window. A flat view shows things up to 100 times this far in front of the
-    /// target and behind it. A perspective view has no limit in the distance.
+    /// The width follows from the shape of the window. Set <see cref="MinimumViewWidth"/> too when a certain width must always
+    /// be visible. A flat view shows things up to 100 times this far in front of the target and behind it. A perspective view has
+    /// no limit in the distance.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the height is not an ordinary number above 0.
@@ -60,6 +61,28 @@ public sealed class Camera
             field = value;
         }
     } = 10f;
+
+    /// <summary>Gets or sets the width of the world at the target that is always visible, or null for no such width.</summary>
+    /// <remarks>
+    /// In a window that is too narrow for it, the camera shows more height than <see cref="ViewHeight"/>. Set both to the size
+    /// of a field, and the whole field is visible in a window of any shape.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the width is not an ordinary number above 0.
+    /// </exception>
+    public float? MinimumViewWidth
+    {
+        get;
+        set
+        {
+            if (value is float width)
+            {
+                NumberCheck.ThrowIfNotAboveZero(width, nameof(MinimumViewWidth));
+            }
+
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets how the camera is turned around its target.</summary>
     /// <exception cref="ArgumentException">
@@ -105,7 +128,7 @@ public sealed class Camera
     public Vector2? WorldToScreen(Vector3 position, ScreenSize screen)
     {
         ThrowIfEmpty(screen);
-        Vector4 clip = Vector4.Transform(position, new CameraPose(this).GetWorldToClip(screen.AspectRatio));
+        Vector4 clip = Vector4.Transform(position, new CameraPose(this, screen.AspectRatio).GetWorldToClip(screen.AspectRatio));
 
         if (clip.W <= 0f)
         {
@@ -132,7 +155,7 @@ public sealed class Camera
             (position.X / screen.Width * 2f) - 1f,
             1f - (position.Y / screen.Height * 2f));
 
-        return new CameraPose(this).FindPointAtZ(fromCenter, screen.AspectRatio, z);
+        return new CameraPose(this, screen.AspectRatio).FindPointAtZ(fromCenter, screen.AspectRatio, z);
     }
 
     private static void ThrowIfEmpty(ScreenSize screen)

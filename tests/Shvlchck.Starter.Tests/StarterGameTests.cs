@@ -46,7 +46,6 @@ public sealed class StarterGameTests
         Assert.Equal(7, game.Game.BestScore.Points);
     }
 
-    /// <summary>When a record in DataFiles.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
     public void TheLicensesCanBeOpenedDuringTheGame()
     {
@@ -58,10 +57,12 @@ public sealed class StarterGameTests
         Assert.Equal(3, game.StepCount);
     }
 
+    /// <summary>When a record in DataFiles.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
     public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Starter/src/schemas/rules.schema.json");
-        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Starter/src/schemas/look.schema.json");
+        SavedSchema.AssertAreCurrent(
+            (RulesFile.Format.CreateSchema(), "games/Starter/src/schemas/rules.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/Starter/src/schemas/look.schema.json"));
     }
 }

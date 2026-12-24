@@ -92,6 +92,9 @@ public sealed class SoundMixer
         }
     }
 
+    /// <summary>Called for each effect, and for music that was not playing yet. It is null while a person plays.</summary>
+    internal Action<StartedSound>? SoundStarted { get; init; }
+
     /// <summary>How many effects are being played. Tests use this.</summary>
     internal int PlayingEffects
     {
@@ -129,6 +132,8 @@ public sealed class SoundMixer
             startNumbers[index] = nextStartNumber;
             nextStartNumber++;
         }
+
+        SoundStarted?.Invoke(new StartedSound(sound.Name, IsMusic: false, volume, pan, pitch));
     }
 
     /// <summary>Plays music, again and again, until <see cref="StopMusic"/> is called or other music starts.</summary>
@@ -155,6 +160,8 @@ public sealed class SoundMixer
             currentMusic = 1 - currentMusic;
             music[currentMusic].Start(sound, volume, newPan: 0f, pitch: 1f, loops: true, musicVolume);
         }
+
+        SoundStarted?.Invoke(new StartedSound(sound.Name, IsMusic: true, volume, Pan: 0f, Pitch: 1f));
     }
 
     /// <summary>Stops the music. Without music, this does nothing.</summary>

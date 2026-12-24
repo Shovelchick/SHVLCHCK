@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../games/Pong/src/schemas/rules.schema.json",
+  "formatVersion": 1,
+  "winningScore": 7,
+  "fieldWidth": 16,
+  "fieldHeight": 9,
+  "paddleDistance": 7.2,
+  "paddleWidth": 0.3,
+  "paddleHeight": 1.8,
+  "playerPaddleSpeed": 9,
+  "computerPaddleSpeed": 6.5,
+  "computerAimError": 1.25,
+  "ballSize": 0.35,
+  "ballStartSpeed": 7.5,
+  "ballSpeedGain": 0.4,
+  "ballMaxSpeed": 15,
+  "maxServeAngleDegrees": 30,
+  "maxBounceAngleDegrees": 55,
+  "secondsBeforeServe": 1,
+  "secondsBeforeLeavingResult": 1
+}

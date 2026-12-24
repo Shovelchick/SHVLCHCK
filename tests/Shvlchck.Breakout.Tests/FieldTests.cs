@@ -1,5 +1,6 @@
 using Shvlchck.Core;
-using Shvlchck.Games.Breakout.Drawing;
+using Shvlchck.Engine;
+using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Rules;
 
@@ -38,16 +39,23 @@ public sealed class FieldTests
         Assert.Equal(-6f, court.Ball.Position.Y);
     }
 
+    /// <summary>The whole field is visible in both windows, and the mouse finds the same place that the picture shows there.</summary>
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(600, 900)]
-    public void ThePictureShowsTheWholeField(int width, int height)
+    public void ThePaddleGoesToTheMouseInAWindowOfAnyShape(int width, int height)
     {
-        ScreenSize screen = new(width, height);
-        float viewHeight = new FieldCamera(TestFiles.Field).Fit(screen).ViewHeight;
+        using HeadlessGame<BreakoutGame> game = HeadlessGame.Start(
+            start => new BreakoutGame(start), screenSize: new ScreenSize(width, height));
+        using GameData data = GameData.Open(typeof(BreakoutGame).Assembly);
+        Field field = new MatchMaker(data).Field;
+        float unitsPerPixel = MathF.Max(field.ViewHeight / height, field.ViewWidth / width);
 
-        Assert.True(viewHeight >= TestFiles.Field.ViewHeight);
-        Assert.True(viewHeight * screen.AspectRatio >= TestFiles.Field.ViewWidth - 0.001f);
+        // The first place of the mouse is not a movement yet.
+        game.Play("press menu-select\nmove mouse to 0 0\nwait 1 step");
+        game.Play($"move mouse to {(width / 2) + 50} {height / 2}\nwait 120 steps");
+
+        Assert.Equal(50f * unitsPerPixel, game.Game.Flow.Match.Court.Paddle.X, tolerance: 0.01f);
     }
 
     [Fact]

@@ -15,6 +15,9 @@ internal static unsafe partial class SdlTestControl
     /// <summary>A sound device that takes sound at the usual speed, but plays it nowhere.</summary>
     public const string FakeSpeakers = "dummy";
 
+    /// <summary>A maker and a model that no real gamepad has, in the way that SDL writes them.</summary>
+    private const string NoRealGamepad = "0xfffe/0xfffe";
+
     /// <summary>Takes effect when the next session starts.</summary>
     public static void UseDisplayDriver(string driverName)
     {
@@ -61,9 +64,17 @@ internal static unsafe partial class SdlTestControl
         Assert.True(PushEvent(&sdlEvent));
     }
 
-    /// <summary>Lets the pretend gamepad work although the fake display never gives a window the focus.</summary>
-    public static void AllowGamepadsInTheBackground()
+    /// <summary>Makes SDL see only pretend gamepads. Takes effect when the next window is opened.</summary>
+    /// <remarks>
+    /// A real gamepad can be connected to the PC, and someone can be playing with it while the tests run. All gamepads work
+    /// together as one, so its sticks would change what a test reads.
+    /// </remarks>
+    public static void UseOnlyPretendGamepads()
     {
+        // SDL never ignores the pretend ones, so nothing else is left.
+        Assert.True(SetHint("SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT", NoRealGamepad));
+
+        // The fake display never gives a window the focus.
         Assert.True(SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
     }
 

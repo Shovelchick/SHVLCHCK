@@ -7,17 +7,16 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.Breakout.Drawing;
 
 /// <summary>Draws the whole game without the menus. It only looks at the match and never changes it.</summary>
-internal sealed class MatchPainter(LookFile look, Field playingField, PartPainter painter, StatusPainter statusPainter)
+internal sealed class MatchPainter(
+    LookFile look, Field playingField, Camera camera, PartPainter painter, StatusPainter statusPainter)
 {
-    private readonly FieldCamera camera = new(playingField);
-
     /// <param name="frame">The picture to draw on.</param>
     /// <param name="match">The match.</param>
     /// <param name="isPlaying">False when a menu is in front, which covers the messages for the player.</param>
     public void Draw(Frame frame, Match match, bool isPlaying)
     {
         frame.Clear(match.Level.File.Background);
-        frame.UseCamera(camera.Fit(frame.ScreenSize));
+        frame.UseCamera(camera);
         DrawFieldAndWalls(frame);
 
         foreach (Brick brick in match.Court.Bricks)

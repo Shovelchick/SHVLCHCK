@@ -14,7 +14,7 @@ public sealed unsafe class InputDevicesTests : IDisposable
     public InputDevicesTests()
     {
         SdlTestControl.UseDisplayDriver(SdlTestControl.FakeDisplay);
-        SdlTestControl.AllowGamepadsInTheBackground();
+        SdlTestControl.UseOnlyPretendGamepads();
         session = new PlatformSession();
         window = new PlatformWindow("Test", 320, 200);
         windowId = SdlPlatform.GetWindowId(window.Handle);
@@ -111,6 +111,23 @@ public sealed unsafe class InputDevicesTests : IDisposable
         gamepad.SetAxis(SdlGamepadAxis.LeftY, 6000);
         Assert.Equal(0f, Read(InputControl.GamepadLeftStickUp));
         Assert.Equal(0f, Read(InputControl.GamepadLeftStickDown));
+    }
+
+    /// <summary>
+    /// Someone can play with a real gamepad while the tests run, which would change what they read. This can only fail on a PC
+    /// that has one.
+    /// </summary>
+    [Fact]
+    public void TheTestsDoNotSeeRealGamepads()
+    {
+        List<SdlEventType> events = [];
+
+        while (SdlPlatform.PollEvent(out SdlEvent sdlEvent))
+        {
+            events.Add(sdlEvent.Type);
+        }
+
+        Assert.DoesNotContain(SdlEventType.GamepadAdded, events);
     }
 
     [Fact]

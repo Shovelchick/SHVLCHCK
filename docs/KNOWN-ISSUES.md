@@ -33,15 +33,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Making and testing games
 
-- **A run without a window cannot check sound.** Neither `run` nor a test can tell which sounds started.
+- **Nobody but a person can judge a sound.** `run` and tests list which sounds started, but not how they sound.
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field. Those mistakes are only found by the game's own tests.
-- Saving changed schemas takes one test run for each changed file, because the test stops at the first difference.
 - A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen.
-- Each game has to write its own code to keep a whole playing field visible in any window shape.
 - There is no help with making sounds or pictures.
-- In the tests that `new` copies, a comment about saved schemas sits above the license test instead of the schema test.
-- One test of the engine, about gamepad sticks, has failed once in a full run and passed every time on its own. The cause is not known.
 
 ## Drawing
 

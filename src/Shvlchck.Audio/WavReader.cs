@@ -40,7 +40,7 @@ internal static class WavReader
             throw CreateError(name, "Some of its samples are not ordinary numbers.");
         }
 
-        return new Sound(samples, format.ChannelCount, format.SamplesPerSecond);
+        return new Sound(name, samples, format.ChannelCount, format.SamplesPerSecond);
     }
 
     private static ReadOnlySpan<byte> FindChunk(ReadOnlySpan<byte> wav, ReadOnlySpan<byte> chunkName, string name)

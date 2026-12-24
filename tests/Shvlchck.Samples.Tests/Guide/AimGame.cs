@@ -8,7 +8,13 @@ namespace Shvlchck.Samples.Tests.Guide;
 /// <summary>Shows which place in the world is under the mouse.</summary>
 internal sealed class AimGame(GameStart start) : Game
 {
-    private readonly Camera camera = new() { Target = new Vector3(100f, 50f, 0f), ViewHeight = 20f };
+    private readonly Camera camera = new()
+    {
+        Target = new Vector3(100f, 50f, 0f),
+        ViewHeight = 20f,
+        MinimumViewWidth = 30f,
+    };
+
     private Font? font;
     private Vector2 aim;
 

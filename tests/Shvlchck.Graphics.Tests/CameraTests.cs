@@ -34,6 +34,36 @@ public sealed class CameraTests
         AssertNear(new Vector2(0f, 400f), camera.WorldToScreen(new Vector3(-8f, 0f, 0f), Screen));
     }
 
+    [Theory]
+    [InlineData(CameraView.Flat)]
+    [InlineData(CameraView.Perspective)]
+    public void ANarrowScreenShowsMoreHeightSoThatTheMinimumWidthFits(CameraView view)
+    {
+        Camera camera = new() { View = view, ViewHeight = 8f, MinimumViewWidth = 12f };
+        ScreenSize narrow = new(600, 1200);
+
+        AssertNear(new Vector2(0f, 600f), camera.WorldToScreen(new Vector3(-6f, 0f, 0f), narrow));
+        AssertNear(new Vector2(600f, 600f), camera.WorldToScreen(new Vector3(6f, 0f, 0f), narrow));
+
+        // Twice as high as wide, so 24 units fit from the bottom to the top.
+        AssertNear(new Vector2(300f, 0f), camera.WorldToScreen(new Vector3(0f, 12f, 0f), narrow));
+
+        Vector3 corner = camera.ScreenToWorld(Vector2.Zero, narrow)!.Value;
+        Assert.InRange(Vector3.Distance(new Vector3(-6f, 12f, 0f), corner), 0f, 0.001f);
+    }
+
+    [Theory]
+    [InlineData(CameraView.Flat)]
+    [InlineData(CameraView.Perspective)]
+    public void AMinimumWidthThatFitsAnywayChangesNothing(CameraView view)
+    {
+        Camera usual = new() { View = view, ViewHeight = 8f };
+        Camera withMinimum = new() { View = view, ViewHeight = 8f, MinimumViewWidth = 12f };
+        Vector3 point = new(3f, 2f, -1f);
+
+        Assert.Equal(usual.WorldToScreen(point, Screen), withMinimum.WorldToScreen(point, Screen));
+    }
+
     [Fact]
     public void OnlyAPerspectiveViewShrinksFarThings()
     {
@@ -100,6 +130,28 @@ public sealed class CameraTests
     public void AnImpossibleViewHeightIsRejected(float height)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Camera { ViewHeight = height });
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(-1f)]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    public void AnImpossibleMinimumViewWidthIsRejected(float width)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Camera { MinimumViewWidth = width });
+    }
+
+    [Fact]
+    public void TheMinimumViewWidthCanBeRemovedAgain()
+    {
+        Camera camera = new() { MinimumViewWidth = 12f };
+
+        camera.MinimumViewWidth = null;
+
+        Assert.Equal(
+            new Camera().WorldToScreen(Vector3.One, new ScreenSize(100, 800)),
+            camera.WorldToScreen(Vector3.One, new ScreenSize(100, 800)));
     }
 
     [Theory]

@@ -27,7 +27,7 @@ internal sealed class CommandLine(
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
                              folder that holds its project or its src folder, such as games/Breakout.
           new <Name>         Make a small game that works right away, in games/<Name>, with a test. The name looks like
-                             this: SpaceRocks.
+                             this: StarCatch.
           run <program> <options>
                              Build a game and play it without a window, faster than real time. Prints the game's state,
                              and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
@@ -92,7 +92,7 @@ internal sealed class CommandLine(
         {
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
-            ["new", ..] => "The new command takes one argument, the name of the game, such as SpaceRocks.",
+            ["new", ..] => "The new command takes one argument, the name of the game, such as StarCatch.",
             ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",

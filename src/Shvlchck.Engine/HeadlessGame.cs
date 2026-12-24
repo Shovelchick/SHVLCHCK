@@ -66,6 +66,10 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly GraphicsDevice graphics;
     private readonly ImageRenderer? renderer;
     private readonly Frame frame;
+    private readonly List<PlayedSound> playedSounds = [];
+
+    /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
+    private long currentStep;
 
     internal HeadlessGame(
         Func<GameStart, TGame> createGame, GameStart start, ScreenSize? screenSize, bool canTakeScreenshots, GameData? ownData)
@@ -91,7 +95,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             frame = new Frame(graphics);
-            Game.Load(new GameDevices(graphics, new SoundMixer(), window));
+            Game.Load(new GameDevices(graphics, new SoundMixer { SoundStarted = RememberSound }, window));
         }
         catch
         {
@@ -108,6 +112,13 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
     /// <summary>Gets whether the game closed its window. No more steps run after that.</summary>
     public bool IsClosed => window.IsCloseRequested;
+
+    /// <summary>Gets every effect and all music that the game has started so far, in order.</summary>
+    /// <remarks>
+    /// Nothing is heard, but a test can check that the right sound plays at the right moment. Music that the game asks for in
+    /// every step is here only once, until other music starts or it is stopped and starts again.
+    /// </remarks>
+    public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
 
     internal int StepsPerSecond => settings.StepsPerSecond;
 
@@ -154,6 +165,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
                 return;
             }
 
+            currentStep = StepCount + 1;
             Game.Update(new StepTime(StepCount, settings.StepsPerSecond), stepInput);
             StepCount++;
             afterStep?.Invoke();
@@ -203,6 +215,11 @@ public sealed class HeadlessGame<TGame> : IDisposable
         // A blend of 1 shows the game exactly as the last step left it.
         frame.Begin(blend: 1f, screenSize);
         Game.Draw(frame);
+    }
+
+    private void RememberSound(StartedSound sound)
+    {
+        playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch));
     }
 
     /// <summary>Some can still be missing when the start failed.</summary>

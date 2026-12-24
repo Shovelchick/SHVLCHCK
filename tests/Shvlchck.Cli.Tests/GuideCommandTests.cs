@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Shvlchck.Cli.New;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
@@ -22,6 +23,21 @@ public sealed partial class GuideCommandTests
         Assert.All(options, option => Assert.Contains($"{option} <", help));
     }
 
+    /// <summary>GuideTests checks that no game has this name yet.</summary>
+    [Fact]
+    public async Task TheHelpAndTheErrorsUseTheSameNewNameAsTheGuide()
+    {
+        string name = NewName().Match(Guide).Groups["name"].Value;
+        using StringWriter errors = new();
+        using FakeDownloads downloads = new(HttpStatusCode.OK, []);
+        await CommandLineTests.CreateCommandLine(downloads, TextWriter.Null, errors).RunAsync(["new"]);
+
+        Assert.NotEmpty(name);
+        Assert.Contains($"this: {name}.", await GetHelpAsync());
+        Assert.Contains($"such as {name}.", errors.ToString());
+        Assert.Contains($"such as {name}.", Assert.Throws<NewGameException>(() => new GameName("wrong name")).Message);
+    }
+
     private static async Task<string> GetHelpAsync()
     {
         using StringWriter output = new();
@@ -32,6 +48,9 @@ public sealed partial class GuideCommandTests
 
     [GeneratedRegex("tools/Shvlchck.Cli -- (?<command>[a-z]+)")]
     private static partial Regex Commands();
+
+    [GeneratedRegex(@"tools/Shvlchck\.Cli -- new (?<name>\w+)")]
+    private static partial Regex NewName();
 
     /// <summary>The options of the run command. The others belong to dotnet, and to a game that is started directly.</summary>
     [GeneratedRegex("--(?!project|record|play)[a-z]+")]

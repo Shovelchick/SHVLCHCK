@@ -99,14 +99,30 @@ public sealed class PongGameTests
         Assert.Equal(3, game.StepCount);
     }
 
+    [Fact]
+    public void AHitIsHeard()
+    {
+        using HeadlessGame<PongGame> game = StartGame();
+        game.Play("press start");
+
+        while (!game.Game.Match.HasHitPaddle && game.StepCount < 20_000)
+        {
+            game.Play("wait 1 step");
+        }
+
+        Assert.Contains(
+            game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
+    }
+
     /// <summary>When a record in DataFiles.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
     public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Pong/src/schemas/rules.schema.json");
-        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Pong/src/schemas/look.schema.json");
-        SavedSchema.AssertIsCurrent(TextsFile.Format.CreateSchema(), "games/Pong/src/schemas/texts.schema.json");
-        SavedSchema.AssertIsCurrent(SoundsFile.Format.CreateSchema(), "games/Pong/src/schemas/sounds.schema.json");
+        SavedSchema.AssertAreCurrent(
+            (RulesFile.Format.CreateSchema(), "games/Pong/src/schemas/rules.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/Pong/src/schemas/look.schema.json"),
+            (TextsFile.Format.CreateSchema(), "games/Pong/src/schemas/texts.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/Pong/src/schemas/sounds.schema.json"));
     }
 
     private static HeadlessGame<PongGame> StartGame()

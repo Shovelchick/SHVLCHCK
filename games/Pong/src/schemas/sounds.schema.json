@@ -17,12 +17,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -39,12 +39,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -61,12 +61,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -83,12 +83,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -105,12 +105,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -127,12 +127,12 @@
       "type": "object",
       "properties": {
         "file": {
-          "description": "The WAV file.",
+          "description": "The sound file.",
           "type": "string",
           "x-dataFile": ".wav"
         },
         "volume": {
-          "description": "How loud it is, from 0 to 1.",
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
           "type": "number",
           "minimum": 0,
           "maximum": 1

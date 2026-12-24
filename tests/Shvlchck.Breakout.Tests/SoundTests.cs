@@ -1,5 +1,6 @@
 using Shvlchck.Audio;
 using Shvlchck.Core;
+using Shvlchck.Engine;
 using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
@@ -30,7 +31,7 @@ public sealed class SoundTests : IDisposable
     [Fact]
     public void EverythingThatHappensHasASoundOfItsOwn()
     {
-        EffectSound[] sounds = [.. Enum.GetValues<MatchEventKind>().Select(kind => chooser.Choose(new MatchEvent(kind, 0f)).Sound)];
+        SoundEntry[] sounds = [.. Enum.GetValues<MatchEventKind>().Select(kind => chooser.Choose(new MatchEvent(kind, 0f)).Sound)];
 
         Assert.Equal(sounds.Length, sounds.Distinct().Count());
         Assert.Equal(file.Effects.MenuMove, chooser.Choose(MenuEvent.Moved)?.Sound);
@@ -77,9 +78,36 @@ public sealed class SoundTests : IDisposable
     }
 
     [Fact]
+    public void ABrickThatIsHitIsHeardAndTheTuneStartsOnce()
+    {
+        using HeadlessGame<BreakoutGame> game = HeadlessGame.Start(start => new BreakoutGame(start), data: data);
+        GameFlow flow = game.Game.Flow;
+        game.Play("press menu-select\npress launch");
+
+        while (!flow.MatchEvents.Any(IsBrickHit) && game.StepCount < 2_000)
+        {
+            game.Play("wait 1 step");
+        }
+
+        EffectSounds effects = file.Effects;
+        SoundEntry expected = flow.MatchEvents.First(IsBrickHit).Kind == MatchEventKind.BrickHit ? effects.BrickHit : effects.BrickBroken;
+        Assert.Contains(
+            game.PlayedSounds,
+            sound => sound.Step == game.StepCount && (sound.File, sound.Volume) == (expected.File, expected.Volume));
+
+        PlayedSound tune = Assert.Single(game.PlayedSounds, sound => sound.IsMusic);
+        Assert.Equal((0, file.Music.File), (tune.Step, tune.File));
+    }
+
+    [Fact]
     public void AFullVolumeIsAsLoudAsPossible()
     {
         Assert.Equal(1f, SoundPlayer.ToLoudness(100));
         Assert.Equal(0f, SoundPlayer.ToLoudness(0));
+    }
+
+    private static bool IsBrickHit(MatchEvent matchEvent)
+    {
+        return matchEvent.Kind is MatchEventKind.BrickHit or MatchEventKind.BrickBroken;
     }
 }

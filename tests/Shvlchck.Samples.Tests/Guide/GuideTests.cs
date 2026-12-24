@@ -30,6 +30,18 @@ public sealed class GuideTests
         });
     }
 
+    /// <summary>A reader who follows the guide makes a game with this name first, which fails when there already is one.</summary>
+    [Fact]
+    public void NoGameHasTheNameThatTheGuideUses()
+    {
+        string name = GuideDocument.ReadExampleName();
+
+        Assert.False(
+            Directory.Exists(Path.Combine(Repository, "games", name)),
+            $"games/{name} exists, so the command in {GuideDocument.GuidePath} that makes a new game fails. Use another name in the "
+                + "guide, and in the help and errors of tools/Shvlchck.Cli.");
+    }
+
     [Fact]
     public void EveryScriptInTheGuideCanBePlayed()
     {
@@ -68,6 +80,18 @@ public sealed class GuideTests
         AssertAim(new Vector2(100f, 50f), game.GetState());
         game.Play("move mouse to 640 0\nwait 1 step");
         AssertAim(new Vector2(100f, 60f), game.GetState());
+    }
+
+    [Fact]
+    public void ANarrowWindowStillShowsTheMinimumWidth()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<AimGame> game = HeadlessGame.Start(
+            start => new AimGame(start), data: data, screenSize: new ScreenSize(300, 600));
+
+        game.Play("move mouse to 0 300\nwait 1 step");
+
+        AssertAim(new Vector2(85f, 50f), game.GetState());
     }
 
     [Fact]

@@ -35,7 +35,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 3. Write a test for the rule.
 4. Use **check** after changing data.
 
-A run without a window cannot tell you how the game sounds or feels. Say in your report that a person has to try that.
+A run without a window lists which sounds started, but it cannot tell you how the game sounds or feels. Say in your report that a person has to try that.
 
 ## Play without a window
 
@@ -52,7 +52,7 @@ dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt 
 | `--size <size>` | The size of the pictures, such as `640x360`. Without it, the size of the window |
 | `--output <folder>` | Where to save. Without it, `artifacts/runs/<Name>`, which is emptied first |
 
-Give `--steps`, `--input` or both. The command prints the final state as JSON, and saves it in `state.json` together with the state at each screenshot. The pictures are next to it, such as `step-60.png`. The same program, data, seed and input give the same `state.json` every time on the same computer.
+Give `--steps`, `--input` or both. The command prints the final state as JSON, and saves it in `state.json` together with the state at each screenshot. The pictures are next to it, such as `step-60.png`. The command also prints how often each sound file started. The list `sounds` in `state.json` has every effect and all music that started, with the step, file, volume, pan and pitch. Its steps are counted like the screenshots, so a sound of step 60 belongs to what `step-60.png` shows, and 0 is while the game loads. The same program, data, seed and input give the same `state.json` every time on the same computer.
 
 | Exit code | Meaning |
 |---|---|
@@ -199,7 +199,13 @@ This game shows a camera, the mouse, and text in the world and on the screen:
 ```csharp
 internal sealed class AimGame(GameStart start) : Game
 {
-    private readonly Camera camera = new() { Target = new Vector3(100f, 50f, 0f), ViewHeight = 20f };
+    private readonly Camera camera = new()
+    {
+        Target = new Vector3(100f, 50f, 0f),
+        ViewHeight = 20f,
+        MinimumViewWidth = 30f,
+    };
+
     private Font? font;
     private Vector2 aim;
 
@@ -247,7 +253,7 @@ internal sealed class AimGame(GameStart start) : Game
 - The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size.
 - The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
 - The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
-- The width of the world changes with the shape of the window. To keep a whole field visible, set `camera.ViewHeight` in `Draw` to the larger of the field's height and its width divided by `frame.ScreenSize.AspectRatio`, then call `frame.UseCamera(camera)`.
+- The width of the world changes with the shape of the window. To keep a whole field visible in every window, set `ViewHeight` to the height of the field and `MinimumViewWidth` to its width. In a narrow window the camera then shows more height. Without `MinimumViewWidth`, the sides are cut off there.
 
 3D uses the same world and the same frame. Sprites and models can be mixed:
 
@@ -355,11 +361,18 @@ internal sealed partial class EnemiesJson : JsonSerializerContext;
 Read it in the constructor with `start.Data.Read("enemies.json", EnemiesFile.Format)`. To add a kind of file to a new game:
 
 1. Add the record to `DataFiles.cs`, and a `[JsonSerializable]` line for it to the JSON class at the end of that file.
-2. Add a line with `SavedSchema.AssertIsCurrent` to the test `TheSavedSchemasAreCurrent`.
-3. Run the test. It fails, and its message has the command that saves the schema. Run that command, then the test again. If you changed several files, repeat this. Do the same after every change to a record.
+2. Add a line to `SavedSchema.AssertAreCurrent` in the test `TheSavedSchemasAreCurrent`.
+3. Run the test. It fails, and its message has one command for each schema that is not saved yet. Run them all, then the test again. Do the same after every change to a record.
 4. Write the file in `data/`, and run **check**.
 
 Names of data files have only lowercase letters, digits, hyphens and dots, such as `levels/first-level.json`. For a value that names another file, add `FileExtension = ".png"` to its `[DataValue]`, and **check** also looks whether that file exists. Properties can be `string`, `bool`, `int`, `float`, `double`, `Color`, an enum, another record, a list, or a dictionary with `string` keys. A place in the world is two `float` properties, because `Vector2` is not in the list.
+
+The engine has two records for parts of your own files. Use them as the type of a property, as `EnemiesFile` uses `Enemy`:
+
+| Record | In the file | In the code |
+|---|---|---|
+| `PicturePart` in `Shvlchck.Graphics` | `{ "x": 4, "y": 4, "width": 128, "height": 64 }` | `Region = look.BasketPart.Pixels` |
+| `SoundEntry` in `Shvlchck.Audio` | `{ "file": "sounds/hit.wav", "volume": 0.8 }` | `Sound.Load(data, sounds.Hit.File)` and `mixer.PlayEffect(hit, sounds.Hit.Volume)` |
 
 ## What is kept for the player
 
@@ -395,6 +408,16 @@ if (Match.HasCaughtStar)
 ```
 
 `PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
+
+To check in a test that a sound plays, look at `PlayedSounds` of `HeadlessGame`. It has the same list that **run** writes:
+
+<!-- from tests/Shvlchck.Pong.Tests/PongGameTests.cs -->
+```csharp
+Assert.Contains(
+    game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
+```
+
+`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`.
 
 The engine does not make sounds or pictures. The new game brings two sounds and one picture. Make others with a tool or a script of your own, and say in your report that a person has to listen to the sounds.
 
@@ -458,7 +481,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 ```
 
 - `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there.
-- `GetState()` gives what `ReportState` added. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
+- `GetState()` gives what `ReportState` added, and `PlayedSounds` lists the sounds that started. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
 - Test the rules, not the numbers of the data files, so that tuning the game does not break its tests.
 - A script cannot react to what happens. To play like a person, loop in a test: look at `game.Game`, then `Play` a script of one step, such as `hold move-up for 1 step`.
 
@@ -469,6 +492,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 | Things move at another speed than planned | Multiply speeds with `time.StepSeconds` in `Update`, and nowhere else |
 | Things tremble while they stand still, such as in a menu or after the game | Set the previous place to the current one in **every** step, also when nothing moves |
 | Something flies across the picture when it is put somewhere else | Set the previous place too |
+| The sides of the field are cut off in a narrow window | Set `MinimumViewWidth` of the camera to the width of the field |
 | Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`. Nothing can be freed before the game ends |
@@ -485,7 +509,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - Collisions, physics, scenes, entities, components, menus, buttons, animations, particles and tile maps.
 - Lighting, model files such as glTF, shaders made by a game, and letters from TTF files.
-- MP3 and OGG files, and stopping one effect early.
+- MP3 and OGG files, stopping one effect early, and choosing which sound belongs to what happens.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 

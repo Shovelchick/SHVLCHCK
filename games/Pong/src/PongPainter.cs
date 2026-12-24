@@ -11,12 +11,17 @@ internal sealed class PongPainter(LookFile look, TextsFile texts, RulesFile rule
     private const int PieceLayer = 1;
     private const int TextLayer = 2;
 
-    private readonly Camera camera = new();
+    /// <summary>Shows the whole field in a window of any shape.</summary>
+    private readonly Camera camera = new()
+    {
+        ViewHeight = rules.FieldHeight + (2f * look.FieldMargin),
+        MinimumViewWidth = rules.FieldWidth + (2f * look.FieldMargin),
+    };
 
     public void Draw(Frame frame, Screen screen, Match match)
     {
         frame.Clear(look.Background);
-        FitFieldIntoWindow(frame);
+        frame.UseCamera(camera);
         DrawEdges(frame);
         DrawPaddle(frame, match.PlayerPaddle, -rules.PaddleDistance, look.PlayerColor);
         DrawPaddle(frame, match.ComputerPaddle, rules.PaddleDistance, look.ComputerColor);
@@ -41,15 +46,6 @@ internal sealed class PongPainter(LookFile look, TextsFile texts, RulesFile rule
                 DrawMessage(frame, match.Winner == Side.Player ? texts.PlayerWins : texts.ComputerWins, texts.ResultHint);
                 break;
         }
-    }
-
-    /// <summary>Shows the whole field in a window of any shape.</summary>
-    private void FitFieldIntoWindow(Frame frame)
-    {
-        float heightForField = rules.FieldHeight + (2f * look.FieldMargin);
-        float heightForWidth = (rules.FieldWidth + (2f * look.FieldMargin)) / frame.ScreenSize.AspectRatio;
-        camera.ViewHeight = Math.Max(heightForField, heightForWidth);
-        frame.UseCamera(camera);
     }
 
     /// <summary>The lines above and below the field.</summary>

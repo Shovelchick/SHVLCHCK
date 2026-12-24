@@ -65,13 +65,13 @@ public sealed partial class DataFormatTests
     [Fact]
     public void TheSavedSchemaOfGameFilesIsCurrent()
     {
-        SavedSchema.AssertIsCurrent(GameFile.Format.CreateSchema(), "schemas/game.schema.json");
+        SavedSchema.AssertAreCurrent((GameFile.Format.CreateSchema(), "schemas/game.schema.json"));
     }
 
     [Fact]
     public void TheSavedSchemaOfInputFilesIsCurrent()
     {
-        SavedSchema.AssertIsCurrent(InputFile.Format.CreateSchema(), "schemas/input.schema.json");
+        SavedSchema.AssertAreCurrent((InputFile.Format.CreateSchema(), "schemas/input.schema.json"));
     }
 
     [Fact]

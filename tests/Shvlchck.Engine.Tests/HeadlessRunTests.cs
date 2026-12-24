@@ -48,6 +48,36 @@ public sealed class HeadlessRunTests : IDisposable
         Assert.NotEqual(first, File.ReadAllText(StatePath));
     }
 
+    [Fact]
+    public void TheSoundsAreSavedAndCounted()
+    {
+        string script = files.WriteFile("jumps.txt", "press jump\npress jump");
+
+        Assert.Equal(0, Run(_ => new NoisyGame(), "--input", script));
+        string first = File.ReadAllText(StatePath);
+        Assert.Contains("Sounds started: tune.wav (1), hit.wav (2).", output.ToString());
+        Assert.DoesNotContain("\"pitch\"", output.ToString());
+
+        JsonArray sounds = JsonNode.Parse(first)!["sounds"]!.AsArray();
+        Assert.Equal([0, 1, 3], sounds.Select(sound => (int)sound!["step"]!));
+        Assert.Equal(["tune.wav", "hit.wav", "hit.wav"], sounds.Select(sound => (string)sound!["file"]!));
+        Assert.Equal([true, false, false], sounds.Select(sound => (bool)sound!["isMusic"]!));
+        JsonNode hit = sounds[1]!;
+        Assert.Equal((0.75f, 1f, 2f), ((float)hit["volume"]!, (float)hit["pan"]!, (float)hit["pitch"]!));
+
+        Run(_ => new NoisyGame(), "--input", script);
+        Assert.Equal(first, File.ReadAllText(StatePath));
+    }
+
+    [Fact]
+    public void AGameWithoutSoundsSaysSo()
+    {
+        Assert.Equal(0, Run("--steps", "1"));
+
+        Assert.Contains("Sounds: the game started none.", output.ToString());
+        Assert.Empty(JsonNode.Parse(File.ReadAllText(StatePath))!["sounds"]!.AsArray());
+    }
+
     [Theory]
     [InlineData("3", 1, 3)]
     [InlineData("20", 2, 20)]
@@ -144,7 +174,8 @@ public sealed class HeadlessRunTests : IDisposable
         return Run(start => new RecordingGame(start), options);
     }
 
-    private int Run(Func<GameStart, RecordingGame> createGame, params string[] options)
+    private int Run<TGame>(Func<GameStart, TGame> createGame, params string[] options)
+        where TGame : Game
     {
         HeadlessArguments arguments = HeadlessArguments.ParseOptions([.. options, "--output", OutputFolder]);
         return new HeadlessRun(arguments, files.Data, output, errors).Run(createGame);

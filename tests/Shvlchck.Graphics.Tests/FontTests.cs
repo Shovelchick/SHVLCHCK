@@ -30,7 +30,7 @@ public sealed class FontTests : IDisposable
     [Fact]
     public void TheSavedSchemaMatchesTheType()
     {
-        SavedSchema.AssertIsCurrent(FontFile.Format.CreateSchema(), "schemas/font.schema.json");
+        SavedSchema.AssertAreCurrent((FontFile.Format.CreateSchema(), "schemas/font.schema.json"));
     }
 
     [Fact]

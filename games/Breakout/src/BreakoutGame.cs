@@ -16,6 +16,7 @@ internal sealed class BreakoutGame : Game
     private readonly MenusFile menus;
     private readonly MenuLayout layout;
     private readonly MatchMaker matchMaker;
+    private readonly Camera camera;
     private readonly MoveReader moveReader;
     private readonly MenuInputReader menuInputReader;
     private LoadedParts? parts;
@@ -26,7 +27,8 @@ internal sealed class BreakoutGame : Game
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
         layout = new MenuLayout(menus);
         matchMaker = new MatchMaker(data);
-        moveReader = new MoveReader(matchMaker.Field);
+        camera = new Camera { ViewHeight = matchMaker.Field.ViewHeight, MinimumViewWidth = matchMaker.Field.ViewWidth };
+        moveReader = new MoveReader(camera);
         menuInputReader = new MenuInputReader(layout);
 
         SettingsFile newPlayerSettings = data.Read(SettingsFile.FileName, SettingsFile.Format);
@@ -46,7 +48,7 @@ internal sealed class BreakoutGame : Game
         parts = new LoadedParts(
             devices.Window,
             new SoundPlayer(data, devices.Mixer, matchMaker.Field),
-            new MatchPainter(look, matchMaker.Field, painter, statusPainter),
+            new MatchPainter(look, matchMaker.Field, camera, painter, statusPainter),
             new MenuPainter(menus, layout, font, painter, look.Parts.Plain));
 
         devices.Window.IsFullScreen = Flow.Records.Settings.IsFullScreen;

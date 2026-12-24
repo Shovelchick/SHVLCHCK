@@ -65,7 +65,7 @@ public sealed class Frame
     public void UseCamera(Camera camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
-        CameraPose = new CameraPose(camera);
+        CameraPose = new CameraPose(camera, ScreenSize.AspectRatio);
     }
 
     /// <summary>Draws a sprite.</summary>
@@ -155,7 +155,7 @@ public sealed class Frame
         Blend = blend;
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
-        CameraPose = new CameraPose(DefaultCamera);
+        CameraPose = new CameraPose(DefaultCamera, screenSize.AspectRatio);
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
@@ -165,7 +165,7 @@ public sealed class Frame
     {
         screenCamera.Target = new Vector3(screenSize.Width / 2f, -screenSize.Height / 2f, 0f);
         screenCamera.ViewHeight = screenSize.Height;
-        return new CameraPose(screenCamera);
+        return new CameraPose(screenCamera, screenSize.AspectRatio);
     }
 
     private static void CheckMesh(in MeshInstance mesh)

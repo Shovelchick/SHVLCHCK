@@ -95,11 +95,11 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataEnumConverter`.
 2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
 3. A `DataFormat`, which gives the kind of file a name and a version. `data.Read("levels/first.json", LevelFile.Format)` then reads and checks a file.
-4. A saved schema, and a test that calls `SavedSchema.AssertIsCurrent`. The first run fails, and its message gives the command that saves the schema.
+4. A saved schema, and a test that calls `SavedSchema.AssertAreCurrent` with all schemas of the game. The first run fails, and its message gives a command for each schema that has to be saved.
 
 Each file starts with `$schema`, the path from the file to its schema, and `formatVersion`. Neither is a property of the record. Raise the version when older files stop working or mean something else.
 
-Run the test again after changing a record. It fails until the new schema is saved.
+Run the test again after changing a record. It fails until the new schemas are saved.
 
 ### Connect keys and buttons to actions
 
@@ -134,7 +134,7 @@ protected override void Load(GameDevices devices)
 }
 ```
 
-In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code.
+In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -156,6 +156,8 @@ dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvl
 The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. `dotnet run --project tools/Shvlchck.Cli -- help` lists the options, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
 A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
+
+The list `sounds` in `state.json` says which effects and music started, in which step, and how loud. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
 ## Record a game and play it back
 

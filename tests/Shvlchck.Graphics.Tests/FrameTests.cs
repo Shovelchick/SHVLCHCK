@@ -67,6 +67,19 @@ public sealed class FrameTests
     }
 
     [Fact]
+    public void AFrameShowsTheMinimumWidthOfItsCamera()
+    {
+        Frame frame = FakeGraphics.CreateFrame();
+        ScreenSize narrow = new(200, 400);
+        frame.Begin(blend: 0f, narrow);
+
+        frame.UseCamera(new Camera { ViewHeight = 3f, MinimumViewWidth = 8f });
+
+        Vector4 rightEdge = Vector4.Transform(new Vector3(4f, 0f, 0f), frame.CameraPose.GetWorldToClip(narrow.AspectRatio));
+        Assert.Equal(1f, rightEdge.X / rightEdge.W, tolerance: 0.0001f);
+    }
+
+    [Fact]
     public void ASpriteOnTheScreenIsMeasuredInPixels()
     {
         Frame frame = FakeGraphics.CreateFrame();

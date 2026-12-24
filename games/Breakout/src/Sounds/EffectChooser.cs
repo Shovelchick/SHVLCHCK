@@ -1,3 +1,4 @@
+using Shvlchck.Audio;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
@@ -8,7 +9,7 @@ namespace Shvlchck.Games.Breakout.Sounds;
 /// <param name="Sound">The file and its volume.</param>
 /// <param name="Pan">Where it is heard, from -1 for left to 1 for right.</param>
 /// <param name="Pitch">How high it is, where 2 is an octave higher.</param>
-internal readonly record struct EffectChoice(EffectSound Sound, float Pan = 0f, float Pitch = 1f);
+internal readonly record struct EffectChoice(SoundEntry Sound, float Pan = 0f, float Pitch = 1f);
 
 /// <summary>Decides which sound belongs to what happens.</summary>
 internal sealed class EffectChooser(SoundsFile file, Field playingField)
