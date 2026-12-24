@@ -19,10 +19,10 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
 
 ```sh
-dotnet run --project games/Breakout
+dotnet run --project games/Breakout/src
 ```
 
-Make a new game that runs right away. It is a copy of `samples/Starter`, a small game about catching stars, with a test project next to it:
+Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/SpaceRocks/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
@@ -30,28 +30,30 @@ dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
 
 [The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
 
+[The list of games](../../games/README.md) has everything made with the engine. Add each new game to it.
+
 Open the Window sample. Its background slowly changes color, and closing the window ends it:
 
 ```sh
-dotnet run --project samples/Window
+dotnet run --project games/Window/src
 ```
 
 Open the MixedScene sample. It shows sprites behind, in front of and passing through a turning crate, and the space bar switches between the flat and perspective views:
 
 ```sh
-dotnet run --project samples/MixedScene
+dotnet run --project games/MixedScene/src
 ```
 
 Save pictures of both views without opening a window:
 
 ```sh
-dotnet run --project samples/MixedScene -- --save artifacts/pictures
+dotnet run --project games/MixedScene/src -- --save artifacts/pictures
 ```
 
 Measure how many sprites the computer can draw. The number at the end is how many to try:
 
 ```sh
-dotnet run -c Release --project samples/ManySprites -- 180000
+dotnet run -c Release --project games/ManySprites/src -- 180000
 ```
 
 Build everything and run all the tests. They open no windows, and the ones that draw are skipped on a computer without a suitable graphics card and on a Mac:
@@ -67,13 +69,13 @@ Windows is the only system this has been run on. The code for macOS on Apple Sil
 Everything a person might want to change in a game is in the `data/` folder next to its project, and starts with `game.json`. Read all of a program's data without starting it, and list every problem at once:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check samples/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- check games/MixedScene
 ```
 
 Put the data into one file, which is `artifacts/pack/mixed-scene-sample.pack` here. The export command does this by itself, so it is only useful for looking at a pack:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- pack samples/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- pack games/MixedScene
 ```
 
 The engine opens the data, which works the same for the folder and for a pack. `Program.cs` only starts the game:
@@ -88,7 +90,7 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 
 ### Add a kind of data file
 
-`samples/MixedScene/SceneArt.cs` is a complete example. A new kind of file needs four things:
+`games/MixedScene/src/SceneArt.cs` is a complete example. A new kind of file needs four things:
 
 1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataEnumConverter`.
 2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
@@ -101,7 +103,7 @@ Run the test again after changing a record. It fails until the new schema is sav
 
 ### Connect keys and buttons to actions
 
-`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/Breakout/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
+`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/Breakout/src/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
 
 ```csharp
 protected override void Update(StepTime time, InputState input)
@@ -141,7 +143,7 @@ Text score = new(font, "Score 100") { Position = new Vector3(20f, 10f, 0f), Line
 frame.DrawOnScreen(score);
 ```
 
-`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Breakout/data/fonts/plain.json` is a complete example.
+`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Breakout/src/data/fonts/plain.json` is a complete example.
 
 ## Play a game without a window
 
@@ -153,18 +155,18 @@ dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvl
 
 The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. `dotnet run --project tools/Shvlchck.Cli -- help` lists the options, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
-A game decides what it reports in `ReportState`. `games/Breakout/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
+A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
 ## Record a game and play it back
 
 Every game can write down what the player does and play it back in the window. The recording ends when the window closes:
 
 ```sh
-dotnet run --project games/Breakout -- --record artifacts/my-game.json
+dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/Breakout -- --play artifacts/my-game.json
+dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 ```
 
 A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
@@ -197,7 +199,7 @@ The download addresses and checksums are in `tools/Shvlchck.Cli/Shaders/ShaderCo
 The tests compare MixedScene with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
 
 ```sh
-dotnet run --project samples/MixedScene -- --save tests/Shvlchck.Samples.Tests/Pictures
+dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests/Pictures
 ```
 
 ## Export a program
@@ -208,15 +210,17 @@ Exporting makes a program that runs on its own, without .NET or any other file. 
 - **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export samples/Window
+dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
 ```
 
-The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. [Exporting a game](../man/Exporting.md) explains names, icons, licenses and what players see. The folder is named after the project and the file after the `title` in `game.json`:
+The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. [Exporting a game](../man/Exporting.md) explains names, icons, licenses and what players see. The zip is named after the project, and the program inside after the `title` in `game.json`:
 
 | System | Exported program |
 |---|---|
-| Windows | `artifacts/export/win-x64/Window/SHVLCHCK Window sample.exe` |
-| macOS | `artifacts/export/osx-arm64/Window/SHVLCHCK Window sample.app` |
+| Windows | `games/Breakout/release/Breakout.zip` |
+| macOS | `games/Breakout/release/Breakout-macOS.zip` |
+
+The zips are committed, so that visitors can download the games. Git keeps every version, so commit a new one only when it is worth its size.
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
 

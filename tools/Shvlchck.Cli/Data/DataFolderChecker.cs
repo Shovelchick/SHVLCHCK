@@ -17,7 +17,7 @@ internal sealed class DataFolderChecker
 {
     private const string SchemaAdvice =
         "The check command needs it to know what the file must look like, for example "
-            + "\"$schema\": \"../../../schemas/game.schema.json\".";
+            + "\"$schema\": \"../../../../schemas/game.schema.json\".";
 
     private readonly string dataFolder;
     private readonly FolderSource source;

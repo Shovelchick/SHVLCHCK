@@ -29,8 +29,9 @@ Own how a game becomes something a player can start: building, packing data, nam
 
 ## Approach
 
-The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `samples/` and `games/` do.
+The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does.
 
+- Put an exported game in `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. The user decided this on 2026-12-23. The zips are committed, so no test may write there. Test programs get one too, so every program needs a key or a menu line for its licenses.
 - Compile with .NET Native AOT.
 - Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
 - Take the list of system libraries to link from the `sdl3.pc` file that SDL's own build writes. Do not keep a separate list.

@@ -28,7 +28,7 @@ internal static partial class GuideDocument
         ];
     }
 
-    /// <summary>An example, with the comment above it that names the file, such as "&lt;!-- from samples/Starter/Program.cs --&gt;".</summary>
+    /// <summary>An example, with the comment above it that names the file, such as "&lt;!-- from games/Starter/src/Program.cs --&gt;".</summary>
     [GeneratedRegex(@"(^<!-- from (?<source>\S+) -->\n)?^```(?<language>\w+)\n(?<code>.*?)^```$", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Examples();
 }

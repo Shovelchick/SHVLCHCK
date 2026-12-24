@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in samples/ and games/.
+    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in games/.
     The export command in tools/Shvlchck.Cli builds the static library first, in the folder named here.
   -->
   <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">

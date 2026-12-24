@@ -18,12 +18,12 @@ public sealed class BreakoutExportTests : IDisposable
     {
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
         Copy("schemas");
-        Copy("games/Breakout/schemas");
-        Copy("games/Breakout/data");
-        File.WriteAllText(folder.PathTo("games", "Breakout", "Breakout.csproj"), "");
+        Copy("games/Breakout/src/schemas");
+        Copy("games/Breakout/src/data");
+        File.WriteAllText(folder.PathTo("games", "Breakout", "src", "Breakout.csproj"), "");
     }
 
-    private string DataFolder => folder.PathTo("games", "Breakout", "data");
+    private string DataFolder => folder.PathTo("games", "Breakout", "src", "data");
 
     public void Dispose()
     {

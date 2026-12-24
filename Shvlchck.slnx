@@ -10,14 +10,12 @@
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
   </Folder>
   <Folder Name="/games/">
-    <Project Path="games/Breakout/Breakout.csproj" />
-    <Project Path="games/SpaceRocks/SpaceRocks.csproj" />
-  </Folder>
-  <Folder Name="/samples/">
-    <Project Path="samples/ManySprites/ManySprites.csproj" />
-    <Project Path="samples/MixedScene/MixedScene.csproj" />
-    <Project Path="samples/Starter/Starter.csproj" />
-    <Project Path="samples/Window/Window.csproj" />
+    <Project Path="games/Breakout/src/Breakout.csproj" />
+    <Project Path="games/ManySprites/src/ManySprites.csproj" />
+    <Project Path="games/MixedScene/src/MixedScene.csproj" />
+    <Project Path="games/SpaceRocks/src/SpaceRocks.csproj" />
+    <Project Path="games/Starter/src/Starter.csproj" />
+    <Project Path="games/Window/src/Window.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Audio.Tests/Shvlchck.Audio.Tests.csproj" />

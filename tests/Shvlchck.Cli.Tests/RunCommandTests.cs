@@ -101,7 +101,7 @@ public sealed class RunCommandTests : IDisposable
     public async Task AFolderWithoutAProjectIsExplained()
     {
         int exitCode = await new RunCommand(new FakePrograms((_, _) => ""), output, errors)
-            .RunAsync(folder.FullPath, folder.PathTo("samples"), ["--steps", "5"]);
+            .RunAsync(folder.FullPath, folder.PathTo("programs"), ["--steps", "5"]);
 
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("Run failed.", errors.ToString());

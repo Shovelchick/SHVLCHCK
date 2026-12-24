@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using Shvlchck.Cli.Export;
@@ -62,6 +63,60 @@ public sealed class ExportCommandTests : IDisposable
         string exportFolder = folder.PathTo("artifacts", "export", "osx-arm64", "Star");
         Assert.Equal([Path.Combine(exportFolder, "Star.app")], Directory.GetFileSystemEntries(exportFolder));
         Assert.True(File.Exists(Path.Combine(exportFolder, "Star.app", "Contents", "MacOS", "Star")));
+    }
+
+    [Fact]
+    public async Task AWindowsGameIsMovedIntoAZipNextToItsSource()
+    {
+        string gameFolder = AddGame();
+
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows, gameFolder));
+
+        string zipPath = Path.Combine(gameFolder, "release", "Star.zip");
+        Assert.Contains($"Exported {zipPath}", output.ToString());
+        Assert.False(Directory.Exists(folder.PathTo("artifacts", "export", "win-x64", "Star")));
+        using ZipArchive zip = ZipFile.OpenRead(zipPath);
+        ZipArchiveEntry program = Assert.Single(zip.Entries);
+        using StreamReader contents = new(program.Open());
+        Assert.Equal(("Star.exe", "compiled"), (program.FullName, contents.ReadToEnd()));
+    }
+
+    [Fact]
+    public async Task AMacGameIsPackedByTheSystemUnderItsOwnName()
+    {
+        string gameFolder = AddGame();
+        string windowsZipPath = Path.Combine(gameFolder, "release", "Star.zip");
+        await ExportAsync(ExportPlatform.Windows, gameFolder);
+        byte[] windowsZip = File.ReadAllBytes(windowsZipPath);
+        compiledFiles = ["Star"];
+        FakePrograms programs = CreatePrograms();
+
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.MacOS, gameFolder, programs));
+
+        string exportFolder = folder.PathTo("artifacts", "export", "osx-arm64", "Star");
+        Assert.Contains(
+            $"ditto -c -k --keepParent {Path.Combine(exportFolder, "Star.app")} {Path.Combine(exportFolder, "Star-macOS.zip")}",
+            programs.Commands);
+        Assert.True(File.Exists(Path.Combine(gameFolder, "release", "Star-macOS.zip")));
+        Assert.Equal(windowsZip, File.ReadAllBytes(windowsZipPath));
+    }
+
+    [Fact]
+    public async Task ANewExportReplacesTheZipAndAFailedOneDoesNot()
+    {
+        string gameFolder = AddGame();
+        string zipPath = Path.Combine(gameFolder, "release", "Star.zip");
+        Directory.CreateDirectory(Path.GetDirectoryName(zipPath)!);
+        File.WriteAllText(zipPath, "old");
+
+        compiledFiles = ["Star.exe", "SDL3.dll"];
+        Assert.Equal(ExitCode.Failed, await ExportAsync(ExportPlatform.Windows, gameFolder));
+        Assert.Equal("old", File.ReadAllText(zipPath));
+
+        compiledFiles = ["Star.exe"];
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows, gameFolder));
+        Assert.NotEqual("old", File.ReadAllText(zipPath));
+        Assert.Equal([zipPath], Directory.GetFileSystemEntries(Path.GetDirectoryName(zipPath)!));
     }
 
     [Fact]
@@ -198,10 +253,10 @@ public sealed class ExportCommandTests : IDisposable
     [Fact]
     public async Task AFolderWithoutAProjectIsExplained()
     {
-        int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("samples"));
+        int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("programs"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
-        Assert.Contains("samples/Window", errors.ToString());
+        Assert.Contains("games/Window", errors.ToString());
     }
 
     [Fact]
@@ -223,7 +278,7 @@ public sealed class ExportCommandTests : IDisposable
         FakePrograms programs = CreatePrograms();
         ExportCommand command = CreateCommand(programs, () => throw new SetupException("Not supported."));
 
-        int exitCode = await command.RunAsync(folder.FullPath, folder.PathTo("samples", "Star"));
+        int exitCode = await command.RunAsync(folder.FullPath, folder.PathTo("programs", "Star"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("Not supported.", errors.ToString());
@@ -233,7 +288,14 @@ public sealed class ExportCommandTests : IDisposable
     private Task<int> ExportAsync(ExportPlatform platform, string? programPath = null, FakePrograms? programs = null)
     {
         return CreateCommand(programs ?? CreatePrograms(), () => platform)
-            .RunAsync(folder.FullPath, programPath ?? folder.PathTo("samples", "Star"));
+            .RunAsync(folder.FullPath, programPath ?? folder.PathTo("programs", "Star"));
+    }
+
+    /// <summary>Adds a game with its source in games/Star/src, and returns games/Star.</summary>
+    private string AddGame()
+    {
+        _ = new PretendGame(folder, "games/Star/src");
+        return folder.PathTo("games", "Star");
     }
 
     private ExportCommand CreateCommand(FakePrograms programs, Func<ExportPlatform> findPlatform)
@@ -249,6 +311,7 @@ public sealed class ExportCommandTests : IDisposable
         {
             "msbuild" => DescribeProject(),
             "publish" => Compile(arguments),
+            "-c" => MakeMacZip(arguments),
             _ => "",
         });
     }
@@ -279,6 +342,13 @@ public sealed class ExportCommandTests : IDisposable
             File.WriteAllText(path, "compiled");
         }
 
+        return "";
+    }
+
+    /// <summary>Stands in for ditto, which only a Mac has.</summary>
+    private static string MakeMacZip(IReadOnlyList<string> arguments)
+    {
+        File.WriteAllText(arguments[^1], "zip");
         return "";
     }
 

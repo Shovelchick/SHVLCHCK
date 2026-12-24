@@ -64,6 +64,8 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | Code names use `Shvlchck` | Decided | Matches the engine's name, SHVLCHCK |
 | "Open Anyway" on Macs is acceptable | Decided | Avoids the $99 a year Apple account |
 | Everything that changes how a game plays or looks is in data files, where possible | Decided | csb wants to tune games without touching code |
+| Everything needed to work on a game is in `games/<Name>/src/`, with its data and build output | Decided | Its manual and its download are next to it |
+| Exported games are committed as zips in `games/<Name>/release/` | Decided | Visitors can download the sample games next to their source. Git keeps every committed version, so a zip is replaced only when it is worth it |
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
 | A marble game is the second game | Proposed | It needs physics and mixed 2D and 3D together |
 
@@ -83,12 +85,18 @@ src/
 tools/
   Shvlchck.Cli/         setup, new, check, run, pack, export and shaders commands
 build/                  build settings shared by every program made with the engine
-samples/                tiny programs that each show one feature, and Starter, which the new command copies
-games/
+games/                  games, and small test programs that each show one feature
+  README.md             a list of all of them, with links to their manuals, sources and downloads
+  Starter/              the game that the new command copies
   Breakout/
-    data/               everything a person or an AI might want to change
+    docs/               manual.md, which explains the game to players
+    release/            the exported game for visitors to download, one zip for each system
+    src/                everything needed to work on the game: the project, the code, the schemas and the build output
+      data/             everything a person or an AI might want to change
 tests/
 ```
+
+A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
 Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. A library is split only when a game would really want one half without the other. Physics, voice and user interface libraries will be added when a game needs them.
 
@@ -132,7 +140,7 @@ A game's code knows only the names of actions, such as "move-left". Its `data/in
 
 ```json
 {
-  "$schema": "../../../schemas/input.schema.json",
+  "$schema": "../../../../schemas/input.schema.json",
   "formatVersion": 1,
   "actions": {
     "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
@@ -180,7 +188,7 @@ Each game has a `data/` folder next to its project. During development the game 
 
 ```json
 {
-  "$schema": "../../../schemas/game.schema.json",
+  "$schema": "../../../../schemas/game.schema.json",
   "formatVersion": 1,
   "id": "breakout",
   "title": "Breakout",
@@ -224,14 +232,15 @@ Exporting turns a game into its own program with its own name, icon and version.
 2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
 4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
+5. A game is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
 Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. GitHub's Mac has built and signed the Mac version of the sample, but nobody has started it on a real Mac yet. What step 2 settled:
 
-- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result goes in `artifacts/export/`. Step 4 added parts 1, 2 and 4.
+- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result went in `artifacts/export/` until the games got their `release/` folders. Step 4 added parts 1, 2 and 4.
 - `dotnet publish` alone would leave the data out, so the build refuses it and names the export command.
-- A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `samples/` does.
+- A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `games/` does.
 - The export stops if the build makes any other file that the program may need, so a second file can never be forgotten.
 - Exported Windows programs open no console window.
 - On a Mac, the oldest supported version is macOS 14, the same as .NET 11. SDL3, the program and the `.app` all say so.
@@ -263,7 +272,7 @@ Step 7 built this. What it settled:
 - **`state.json`** holds the seed, the number of steps and what the game reported at the end and at each screenshot. Two equal runs give the same file, byte for byte, so it has no times or dates in it.
 - **Runs, recordings and tests** start like a new player. They keep the player's files in memory, so they never read or change the real ones.
 - **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
-- **The `new` command** copies `samples/Starter` and its tests, and changes the names. The sample is built and tested like everything else, so a new game cannot be out of date.
+- **The `new` command** copies `games/Starter` and its tests, and changes the names. Starter is built and tested like everything else, so a new game cannot be out of date.
 - **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
 
 ### Sound and text
@@ -306,7 +315,8 @@ The menus are in Breakout and not in the engine. Step 11 decides what moves. Bre
 | The Metal shaders have never drawn anything | The automatic Mac build tries to draw MixedScene and keeps the pictures |
 | Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
-| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models |
+| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. `games/*/release/` is an exception and is kept |
+| Each committed export makes the repository about 5 to 10 MB larger forever | Commit a new zip only for a version that visitors should have |
 
 ***
 
@@ -366,7 +376,7 @@ Status is one of Waiting, Next, In progress or Done.
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the project layout, the game loop and the SDL3 layer are hard to change later.
 
-**Result:** done on 2026-12-23. `dotnet run --project samples/Window` opens the window on Windows, and `dotnet test` runs the tests. macOS is untested: the code and the setup command have a macOS path that has never been run. Drawing to a real window is not covered by the automatic tests, and was checked by running the sample.
+**Result:** done on 2026-12-23. `dotnet run --project games/Window/src` opens the window on Windows, and `dotnet test` runs the tests. macOS is untested: the code and the setup command have a macOS path that has never been run. Drawing to a real window is not covered by the automatic tests, and was checked by running the sample.
 
 ```text
 Do step 1 of the SHVLCHCK game engine: open a window.
@@ -396,7 +406,7 @@ Done when one command, given in your report, opens the window on Windows, the te
 
 **Before you start it:** Windows exports need **Desktop development with C++** in Visual Studio Community 2026. It was installed when step 2 checked on 2026-12-23.
 
-**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` makes one `Window.exe` of 3.9 MB with SDL3 inside, and it runs from an empty folder with nothing beside it. On csb's PC (Windows 11, NVIDIA GeForce RTX 4070) its window appears after about 0.06 seconds and its first picture after about 0.55 seconds, measured over 10 starts. It has not been tried on a PC without developer tools. The Mac export, the `.app` and the GitHub Actions workflow are written but have not run, because they need a push first.
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export games/Window` makes one `Window.exe` of 3.9 MB with SDL3 inside, and it runs from an empty folder with nothing beside it. On csb's PC (Windows 11, NVIDIA GeForce RTX 4070) its window appears after about 0.06 seconds and its first picture after about 0.55 seconds, measured over 10 starts. It has not been tried on a PC without developer tools. The Mac export, the `.app` and the GitHub Actions workflow are written but have not run, because they need a push first.
 
 ```text
 Do step 2 of the SHVLCHCK game engine: prove that a program made with it can be exported as a single file.
@@ -424,7 +434,7 @@ Done when the exported Window.exe runs on Windows from an empty folder with noth
 
 **Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** adding 3D to a 2D renderer later would mean rewriting it, so this step gets the most thought.
 
-**Result:** done on 2026-12-23 for Windows. `dotnet run --project samples/MixedScene` shows a turning crate with sprites behind it, in front of it and passing through it, and the space bar switches the view. Tests draw both views without a window and compare them with saved pictures. The exported `MixedScene.exe` is 4.3 MB and draws exactly the same pictures. Windows' own checks for Direct3D mistakes were not used, because its optional Graphics Tools are not installed on csb's PC. Nothing was tried on a Mac or on another graphics card.
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/MixedScene/src` shows a turning crate with sprites behind it, in front of it and passing through it, and the space bar switches the view. Tests draw both views without a window and compare them with saved pictures. The exported `MixedScene.exe` is 4.3 MB and draws exactly the same pictures. Windows' own checks for Direct3D mistakes were not used, because its optional Graphics Tools are not installed on csb's PC. Nothing was tried on a Mac or on another graphics card.
 
 ```text
 Do step 3 of the SHVLCHCK game engine: draw sprites and a 3D model in the same scene.
@@ -452,7 +462,7 @@ Done when MixedScene runs on Windows, a test draws it without a window and compa
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** every game depends on the file formats, but the design already settles most of it.
 
-**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- check samples/MixedScene` checks a sample's data. All three samples start from a `game.json`, and the pictures of MixedScene did not change. The exported `MixedScene.exe` is 7.3 MB, up from 4.3 MB. It read its data from the pack inside it, alone in another folder, and drew exactly the same pictures. A test program was stopped 25 times while it was saving, and its save was complete every time. A power failure was not tried, and nothing was tried on a Mac.
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- check games/MixedScene` checks a sample's data. All three samples start from a `game.json`, and the pictures of MixedScene did not change. The exported `MixedScene.exe` is 7.3 MB, up from 4.3 MB. It read its data from the pack inside it, alone in another folder, and drew exactly the same pictures. A test program was stopped 25 times while it was saving, and its save was complete every time. A power failure was not tried, and nothing was tried on a Mac.
 
 ```text
 Do step 4 of the SHVLCHCK game engine: load game data from outside the engine, and check it.
@@ -481,7 +491,7 @@ Done when the tests cover good data, each kind of mistake, wrong upper and lower
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the game is small and well known, and the hard parts are already in place.
 
-**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout` starts the game with its three levels. Tests cover the bounces, scoring, winning and losing. They play 300 games with random bricks, angles and speeds in which the ball never enters a brick and always comes back, show that every level can be won, and replay a recorded game of 17,090 steps through all three levels with exactly the same result. Another recording was made with the mouse in a real window and played back there. The exported `Breakout.exe` is 7.8 MB and played the same recording alone in another folder. Real key presses in a window, a real gamepad, and how the game feels need a person, so csb has to try those. Automatic tests cover keys and gamepads with pretend ones. Nothing was tried on a Mac.
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout/src` starts the game with its three levels. Tests cover the bounces, scoring, winning and losing. They play 300 games with random bricks, angles and speeds in which the ball never enters a brick and always comes back, show that every level can be won, and replay a recorded game of 17,090 steps through all three levels with exactly the same result. Another recording was made with the mouse in a real window and played back there. The exported `Breakout.exe` is 7.8 MB and played the same recording alone in another folder. Real key presses in a window, a real gamepad, and how the game feels need a person, so csb has to try those. Automatic tests cover keys and gamepads with pretend ones. Nothing was tried on a Mac.
 
 ```text
 Do step 5 of the SHVLCHCK game engine: make a playable Breakout-style game with it.
@@ -509,7 +519,7 @@ Done when csb can play all three levels on Windows with a keyboard, mouse or gam
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** three small, separate parts with clear results.
 
-**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout` starts with a title screen and has settings, pause, results and five high scores that are kept. Every text, volume, place and color of the menus is in `data/menus.json` and `data/sounds/sounds.json`. The recording from step 5 still ends the same way. A second one goes through the menus, changes the volumes, pauses and loses. The exported `Breakout.exe` is 10.0 MB and played it alone in another folder. Nobody has heard the sounds yet. The numbers show that they are not too loud, start and end in silence, and that the tune repeats without a jump. Real key presses, a real gamepad and full screen in Breakout need a person. Nothing was tried on a Mac.
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout/src` starts with a title screen and has settings, pause, results and five high scores that are kept. Every text, volume, place and color of the menus is in `data/menus.json` and `data/sounds/sounds.json`. The recording from step 5 still ends the same way. A second one goes through the menus, changes the volumes, pauses and loses. The exported `Breakout.exe` is 10.0 MB and played it alone in another folder. Nobody has heard the sounds yet. The numbers show that they are not too loud, start and end in silence, and that the tune repeats without a jump. Real key presses, a real gamepad and full screen in Breakout need a person. Nothing was tried on a Mac.
 
 ```text
 Do step 6 of the SHVLCHCK game engine: add sound, text and menus, so that Breakout becomes a complete small game.
@@ -526,9 +536,9 @@ Build in the engine:
 Build in the game:
 - Sounds for the paddle, walls, bricks, losing a ball and winning, plus a short looping tune. Make them all yourself with code.
 - A title screen, pause, game over and a settings screen with volume and full screen. Keyboard, mouse and gamepad must all work in the menus.
-- Score and lives as text instead of the bars and balls in games/Breakout/Drawing/StatusPainter.cs, and high scores that are still there after a restart. PlayerFiles in Shvlchck.Core keeps files in the player's own folder.
+- Score and lives as text instead of the bars and balls in games/Breakout/src/Drawing/StatusPainter.cs, and high scores that are still there after a restart. PlayerFiles in Shvlchck.Core keeps files in the player's own folder.
 
-Keep every volume, size, position, color, timing and text of the menus in data files, and move what games/Breakout/data/art/look.json holds for the score and lives along with it.
+Keep every volume, size, position, color, timing and text of the menus in data files, and move what games/Breakout/src/data/art/look.json holds for the score and lives along with it.
 
 Keep the menu code in the game. Do not build a user interface library yet.
 
@@ -598,11 +608,12 @@ The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Read AGENTS.md, "Rules fo
 This is a test of the engine and not of you, so work like someone who has only just found it. Until the game is finished, do not read the engine's source in src/, the Breakout game in games/, or the rest of the design document. Use only the guide, the documentation comments your tools show, the JSON schemas, the error messages and the commands. When you get stuck, write down what you were trying to do, what you expected and what happened. If you truly cannot continue without reading the source, note it, read as little as possible, and carry on.
 
 Build a Pong-style game in games/Pong for one player against the computer:
-- Create it with the "new" command.
+- Create it with the "new" command, which puts the project, the code and the data in games/Pong/src. Keep everything needed to work on the game in there.
 - Keep speeds, sizes, positions, timings, colors, texts and the winning score in data files.
 - Give it sound, a score, a title screen and a winner screen.
 - Test its rules, and use the "run" command to play it without a window and look at the screenshots.
-- Export it for Windows.
+- Export it for Windows, which puts it in games/Pong/release, and correct games/Pong/docs/manual.md so that it explains your game and its controls.
+- Add the game to games/README.md, with links to its manual, source and download. A test fails until it is there.
 
 Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 11.
 
@@ -621,7 +632,7 @@ The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AG
 The engine now has two small games, games/Breakout and games/Pong. The README still has a placeholder description and links that lead nowhere.
 
 Write:
-- README.md: what the engine is, who it is for, what works today, a screenshot, and how to build and play Breakout. Say clearly that it is at an early stage. Remove Linux from the platform badge, because it is not supported yet, unless csb has said to keep it. List macOS as supported only if the design document says it was checked on a real Mac.
+- README.md: what the engine is, who it is for, what works today, a screenshot, and how to build and play Breakout. Point visitors to games/README.md, which lists every game and test program with its manual, source and download. Say clearly that it is at an early stage. Remove Linux from the platform badge, because it is not supported yet, unless csb has said to keep it. List macOS as supported only if the design document says it was checked on a real Mac.
 - docs/man/README.md: a manual that starts with making a first game, then explains drawing, input, sound, text, data and exporting. Link to docs/man/AI-Guide.md and docs/man/Exporting.md instead of repeating them.
 - docs/ROADMAP.md: what is done and what comes next, taken from the design document.
 - docs/KNOWN-ISSUES.md: the real ones, from the design document and docs/dev/Engine-Feedback.md.

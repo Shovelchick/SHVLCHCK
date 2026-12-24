@@ -1,6 +1,6 @@
 using Shvlchck.Core;
 using Shvlchck.Engine;
-using Shvlchck.Samples.Starter;
+using Shvlchck.Games.Starter;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Starter.Tests;
@@ -48,9 +48,20 @@ public sealed class StarterGameTests
 
     /// <summary>When a record in DataFiles.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
+    public void TheLicensesCanBeOpenedDuringTheGame()
+    {
+        using HeadlessGame<StarterGame> game = HeadlessGame.Start(start => new StarterGame(start), seed: 1);
+
+        // Without a window nothing opens, but the action must exist and the game must go on.
+        game.Play("press show-licenses\nwait 1 step");
+
+        Assert.Equal(3, game.StepCount);
+    }
+
+    [Fact]
     public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "samples/Starter/schemas/rules.schema.json");
-        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "samples/Starter/schemas/look.schema.json");
+        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Starter/src/schemas/rules.schema.json");
+        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Starter/src/schemas/look.schema.json");
     }
 }

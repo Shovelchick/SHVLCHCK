@@ -14,7 +14,7 @@ If the build says that SDL3 is missing, run this once: `dotnet run --project too
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
-dotnet run --project games/SpaceRocks
+dotnet run --project games/SpaceRocks/src
 dotnet run --project tools/Shvlchck.Cli -- check games/SpaceRocks
 dotnet run --project tools/Shvlchck.Cli -- run games/SpaceRocks --steps 120 --screenshots end
 dotnet test --project tests/Shvlchck.SpaceRocks.Tests
@@ -26,7 +26,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/SpaceRocks
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
 5. **dotnet test** runs the game's tests. Plain `dotnet test` runs those of the whole repository.
-6. **export** makes one program file for players, in `artifacts/export/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
+6. **export** makes the game for players, as a zip in `games/SpaceRocks/release/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
 
 ## Work in small steps
 
@@ -79,25 +79,30 @@ wait 1 step
 - `at 0.5` is a stick that is pushed halfway.
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
 
-A person can also record a game with `dotnet run --project games/SpaceRocks -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
+A person can also record a game with `dotnet run --project games/SpaceRocks/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
 
 ## The files of a game
 
 ```sh
 games/SpaceRocks/
-  Program.cs            starts the game
-  SpaceRocksGame.cs     connects the rules to the input, picture and sound
-  Match.cs              the rules, without any drawing
-  DataFiles.cs          the C# types of the data files
-  BestScore.cs          what is kept for the player
-  data/                 game.json, input.json and everything a person may want to tune
-  schemas/              made from DataFiles.cs, see "Data files"
+  docs/manual.md        explains the game and its controls to players
+  release/              the exported game, made by the export command
+  src/
+    Program.cs          starts the game
+    SpaceRocksGame.cs   connects the rules to the input, picture and sound
+    Match.cs            the rules, without any drawing
+    DataFiles.cs        the C# types of the data files
+    BestScore.cs        what is kept for the player
+    data/               game.json, input.json and everything a person may want to tune
+    schemas/            made from DataFiles.cs, see "Data files"
 tests/Shvlchck.SpaceRocks.Tests/
 ```
 
+Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/SpaceRocks`, but `dotnet run` needs `games/SpaceRocks/src`.
+
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
-<!-- from samples/Starter/Program.cs -->
+<!-- from games/Starter/src/Program.cs -->
 ```csharp
 return GameRunner.Run(args, start => new StarterGame(start));
 ```
@@ -167,12 +172,12 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 
 Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`:
 
-<!-- from samples/Starter/StarterGame.cs -->
+<!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
 Texture picture = gameDevices.Graphics.CreateTexture(Image.Load(data, look.Picture));
 ```
 
-<!-- from samples/Starter/StarterGame.cs -->
+<!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
 frame.Draw(new Sprite(loaded.Parts)
 {
@@ -264,16 +269,16 @@ crate = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(3f)));
 frame.Draw(new MeshInstance(crate!, picture!) { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, smoothTurn) });
 ```
 
-`new MeshData(vertices, indices)` makes any other shape. There is no lighting, so give the vertices of the darker sides a darker color, as `samples/MixedScene/ShadedCube.cs` does.
+`new MeshData(vertices, indices)` makes any other shape. There is no lighting, so give the vertices of the darker sides a darker color, as `games/MixedScene/src/ShadedCube.cs` does.
 
 ## Input
 
 The code asks for actions, never for keys. `data/input.json` connects the two:
 
-<!-- from samples/Starter/data/input.json -->
+<!-- from games/Starter/src/data/input.json -->
 ```json
 {
-  "$schema": "../../../schemas/input.schema.json",
+  "$schema": "../../../../schemas/input.schema.json",
   "formatVersion": 1,
   "actions": {
     "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
@@ -358,7 +363,7 @@ Names of data files have only lowercase letters, digits, hyphens and dots, such 
 
 `start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. A file that does not exist yet is `null`, and a damaged one must not stop the game:
 
-<!-- from samples/Starter/BestScore.cs -->
+<!-- from games/Starter/src/BestScore.cs -->
 ```csharp
 try
 {
@@ -379,7 +384,7 @@ catch (ShvlchckException exception)
 
 Sounds are WAV files. Load them with `Sound.Load(data, "sounds/hit.wav")` in `Load`, keep `devices.Mixer`, and play them in `Update`:
 
-<!-- from samples/Starter/StarterGame.cs -->
+<!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
 if (Match.HasCaughtStar)
 {
@@ -393,7 +398,7 @@ if (Match.HasCaughtStar)
 
 Override `ReportState` and add what someone who cannot see the picture needs: the screen, the score, and where things are. It is what **run** prints, and it must not change the game:
 
-<!-- from samples/Starter/StarterGame.cs -->
+<!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
 protected override void ReportState(GameState state)
 {
@@ -418,7 +423,7 @@ The file gets its name, publisher, version and icon from `game.json`. A new game
 
 An exported game must let the player read the licenses of the software inside it. A new game does this with F1, and another key or a line in a menu works too. Keep `devices.Window` in `Load`, and call this in `Update`:
 
-<!-- from samples/Starter/StarterGame.cs -->
+<!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
 if (input.WasPressed("show-licenses"))
 {
@@ -482,6 +487,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 ## Larger examples
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
-- `samples/MixedScene` mixes sprites with a 3D model.
+- `games/MixedScene` mixes sprites with a 3D model.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does.

@@ -26,6 +26,7 @@ Own how prototype games are planned and built, and when their code moves into th
 
 ## Building a game
 
+- Keep everything needed to work on the game in `games/<Name>/src/`: the project, code, data, schemas and build output. The user decided this on 2026-12-23. Next to it are `docs/manual.md`, a simple manual for players, and `release/`, where the export command puts the download. List every game in `games/README.md`.
 - Use only the engine's public API. If the game needs engine internals, record the gap and fix the API instead of working around it.
 - Keep the game's rules, names and content in the game, and its data in its own folder as the [Game Data agent](SHVLCHCK-GameData.agent.md) describes.
 - Write a new feature in the game first. Keep it apart from the game's rules so that it can move later, but do not generalize it yet.

@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    Settings for programs made with the engine. Imported by Directory.Build.props in samples/ and games/.
+    Settings for programs made with the engine. Imported by Directory.Build.props in games/.
     The export command in tools/Shvlchck.Cli sets every property whose name starts with Shvlchck. Nothing else should.
   -->
   <PropertyGroup>

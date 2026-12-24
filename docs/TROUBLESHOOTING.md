@@ -15,14 +15,14 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again |
 | `SHV1002` | The SDL3 library is a version the engine was not made for | Run the same setup command, then build again |
 | `SHV1003` | SDL3 could not start or could not open a window | Read the reason at the end of the message. It comes from SDL3 |
-| `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` |
-| `SHV1005` | A program was compiled for export without its data | Use the export command, which packs the data first: `dotnet run --project tools/Shvlchck.Cli -- export samples/Window` |
+| `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
+| `SHV1005` | A program was compiled for export without its data | Use the export command, which packs the data first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
 | `SHV2001` | No suitable graphics card was found | The engine needs Direct3D 12 on Windows or Metal on macOS. Update the graphics driver |
 | `SHV2002` | Drawing failed while the game was running | Read the reason at the end of the message. A graphics driver that crashed or was updated can cause this |
 | `SHV2003` | A picture could not be read, because it is damaged or is not really a PNG file | The message names the picture and the problem. Open it in a paint program and save it as a PNG again. Changing only the file's name does not turn it into a PNG |
 | `SHV2004` | A text has a character that its font does not have | The message names the character and the font. Use another character, or add it to the font's picture and JSON file |
 | `SHV2005` | A font's JSON file has a mistake that the check command cannot find | The message names the character. Either it is outside the font's picture, or an entry has more than one character. Correct it in the JSON file |
-| `SHV3001` | A data file has mistakes | The message lists each one with its file, its line and how to fix it. The check command does the same for all files at once: `dotnet run --project tools/Shvlchck.Cli -- check samples/Window` |
+| `SHV3001` | A data file has mistakes | The message lists each one with its file, its line and how to fix it. The check command does the same for all files at once: `dotnet run --project tools/Shvlchck.Cli -- check games/Window` |
 | `SHV3002` | A data file does not exist, or its name has other upper and lower case letters | Rename the file, or correct the name where it is used. The names must match exactly on every system |
 | `SHV3003` | A name cannot be used for a data file | Use only lowercase letters, digits, hyphens and dots, with `/` between folders, such as `art/red-ball.png` |
 | `SHV3004` | A pack is damaged, or was made for another version of the engine | Players should download the game again. If you made the pack, export the game again |

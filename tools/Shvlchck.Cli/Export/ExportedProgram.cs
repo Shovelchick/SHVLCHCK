@@ -12,7 +12,12 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
     /// <summary>What .NET calls the part of itself that every program uses.</summary>
     private const string DotNetName = "Microsoft.NETCore.App";
 
-    /// <summary>Accepts a project file, or a folder that contains exactly one.</summary>
+    /// <summary>
+    /// Games keep everything that is needed to work on them in this folder. Other files of the game can then be next to it.
+    /// </summary>
+    internal const string SourceFolderName = "src";
+
+    /// <summary>Accepts a project file, or a folder that contains exactly one, either directly or in its src folder.</summary>
     public static string FindProject(string path)
     {
         string fullPath = Path.GetFullPath(path);
@@ -22,13 +27,23 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
             return fullPath;
         }
 
-        string[] projects = Directory.Exists(fullPath) ? Directory.GetFiles(fullPath, "*.csproj") : [];
+        string[] projects = FindProjectsIn(fullPath);
+
+        if (projects.Length == 0)
+        {
+            projects = FindProjectsIn(Path.Combine(fullPath, SourceFolderName));
+        }
 
         return projects.Length == 1
             ? projects[0]
             : throw new ExportException(
-                $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it, but found {projects.Length}. "
-                    + "Name the program's folder, such as samples/Window.");
+                $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it or in its "
+                    + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as games/Window.");
+    }
+
+    private static string[] FindProjectsIn(string folder)
+    {
+        return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.csproj") : [];
     }
 
     public static async Task<ExportedProgram> ReadAsync(IProgramRunner programs, string projectPath, ExportPlatform platform)
@@ -53,8 +68,8 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
         if (properties.GetProperty("PublishAot").GetString() != "true")
         {
             throw new ExportException(
-                $"'{projectPath}' is not set up for exporting. Put it in the samples folder, "
-                    + "or import build/Shvlchck.Game.props and build/Shvlchck.Game.targets the way the samples folder does.");
+                $"'{projectPath}' is not set up for exporting. Put it in the games folder, "
+                    + "or import build/Shvlchck.Game.props and build/Shvlchck.Game.targets the way the games folder does.");
         }
 
         return new ExportedProgram(

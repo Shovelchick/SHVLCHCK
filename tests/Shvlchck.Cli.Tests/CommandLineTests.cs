@@ -58,10 +58,10 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
-    [InlineData("The pack command takes one argument", "pack", "samples/Window", "now")]
+    [InlineData("The pack command takes one argument", "pack", "games/Window", "now")]
     [InlineData("The export command takes one argument", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
-    [InlineData("The export command takes one argument", "export", "samples/Window", "now")]
+    [InlineData("The export command takes one argument", "export", "games/Window", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);

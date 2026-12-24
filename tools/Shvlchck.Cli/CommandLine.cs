@@ -25,7 +25,7 @@ internal sealed class CommandLine(
         Commands:
           setup              Download the version of SDL3 that the engine needs, and check it.
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
-                             folder that holds its project, such as samples/Window.
+                             folder that holds its project or its src folder, such as games/Breakout.
           new <Name>         Make a small game that works right away, in games/<Name>, with a test. The name looks like
                              this: SpaceRocks.
           run <program> <options>
@@ -42,8 +42,9 @@ internal sealed class CommandLine(
                              the game does not build.
           pack <program>     Check a program's data, and put it into one file in artifacts/pack. The export command
                              does this by itself.
-          export <program>   Make a program that runs on its own, in artifacts/export. Windows programs
-                             are exported on Windows, and Mac programs on a Mac.
+          export <program>   Make a program that runs on its own, as a zip in its release folder, such as
+                             games/Breakout/release. Windows programs are exported on Windows, and Mac programs on a
+                             Mac.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;

@@ -1,6 +1,6 @@
 using Shvlchck.Core;
 using Shvlchck.Graphics;
-using Shvlchck.Samples.MixedScene;
+using Shvlchck.Games.MixedScene;
 
 namespace Shvlchck.Samples.Tests;
 

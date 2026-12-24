@@ -70,6 +70,9 @@ bld/
 [Ll]ogs/
 [Pp]ublish/
 
+## Exported games that visitors can download
+!games/*/release/
+
 ## NuGet Packages
 *.nupkg
 # NuGet Symbol Packages

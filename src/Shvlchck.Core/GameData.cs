@@ -49,8 +49,8 @@ public sealed class GameData : IDisposable
         return folder is null
             ? throw new ShvlchckException(
                 DataErrorCodes.DataNotFound,
-                $"The program '{program.GetName().Name}' does not say where its data is. Put its project in the samples or games "
-                    + "folder, or import build/Shvlchck.Game.props and build/Shvlchck.Game.targets the way the samples folder does.")
+                $"The program '{program.GetName().Name}' does not say where its data is. Put its project in the games "
+                    + "folder, or import build/Shvlchck.Game.props and build/Shvlchck.Game.targets the way the games folder does.")
             : OpenFolder(folder);
     }
 

@@ -15,7 +15,7 @@ namespace Shvlchck.Breakout.Tests;
 /// <remarks>
 /// The recordings have their own copy of the data files that change a game, in <c>Recordings/data</c>, so changing a level of
 /// the real game does not break these tests. Changing the rules in the code does. When the change is right, copy the new data
-/// files there, record a new game with <c>dotnet run --project games/Breakout -- --record &lt;file&gt;</c>, and correct the
+/// files there, record a new game with <c>dotnet run --project games/Breakout/src -- --record &lt;file&gt;</c>, and correct the
 /// expected end.
 /// </remarks>
 public sealed class RecordedGameTests : IDisposable

@@ -2,7 +2,7 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Cli.Tests;
 
-/// <summary>A small repository in a temporary folder, with one program in samples/Star whose data is good.</summary>
+/// <summary>A small repository in a temporary folder, with one program named Star whose data is good.</summary>
 internal sealed class PretendGame
 {
     public const string GoodGameFile = """
@@ -20,17 +20,21 @@ internal sealed class PretendGame
 
     private readonly TemporaryFolder folder;
 
-    public PretendGame(TemporaryFolder folder)
+    /// <param name="folder">Where to make it.</param>
+    /// <param name="programFolder">The folder of the project, as a path from the repository.</param>
+    public PretendGame(TemporaryFolder folder, string programFolder = "programs/Star")
     {
         this.folder = folder;
+        ProgramFolder = folder.PathTo(programFolder.Split('/'));
         Directory.CreateDirectory(folder.PathTo("schemas"));
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
         File.WriteAllText(folder.PathTo("schemas", "game.schema.json"), GameFile.Format.CreateSchema());
-        WriteData("game.json", GoodGameFile);
+        string schemaPath = Path.GetRelativePath(Path.Combine(ProgramFolder, "data"), folder.PathTo("schemas", "game.schema.json"));
+        WriteData("game.json", GoodGameFile.Replace("../../../schemas/game.schema.json", schemaPath.Replace('\\', '/')));
         File.WriteAllText(Path.Combine(ProgramFolder, "Star.csproj"), "");
     }
 
-    public string ProgramFolder => folder.PathTo("samples", "Star");
+    public string ProgramFolder { get; }
 
     public string PackPath => folder.PathTo("artifacts", "pack", "star.pack");
 

@@ -107,7 +107,7 @@ public sealed class GuideTests
 
     private static GameData OpenStarterData()
     {
-        return GameData.OpenFolder(Path.Combine(Repository, "samples/Starter/data"));
+        return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
     }
 
     private static float GetNumber(GameState state, string name)

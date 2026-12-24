@@ -46,10 +46,10 @@ The command first checks the game's data, and any problem stops it. It then pack
 
 | System | Result |
 |---|---|
-| Windows | `artifacts/export/win-x64/Breakout/Breakout.exe` |
-| macOS | `artifacts/export/osx-arm64/Breakout/Breakout.app` |
+| Windows | `games/Breakout/release/Breakout.zip`, with `Breakout.exe` inside |
+| macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Breakout.app` inside |
 
-Give players only this file. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A new export replaces the zip for its system. Give players only this file. The zips are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## Name, version and icon
 
@@ -84,9 +84,10 @@ A new version replaces the old file. It uses its own data at once, and the playe
 ## Before you give it to players
 
 1. Raise `version` in `game.json`, and export.
-2. Copy the exported file alone to another folder, better still to another computer, and play it.
+2. Unpack the zip in another folder, better still on another computer, and play it.
 3. Put it over an older version, and check that your settings and saves are still there.
-4. Tell players what the game needs, and which warning to expect. The next two sections have the facts.
+4. Bring `docs/manual.md` in the game's folder up to date. It explains the game and its controls to players.
+5. Tell players what the game needs, and which warning to expect. The next two sections have the facts.
 
 | System | Needs |
 |---|---|
@@ -110,11 +111,7 @@ The game has only the free kind of signature that Apple Silicon requires, which 
 
 Holding Control while clicking the game no longer gets around this since macOS 15. [Apple explains the steps here](https://support.apple.com/guide/mac-help/mh40616/mac).
 
-Send a Mac game as a `.zip` made on a Mac, because other ways of copying can lose the information that the program may be run:
-
-```sh
-ditto -c -k --keepParent artifacts/export/osx-arm64/Breakout/Breakout.app Breakout.zip
-```
+Give players the `.zip` as the export command made it. Unpacking and packing it again on another system can lose the information that the program may be run.
 
 ***
 

@@ -1,6 +1,6 @@
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Samples.ManySprites;
+using Shvlchck.Games.ManySprites;
 
 namespace Shvlchck.Samples.Tests;
 

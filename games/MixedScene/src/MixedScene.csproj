@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.MixedScene</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <!-- A test compares the sample with saved pictures. -->
+    <InternalsVisibleTo Include="Shvlchck.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

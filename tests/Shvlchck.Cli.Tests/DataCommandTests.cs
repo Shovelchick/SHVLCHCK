@@ -39,11 +39,12 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Theory]
-    [InlineData("samples/Window")]
-    [InlineData("samples/ManySprites")]
-    [InlineData("samples/MixedScene")]
-    [InlineData("samples/Starter")]
+    [InlineData("games/Window")]
+    [InlineData("games/ManySprites")]
+    [InlineData("games/MixedScene")]
+    [InlineData("games/Starter")]
     [InlineData("games/Breakout")]
+    [InlineData("games/SpaceRocks")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
         int exitCode = Check(Path.Combine(SavedSchema.FindRepository(), program));
@@ -133,8 +134,8 @@ public sealed class DataCommandTests : IDisposable
     [Fact]
     public void AFolderWithoutAProjectIsExplained()
     {
-        Assert.Equal(ExitCode.Failed, Check(folder.PathTo("samples")));
-        Assert.Contains("samples/Window", errors.ToString());
+        Assert.Equal(ExitCode.Failed, Check(folder.PathTo("programs")));
+        Assert.Contains("games/Window", errors.ToString());
     }
 
     [Fact]

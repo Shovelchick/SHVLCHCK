@@ -20,14 +20,14 @@ public sealed class GameDataTests : IDisposable
     public void TheSavedSchemasAreCurrent()
     {
         Assert.Multiple(
-            () => SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Breakout/schemas/rules.schema.json"),
-            () => SavedSchema.AssertIsCurrent(FieldFile.Format.CreateSchema(), "games/Breakout/schemas/field.schema.json"),
-            () => SavedSchema.AssertIsCurrent(BricksFile.Format.CreateSchema(), "games/Breakout/schemas/bricks.schema.json"),
-            () => SavedSchema.AssertIsCurrent(LevelFile.Format.CreateSchema(), "games/Breakout/schemas/level.schema.json"),
-            () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/schemas/look.schema.json"),
-            () => SavedSchema.AssertIsCurrent(MenusFile.Format.CreateSchema(), "games/Breakout/schemas/menus.schema.json"),
-            () => SavedSchema.AssertIsCurrent(SoundsFile.Format.CreateSchema(), "games/Breakout/schemas/sounds.schema.json"),
-            () => SavedSchema.AssertIsCurrent(SettingsFile.Format.CreateSchema(), "games/Breakout/schemas/settings.schema.json"));
+            () => SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/Breakout/src/schemas/rules.schema.json"),
+            () => SavedSchema.AssertIsCurrent(FieldFile.Format.CreateSchema(), "games/Breakout/src/schemas/field.schema.json"),
+            () => SavedSchema.AssertIsCurrent(BricksFile.Format.CreateSchema(), "games/Breakout/src/schemas/bricks.schema.json"),
+            () => SavedSchema.AssertIsCurrent(LevelFile.Format.CreateSchema(), "games/Breakout/src/schemas/level.schema.json"),
+            () => SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/Breakout/src/schemas/look.schema.json"),
+            () => SavedSchema.AssertIsCurrent(MenusFile.Format.CreateSchema(), "games/Breakout/src/schemas/menus.schema.json"),
+            () => SavedSchema.AssertIsCurrent(SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"),
+            () => SavedSchema.AssertIsCurrent(SettingsFile.Format.CreateSchema(), "games/Breakout/src/schemas/settings.schema.json"));
     }
 
     [Fact]

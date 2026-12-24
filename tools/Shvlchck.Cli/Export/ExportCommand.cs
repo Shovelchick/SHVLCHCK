@@ -57,7 +57,17 @@ internal sealed class ExportCommand(
         string executablePath = await CompileAsync(repositoryFolder, program, game, packPath, platform);
         string exportFolder = GetProgramFolder(repositoryFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
+        string exportedPath = await CreateProgramAsync(executablePath, game, exportFolder, platform);
 
+        return GameRelease.FindFolder(projectPath) is string releaseFolder
+            ? await new GameRelease(programs).MoveToZipAsync(exportedPath, releaseFolder, program.Name, platform)
+            : exportedPath;
+    }
+
+    /// <summary>Makes the one file or bundle that players start, and returns its path.</summary>
+    private async Task<string> CreateProgramAsync(
+        string executablePath, GameDetails game, string exportFolder, ExportPlatform platform)
+    {
         if (platform == ExportPlatform.MacOS)
         {
             return await new MacAppBundle(programs).CreateAsync(executablePath, game, exportFolder);

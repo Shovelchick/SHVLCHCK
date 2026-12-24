@@ -10,8 +10,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../samples/ManySprites/ManySprites.csproj" />
-    <ProjectReference Include="../../samples/MixedScene/MixedScene.csproj" />
+    <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
+    <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
+    <ProjectReference Include="../../games/Window/src/Window.csproj" />
   </ItemGroup>
 
 </Project>

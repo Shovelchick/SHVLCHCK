@@ -32,15 +32,17 @@ jobs:
 
       # Runs even when a test fails, because one push should show every problem.
       - name: Export Breakout
+        id: export
         if: ${{ !cancelled() }}
         run: dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
 
+      # The repository already has a zip with this name, so after a failed export the old one would be kept by mistake.
       - name: Keep the exported game
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          name: Breakout-win-x64
-          path: artifacts/export/win-x64/Breakout/Breakout.exe
+          path: games/Breakout/release/Breakout.zip
+          archive: false
           if-no-files-found: error
 
       # It runs alone in another folder, so it can only use the data inside it. GitHub's computers may have no usable graphics
@@ -48,8 +50,8 @@ jobs:
       - name: See whether the exported game starts
         continue-on-error: true
         run: |
-          $folder = New-Item -ItemType Directory "$env:RUNNER_TEMP/player"
-          Copy-Item artifacts/export/win-x64/Breakout/Breakout.exe $folder
+          $folder = "$env:RUNNER_TEMP/player"
+          Expand-Archive games/Breakout/release/Breakout.zip $folder
           $game = Start-Process "$folder/Breakout.exe" -WorkingDirectory $folder -PassThru -RedirectStandardError start-errors.txt
           $hasStopped = $game.WaitForExit(5000)
           if (-not $hasStopped) { $game.Kill(); $game.WaitForExit() }
@@ -76,19 +78,16 @@ jobs:
         run: dotnet test
 
       - name: Export Breakout
+        id: export
         if: ${{ !cancelled() }}
         run: dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
 
-      # An ordinary upload would forget that the program inside the bundle may be run, and ditto does not.
-      - name: Pack the exported game
-        if: ${{ !cancelled() }}
-        run: ditto -c -k --keepParent artifacts/export/osx-arm64/Breakout/Breakout.app Breakout-osx-arm64.zip
-
+      # The zip is uploaded as it is. Packing it again would forget that the program inside the bundle may be run.
       - name: Keep the exported game
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          path: Breakout-osx-arm64.zip
+          path: games/Breakout/release/Breakout-macOS.zip
           archive: false
           if-no-files-found: error
 
@@ -97,7 +96,7 @@ jobs:
         continue-on-error: true
         run: |
           folder="$RUNNER_TEMP/player"
-          ditto -x -k Breakout-osx-arm64.zip "$folder"
+          ditto -x -k games/Breakout/release/Breakout-macOS.zip "$folder"
           codesign --verify --strict "$folder/Breakout.app"
           cd "$folder"
           Breakout.app/Contents/MacOS/Breakout 2> "$RUNNER_TEMP/start-errors.txt" &
@@ -119,7 +118,7 @@ jobs:
       - name: Draw the MixedScene sample without a window
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: dotnet run --project samples/MixedScene -- --save pictures
+        run: dotnet run --project games/MixedScene/src -- --save pictures
 
       - name: Keep the pictures
         if: ${{ !cancelled() }}

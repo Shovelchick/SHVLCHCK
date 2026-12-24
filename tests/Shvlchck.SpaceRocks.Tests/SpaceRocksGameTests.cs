@@ -48,9 +48,20 @@ public sealed class SpaceRocksGameTests
 
     /// <summary>When a record in DataFiles.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
+    public void TheLicensesCanBeOpenedDuringTheGame()
+    {
+        using HeadlessGame<SpaceRocksGame> game = HeadlessGame.Start(start => new SpaceRocksGame(start), seed: 1);
+
+        // Without a window nothing opens, but the action must exist and the game must go on.
+        game.Play("press show-licenses\nwait 1 step");
+
+        Assert.Equal(3, game.StepCount);
+    }
+
+    [Fact]
     public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/SpaceRocks/schemas/rules.schema.json");
-        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/SpaceRocks/schemas/look.schema.json");
+        SavedSchema.AssertIsCurrent(RulesFile.Format.CreateSchema(), "games/SpaceRocks/src/schemas/rules.schema.json");
+        SavedSchema.AssertIsCurrent(LookFile.Format.CreateSchema(), "games/SpaceRocks/src/schemas/look.schema.json");
     }
 }
