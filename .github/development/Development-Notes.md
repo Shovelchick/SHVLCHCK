@@ -43,33 +43,11 @@ Update:
 
 - Can we move `shvkchck.slnx` to `src/`?
 
-- What is `artifacts/*`, and can we move it?  
-The artifacts/ folder is SHVLCHCK's local working directory for generated files, downloaded dependencies, development tools and diagnostic output.
-
-- What is `build/*`, and can we move it?
-The build/ folder contains shared MSBuild configuration for games created with SHVLCHCK.
-
-Unlike artifacts/, it contains permanent, source-controlled files that define how games are compiled, configured and exported. \
-
-- What is `schemas/*`, and can we move it?
-
-- What is `samples/*`, and can we move it?
-
-- What is `tests/*`, and can we move it?
-
-- What is `TestResults/*`, and can we move it? And why is it cased differently?
-
-- What is `tools/*`, and can we move it?
-
-- Can we organize `games/*` like this:
-  - `games/breakout/src/*`
-  - `games/breakout/release/*`
-  - `games/breakout/doc/* <- manual.md
-
 - What is `./global.json`, and can we move it?
 - What is `./.editorconfig`, and can we move it?
 
-
+What are `/Directory.Build.props` and `/Directory.Packages.props`
+/
 
 - What is `Directory.Build.props`?
 
