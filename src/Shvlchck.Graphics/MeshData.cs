@@ -7,6 +7,8 @@ namespace Shvlchck.Graphics;
 public sealed class MeshData
 {
     private const int CornersPerTriangle = 3;
+    private const int FewestBallSides = 4;
+    private const int MostBallSides = 256;
 
     private readonly MeshVertex[] vertices;
     private readonly int[] indices;
@@ -81,10 +83,89 @@ public sealed class MeshData
         return new MeshData([.. vertices], [.. indices]);
     }
 
+    /// <summary>Creates a white ball around the center, with the texture wrapped around it once, like a map around a globe.</summary>
+    /// <remarks>
+    /// The top edge of the texture is at the top of the ball (positive Y) and its bottom edge at the bottom, so both are
+    /// squeezed into a point. The middle of the texture is at the front (positive Z). The left and right edges meet at the back.
+    /// </remarks>
+    /// <param name="radius">The distance from the center to the surface.</param>
+    /// <param name="sides">
+    /// How many flat pieces go around the ball, from 4 to 256. It has half as many from top to bottom. More pieces look rounder.
+    /// </param>
+    /// <returns>The ball.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="radius"/> is not an ordinary number above 0, or <paramref name="sides"/> is outside its range.
+    /// </exception>
+    public static MeshData CreateBall(float radius, int sides = 32)
+    {
+        NumberCheck.ThrowIfNotAboveZero(radius, nameof(radius));
+        ArgumentOutOfRangeException.ThrowIfLessThan(sides, FewestBallSides);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(sides, MostBallSides);
+
+        int rows = sides / 2;
+        List<MeshVertex> vertices = [];
+        List<int> indices = [];
+
+        // The last column is at the same place as the first one, but it has the other edge of the texture.
+        for (int row = 0; row <= rows; row++)
+        {
+            for (int column = 0; column <= sides; column++)
+            {
+                vertices.Add(CreateBallCorner(row, rows, column, sides, radius));
+            }
+        }
+
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < sides; column++)
+            {
+                int topLeft = (row * (sides + 1)) + column;
+                int bottomLeft = topLeft + sides + 1;
+
+                // At the top and the bottom of the ball, one of the two triangles would have no size.
+                if (row > 0)
+                {
+                    indices.AddRange([topLeft, bottomLeft + 1, topLeft + 1]);
+                }
+
+                if (row < rows - 1)
+                {
+                    indices.AddRange([topLeft, bottomLeft, bottomLeft + 1]);
+                }
+            }
+        }
+
+        return new MeshData([.. vertices], [.. indices]);
+    }
+
     /// <summary>Places a corner whose parts are all 1 or -1 on a box of the given size.</summary>
     private static MeshVertex CreateBoxCorner(Vector3 corner, Vector3 size, Vector2 textureCoordinates)
     {
         return new MeshVertex(corner * size / 2f, textureCoordinates, Color.White);
+    }
+
+    /// <summary>Places a corner of a ball. Row 0 is the top, and the first and the last column are at the back.</summary>
+    private static MeshVertex CreateBallCorner(int row, int rows, int column, int sides, float radius)
+    {
+        float across = (float)column / sides;
+        float down = (float)row / rows;
+        (float sine, float cosine) = MathF.SinCos((across - 0.5f) * MathF.Tau);
+        (float distanceFromAxis, float height) = MathF.SinCos(down * MathF.PI);
+
+        // All corners of the first and the last row are in one point. Each of them belongs to one triangle, and takes the middle
+        // of that triangle's part of the texture.
+        if (row == 0)
+        {
+            return new MeshVertex(new Vector3(0f, radius, 0f), new Vector2((column + 0.5f) / sides, 0f), Color.White);
+        }
+
+        if (row == rows)
+        {
+            return new MeshVertex(new Vector3(0f, -radius, 0f), new Vector2((column - 0.5f) / sides, 1f), Color.White);
+        }
+
+        Vector3 direction = new(sine * distanceFromAxis, height, cosine * distanceFromAxis);
+        return new MeshVertex(direction * radius, new Vector2(across, down), Color.White);
     }
 
     private static void CheckVertices(ReadOnlySpan<MeshVertex> vertices)

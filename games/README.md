@@ -2,7 +2,7 @@
 
 # Games
 
-Everything we have made with the SHVLCHCK engine so far, from the first test program to a complete game. Each one has its source, a simple manual and a download, so you can play it and then see how it works.
+Everything we have made with the SHVLCHCK engine so far, from the first test program to a complete game. Each one has its source and a simple manual. The finished ones also have a download, so you can play them and then see how they work.
 
 The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the program inside. Windows may warn you, because the programs are not signed. [What players see on Windows](../docs/man/Exporting.md#what-players-see-on-windows) explains the warning. There are no downloads for Macs yet.
 
@@ -13,6 +13,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 | **Breakout** | A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
 | **Paddle Duel** | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
 | **Space Rocks** | A small game about catching falling stars, made with the `new` command | [Manual](SpaceRocks/docs/manual.md) | [Source](SpaceRocks/src) | [Download](SpaceRocks/release/SpaceRocks.zip) |
+| **Marble Run** | A marble to roll over a 3D course. It is not finished: there is one test course, without a goal | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | Not yet |
 | **Starter** | The game that the `new` command copies. Every new game starts like this one | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
 
 ## Test programs

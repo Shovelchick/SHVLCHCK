@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/course.schema.json",
+  "formatVersion": 1,
+  "tileSize": 2,
+  "heightStep": 0.5,
+  "groundDepth": 2,
+  "ground": [
+    "    0     0     0   0>1   1>2   2>3     3     3     3",
+    "    0     0     0   0>1   1>2   2>3     3     3     3",
+    "    0     0     0   0>1   1>2   2>3     3     3     3",
+    " -1^0  -1^0  -1^0     .     .     .   2^3   2^3   2^3",
+    " -1v0  -1v0  -1v0     .     .     .   1^2   1^2   1^2",
+    "    0     0     0     .     .     .     1     1     1",
+    "  0v1   0v1   0v1     .     .     .     .     .     .",
+    "  1v2   1v2   1v2     .     .     .     0     0     0",
+    "  1^2   1^2   1^2     .     .     .     0     0     0",
+    "  0^1   0^1   0^1     .     .     .     0     0     0",
+    "    0     0     0     0     0     0     0     0     0",
+    "    0     0     0     0     0     0     0     0     0",
+    "    0     0     0     .     .     .     0     0     0"
+  ],
+  "start": { "column": 1, "row": 11 },
+  "wallThickness": 0.3,
+  "walls": [
+    { "from": { "column": 0, "row": 0 }, "to": { "column": 0, "row": 13 }, "height": 1 },
+    { "from": { "column": 0, "row": 0 }, "to": { "column": 9, "row": 0 }, "height": 1 },
+    { "from": { "column": 9, "row": 0 }, "to": { "column": 9, "row": 6 }, "height": 1 },
+    { "from": { "column": 0, "row": 13 }, "to": { "column": 3, "row": 13 }, "height": 1 },
+    { "from": { "column": 3, "row": 3 }, "to": { "column": 3, "row": 5 }, "height": 1 },
+    { "from": { "column": 6, "row": 11 }, "to": { "column": 6, "row": 12 }, "height": 1 }
+  ]
+}

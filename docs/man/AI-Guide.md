@@ -269,6 +269,7 @@ private readonly Camera camera = new()
 <!-- from tests/Shvlchck.Samples.Tests/Guide/CrateGame.cs -->
 ```csharp
 crate = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(3f)));
+ball = devices.Graphics.CreateMesh(MeshData.CreateBall(radius: 0.5f));
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/CrateGame.cs -->
@@ -276,7 +277,7 @@ crate = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(3f)));
 frame.Draw(new MeshInstance(crate!, picture!) { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, smoothTurn) });
 ```
 
-`new MeshData(vertices, indices)` makes any other shape. There is no lighting, so give the vertices of the darker sides a darker color, as `games/MixedScene/src/ShadedCube.cs` does.
+The picture is on every side of a box, and goes around a ball once, like a map of the world on a globe. `new MeshData(vertices, indices)` makes any other shape. There is no lighting, so give the vertices of the darker sides a darker color, as `games/MixedScene/src/ShadedCube.cs` does.
 
 ## Input
 
@@ -517,5 +518,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
+- `games/MarbleRun` rolls a ball over a 3D course, with physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

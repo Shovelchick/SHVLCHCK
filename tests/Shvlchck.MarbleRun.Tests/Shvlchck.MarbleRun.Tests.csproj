@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- A recorded run, and a copy of the data files that it was made with. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The copy has only the files that change a run. These belong to the real game, which cannot start without them. -->
+    <None Include="../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json"
+          Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../games/MarbleRun/src/MarbleRun.csproj" />
+  </ItemGroup>
+
+</Project>

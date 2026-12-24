@@ -26,6 +26,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 10 | This front page, manual, roadmap and list of known issues |
 | 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
 | 12 | A camera that keeps a whole field visible, tests that can check sounds, and less code in each game |
+| 13 | [A marble](../games/MarbleRun/docs/manual.md) that rolls over a plain test course, the first part of the marble game below |
 
 All of it was made and tried on Windows.
 
@@ -33,15 +34,14 @@ All of it was made and tried on Windows.
 
 | Step | What you will see |
 |---|---|
-| 13. Roll a marble | A marble on a plain test course, the first part of the marble game below |
+| 14. Add the moving pieces | Moving platforms, bumpers and loose marbles for the marble game |
 
 ## Later: a marble game
 
-The next game is a marble that you roll to the finish of a 3D course before time runs out. Its name is not decided. It brings physics and light to the engine.
+The next game is a marble that you roll to the finish of a 3D course before time runs out. Its name is not decided, so it is called Marble Run for now. It brings physics and light to the engine.
 
 | Step | What you will see |
 |---|---|
-| 14. Add the moving pieces | Moving platforms, bumpers and loose marbles |
 | 15. Light the course | Light, shadows and standing sprites |
 | 16. Build the three courses | A game to win and lose |
 | 17. Give the game its menus | Menus, settings and best times, with menus that any game can use |

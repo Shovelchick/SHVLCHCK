@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 12 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 13 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course, with physics of our own.
 
 | CONTENTS |
 |---|
@@ -136,7 +136,7 @@ During development, the options after the program's name decide how it runs. Wit
 
 While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
 
-Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ.
+Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ. The marble game's physics tries for it, and [What step 13 settled](#what-step-13-settled) says what we know about .NET.
 
 ### Input
 
@@ -362,7 +362,7 @@ The steps after 13 have new numbers. The old steps 14, 15, 16 and 17 are now 15,
 
 ## The marble game
 
-csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. `MarbleRun` is a working name until csb chooses one.
+csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. csb had not chosen a name when step 13 began, so the project is called `MarbleRun` and the game Marble Run.
 
 The player rolls a marble to the finish before time runs out.
 
@@ -384,7 +384,7 @@ The player rolls a marble to the finish before time runs out.
 | Addition | Where it is built | Step |
 |---|---|---|
 | Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17 |
-| A ready-made ball shape | In the engine | 13 |
+| A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
 | Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13, 14, 19 |
 | Light from one direction, with shadows | In the engine, because games cannot add shaders | 15 |
 | Sprites that face the camera | In the engine | 15 |
@@ -406,22 +406,49 @@ These ideas come from the documentation and the most relevant source files of ea
 | ReactPhysics3D (C++, zlib) | A smaller, simpler engine | An easy first read about how contacts are solved. It cannot stop fast objects from passing through thin walls, so it is no example for that |
 | jitterphysics2 (C#, MIT) | A 3D physics engine in our own language | How the same ideas look in C# |
 
-This changes four things in step 13:
+This changed four things in step 13, and all four are built:
 
 1. **The whole floor of a course is one connected surface.** Jolt's method fails when neighboring tiles are separate objects or their corners do not meet.
 2. **Fast marbles are handled with several small moves per step.** Jolt stops a fast object where it hits and loses the rest of the step. On a rolling marble that could show as a stutter.
 3. **Rolling resistance is a value of its own**, next to friction. It decides how soon a marble comes to rest.
-4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until GitHub's Mac has shown it.
+4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until GitHub's Mac has shown it. The comparison is in the workflow and runs with the next push.
 
 Box3D also moves things with a belt by giving a surface a speed. That would be a small addition, but conveyor belts are not in the plan unless csb wants them.
+
+### What step 13 settled
+
+**How the physics works**
+
+- It knows balls and surfaces made of triangles, and nothing else. A step is cut into at least four small moves, and into more for a fast ball, so that no move is longer than an eighth of the radius. All balls make their small moves together.
+- A place on a surface pushes a ball only if nothing beside it is nearer to the ball. This one rule covers floors, seams, crests, valleys, walls and cliffs. Edges that bend by less than 0.006 degrees count as seams and are left out.
+- A ball may come closer in a move until it just touches, so it never gets inside a surface and loses no time. After every move the ball has at most the energy it had before, plus what gravity and the push gave it on its way.
+- A slope holds a resting marble as long as it rises less than the rolling resistance: with 0.05, up to 5 units over a distance of 100.
+- Numbers inside the physics have double precision. A step on the test course takes about 0.004 milliseconds of the 16.7 that it has.
+
+**What it needs from a course**
+
+- Everything the marble rolls across is one `Surface`. Triangles are connected where their corners have exactly the same numbers, and an edge must not end in the middle of another one. `CourseShapeBuilder` takes care of that for tiles and walls, also where two slopes cross, and a test looks for holes in 300 random courses.
+- Triangles push only from their front.
+
+**Where step 14 fits in**
+
+- Moving surfaces: a `Surface` never changes, so one that moves needs a place and a speed of its own, looked up again in each small move. The grip in `ContactSolver` then compares the ball with the speed of the surface, and `BallMover.CountMoves` has to count that speed too.
+- Balls that push each other: `ContactSolver` solves one ball at a time. The pushes on all balls then belong in one list that is solved together.
+- Areas: they are checked after each small move in `PhysicsWorld.Step`, so that a fast ball is not missed.
+
+**Whether .NET calculates the same on Windows and Mac**
+
+- The source of .NET 11 rounds after every single addition and multiplication on both kinds of processors, unless code asks for both in one operation. On csb's PC the machine code confirms it. On a Mac nobody has looked yet.
+- Some methods may give another last digit on another processor: `float.Lerp`, `Vector3.Transform`, `Vector3.Reflect` and the multiplication of two `Quaternion` values. Others, such as `Vector3.Dot`, do not today, but nothing promises it. The physics therefore has its own small types, `PreciseVector` and `PreciseRotation`. The only function it takes from the system is the square root, which is always rounded exactly.
+- Sine and cosine come from the operating system. The physics uses neither, and a test keeps it that way. The direction of a push needs them once, when the game starts, to find where up on the screen is. The result is rounded to fewer digits.
 
 ### Risks of this game
 
 | Risk | What we do about it |
 |---|---|
-| Rolling does not feel good. No test can measure that | csb plays it at the end of step 13, before moving pieces and courses are built, and can tune it in one data file |
-| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Box3D and Jolt both solve it, and step 13 uses their ideas and a test like Box3D's |
-| A fast marble passes through a thin floor or wall | Steps 13 and 14 test it at the highest speed the data allows |
+| Rolling does not feel good. No test can measure that | csb plays it now, before moving pieces and courses are built, and can tune it in `data/feel.json` |
+| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface. Between two separate surfaces a seam can still be felt, which step 14 has to keep in mind for platforms |
+| A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms |
 | The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
 | It is hard to see how high the marble is | Shadows come in step 15, before the real courses in step 16 |
 | Courses that nobody can finish | An automatic player in the tests has to finish each one |
@@ -449,10 +476,11 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 
 ## Open questions
 
-1. **What is the marble game called?** `MarbleRun` is a working name. The real one is needed before step 13, because the project, the folder and the player's saved files are named after it.
-2. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-3. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
-4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **How does the marble feel?** Only csb can tell. Step 14 waits for the answer, because everything after it depends on the rolling.
+2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
+3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+4. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
+5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported.
 
@@ -498,8 +526,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium |
 | [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high |
 | [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
-| [13. Roll a marble](#step-13-roll-a-marble) | Next | A marble to roll around a plain test course | Opus 5.6 | xhigh |
-| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Waiting | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
+| [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
+| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Next | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
 | [15. Light the course](#step-15-light-the-course) | Waiting | The same course with light, shadows and standing sprites | Opus 5.6 | high |
 | [16. Build the three courses](#step-16-build-the-three-courses) | Waiting | A game to win and lose | Sonnet 5.6 | high |
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Waiting | Menus, settings and best times | Opus 5.6 | medium |
@@ -850,6 +878,8 @@ Done when all games run on the moved code, all tests and "check" pass, and the s
 
 **Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** later games will be built on this physics, and its mistakes are hard to see and expensive to fix.
 
+**Result:** done on 2026-12-24 for Windows. A marble rolls over a test course with a crest, a valley, a ramp, walls, a gap and open edges, pushed with the keyboard or a gamepad. [What step 13 settled](#what-step-13-settled) describes the physics and what was found out about .NET. Every test that the prompt asks for passes, among them 8,000 random runs. They found one mistake while it was built: a bouncing marble gained a little energy, because gravity was turned around in the bounce too. The course is drawn from the same triangles that the marble rolls on. csb has not played it yet, nobody has tried it with a real gamepad, and the comparison of Windows and Mac has not run, because it needs a push.
+
 ```text
 Do step 13 of the SHVLCHCK game engine: make a marble that rolls well.
 
@@ -1095,6 +1125,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - [SDL releases](https://github.com/libsdl-org/SDL/releases)
 - [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)
 - [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
+- Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
 - [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)

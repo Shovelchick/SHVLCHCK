@@ -17,6 +17,7 @@
     <Project Path="games/Starter/src/Starter.csproj" />
     <Project Path="games/Window/src/Window.csproj" />
     <Project Path="games/Pong/src/Pong.csproj" />
+    <Project Path="games/MarbleRun/src/MarbleRun.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Audio.Tests/Shvlchck.Audio.Tests.csproj" />
@@ -30,5 +31,6 @@
     <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />
     <Project Path="tests/Shvlchck.SpaceRocks.Tests/Shvlchck.SpaceRocks.Tests.csproj" />
     <Project Path="tests/Shvlchck.Pong.Tests/Shvlchck.Pong.Tests.csproj" />
+    <Project Path="tests/Shvlchck.MarbleRun.Tests/Shvlchck.MarbleRun.Tests.csproj" />
   </Folder>
 </Solution>

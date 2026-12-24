@@ -1,0 +1,21 @@
+# Once around the test course, with everything that a marble can meet there. It falls three times.
+# Over the crest, through the valley and against the far wall.
+wait 20 steps
+hold push-up for 175 steps
+hold push-down for 40 steps
+# Up the ramp, down again and over the gap.
+hold push-right at 0.8 for 140 steps
+hold push-left for 30 steps
+hold push-down for 90 steps
+# Off the right side, and back at the start into the corner between two walls.
+hold push-up and push-right for 60 steps
+hold push-down and push-left at 0.6 for 100 steps
+hold push-left for 150 steps
+# Along the edge until it falls, and against the wall that stands alone.
+hold push-right for 60 steps
+wait 30 steps
+hold push-left and push-up for 40 steps
+hold push-right for 200 steps
+# Over the near edge.
+hold push-down for 120 steps
+wait 60 steps
