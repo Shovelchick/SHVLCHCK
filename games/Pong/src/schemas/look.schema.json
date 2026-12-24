@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "How everything in the game looks.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture that holds all the parts.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "ballPart": {
+      "description": "Where the ball is in the picture.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How many pixels it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "y": {
+          "description": "How many pixels it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "squarePart": {
+      "description": "Where the plain square is in the picture. Paddles and lines are made of it.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How many pixels it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "y": {
+          "description": "How many pixels it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "background": {
+      "description": "The color behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "ballColor": {
+      "description": "The color of the ball.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "playerColor": {
+      "description": "The color of the player's paddle and score.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "computerColor": {
+      "description": "The color of the computer's paddle and score.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "lineColor": {
+      "description": "The color of the lines of the field.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "textColor": {
+      "description": "The color of titles and messages.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "hintColor": {
+      "description": "The color of the small hints.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "fieldMargin": {
+      "description": "The free space around the field.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "dashWidth": {
+      "description": "The width of each dash of the middle line.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "dashHeight": {
+      "description": "The height of each dash of the middle line.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
+    },
+    "dashGap": {
+      "description": "The space between two dashes.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
+    },
+    "edgeHeight": {
+      "description": "The thickness of the line above and below the field.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "font": {
+      "description": "The font of all texts.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "title": {
+      "description": "Where the title is.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The middle of the text. 0 is the middle of the field.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "top": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of each line.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "x",
+        "top",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "description": "Where the text under the title is.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The middle of the text. 0 is the middle of the field.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "top": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of each line.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "x",
+        "top",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "headline": {
+      "description": "Where the words of the pause and winner screens are.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The middle of the text. 0 is the middle of the field.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "top": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of each line.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "x",
+        "top",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "hint": {
+      "description": "Where the small hints are.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The middle of the text. 0 is the middle of the field.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "top": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of each line.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "x",
+        "top",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "description": "Where the computer's score is. The player's is at the same place on the left.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The middle of the text. 0 is the middle of the field.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "top": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of each line.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "x",
+        "top",
+        "lineHeight"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "ballPart",
+    "squarePart",
+    "background",
+    "ballColor",
+    "playerColor",
+    "computerColor",
+    "lineColor",
+    "textColor",
+    "hintColor",
+    "fieldMargin",
+    "dashWidth",
+    "dashHeight",
+    "dashGap",
+    "edgeHeight",
+    "font",
+    "title",
+    "message",
+    "headline",
+    "hint",
+    "score"
+  ],
+  "additionalProperties": false
+}

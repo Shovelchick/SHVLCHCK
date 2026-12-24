@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "pong",
+  "title": "Paddle Duel",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "icon": "art/icon.png",
+  "stepsPerSecond": 60
+}

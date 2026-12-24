@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/sounds.schema.json",
+  "formatVersion": 1,
+  "paddle": { "file": "sounds/paddle.wav", "volume": 0.8 },
+  "wall": { "file": "sounds/wall.wav", "volume": 0.5 },
+  "point": { "file": "sounds/point.wav", "volume": 0.8 },
+  "miss": { "file": "sounds/miss.wav", "volume": 0.8 },
+  "win": { "file": "sounds/win.wav", "volume": 1 },
+  "lose": { "file": "sounds/lose.wav", "volume": 1 }
+}

@@ -1,6 +1,6 @@
 # SHVLCHCK reference catalog
 
-Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). Built 2026-12-23 from READMEs, licence files and source folder listings. The source code itself has not been read yet, so "useful for" is a pointer to where to look, not a verdict on quality.
+Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. The source code itself has not been read yet, so "useful for" is a pointer to where to look, not a verdict on quality.
 
 ## Licence key
 
@@ -46,7 +46,10 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 |---|---|---|---|---|
 | Aether.Physics2D | 2D rigid bodies: continuous collision, joints, broadphase, polygon tools | `Physics2D/` (`Collision/`, `Dynamics/`, `Common/`) | C# | Ms-PL |
 | jitterphysics2 | 3D rigid and soft bodies, no dependencies | `src/Jitter2/` (`Collision/`, `Dynamics/`, `World*.cs`) | C# | MIT |
-| JoltPhysicsSharp | C# bindings to the native Jolt 3D physics library. The physics itself is not in this repo | `src/JoltPhysicsSharp/` | C# | MIT |
+| JoltPhysicsSharp | C# bindings to the native Jolt 3D physics library. The physics itself is in `joltphysics` | `src/JoltPhysicsSharp/` | C# | MIT |
+| box3d | 3D rigid bodies by the author of Box2D: rolling without bumps on mesh seams, height fields, rolling resistance, sensors, same results on every system. Main reference for our own 3D physics | `src/` (`mesh_contact.c`, `height_field.c`, `contact_solver.c`, `sensor.c`), `shared/ghost_*.c`, `docs/simulation.md` | C | MIT |
+| joltphysics | Large 3D physics engine used in big games: edges of meshes, fast objects, vehicles, characters, determinism | `Docs/Architecture.md`, `Jolt/Physics/` (`Collision/`, `Character/`, `Vehicle/`) | C++ | MIT |
+| reactphysics3d | Smaller, simpler 3D physics engine; readable contact solver. No protection against fast objects passing through thin ones | `src/` (`systems/`, `collision/`) | C++ | zlib |
 
 ## Sound
 
@@ -98,7 +101,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Sprite animation | monogame-aseprite, Nez, Monogame-Extended |
 | Tweening | Apos.Tweens |
 | 2D physics and collision | Aether.Physics2D, Monogame-Extended, Nez |
-| 3D physics | jitterphysics2 |
+| 3D physics | box3d first, then joltphysics, reactphysics3d and jitterphysics2 |
 | Audio | Duack (game behaviour), NAudio (low level) |
 | Text | FontStashSharp, Apos.Shapes |
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |

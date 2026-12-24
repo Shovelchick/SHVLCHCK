@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rules",
+  "description": "The numbers that change how the game plays.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "winningScore": {
+      "description": "The points that win a match.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    },
+    "fieldWidth": {
+      "description": "The width of the field. A ball that leaves it at the side is a point.",
+      "type": "number",
+      "minimum": 4,
+      "maximum": 100
+    },
+    "fieldHeight": {
+      "description": "The height of the field. The ball bounces off its top and bottom.",
+      "type": "number",
+      "minimum": 2,
+      "maximum": 100
+    },
+    "paddleDistance": {
+      "description": "How far the middle of each paddle is from the middle of the field.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "paddleWidth": {
+      "description": "The width of a paddle.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
+    },
+    "paddleHeight": {
+      "description": "The height of a paddle.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "playerPaddleSpeed": {
+      "description": "How far the player's paddle moves in one second.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "computerPaddleSpeed": {
+      "description": "How far the computer's paddle moves in one second.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "computerAimError": {
+      "description": "How far beside the ball the computer may aim. More makes it miss more often.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ballSize": {
+      "description": "The width and height of the ball.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
+    },
+    "ballStartSpeed": {
+      "description": "How far the ball flies in one second after a serve.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "ballSpeedGain": {
+      "description": "How much faster the ball gets with each hit of a paddle.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ballMaxSpeed": {
+      "description": "The fastest that the ball can get.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "maxServeAngleDegrees": {
+      "description": "The steepest angle of a serve, from level.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 75
+    },
+    "maxBounceAngleDegrees": {
+      "description": "The steepest angle from level at which a paddle sends the ball back.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 75
+    },
+    "secondsBeforeServe": {
+      "description": "How long the ball waits in the middle before it starts.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "secondsBeforeLeavingResult": {
+      "description": "How long the winner screen stays before a button can leave it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    }
+  },
+  "required": [
+    "formatVersion",
+    "winningScore",
+    "fieldWidth",
+    "fieldHeight",
+    "paddleDistance",
+    "paddleWidth",
+    "paddleHeight",
+    "playerPaddleSpeed",
+    "computerPaddleSpeed",
+    "computerAimError",
+    "ballSize",
+    "ballStartSpeed",
+    "ballSpeedGain",
+    "ballMaxSpeed",
+    "maxServeAngleDegrees",
+    "maxBounceAngleDegrees",
+    "secondsBeforeServe",
+    "secondsBeforeLeavingResult"
+  ],
+  "additionalProperties": false
+}

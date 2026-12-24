@@ -15,6 +15,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [What we are building](#what-we-are-building) |
 | [Decisions](#decisions) |
 | [Design](#design) |
+| [The marble game](#the-marble-game) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -34,7 +35,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | AI first | Runs without a window, repeatable results, screenshots, exact error messages, a guide written for AI | Steps 7 and 9 |
 | Windows and Apple Silicon Macs | SDL3 underneath, with our own layer over it | Steps 1, 2 and 8 |
 | 2D first, with real 3D | Sprites and models share one world, one camera and one depth buffer | Step 3 |
-| Many genres | Each game proves one new technology, and the reusable parts move into the engine | Step 11 onward |
+| Many genres | Each game proves one new technology, and the reusable parts move into the engine | Step 12 onward |
 | Modular | A few libraries with one-way dependencies | Step 1 |
 | Information kept outside the engine | Settings, levels, art and text live in data folders and JSON | Step 4 |
 | Games start as "GameName", in one file when possible | Each game is exported as its own program with its data inside | Steps 2 and 8 |
@@ -67,7 +68,8 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | Everything needed to work on a game is in `games/<Name>/src/`, with its data and build output | Decided | Its manual and its download are next to it |
 | Exported games are committed as zips in `games/<Name>/release/` | Decided | Visitors can download the sample games next to their source. Git keeps every committed version, so a zip is replaced only when it is worth it |
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
-| A marble game is the second game | Proposed | It needs physics and mixed 2D and 3D together |
+| The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
+| The marble game's physics moves into the engine when the game is finished | Decided | Racing and other 3D games will need it |
 
 ***
 
@@ -301,6 +303,72 @@ The menus are in Breakout and not in the engine. Step 11 decides what moves. Bre
 
 ***
 
+## The marble game
+
+csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 12 to 17 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of step 13 pass. `MarbleRun` is a working name until csb chooses one.
+
+The player rolls a marble to the finish before time runs out.
+
+| Part | Plan |
+|---|---|
+| Courses | Three short ones, each finished in about a minute by a good player: one to learn, one with moving pieces, one hard |
+| Falling off | The marble returns to the last checkpoint, and the clock keeps running |
+| Obstacles | Slopes, gaps, walls, bumpers, moving platforms, and loose marbles that can be pushed |
+| Controls | Push the marble with the keyboard or a gamepad stick. Up on the stick is always up on the screen |
+| View | Slanted from above. The camera follows the marble but does not turn |
+| Look | 3D courses with light and shadows, and 2D sprites for scenery and effects |
+| Kept for the player | Best time for each course, and settings |
+| Data | Each course is one JSON file with a grid of heights and slopes that is readable in a text editor. Every speed, size, color and time is in data files too |
+
+**Not in this game:** a course editor, several players, stacked boxes, joints, vehicles, 3D model files, animated sprites and tile maps.
+
+### What the engine gains from it
+
+| Addition | Where it is built | Step |
+|---|---|---|
+| Menus and screens that Breakout and Pong both need | Moved from the games into the engine | 12 |
+| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13, 17 |
+| Light from one direction, with shadows | In the engine, because games cannot add shaders | 14 |
+| Sprites that face the camera | In the engine | 14 |
+| Freeing textures and meshes before the game ends | In the engine | 14 |
+| A camera that follows something smoothly | In the game first, then the engine | 13, 17 |
+| Sounds that go on, change while they play, and stop | In the engine's mixer | 16 |
+
+The course format and the code that turns a course into a 3D shape stay in the game until a second game needs them.
+
+### What the reference projects teach us
+
+These ideas come from the documentation and the most relevant source files of each project, not from all of their code. We write our own version, as always.
+
+| Project | What it is | What we take from it |
+|---|---|---|
+| Box3D (C, MIT) | A new 3D physics engine by the author of Box2D | The main reference. How to treat the seams of a surface, tests that find ghost collisions, slowing down by rolling as a value of its own, bounces that cannot add energy, and the same results on Windows and Mac |
+| Jolt Physics (C++, MIT) | The physics of Horizon Forbidden West and Death Stranding 2 | Marking in advance which edges are real and which are only seams. Its clearly written limits, listed below |
+| ReactPhysics3D (C++, zlib) | A smaller, simpler engine | An easy first read about how contacts are solved. It cannot stop fast objects from passing through thin walls, so it is no example for that |
+| jitterphysics2 (C#, MIT) | A 3D physics engine in our own language | How the same ideas look in C# |
+
+This changes four things in step 13:
+
+1. **The whole floor of a course is one connected surface.** Jolt's method fails when neighboring tiles are separate objects or their corners do not meet.
+2. **Fast marbles are handled with several small moves per step.** Jolt stops a fast object where it hits and loses the rest of the step. On a rolling marble that could show as a stutter.
+3. **Rolling resistance is a value of its own**, next to friction. It decides how soon a marble comes to rest.
+4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until GitHub's Mac has shown it.
+
+Box3D also moves things with a belt by giving a surface a speed. That would be a small addition, but conveyor belts are not in the plan unless csb wants them.
+
+### Risks of this game
+
+| Risk | What we do about it |
+|---|---|
+| Rolling does not feel good. No test can measure that | csb plays it at the end of step 13, before any courses are built, and can tune it in one data file |
+| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Box3D and Jolt both solve it, and step 13 uses their ideas and a test like Box3D's |
+| A fast marble passes through a thin floor or wall | Step 13 tests it at the highest speed the data allows |
+| The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
+| It is hard to see how high the marble is | Shadows come in step 14, before the real courses in step 15 |
+| Courses that nobody can finish | An automatic player in the tests has to finish each one |
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
@@ -323,7 +391,7 @@ The menus are in Breakout and not in the engine. Step 11 decides what moves. Bre
 ## Open questions
 
 1. **Do you have an Apple Silicon Mac?** GitHub builds the Mac version automatically, but somebody has to see and play the result.
-2. **Is the marble game second?** Step 11 plans it unless you choose another.
+2. **What is the marble game called?** `MarbleRun` is a working name. The real one is needed before step 13, because the project, the folder and the player's saved files are named after it.
 3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 5. **Should the README still list Linux?** Its badge does, but Linux is waiting. Step 10 removes it unless you say otherwise.
@@ -347,7 +415,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
 3. Stage the files you changed, and only those. Never commit or push, because csb does both. Another thread may be working in the same folder, so leave its changes alone.
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
-5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. If something could not be checked, say so. A sound, or how a game feels, needs csb.
+5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
 7. Update this document: set the step's status, and correct any part of the design that turned out differently. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
 8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
@@ -366,9 +434,15 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
 | [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
 | [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
-| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Next | A second small game | Sonnet 5.6 | medium |
-| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Waiting | A front page that explains the engine | Sonnet 5.6 | medium |
-| [11. Plan the second game](#step-11-plan-the-second-game) | Waiting | The next set of steps | Opus 5.6 | high |
+| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium |
+| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Next | A front page that explains the engine | Sonnet 5.6 | medium |
+| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Waiting | The marble game's plan, corrected | Opus 5.6 | high |
+| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Waiting | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
+| [13. Roll a marble](#step-13-roll-a-marble) | Waiting | A marble to roll around a plain test course | Opus 5.6 | xhigh |
+| [14. Light the course](#step-14-light-the-course) | Waiting | The same course with light, shadows and standing sprites | Opus 5.6 | high |
+| [15. Build the three courses](#step-15-build-the-three-courses) | Waiting | A game to win and lose | Opus 5.6 | medium |
+| [16. Finish the game](#step-16-finish-the-game) | Waiting | Menus, sounds, scenery and best times | Opus 5.6 | medium |
+| [17. Move the physics into the engine](#step-17-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -615,10 +689,12 @@ Build a Pong-style game in games/Pong for one player against the computer:
 - Export it for Windows, which puts it in games/Pong/release, and correct games/Pong/docs/manual.md so that it explains your game and its controls.
 - Add the game to games/README.md, with links to its manual, source and download. A test fails until it is there.
 
-Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 11.
+Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 12.
 
 Done when csb can play Pong on Windows, its tests and "check" pass, and the feedback is written. In your report, say plainly how often you had to read the source, and the three things that slowed you down most.
 ```
+
+**Result:** done on 2026-12-24 for Windows. `games/Pong` is a game called Paddle Duel, which has its own name because Pong is another company's. Sonnet 5.6 built it from the guide without reading the engine's source. It did read the current making-of file, which it has to add to and which tells some of the history of the engine and Breakout. [Engine feedback](Engine-Feedback.md) lists ten problems; the worst are that sound cannot be checked, that nothing helps to make sounds and pictures, and that a run cannot react to the game. The guide now says what it left out. csb has not played or heard the game yet.
 
 ### Step 10: Write the README and manual
 
@@ -642,28 +718,192 @@ Do not change any code. If the documentation and the code disagree, describe wha
 Done when you have run every command you wrote on Windows, every link between files works, and no placeholder text is left in the files you changed. In your report, list any link that needs something from csb, such as a website address.
 ```
 
-### Step 11: Plan the second game
+### Step 11: Learn from the first two games
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it decides what becomes a lasting part of the engine and sets up the next round of steps.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it decides what becomes a lasting part of the engine.
 
 ```text
-Do step 11 of the SHVLCHCK game engine: decide what the first two games taught us, and plan the next game.
+Do step 11 of the SHVLCHCK game engine: decide what the first two games taught us, and correct the plan for the marble game.
 
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, all of docs/dev/Engine-Design.md, docs/dev/Engine-Feedback.md and the files in docs/dev/makingof/. Then read the engine and both games, games/Breakout and games/Pong.
 
-This is a planning step. Change documents only, not code.
+This is a planning step. Change documents only, not code. csb has already chosen the marble game and its size. "The marble game" and steps 12 to 17 plan it. Do not reopen that choice.
 
 Do this:
 - List the code in the games that another game would reuse, such as collisions, screens or menus. For each, say whether it should move into the engine now, move later or stay, and why. Prefer moving only what both games needed.
 - Sort the problems in Engine-Feedback.md into fix now, fix later and leave.
+- Write both results into the prompt of step 12, so that it names exactly what to move and what to fix.
 - Say which parts of the design turned out wrong, and correct them.
-- Check whether SDL 3.6 has been released, and say whether we should move to it.
-- Plan the second game. The proposal is a "Marble Madness" style game, because it needs 3D physics and mixes 2D and 3D. If the design document shows that csb chose another game, plan that one.
-- We build most technology ourselves, so plan our own physics, no larger than this game needs. Study jitterphysics2 and Aether.Physics2D for ideas. docs/dev/Reference-Catalog.md says where they are.
+- Check whether SDL 3.6 has been released, and say whether we should move to it and when.
+- Read steps 13 to 17 again with what you now know, and correct them where they are wrong or too large. Keep their form: what csb can see at the end, a model, an effort level, a reason and a complete prompt that makes sense to a Claude that has seen nothing else.
+- Say whether steps 15 and 16 can go to claude-sonnet-5-6, judged by how step 9 went.
 
-Add the new steps to docs/dev/Engine-Design.md in the same form as the first eleven: what csb can see at the end, a model, an effort level, a reason and a complete prompt that makes sense to a Claude that has seen nothing else. The first new steps should move the proven code into the engine and fix the worst feedback.
+Done when the document is corrected and step 12 is marked Next. In your report, summarize what moves into the engine, what you changed in the plan and why, and the decisions that are csb's to make. Include the full text of every prompt you changed.
+```
 
-Done when the document has the new steps, with the first one marked Next. In your report, summarize what moves into the engine, describe the plan for the game in a few sentences, list the decisions that are csb's to make, and include the full text of the new steps for the project's memory.
+### Step 12: Move shared code into the engine
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 11 has already decided what moves, and the tests of both games show whether anything broke.
+
+```text
+Do step 12 of the SHVLCHCK game engine: move the code that Breakout and Pong share into the engine, and fix the worst problems that building Pong found.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/dev/Engine-Design.md, including "Rules for every step", and docs/dev/Engine-Feedback.md.
+
+Step 11 decided what moves and what to fix. Its lists are in the design document. Do those and nothing more.
+
+- Design each moved part for someone who knows only docs/man/AI-Guide.md: one way to do each thing, small and predictable names, and errors that say how to fix the problem.
+- Change both games to use the moved parts, and delete their own versions.
+- Everything a person may want to tune stays in the games' data files.
+- Update docs/man/AI-Guide.md, its tested examples and its list of what the engine does not have. Update the "new" command's starting game if it should use a moved part.
+
+Both games must play exactly as before. Breakout's recordings in tests/ must still end the same way. Pong has none, so before you move anything, add a test that plays a match with written input and a fixed seed and checks how it ends.
+
+Done when both games run on the moved code, all tests and "check" pass, and screenshots taken before and after look the same. In your report, list what moved, how much code each game lost, and which problems from the feedback are fixed.
+```
+
+### Step 13: Roll a marble
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** later games will be built on this physics, and its mistakes are hard to see and expensive to fix.
+
+```text
+Do step 13 of the SHVLCHCK game engine: make a marble that rolls well.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game".
+
+The game: roll a marble to the finish of a 3D course before time runs out. The view is slanted from above. This step makes only the rolling, on one test course. Lighting comes in step 14, real courses and the clock in step 15, and menus and sound in step 16.
+
+Create the game with the "new" command. Use the name csb has chosen for it, or MarbleRun if there is none, and use that name wherever this prompt says MarbleRun. Correct its docs/manual.md and add it to games/README.md, because a test fails until it is there. Say there that it is not finished. Its download comes in step 17.
+
+Build the physics in games/MarbleRun/src/Physics. It may use Shvlchck.Core and nothing else, and must not know anything about this game, because step 17 moves it into the engine. Write it ourselves, in our own way. Study these for ideas first, and record what you use in docs/dev/Inspiration.md. They are in D:\Repositories\SHVLCHCK_DEV\Physic, which is read-only:
+- box3d, the main one. src/mesh_contact.c decides what happens at the edges between triangles, src/height_field.c does the same for grids of heights, and src/contact_solver.c has rolling resistance and bounces that cannot add energy. shared/ghost_collisions.h and the DiagonalRoll sample in samples/sample_ghost.cpp show how to test for bumps on seams.
+- joltphysics. Docs/Architecture.md has "Ghost Collisions", "Continuous Collision Detection" and "Deterministic Simulation". Jolt/Physics/Collision/ActiveEdges.h marks which edges are real.
+- reactphysics3d for a simpler contact solver, and jitterphysics2 for the same subject in C#.
+
+The physics needs:
+- Balls that roll, slide, spin, bounce and fall, and that push each other.
+- Fixed surfaces made of triangles: floors, slopes, walls and edges, with their own friction, bounciness and rolling resistance.
+- One connected surface for the whole floor of a course, with shared corners. Work out once, when it is made, which edges are real and which are only seams. A ball must never be pushed by a seam.
+- Several small moves within each step for a fast ball, so that it neither passes through anything nor loses time when it hits something.
+- Moving surfaces that carry a ball along, and bumpers that push it away.
+- Areas that notice when a ball enters or leaves.
+- A way to skip surfaces that are far away, so that large courses stay fast.
+- The same result on Windows and Mac, if that can be had cheaply. Use no sine, cosine or similar function of the system inside a step, do not let the order of anything depend on chance, and find out whether .NET rounds the same way on both.
+Do not build boxes that tumble, joints or vehicles.
+
+Build in the game:
+- Pushing the marble with the keyboard or a gamepad stick. Up is always up on the screen, whatever the angle of the view is.
+- A camera that follows the marble smoothly. Its angle, distance and speed are in a data file. Keep it in a class that knows nothing about the game, because it may move into the engine as well.
+- A course format in JSON: a grid of heights, slopes and gaps that a person can read in a text editor, and lists for the start, walls, bumpers, moving platforms and loose marbles. Leave room for checkpoints and a finish.
+- One test course with every kind of piece, drawn in plain colors with darker sides. The marble needs a pattern, so that its rolling can be seen.
+- Everything that changes how the marble feels in one data file: gravity, push, friction, rolling resistance, bounciness, size and highest speed.
+
+Tests must show, without a window, that:
+- a marble rolling over the seams between flat tiles does not bump, change direction or lose more speed than on one large tile, along the grid and diagonally,
+- no contact ever pushes in a direction that lies outside the surfaces under the marble, on flat ground, over a crest, through a valley, along a wall and at a cliff,
+- a marble at the highest speed does not pass through the thinnest floor, wall or platform, from many angles,
+- a marble at rest stays at rest, and none ever gains speed from nothing,
+- rolling down a slope matches the known formula for a solid ball,
+- thousands of random runs never give an impossible position or an endless loop,
+- the same recording always ends exactly the same way. Let the GitHub workflow compare the end on Windows and on the Mac, and report a difference without failing the build.
+
+Done when csb can roll the marble around the test course on Windows and all of this is tested. In your report, give the command to play, how much of each step's time the physics takes, and the values csb should try first to change the feel. Ask csb to play it and say how it feels before step 14 starts.
+```
+
+### Step 14: Light the course
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later 3D game will use this lighting, and it changes the renderer that all games share.
+
+```text
+Do step 14 of the SHVLCHCK game engine: add light, shadows and standing sprites.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md, above all "Drawing 2D and 3D together", "Rules for every step" and "The marble game". The marble game is in games/ and has a marble that rolls on one test course in plain colors.
+
+For ideas, look at stride and godot. docs/dev/Reference-Catalog.md says where they are.
+
+Build in Shvlchck.Graphics:
+- One light from a direction, like the sun, with a color, and a softer light from everywhere. Meshes can be lit or not. Decide how colors are mixed for lighting, because the engine mixes them today in the values that image files store. Write the decision and its reason in the design document.
+- Shadows from that light, on every lit mesh. They must be steady while the camera moves.
+- Sprites that turn to face the camera, or that stand upright and turn only around the vertical axis. Today every sprite faces the positive Z direction and looks squashed from above. Say in the design document how these sprites get along with light and shadows.
+- Freeing a texture or mesh before the game ends. Using a freed one must give a clear error.
+
+Games that use none of this must draw exactly as before. The saved pictures in the tests must not change.
+
+Then use all of it in the marble game: a lit course, a shadow under the marble that shows how high it is, and a few test sprites standing on the course. Colors, light direction and strengths are in data files.
+
+Keep the shaders in HLSL and convert them with the "shaders" command. Update docs/man/AI-Guide.md with tested examples.
+
+Done when csb can roll the marble around the lit course on Windows, new saved pictures cover light, shadows and standing sprites, and you have looked at the screenshots yourself. Report the frame rate before and after, and whether drawing makes garbage. Say plainly that Metal is untested unless the Mac build on GitHub has drawn it.
+```
+
+### Step 15: Build the three courses
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the rolling and the drawing work by now, so this is rules and course design.
+
+```text
+Do step 15 of the SHVLCHCK game engine: turn the rolling marble into a game with three courses.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, the lighting, a course format and one test course.
+
+Build in the game:
+- A clock that counts down, checkpoints and a finish. A marble that falls off returns to the last checkpoint while the clock keeps running. When time runs out, the course is lost.
+- Three courses, each in its own JSON file, that a good player finishes in about a minute: one that teaches rolling, one with moving platforms and bumpers, and one that is hard. Use every kind of piece at least once.
+- The next course after a finish. Free the shapes of the old course before the new one is made.
+- The time left and the name of the course as text on the screen. Menus come in step 16.
+- ReportState with everything an AI needs to know without seeing the picture.
+
+Keep the rules separate from drawing. Speeds, times, sizes and colors stay in data files. If the physics has to change, keep it free of anything about this game.
+
+Tests need an automatic player that steers toward a list of points and finishes every course in time, to prove that each one can be won. Also test falling, checkpoints, running out of time, and one recorded game that always ends the same way. Tests must also find a course without a start or a finish.
+
+Done when csb can play all three courses on Windows and "check" passes. In your report, give the command to play and the times the automatic player needed, and name one small change in a course file that csb could try.
+```
+
+### Step 16: Finish the game
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** most of it follows Breakout's example, but the engine's mixer needs a careful change.
+
+```text
+Do step 16 of the SHVLCHCK game engine: give the marble game its menus, sounds and finishing touches.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "Rules for every step" and "The marble game". The marble game is in games/ and can be won and lost on three courses. games/Breakout shows how a finished game looks.
+
+Build in Shvlchck.Audio:
+- Effects that go on until they are stopped, and whose volume, pitch and left-right position can change while they play, without clicks. For ideas, look at Duack. docs/dev/Reference-Catalog.md says where it is.
+
+Build in the game:
+- A title screen, a choice of course, pause, results, settings and licenses. Use the engine's menus if step 12 moved them there. Keyboard, mouse and gamepad must all work.
+- The best time for each course, kept for the player.
+- A rolling sound that follows the marble's speed and is silent in the air and at rest. Also sounds for hits that depend on their strength, bumpers, falling, checkpoints, the last seconds, finishing and losing, and a short tune that repeats. Make them all yourself with code.
+- 2D sprites for scenery and for small effects, such as dust or sparks. Make the art yourself.
+
+Texts, volumes, places, colors and timings are in data files. Update docs/man/AI-Guide.md for the new sounds.
+
+Done when csb can start the game, choose a course, change the volume, play, pause, win, lose, and still see a best time after restarting. Tests must cover the new mixer features and saving best times. The recorded game must still end the same way, or be recorded again if the menus change its input. You cannot hear the result, so tell csb exactly which sounds to listen for.
+```
+
+### Step 17: Move the physics into the engine
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the names and shape of this library will be hard to change once other games use it.
+
+```text
+Do step 17 of the SHVLCHCK game engine: move the marble game's physics into the engine, and release the game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The finished marble game is in games/.
+
+csb has agreed that later games will need this physics, so it moves now.
+
+Do this:
+- Make src/Shvlchck.Physics from the Physics folder of the game. It depends on Shvlchck.Core only, and a game that does not use it must not carry it.
+- Review every public name for someone who knows only the AI guide. Fix confusing names now, while only one game depends on them.
+- Move the camera that follows into the engine, if it still knows nothing about the game.
+- Leave the course format and the code that builds courses in the game.
+- Change the game to use the library. It must play exactly as before, and its recordings must end the same way.
+- Add physics to docs/man/AI-Guide.md with short, tested examples: a ball on a floor, a slope, a moving platform and an area that notices a ball. Add it to the manual in docs/man/ as well.
+- Create .github/agents/SHVLCHCK-Physics.agent.md with the rules for changing the physics, and list it in AGENTS.md.
+- Give the game an icon, bring its docs/manual.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Add the Mac export to the GitHub workflow.
+
+Done when the exported game runs on Windows from an empty folder, all tests pass, and Breakout and Pong are unchanged. In your report, list the public types of Shvlchck.Physics and what each is for, say what the physics cannot do yet, and tell csb what to check on a Mac after pushing.
 ```
 
 ***
@@ -681,6 +921,7 @@ Checked on 2026-12-23:
 - [SDL releases](https://github.com/libsdl-org/SDL/releases)
 - [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)
 - [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
+- [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
 - [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)

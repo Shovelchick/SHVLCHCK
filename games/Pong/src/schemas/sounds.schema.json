@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sounds",
+  "description": "The sounds of the game and how loud each is.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "paddle": {
+      "description": "The ball hits a paddle.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "wall": {
+      "description": "The ball hits the top or bottom.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "point": {
+      "description": "The player gets a point.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "miss": {
+      "description": "The computer gets a point.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "win": {
+      "description": "The player wins.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "lose": {
+      "description": "The computer wins.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The WAV file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "How loud it is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "paddle",
+    "wall",
+    "point",
+    "miss",
+    "win",
+    "lose"
+  ],
+  "additionalProperties": false
+}

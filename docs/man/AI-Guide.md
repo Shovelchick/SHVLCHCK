@@ -21,7 +21,7 @@ dotnet test --project tests/Shvlchck.SpaceRocks.Tests
 dotnet run --project tools/Shvlchck.Cli -- export games/SpaceRocks
 ```
 
-1. **new** makes a small game that works: a basket catches falling stars. Change it into your game step by step.
+1. **new** makes a small game that works: a basket catches falling stars. Change it into your game step by step. Remove what your game does not need, such as `BestScore.cs`, its test and the star's sounds.
 2. **dotnet run** opens the window. This is for people. You cannot see it, and it does not end by itself.
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
@@ -98,7 +98,7 @@ games/SpaceRocks/
 tests/Shvlchck.SpaceRocks.Tests/
 ```
 
-Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/SpaceRocks`, but `dotnet run` needs `games/SpaceRocks/src`.
+Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. It is in `tests/Shvlchck.Samples.Tests`, so the game's own tests do not run it. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/SpaceRocks`, but `dotnet run` needs `games/SpaceRocks/src`.
 
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
@@ -247,6 +247,7 @@ internal sealed class AimGame(GameStart start) : Game
 - The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size.
 - The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
 - The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
+- The width of the world changes with the shape of the window. To keep a whole field visible, set `camera.ViewHeight` in `Draw` to the larger of the field's height and its width divided by `frame.ScreenSize.AspectRatio`, then call `frame.UseCamera(camera)`.
 
 3D uses the same world and the same frame. Sprites and models can be mixed:
 
@@ -293,6 +294,7 @@ The code asks for actions, never for keys. `data/input.json` connects the two:
 - `input.IsDown("start")` is true in every step while it is held.
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
+- To end the game from a menu, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
 
 ## Data files
 
@@ -394,6 +396,8 @@ if (Match.HasCaughtStar)
 
 `PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
 
+The engine does not make sounds or pictures. The new game brings two sounds and one picture. Make others with a tool or a script of your own, and say in your report that a person has to listen to the sounds.
+
 ## Report the state
 
 Override `ReportState` and add what someone who cannot see the picture needs: the screen, the score, and where things are. It is what **run** prints, and it must not change the game:
@@ -415,7 +419,7 @@ protected override void ReportState(GameState state)
 }
 ```
 
-`state.AddGroup("player")` gives a group for values that belong together.
+`state.AddGroup("player")` gives a group for values that belong together. `state.Add` also takes an enum, such as the screen that is shown.
 
 ## Export
 
@@ -456,6 +460,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 - `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there.
 - `GetState()` gives what `ReportState` added. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
 - Test the rules, not the numbers of the data files, so that tuning the game does not break its tests.
+- A script cannot react to what happens. To play like a person, loop in a test: look at `game.Game`, then `Play` a script of one step, such as `hold move-up for 1 step`.
 
 ## Common mistakes
 
@@ -489,4 +494,4 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
-- Every public type and method has a comment in `src/`. Read it when you are not sure what a method does.
+- Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/SpaceRocks/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

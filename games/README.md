@@ -11,6 +11,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 | Game | What it is | | | |
 |---|---|---|---|---|
 | **Breakout** | A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
+| **Paddle Duel** | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
 | **Space Rocks** | A small game about catching falling stars, made with the `new` command | [Manual](SpaceRocks/docs/manual.md) | [Source](SpaceRocks/src) | [Download](SpaceRocks/release/SpaceRocks.zip) |
 | **Starter** | The game that the `new` command copies. Every new game starts like this one | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
 

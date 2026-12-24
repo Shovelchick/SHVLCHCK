@@ -26,6 +26,8 @@ The game loop also uses a well-known technique: saving up real time, spending it
 
 The random numbers use SplitMix64, a published method by Guy Steele, Doug Lea and Christine Flood, described in their paper *Fast Splittable Pseudorandom Number Generators*. The code is written from the description of the method, whose constants are part of it.
 
+The plan of the marble game's physics takes ideas from [Box3D](https://github.com/erincatto/box3d) (MIT) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics) (MIT), such as knowing which edges of a surface are only seams. [Engine-Design.md](Engine-Design.md#what-the-reference-projects-teach-us) lists them. Nothing of it is built yet, so step 13 adds the ideas it really uses to the table.
+
 No source code from any project was read for the game class, the loop, the random numbers or anything else in step 7. For the data idea, only Dungine's documents and a few of its data files were read, not its code. For the drawing ideas above, parts of the source of all four projects were read, and the code was then written from our own design. For input, only MLEM's `Keybind` class was read. For sound and text, parts of the source of Duack and FontStashSharp were read. Breakout's sounds, tune and font were made for it by small scripts. Breakout is a well-known kind of game, and no other version's code or art was looked at.
 
 ***

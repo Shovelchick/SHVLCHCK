@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "start": ["keySpace", "keyEnter", "gamepadSouth"],
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "quit": ["keyQ", "gamepadEast"],
+    "show-licenses": ["keyF1", "gamepadBack"]
+  }
+}
