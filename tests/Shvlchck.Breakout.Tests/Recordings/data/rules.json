@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "levels": ["levels/first-wall.json", "levels/castle.json", "levels/diamond.json"],
+  "lives": 3,
+  "paddleWidth": 4,
+  "paddleThickness": 0.6,
+  "paddleAboveBottom": 1.5,
+  "paddleSpeed": 24,
+  "paddleMouseSpeed": 80,
+  "ballSize": 0.6,
+  "widestBounceDegrees": 60,
+  "launchDegrees": 20,
+  "paddleHitsBeforeLoopHelp": 6,
+  "loopHelpDegrees": 5,
+  "secondsBeforeGoingOn": 0.5
+}

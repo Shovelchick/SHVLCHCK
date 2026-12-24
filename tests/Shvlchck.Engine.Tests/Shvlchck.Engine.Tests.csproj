@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Needed to send SDL3 a pretend input. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <Compile Include="../Shvlchck.Platform.Tests/SdlTestControl.cs" Link="SdlTestControl.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

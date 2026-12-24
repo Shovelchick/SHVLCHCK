@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The pictures that the samples are compared with. -->
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
+    <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
+    <ProjectReference Include="../../games/Window/src/Window.csproj" />
+  </ItemGroup>
+
+</Project>

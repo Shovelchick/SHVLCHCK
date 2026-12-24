@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

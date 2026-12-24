@@ -1,0 +1,13 @@
+{
+  "$schema": "../schemas/field.schema.json",
+  "formatVersion": 1,
+  "width": 26,
+  "height": 16,
+  "wallThickness": 0.5,
+  "statusHeight": 1.5,
+  "sideMargin": 0.5,
+  "brickColumns": 13,
+  "brickHeight": 1,
+  "spaceAboveBricks": 1.5,
+  "spaceBelowBricks": 3
+}

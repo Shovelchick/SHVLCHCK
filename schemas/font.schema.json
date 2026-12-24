@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "font",
+  "description": "A font whose characters are drawn from a picture.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture with all the characters. They should be white, and get their color when they are drawn.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "lineHeight": {
+      "description": "The distance from the top of one line to the top of the next, in pixels of the picture.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "characters": {
+      "description": "The characters. The name of each one is the character itself, such as \"A\".",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "How many pixels its picture is from the left side of the font's picture.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "y": {
+            "description": "How many pixels its picture is from the top of the font's picture.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "width": {
+            "description": "The width of its picture in pixels. A space has no picture, so its width is 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "height": {
+            "description": "The height of its picture in pixels. A space has no picture, so its height is 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "left": {
+            "description": "How many pixels its picture is to the right of the place where the character starts.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "top": {
+            "description": "How many pixels its picture is below the top of the line.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "advance": {
+            "description": "How many pixels to the right the next character starts.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height",
+          "left",
+          "top",
+          "advance"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "lineHeight",
+    "characters"
+  ],
+  "additionalProperties": false
+}

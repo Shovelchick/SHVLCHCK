@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/look.schema.json",
+  "formatVersion": 1,
+  "picture": "art/parts.png",
+  "parts": {
+    "brick": { "x": 4, "y": 4, "width": 128, "height": 64 },
+    "toughFrame": { "x": 140, "y": 4, "width": 128, "height": 64 },
+    "smallCracks": { "x": 276, "y": 4, "width": 128, "height": 64 },
+    "largeCracks": { "x": 4, "y": 76, "width": 128, "height": 64 },
+    "paddle": { "x": 140, "y": 76, "width": 256, "height": 40 },
+    "ball": { "x": 4, "y": 148, "width": 64, "height": 64 },
+    "arrow": { "x": 76, "y": 148, "width": 64, "height": 64 },
+    "star": { "x": 148, "y": 148, "width": 160, "height": 160 },
+    "plain": { "x": 20, "y": 236, "width": 32, "height": 32 }
+  },
+  "colors": {
+    "paddle": "#f2efe6",
+    "ball": "#ffffff",
+    "walls": "#8b93a6",
+    "field": "#00000059",
+    "brickDetails": "#1a1a22b3",
+    "shade": "#000000a6",
+    "star": "#ffd257"
+  },
+  "sizes": {
+    "brickGap": 0.1,
+    "arrow": 1,
+    "arrowDistance": 1,
+    "star": 4
+  }
+}

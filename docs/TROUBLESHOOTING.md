@@ -1,0 +1,52 @@
+❰ [Back to repository main page](../README.md)
+
+<div align="center">
+
+  <img src="../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+
+  <h1>Troubleshooting</h1>
+
+</div>
+
+Errors from the engine start with a code. Find the code here to see what to do. An exported game shows the same error in a message, below a text for the player.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again |
+| `SHV1002` | The SDL3 library is a version the engine was not made for | Run the same setup command, then build again |
+| `SHV1003` | SDL3 could not start or could not open a window | Read the reason at the end of the message. It comes from SDL3 |
+| `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
+| `SHV1005` | A program was compiled for export without its data | Use the export command, which packs the data first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
+| `SHV2001` | No suitable graphics card was found | The engine needs Direct3D 12 on Windows or Metal on macOS. Update the graphics driver |
+| `SHV2002` | Drawing failed while the game was running | Read the reason at the end of the message. A graphics driver that crashed or was updated can cause this |
+| `SHV2003` | A picture could not be read, because it is damaged or is not really a PNG file | The message names the picture and the problem. Open it in a paint program and save it as a PNG again. Changing only the file's name does not turn it into a PNG |
+| `SHV2004` | A text has a character that its font does not have | The message names the character and the font. Use another character, or add it to the font's picture and JSON file |
+| `SHV2005` | A font's JSON file has a mistake that the check command cannot find | The message names the character. Either it is outside the font's picture, or an entry has more than one character. Correct it in the JSON file |
+| `SHV3001` | A data file has mistakes | The message lists each one with its file, its line and how to fix it. The check command does the same for all files at once: `dotnet run --project tools/Shvlchck.Cli -- check games/Window` |
+| `SHV3002` | A data file does not exist, or its name has other upper and lower case letters | Rename the file, or correct the name where it is used. The names must match exactly on every system |
+| `SHV3003` | A name cannot be used for a data file | Use only lowercase letters, digits, hyphens and dots, with `/` between folders, such as `art/red-ball.png` |
+| `SHV3004` | A pack is damaged, or was made for another version of the engine | Players should download the game again. If you made the pack, export the game again |
+| `SHV3005` | The data folder or the pack does not exist | Put a `data` folder with a `game.json` next to the game's project, then build again |
+| `SHV3006` | A player's settings or save could not be read or written | The message names the file and the reason. A damaged file is never deleted. When a new one is written, the old one is kept with `.unreadable` after its name |
+| `SHV4001` | The game's code asked for an action that its `data/input.json` does not have | The message lists the actions that exist. Add the action to the file, or correct its name in the code |
+| `SHV4002` | A recording of a game could not be read, written or played | The message names the file and the reason. A recording works only with the simulation speed it was made at |
+| `SHV4003` | A script with written input has a mistake | The message names the line and what is allowed there. [The guide for AI models](man/AI-Guide.md#play-without-a-window) shows every instruction |
+| `SHV5001` | A sound could not be read, because it is damaged or is not an uncompressed WAV file | The message names the sound and the problem. Open it in a sound program and save it as WAV with 16 bits |
+| `SHV5002` | The computer has no sound device that works | This is only a warning, and the game goes on in silence. Connect speakers or headphones, then start the game again |
+| `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+
+## Exit codes
+
+The run command, and every game that is started without a window, end with one of these numbers:
+
+| Number | Meaning |
+|---|---|
+| 0 | All went well |
+| 1 | A problem that is not in the game's code, such as a mistake in a data file or script, or no suitable graphics card for a screenshot |
+| 2 | Wrong options |
+| 3 | The game's code threw an error, or one step took longer than 30 seconds |
+| 4 | The game does not build |
+
+***
+
+❰ [Back to repository main page](../README.md)

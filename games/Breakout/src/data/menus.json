@@ -1,0 +1,119 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "font": "fonts/plain.json",
+  "designWidth": 1280,
+  "designHeight": 720,
+  "volumeStep": 10,
+  "style": {
+    "shade": "#0b0d14c8",
+    "heading": { "lineHeight": 120, "color": "#ffd257" },
+    "note": { "lineHeight": 36, "color": "#c9cfdd" },
+    "item": { "lineHeight": 42, "color": "#c9cfdd" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#5f87b899",
+    "rowWidth": 620,
+    "rowHeight": 54,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" }
+  },
+  "highScores": {
+    "count": 5,
+    "heading": "High scores",
+    "empty": "None yet. Play a game!",
+    "place": "{place}.",
+    "level": "Level {level}",
+    "headingStyle": { "lineHeight": 44, "color": "#ffd257" },
+    "rowStyle": { "lineHeight": 36, "color": "#c9cfdd" },
+    "newColor": "#8fe39a",
+    "placeRight": -130,
+    "scoreRight": 0,
+    "levelLeft": 60
+  },
+  "status": {
+    "line": { "lineHeight": 1.1, "color": "#f2efe6" },
+    "score": "Score {score}",
+    "level": "Level {level} of {levels}",
+    "lives": "Balls {lives}",
+    "message": { "lineHeight": 0.8, "color": "#f2efe6" },
+    "ready": "Press Space, the mouse button or gamepad A to start the ball",
+    "readyTop": 4.7,
+    "levelWon": "Level {level} is done!\nPress Space, the mouse button or gamepad A to go on",
+    "levelWonDistance": 2.4
+  },
+  "texts": {
+    "on": "On",
+    "off": "Off",
+    "newHighScore": "{score} points. A new high score!",
+    "filesUnreadable": "Your settings or high scores are damaged, so new ones were started.",
+    "filesNotSaved": "Your settings or high scores could not be saved.",
+    "problemTop": 678,
+    "problemStyle": { "lineHeight": 30, "color": "#ff9a8f" }
+  },
+  "screens": {
+    "title": {
+      "heading": "Breakout",
+      "headingTop": 50,
+      "note": "Break all the bricks, and do not lose the ball",
+      "noteTop": 168,
+      "itemsTop": 232,
+      "items": [
+        { "text": "Play", "action": "play" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Quit", "action": "quit" }
+      ],
+      "highScoresTop": 436
+    },
+    "settings": {
+      "heading": "Settings",
+      "headingTop": 90,
+      "noteTop": 208,
+      "itemsTop": 270,
+      "items": [
+        { "text": "Music", "action": "musicVolume" },
+        { "text": "Sounds", "action": "effectsVolume" },
+        { "text": "Full screen", "action": "fullScreen" },
+        { "text": "Licenses", "action": "licenses" },
+        { "text": "Back", "action": "back" }
+      ]
+    },
+    "paused": {
+      "heading": "Paused",
+      "headingTop": 130,
+      "note": "{score} points so far",
+      "noteTop": 248,
+      "itemsTop": 310,
+      "items": [
+        { "text": "Continue", "action": "continue" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "End this game", "action": "title" }
+      ]
+    },
+    "gameLost": {
+      "heading": "Game over",
+      "headingTop": 50,
+      "note": "{score} points",
+      "noteTop": 168,
+      "itemsTop": 232,
+      "items": [
+        { "text": "Play again", "action": "play" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Title screen", "action": "title" }
+      ],
+      "highScoresTop": 436
+    },
+    "gameWon": {
+      "heading": "You won!",
+      "headingTop": 50,
+      "note": "{score} points",
+      "noteTop": 168,
+      "itemsTop": 232,
+      "items": [
+        { "text": "Play again", "action": "play" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Title screen", "action": "title" }
+      ],
+      "highScoresTop": 436
+    }
+  }
+}

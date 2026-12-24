@@ -1,0 +1,19 @@
+# The first course: straight to the finish. The next one starts by itself.
+hold push-right for 80 steps
+wait 320 steps
+
+# The second one: over the checkpoint, into the pit beside it, and from the checkpoint to the finish.
+hold push-right for 50 steps
+hold push-left for 40 steps
+hold push-down for 40 steps
+wait 80 steps
+hold push-right at 0.80 and push-up at 0.05 for 70 steps
+wait 80 steps
+press continue
+
+# The third one: too slow at first, then again.
+hold push-up at 0.02 for 1 step
+wait 200 steps
+press continue
+hold push-right for 80 steps
+wait 60 steps

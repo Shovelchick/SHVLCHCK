@@ -1,0 +1,293 @@
+# A whole match with the seed 1, which the player wins 7 to 5. Every line is one instruction.
+press start
+wait 230 steps
+hold move-down for 30 steps
+wait 10 steps
+hold move-up for 30 steps
+wait 10 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-down for 10 steps
+hold move-up for 10 steps
+wait 110 steps
+hold move-up for 10 steps
+wait 80 steps
+hold move-down for 10 steps
+wait 80 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+hold move-down for 20 steps
+wait 60 steps
+hold move-up for 10 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 90 steps
+hold move-up for 10 steps
+wait 40 steps
+hold move-down for 10 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 120 steps
+hold move-down for 20 steps
+wait 20 steps
+hold move-up for 10 steps
+wait 50 steps
+hold move-up for 10 steps
+wait 70 steps
+hold move-down for 90 steps
+hold move-up for 20 steps
+wait 70 steps
+hold move-up for 30 steps
+wait 20 steps
+hold move-up for 20 steps
+hold move-down for 20 steps
+wait 70 steps
+hold move-down for 30 steps
+wait 10 steps
+hold move-down for 30 steps
+hold move-up for 20 steps
+wait 70 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 50 steps
+hold move-up for 10 steps
+hold move-down for 30 steps
+hold move-up for 40 steps
+hold move-down for 20 steps
+wait 320 steps
+hold move-down for 10 steps
+wait 80 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-up for 20 steps
+wait 80 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 30 steps
+hold move-up for 10 steps
+wait 120 steps
+hold move-up for 50 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 50 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+hold move-up for 20 steps
+wait 90 steps
+hold move-down for 20 steps
+wait 20 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 20 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 220 steps
+hold move-up for 20 steps
+wait 70 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 130 steps
+hold move-down for 10 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-up for 20 steps
+wait 80 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-up for 10 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 280 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 40 steps
+hold move-up for 20 steps
+wait 90 steps
+hold move-up for 20 steps
+hold move-down for 10 steps
+wait 60 steps
+hold move-down for 10 steps
+wait 80 steps
+hold move-up for 20 steps
+hold move-down for 10 steps
+wait 40 steps
+hold move-down for 10 steps
+wait 110 steps
+hold move-up for 50 steps
+wait 30 steps
+hold move-down for 20 steps
+wait 50 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+hold move-up for 20 steps
+wait 50 steps
+hold move-down for 20 steps
+hold move-up for 50 steps
+wait 10 steps
+hold move-down for 30 steps
+hold move-up for 10 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 30 steps
+hold move-up for 10 steps
+wait 180 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-up for 20 steps
+wait 120 steps
+hold move-up for 10 steps
+wait 40 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+hold move-up for 10 steps
+wait 80 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 30 steps
+wait 10 steps
+hold move-up for 30 steps
+wait 10 steps
+hold move-up for 20 steps
+hold move-down for 20 steps
+wait 70 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-up for 10 steps
+wait 20 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 250 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 20 steps
+hold move-up for 20 steps
+wait 80 steps
+hold move-down for 10 steps
+wait 30 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+hold move-down for 20 steps
+wait 70 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-down for 30 steps
+wait 10 steps
+hold move-down for 30 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 50 steps
+hold move-up for 10 steps
+wait 20 steps
+hold move-down for 10 steps
+wait 150 steps
+hold move-up for 20 steps
+wait 30 steps
+hold move-up for 10 steps
+wait 40 steps
+hold move-down for 20 steps
+wait 90 steps
+hold move-down for 20 steps
+hold move-up for 10 steps
+wait 30 steps
+hold move-up for 10 steps
+wait 110 steps
+hold move-up for 10 steps
+hold move-down for 20 steps
+wait 30 steps
+hold move-down for 10 steps
+wait 20 steps
+hold move-up for 20 steps
+wait 70 steps
+hold move-up for 20 steps
+hold move-down for 20 steps
+wait 20 steps
+hold move-down for 30 steps
+hold move-up for 20 steps
+wait 70 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-down for 20 steps
+wait 10 steps
+hold move-up for 20 steps
+wait 320 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 60 steps
+hold move-down for 10 steps
+wait 100 steps
+hold move-up for 30 steps
+wait 60 steps
+hold move-down for 20 steps
+wait 70 steps
+hold move-up for 20 steps
+wait 10 steps
+hold move-up for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+wait 10 steps
+hold move-down for 10 steps
+hold move-up for 10 steps
+wait 90 steps

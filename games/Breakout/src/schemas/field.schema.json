@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "field",
+  "description": "The size of the field in Breakout, and where its bricks are.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "width": {
+      "description": "The width between the side walls. All other sizes and speeds are measured in the same unit.",
+      "type": "number",
+      "minimum": 4,
+      "maximum": 100
+    },
+    "height": {
+      "description": "The height from the bottom of the picture to the top wall.",
+      "type": "number",
+      "minimum": 4,
+      "maximum": 100
+    },
+    "wallThickness": {
+      "description": "The thickness of the walls.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "statusHeight": {
+      "description": "The height of the area for the score, above the top wall.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "sideMargin": {
+      "description": "The least space to show beside the side walls.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "brickColumns": {
+      "description": "How many bricks fit next to each other. Each row in a level needs this many characters.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "brickHeight": {
+      "description": "The height of a brick. Its width follows from the width of the field and the number of columns.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "spaceAboveBricks": {
+      "description": "The space between the top wall and the first row of bricks.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "spaceBelowBricks": {
+      "description": "The least space between the lowest row of bricks and the paddle. It decides how many rows fit.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    }
+  },
+  "required": [
+    "formatVersion",
+    "width",
+    "height",
+    "wallThickness",
+    "statusHeight",
+    "sideMargin",
+    "brickColumns",
+    "brickHeight",
+    "spaceAboveBricks",
+    "spaceBelowBricks"
+  ],
+  "additionalProperties": false
+}

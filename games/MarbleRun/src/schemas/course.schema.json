@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "course",
+  "description": "One course: its ground, its walls, its start, its finish and its pieces.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 2
+    },
+    "name": {
+      "description": "The name of the course, as the screen shows it.",
+      "type": "string"
+    },
+    "seconds": {
+      "description": "How many seconds the player has to reach the finish. The clock starts with the first push.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "tileSize": {
+      "description": "The width and the depth of a tile. The marble's size is in feel.json.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20
+    },
+    "heightStep": {
+      "description": "How much higher the ground is when its number in 'ground' is 1 higher.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "groundDepth": {
+      "description": "How far the sides of the ground go down below its lowest place.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "ground": {
+      "description": "The tiles as seen from above, as one text for each row, from the far end to the near end. Spaces separate the tiles, and every row needs the same number of them. A number is flat ground of that height, and a dot is a gap. A slope is its lower height, an arrow that points uphill, and its upper height: 0^1 goes up toward the far end, 0v1 toward the near end, 0<1 to the left and 0>1 to the right.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ *(\\.|-?[0-9]{1,2}([<>^v]-?[0-9]{1,2})?)( +(\\.|-?[0-9]{1,2}([<>^v]-?[0-9]{1,2})?))* *$",
+        "patternErrorMessage": "tiles with spaces between them, where a tile is a height such as 2, a slope such as 0^1, or a dot for a gap"
+      }
+    },
+    "pitHeight": {
+      "description": "Ground with this number in 'ground', or a smaller one, is a pit: a marble that touches it has fallen off. Leave it out for a course without a pit.",
+      "type": "integer",
+      "minimum": -99,
+      "maximum": 99
+    },
+    "start": {
+      "description": "The tile on which the marble starts. It must be flat.",
+      "type": "object",
+      "properties": {
+        "column": {
+          "description": "Counted from the left, beginning with 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "row": {
+          "description": "Counted from the far end, beginning with 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "column",
+        "row"
+      ],
+      "additionalProperties": false
+    },
+    "finish": {
+      "description": "The tiles that the marble must reach to finish the course.",
+      "type": "object",
+      "properties": {
+        "on": {
+          "description": "Its far left tile. All its tiles must be flat ground of the same height.",
+          "type": "object",
+          "properties": {
+            "column": {
+              "description": "Counted from the left, beginning with 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "row": {
+              "description": "Counted from the far end, beginning with 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "column",
+            "row"
+          ],
+          "additionalProperties": false
+        },
+        "columns": {
+          "description": "How many tiles wide it is, from left to right. 1 if it is left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rows": {
+          "description": "How many tiles deep it is, from the far side to the near side. 1 if it is left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoints": {
+      "description": "Places on the way, in the order in which the player comes to them. A marble that falls off returns to the last one that it reached.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "Its far left tile. All its tiles must be flat ground of the same height.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "columns": {
+            "description": "How many tiles wide it is, from left to right. 1 if it is left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "rows": {
+            "description": "How many tiles deep it is, from the far side to the near side. 1 if it is left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wallThickness": {
+      "description": "How thick all walls are. It must be less than the size of a tile.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "walls": {
+      "description": "The walls. They stand on the lines between the tiles.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The corner where the wall begins. The far left corner of a tile has the same numbers as the tile.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "to": {
+            "description": "The corner where the wall ends. It must be in the same column or in the same row as the other one.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "height": {
+            "description": "How far the wall rises above the higher ground beside it.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bumpers": {
+      "description": "Round posts that push every marble away that hits them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it stands, in the middle. It must be flat, and nothing else can stand there.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "The distance from its middle to its side. It must fit on its tile, also beside a wall.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10
+          },
+          "height": {
+            "description": "How high it is. One that is lower than the middle of a marble throws the marble up over it.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100
+          },
+          "kick": {
+            "description": "The speed, in units per second, with which it pushes a marble away, however slowly the marble came. Compare it with 'fastestPushedSpeed' in feel.json.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "on",
+          "radius",
+          "height",
+          "kick"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "platforms": {
+      "description": "Flat pieces of ground that move from point to point and carry what lies on them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "description": "How many tiles wide it is, from left to right.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "rows": {
+            "description": "How many tiles deep it is, from the far side to the near side.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "thickness": {
+            "description": "How thick it is.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "path": {
+            "description": "The points that it moves to, one after the other. After the last one it goes back to the first one. At least two of them must be different.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "description": "The column of tiles where the left side of the platform is, counted from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "row": {
+                  "description": "The row of tiles where the far side of the platform is, counted from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "height": {
+                  "description": "How high its top is, counted like the numbers in 'ground'. With the same number, a marble rolls onto it without a step.",
+                  "type": "integer",
+                  "minimum": -99,
+                  "maximum": 99
+                },
+                "waitSeconds": {
+                  "description": "How long it waits here.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "secondsToNext": {
+                  "description": "How long it then takes to the next point. It starts and stops gently, but a marble on it still slides when it has to hurry. Take at least about 1 second for 2 tiles, and 2 seconds for 6 tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "column",
+                "row",
+                "height",
+                "waitSeconds",
+                "secondsToNext"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "thickness",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "looseMarbles": {
+      "description": "Marbles that nobody steers. The player's marble can push them around.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it lies, in the middle. It must be flat, and nothing else can stand there. The marble returns here when it falls off the course.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "Its radius. One that is twice as large as the player's marble is eight times as heavy.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "on",
+          "radius"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scenery": {
+      "description": "Pictures that stand on the course, such as trees. Marbles roll through them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it stands, in the middle. It must be flat, and nothing else can stand there.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "description": "What it is: one of the names in 'scenery' of look.json.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "seconds",
+    "tileSize",
+    "heightStep",
+    "groundDepth",
+    "ground",
+    "start",
+    "finish",
+    "wallThickness",
+    "walls"
+  ],
+  "additionalProperties": false
+}

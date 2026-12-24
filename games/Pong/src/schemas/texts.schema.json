@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "texts",
+  "description": "Every word that the player reads. The font has only the characters of a US keyboard.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "title": {
+      "description": "The name on the title screen.",
+      "type": "string"
+    },
+    "goal": {
+      "description": "How to win. {score} is replaced by the winning score.",
+      "type": "string"
+    },
+    "startHint": {
+      "description": "How to begin.",
+      "type": "string"
+    },
+    "controlsHint": {
+      "description": "The controls, on the title screen.",
+      "type": "string"
+    },
+    "paused": {
+      "description": "The headline of the pause.",
+      "type": "string"
+    },
+    "pausedHint": {
+      "description": "What can be done in the pause.",
+      "type": "string"
+    },
+    "playerWins": {
+      "description": "The headline when the player wins.",
+      "type": "string"
+    },
+    "computerWins": {
+      "description": "The headline when the computer wins.",
+      "type": "string"
+    },
+    "resultHint": {
+      "description": "How to leave the winner screen.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "title",
+    "goal",
+    "startHint",
+    "controlsHint",
+    "paused",
+    "pausedHint",
+    "playerWins",
+    "computerWins",
+    "resultHint"
+  ],
+  "additionalProperties": false
+}

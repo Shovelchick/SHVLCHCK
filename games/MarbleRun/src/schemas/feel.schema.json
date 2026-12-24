@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "feel",
+  "description": "Everything that changes how it feels to roll the marble.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 2
+    },
+    "gravity": {
+      "description": "How strongly everything falls, in units per second and second. More makes the marble heavier: it jumps less far and gets faster on slopes.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "marbleRadius": {
+      "description": "The radius of the marble.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "push": {
+      "description": "How strongly the player pushes the marble. Compare it with the gravity.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "pushInAir": {
+      "description": "The part of the push that is left while the marble is in the air. 0 gives no control there, and 1 as much as on the ground.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fastestPushedSpeed": {
+      "description": "The push gets weaker the faster the marble already rolls in its direction, and is gone at this speed. Pushing against the movement is stronger, so the player can brake. Slopes can still make the marble faster.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "highestSpeed": {
+      "description": "The marble never gets faster than this, in units per second, whatever happens.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "slowestBounce": {
+      "description": "The slowest hit, in units per second, that makes the marble bounce. More keeps it calmer on the ground.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "fallDepth": {
+      "description": "How far below the lowest ground the marble falls before it returns to the start.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "ground": {
+      "description": "What the ground is made of.",
+      "type": "object",
+      "properties": {
+        "friction": {
+          "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rollingResistance": {
+          "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounciness": {
+          "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "friction",
+        "rollingResistance",
+        "bounciness"
+      ],
+      "additionalProperties": false
+    },
+    "walls": {
+      "description": "What the walls are made of.",
+      "type": "object",
+      "properties": {
+        "friction": {
+          "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rollingResistance": {
+          "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounciness": {
+          "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "friction",
+        "rollingResistance",
+        "bounciness"
+      ],
+      "additionalProperties": false
+    },
+    "platforms": {
+      "description": "What the moving platforms are made of. The friction also decides how quickly a platform can start and stop before a marble slides on it.",
+      "type": "object",
+      "properties": {
+        "friction": {
+          "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rollingResistance": {
+          "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounciness": {
+          "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "friction",
+        "rollingResistance",
+        "bounciness"
+      ],
+      "additionalProperties": false
+    },
+    "bumpers": {
+      "description": "What the bumpers are made of. How strongly each one pushes is in its course.",
+      "type": "object",
+      "properties": {
+        "friction": {
+          "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rollingResistance": {
+          "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounciness": {
+          "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "friction",
+        "rollingResistance",
+        "bounciness"
+      ],
+      "additionalProperties": false
+    },
+    "marbleBounciness": {
+      "description": "How much of their speed two marbles keep when they hit each other. 0 does not bounce, and with 1 nothing is lost.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "marbleFriction": {
+      "description": "How well marbles grip each other. More makes a marble that is hit spin and climb more. With 0 they are perfectly smooth.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    }
+  },
+  "required": [
+    "formatVersion",
+    "gravity",
+    "marbleRadius",
+    "push",
+    "pushInAir",
+    "fastestPushedSpeed",
+    "highestSpeed",
+    "slowestBounce",
+    "fallDepth",
+    "ground",
+    "walls",
+    "platforms",
+    "bumpers",
+    "marbleBounciness",
+    "marbleFriction"
+  ],
+  "additionalProperties": false
+}

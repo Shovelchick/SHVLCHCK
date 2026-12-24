@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "switch-view": ["keySpace", "gamepadSouth"],
+    "show-licenses": ["keyF1", "gamepadBack"]
+  }
+}

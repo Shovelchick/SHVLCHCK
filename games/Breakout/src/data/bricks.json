@@ -1,0 +1,11 @@
+{
+  "$schema": "../schemas/bricks.schema.json",
+  "formatVersion": 1,
+  "types": {
+    "clay": { "letter": "c", "color": "#d9694a", "hits": 1, "points": 10 },
+    "sand": { "letter": "s", "color": "#e6b84f", "hits": 1, "points": 20 },
+    "moss": { "letter": "m", "color": "#6fae5c", "hits": 1, "points": 30 },
+    "slate": { "letter": "l", "color": "#5f87b8", "hits": 2, "points": 50 },
+    "iron": { "letter": "i", "color": "#a3a8b3", "hits": 3, "points": 100 }
+  }
+}

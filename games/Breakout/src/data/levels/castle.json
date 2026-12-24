@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/level.schema.json",
+  "formatVersion": 1,
+  "background": "#2b2433",
+  "ballSpeed": 13,
+  "ballSpeedGain": 0.25,
+  "fastestBallSpeed": 20,
+  "rows": [
+    "l.l.l...l.l.l",
+    "lllll...lllll",
+    ".sss.....sss.",
+    ".scscscscscs.",
+    ".cscscscscsc.",
+    ".ccccl.lcccc."
+  ]
+}

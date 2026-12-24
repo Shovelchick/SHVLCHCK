@@ -1,0 +1,8 @@
+{
+  "$schema": "../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "slime": { "health": 1, "movement": "walks", "color": "#4caf50" },
+    "bat": { "health": 2, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
+  }
+}

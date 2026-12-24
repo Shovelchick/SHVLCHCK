@@ -1,0 +1,64 @@
+{
+  "$schema": "../schemas/look.schema.json",
+  "formatVersion": 4,
+  "background": "#1b2436",
+  "lightTiles": "#e9dfc6",
+  "darkTiles": "#cdbd98",
+  "groundSides": "#a98a63",
+  "walls": "#5f8fb0",
+  "platforms": "#8fbf6a",
+  "bumpers": "#e8a02e",
+  "pit": "#5b2733",
+  "checkpoint": "#f2d24b",
+  "checkpointReached": "#4bbf73",
+  "finishLight": "#ffffff",
+  "finishDark": "#22262e",
+  "flags": {
+    "pole": "#d9dde4",
+    "poleHeight": 2.2,
+    "poleThickness": 0.14,
+    "clothWidth": 0.9,
+    "clothHeight": 0.6
+  },
+  "light": {
+    "right": -0.45,
+    "up": 1,
+    "near": 0.2,
+    "color": "#fff6e4",
+    "strength": 0.9,
+    "ambientColor": "#d6e2ff",
+    "ambientStrength": 0.24,
+    "shadowDistance": 28
+  },
+  "marble": {
+    "firstColor": "#d8432f",
+    "secondColor": "#fbeedd",
+    "fieldsAround": 6,
+    "fieldsDown": 4,
+    "sides": 48
+  },
+  "looseMarbles": {
+    "firstColor": "#3d6fc4",
+    "secondColor": "#dfe8f5",
+    "fieldsAround": 6,
+    "fieldsDown": 4,
+    "sides": 48
+  },
+  "scenery": {
+    "picture": "art/scenery.png",
+    "kinds": {
+      "tree": {
+        "part": { "x": 128, "y": 0, "width": 128, "height": 128 },
+        "height": 2.4,
+        "above": 0,
+        "facing": "upright"
+      },
+      "star": {
+        "part": { "x": 384, "y": 0, "width": 128, "height": 128 },
+        "height": 0.9,
+        "above": 0.5,
+        "facing": "camera"
+      }
+    }
+  }
+}

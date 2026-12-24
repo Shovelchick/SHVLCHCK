@@ -1,0 +1,20 @@
+# Onto the platform, which waits at first, and over the gap.
+hold push-right for 48 steps
+hold push-left for 22 steps
+wait 216 steps
+# Off the platform, up the ramp to get faster, down again and over the gap at the near side, into the bumper.
+hold push-right for 40 steps
+hold push-left for 21 steps
+hold push-up for 50 steps
+hold push-down for 145 steps
+# Around the bumper and against the loose marbles.
+hold push-down for 8 steps
+hold push-right and push-down for 10 steps
+hold push-down for 50 steps
+hold push-right for 30 steps
+hold push-down for 40 steps
+hold push-left for 60 steps
+# Both marbles fall and return. The platform has gone on all the time.
+wait 170 steps
+hold push-right for 20 steps
+hold push-up for 40 steps

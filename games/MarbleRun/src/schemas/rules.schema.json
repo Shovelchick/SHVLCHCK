@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rules",
+  "description": "The courses of the game and how they follow each other.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "courses": {
+      "description": "The courses, in the order in which they are played.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-dataFile": ".json"
+      }
+    },
+    "secondsBeforeNextCourse": {
+      "description": "How long the game waits after a finish before the next course starts. The continue action starts it sooner.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "zoneHeight": {
+      "description": "How far above a checkpoint or the finish a marble still counts, in units. A marble that flies over higher than this is not noticed.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 1000
+    }
+  },
+  "required": [
+    "formatVersion",
+    "courses",
+    "secondsBeforeNextCourse",
+    "zoneHeight"
+  ],
+  "additionalProperties": false
+}

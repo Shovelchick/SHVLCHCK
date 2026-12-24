@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sounds",
+  "description": "The sounds and the music of Breakout.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "music": {
+      "description": "The tune that plays again and again.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file. Its end should fit to its beginning.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pausedVolume": {
+          "description": "The volume while the game is paused.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume",
+        "pausedVolume"
+      ],
+      "additionalProperties": false
+    },
+    "effects": {
+      "description": "The sound for each thing that happens.",
+      "type": "object",
+      "properties": {
+        "paddle": {
+          "description": "The ball touches the paddle.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "wall": {
+          "description": "The ball touches a wall.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "brickHit": {
+          "description": "The ball hits a brick that does not break yet.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "brickBroken": {
+          "description": "A brick breaks.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "ballLost": {
+          "description": "A ball is lost, and there is another one.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "levelWon": {
+          "description": "A level is won, and there is another one.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "gameWon": {
+          "description": "The last level is won.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "gameLost": {
+          "description": "The last ball is lost.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "menuMove": {
+          "description": "Another line of a menu is selected, or a volume changes.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "menuSelect": {
+          "description": "A line of a menu is chosen.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "paddle",
+        "wall",
+        "brickHit",
+        "brickBroken",
+        "ballLost",
+        "levelWon",
+        "gameWon",
+        "gameLost",
+        "menuMove",
+        "menuSelect"
+      ],
+      "additionalProperties": false
+    },
+    "sideWidth": {
+      "description": "How far to the side a sound is heard when the ball is at a side wall. 0 is always in the middle, and 1 is only on that side.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "semitonesPerBrick": {
+      "description": "How many semitones higher each brick sounds than the one before it, until the ball touches the paddle again. An octave has 12.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "mostSemitones": {
+      "description": "The most semitones that a brick can sound higher.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 36
+    }
+  },
+  "required": [
+    "formatVersion",
+    "music",
+    "effects",
+    "sideWidth",
+    "semitonesPerBrick",
+    "mostSemitones"
+  ],
+  "additionalProperties": false
+}

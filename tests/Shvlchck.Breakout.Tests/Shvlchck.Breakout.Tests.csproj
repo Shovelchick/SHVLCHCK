@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- A recorded game, and a copy of the data files that it was recorded with. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The copy has only the files that change a game. These belong to the real game, which cannot start without them. -->
+    <None Include="../../games/Breakout/src/data/game.json;../../games/Breakout/src/data/input.json"
+          Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Breakout/src/data/art/*"
+          Link="Recordings/data/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Breakout/src/data/sounds/*"
+          Link="Recordings/data/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Breakout/src/data/fonts/*"
+          Link="Recordings/data/fonts/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../games/Breakout/src/Breakout.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,916 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "menus",
+  "description": "The menus of Breakout, and the texts above the field.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "font": {
+      "description": "The font of all texts.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "designWidth": {
+      "description": "The width of the picture that all places and sizes in the menus are for. On other screens the menus grow or shrink.",
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "designHeight": {
+      "description": "The height of that picture. Places are counted from its top.",
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "volumeStep": {
+      "description": "How much a key changes a volume, which goes from 0 to 100.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "style": {
+      "description": "The sizes and colors that all menus share.",
+      "type": "object",
+      "properties": {
+        "shade": {
+          "description": "What covers the game behind a menu.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "heading": {
+          "description": "The heading of a menu.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "description": "The text below a heading.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "item": {
+          "description": "The lines that can be chosen.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "selectedColor": {
+          "description": "The color of the text of the selected line.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "selectedRowColor": {
+          "description": "The color behind the selected line.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "rowWidth": {
+          "description": "The width of a line. The mouse can click anywhere in it.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "rowHeight": {
+          "description": "The height of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowMargin": {
+          "description": "The space between the ends of a line and its texts, when it shows a setting.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "slider": {
+          "description": "The bar that shows a volume. The mouse can drag it.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "The width at full volume.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "description": "The height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rightSpace": {
+              "description": "The space between the bar and the right end of the line, where the number is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "emptyColor": {
+              "description": "The color of the part that is still free.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "fullColor": {
+              "description": "The color of the part that shows the volume.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "rightSpace",
+            "emptyColor",
+            "fullColor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "shade",
+        "heading",
+        "note",
+        "item",
+        "selectedColor",
+        "selectedRowColor",
+        "rowWidth",
+        "rowHeight",
+        "rowMargin",
+        "slider"
+      ],
+      "additionalProperties": false
+    },
+    "highScores": {
+      "description": "The list of the best games.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "How many games are kept.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "heading": {
+          "description": "The heading of the list.",
+          "type": "string"
+        },
+        "empty": {
+          "description": "What the list says as long as it is empty.",
+          "type": "string"
+        },
+        "place": {
+          "description": "The place of a game, where {place} is the number.",
+          "type": "string"
+        },
+        "level": {
+          "description": "The level that was reached, where {level} is the number.",
+          "type": "string"
+        },
+        "headingStyle": {
+          "description": "The size and color of the heading.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "rowStyle": {
+          "description": "The size and color of the games.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "newColor": {
+          "description": "The color of the game that was just played.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "placeRight": {
+          "description": "Where the place ends, to the right of the middle. Below 0 is to the left.",
+          "type": "number",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "scoreRight": {
+          "description": "Where the points end, to the right of the middle.",
+          "type": "number",
+          "minimum": -5000,
+          "maximum": 5000
+        },
+        "levelLeft": {
+          "description": "Where the level starts, to the right of the middle.",
+          "type": "number",
+          "minimum": -5000,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "count",
+        "heading",
+        "empty",
+        "place",
+        "level",
+        "headingStyle",
+        "rowStyle",
+        "newColor",
+        "placeRight",
+        "scoreRight",
+        "levelLeft"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "description": "The texts in and above the field while playing. Their places and sizes are in the unit of field.json.",
+      "type": "object",
+      "properties": {
+        "line": {
+          "description": "The size and color of the line above the field.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "score": {
+          "description": "The text on the left, where {score} is the number of points.",
+          "type": "string"
+        },
+        "level": {
+          "description": "The text in the middle, where {level} is the number of the level and {levels} is how many there are.",
+          "type": "string"
+        },
+        "lives": {
+          "description": "The text on the right, where {lives} is how many balls are left.",
+          "type": "string"
+        },
+        "message": {
+          "description": "The size and color of the messages in the field.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "ready": {
+          "description": "The message while the ball rests on the paddle.",
+          "type": "string"
+        },
+        "readyTop": {
+          "description": "How high the top of that message is above the bottom of the field.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "levelWon": {
+          "description": "The message after winning a level, where {level} is its number.",
+          "type": "string"
+        },
+        "levelWonDistance": {
+          "description": "How far the top of that message is below the middle of the star.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "line",
+        "score",
+        "level",
+        "lives",
+        "message",
+        "ready",
+        "readyTop",
+        "levelWon",
+        "levelWonDistance"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "Texts that appear only sometimes.",
+      "type": "object",
+      "properties": {
+        "on": {
+          "description": "A setting that is on.",
+          "type": "string"
+        },
+        "off": {
+          "description": "A setting that is off.",
+          "type": "string"
+        },
+        "newHighScore": {
+          "description": "Replaces the text below the heading after one of the best games. {score} is the number of points.",
+          "type": "string"
+        },
+        "filesUnreadable": {
+          "description": "Appears when the player's settings or high scores are damaged.",
+          "type": "string"
+        },
+        "filesNotSaved": {
+          "description": "Appears when the settings or high scores could not be saved.",
+          "type": "string"
+        },
+        "problemTop": {
+          "description": "Where the top of the last two texts is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "problemStyle": {
+          "description": "The size and color of the last two texts.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "on",
+        "off",
+        "newHighScore",
+        "filesUnreadable",
+        "filesNotSaved",
+        "problemTop",
+        "problemStyle"
+      ],
+      "additionalProperties": false
+    },
+    "screens": {
+      "description": "The screens with a menu.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The first screen.",
+          "type": "object",
+          "properties": {
+            "heading": {
+              "description": "The large text.",
+              "type": "string"
+            },
+            "headingTop": {
+              "description": "Where the top of the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "note": {
+              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "type": "string"
+            },
+            "noteTop": {
+              "description": "Where the top of the text below the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "items": {
+              "description": "The lines that can be chosen, from top to bottom.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "The text.",
+                    "type": "string"
+                  },
+                  "action": {
+                    "description": "What it does.",
+                    "enum": [
+                      "play",
+                      "continue",
+                      "settings",
+                      "back",
+                      "title",
+                      "quit",
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen",
+                      "licenses"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "itemsTop": {
+              "description": "Where the top of the first line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "heading",
+            "headingTop",
+            "noteTop",
+            "items",
+            "itemsTop"
+          ],
+          "additionalProperties": false
+        },
+        "settings": {
+          "description": "The settings.",
+          "type": "object",
+          "properties": {
+            "heading": {
+              "description": "The large text.",
+              "type": "string"
+            },
+            "headingTop": {
+              "description": "Where the top of the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "note": {
+              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "type": "string"
+            },
+            "noteTop": {
+              "description": "Where the top of the text below the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "items": {
+              "description": "The lines that can be chosen, from top to bottom.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "The text.",
+                    "type": "string"
+                  },
+                  "action": {
+                    "description": "What it does.",
+                    "enum": [
+                      "play",
+                      "continue",
+                      "settings",
+                      "back",
+                      "title",
+                      "quit",
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen",
+                      "licenses"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "itemsTop": {
+              "description": "Where the top of the first line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "heading",
+            "headingTop",
+            "noteTop",
+            "items",
+            "itemsTop"
+          ],
+          "additionalProperties": false
+        },
+        "paused": {
+          "description": "The screen while the game is paused.",
+          "type": "object",
+          "properties": {
+            "heading": {
+              "description": "The large text.",
+              "type": "string"
+            },
+            "headingTop": {
+              "description": "Where the top of the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "note": {
+              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "type": "string"
+            },
+            "noteTop": {
+              "description": "Where the top of the text below the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "items": {
+              "description": "The lines that can be chosen, from top to bottom.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "The text.",
+                    "type": "string"
+                  },
+                  "action": {
+                    "description": "What it does.",
+                    "enum": [
+                      "play",
+                      "continue",
+                      "settings",
+                      "back",
+                      "title",
+                      "quit",
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen",
+                      "licenses"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "itemsTop": {
+              "description": "Where the top of the first line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "heading",
+            "headingTop",
+            "noteTop",
+            "items",
+            "itemsTop"
+          ],
+          "additionalProperties": false
+        },
+        "gameLost": {
+          "description": "The screen after losing the last ball.",
+          "type": "object",
+          "properties": {
+            "heading": {
+              "description": "The large text.",
+              "type": "string"
+            },
+            "headingTop": {
+              "description": "Where the top of the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "note": {
+              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "type": "string"
+            },
+            "noteTop": {
+              "description": "Where the top of the text below the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "items": {
+              "description": "The lines that can be chosen, from top to bottom.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "The text.",
+                    "type": "string"
+                  },
+                  "action": {
+                    "description": "What it does.",
+                    "enum": [
+                      "play",
+                      "continue",
+                      "settings",
+                      "back",
+                      "title",
+                      "quit",
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen",
+                      "licenses"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "itemsTop": {
+              "description": "Where the top of the first line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "heading",
+            "headingTop",
+            "noteTop",
+            "items",
+            "itemsTop"
+          ],
+          "additionalProperties": false
+        },
+        "gameWon": {
+          "description": "The screen after winning the last level.",
+          "type": "object",
+          "properties": {
+            "heading": {
+              "description": "The large text.",
+              "type": "string"
+            },
+            "headingTop": {
+              "description": "Where the top of the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "note": {
+              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "type": "string"
+            },
+            "noteTop": {
+              "description": "Where the top of the text below the heading is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "items": {
+              "description": "The lines that can be chosen, from top to bottom.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "The text.",
+                    "type": "string"
+                  },
+                  "action": {
+                    "description": "What it does.",
+                    "enum": [
+                      "play",
+                      "continue",
+                      "settings",
+                      "back",
+                      "title",
+                      "quit",
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen",
+                      "licenses"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "itemsTop": {
+              "description": "Where the top of the first line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "heading",
+            "headingTop",
+            "noteTop",
+            "items",
+            "itemsTop"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title",
+        "settings",
+        "paused",
+        "gameLost",
+        "gameWon"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "font",
+    "designWidth",
+    "designHeight",
+    "volumeStep",
+    "style",
+    "highScores",
+    "status",
+    "texts",
+    "screens"
+  ],
+  "additionalProperties": false
+}

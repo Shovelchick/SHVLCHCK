@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hud.schema.json",
+  "formatVersion": 1,
+  "font": "fonts/plain.json",
+  "textColor": "#ffffff",
+  "shadowColor": "#000000c0",
+  "warningColor": "#ff7a59",
+  "warningSeconds": 10,
+  "lineHeight": 0.055,
+  "largeLineHeight": 0.1,
+  "checkpointSeconds": 1.5,
+  "words": {
+    "ready": "Push to start the clock",
+    "checkpoint": "Checkpoint",
+    "finished": "Finished!",
+    "nextCourse": "Press Space or A for the next course",
+    "allFinished": "You finished all the courses!",
+    "beginAgain": "Press Space or A to start over",
+    "lost": "Time is up",
+    "tryAgain": "Press Space or A to try again"
+  }
+}

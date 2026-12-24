@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rules",
+  "description": "The numbers that change how the game plays.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "lives": {
+      "description": "How many stars the player can miss.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    },
+    "fieldWidth": {
+      "description": "The width of the area where stars fall. Its middle is the middle of the picture.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "starTop": {
+      "description": "The height at which stars appear. 5 is the top of the picture.",
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "groundY": {
+      "description": "The height of the basket, where a star is caught or missed. -5 is the bottom of the picture.",
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "basketWidth": {
+      "description": "The width of the basket.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "basketSpeed": {
+      "description": "How far the basket moves in one second.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "starSpeed": {
+      "description": "How far a star falls in one second when the game begins.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "starSpeedGain": {
+      "description": "How much faster the stars fall after each one that is caught.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "secondsBetweenStars": {
+      "description": "The time between two stars.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "formatVersion",
+    "lives",
+    "fieldWidth",
+    "starTop",
+    "groundY",
+    "basketWidth",
+    "basketSpeed",
+    "starSpeed",
+    "starSpeedGain",
+    "secondsBetweenStars"
+  ],
+  "additionalProperties": false
+}

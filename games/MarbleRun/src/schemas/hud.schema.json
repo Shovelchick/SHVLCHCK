@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hud",
+  "description": "The text on the screen during the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "font": {
+      "description": "The font of the text.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "textColor": {
+      "description": "The color of the text.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "shadowColor": {
+      "description": "The color of the shadow under the text, which keeps it readable over the course.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "warningColor": {
+      "description": "The color of the time when little is left.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "warningSeconds": {
+      "description": "The time turns to the warning color when this many seconds are left.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "lineHeight": {
+      "description": "How high a line of small text is, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "largeLineHeight": {
+      "description": "How high the time and the large messages are, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "checkpointSeconds": {
+      "description": "How long the message of a checkpoint stays.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "words": {
+      "description": "The words on the screen.",
+      "type": "object",
+      "properties": {
+        "ready": {
+          "description": "Shown before the first push, while the clock does not run yet.",
+          "type": "string"
+        },
+        "checkpoint": {
+          "description": "Shown when the marble reaches a checkpoint.",
+          "type": "string"
+        },
+        "finished": {
+          "description": "Shown when the marble reaches the finish.",
+          "type": "string"
+        },
+        "nextCourse": {
+          "description": "Shown under 'finished' when another course follows.",
+          "type": "string"
+        },
+        "allFinished": {
+          "description": "Shown when the last course is finished.",
+          "type": "string"
+        },
+        "beginAgain": {
+          "description": "Shown under 'allFinished'.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "Shown when the time runs out.",
+          "type": "string"
+        },
+        "tryAgain": {
+          "description": "Shown under 'lost'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ready",
+        "checkpoint",
+        "finished",
+        "nextCourse",
+        "allFinished",
+        "beginAgain",
+        "lost",
+        "tryAgain"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "font",
+    "textColor",
+    "shadowColor",
+    "warningColor",
+    "warningSeconds",
+    "lineHeight",
+    "largeLineHeight",
+    "checkpointSeconds",
+    "words"
+  ],
+  "additionalProperties": false
+}

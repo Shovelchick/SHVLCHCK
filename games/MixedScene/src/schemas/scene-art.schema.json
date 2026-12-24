@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scene-art",
+  "description": "The pictures of the MixedScene sample.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cratePicture": {
+      "description": "The picture on every side of the turning crate.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "spritesPicture": {
+      "description": "The picture that holds all the sprites.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "spritePixelsPerUnit": {
+      "description": "How many pixels of the sprites picture make one unit in the world.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "sprites": {
+      "description": "Where each sprite is in the sprites picture.",
+      "type": "object",
+      "properties": {
+        "ball": {
+          "description": "The ball in front of the crate.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "tree": {
+          "description": "The tree behind the crate.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "ghost": {
+          "description": "The two see-through ghosts.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "star": {
+          "description": "The star on a higher layer.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "arrow": {
+          "description": "The arrow that passes through the crate.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How many pixels it is from the left side of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "How many pixels it is from the top of the picture.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ball",
+        "tree",
+        "ghost",
+        "star",
+        "arrow"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cratePicture",
+    "spritesPicture",
+    "spritePixelsPerUnit",
+    "sprites"
+  ],
+  "additionalProperties": false
+}

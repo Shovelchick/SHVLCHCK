@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "mixed-scene-sample",
+  "title": "SHVLCHCK MixedScene sample",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60
+}

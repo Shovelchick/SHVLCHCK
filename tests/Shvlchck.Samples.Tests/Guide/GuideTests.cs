@@ -1,0 +1,164 @@
+using System.Numerics;
+using System.Text.Json.Nodes;
+using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.Samples.Tests.Guide;
+
+/// <summary>
+/// Keeps docs/man/AI-Guide.md true. Every example in it is a part of a file that is built, and the games among them are played.
+/// </summary>
+[Collection(SavedPicture.CollectionName)]
+public sealed class GuideTests
+{
+    private static readonly string Repository = SavedSchema.FindRepository();
+
+    [Fact]
+    public void EveryCodeExampleIsAPartOfAFileThatIsBuilt()
+    {
+        GuideExample[] examples = [.. GuideDocument.ReadExamples().Where(example => example.Language is "csharp" or "json")];
+
+        Assert.NotEmpty(examples);
+        Assert.All(examples, example =>
+        {
+            Assert.True(example.SourcePath is not null, $"The example in line {example.LineNumber} has no comment that names its file.");
+            string source = Simplify(File.ReadAllText(Path.Combine(Repository, example.SourcePath)));
+            Assert.True(
+                source.Contains(Simplify(example.Code), StringComparison.Ordinal),
+                $"The example in line {example.LineNumber} of {GuideDocument.GuidePath} is not the same as in {example.SourcePath}. "
+                    + "Copy it from there again.");
+        });
+    }
+
+    /// <summary>A reader who follows the guide makes a game with this name first, which fails when there already is one.</summary>
+    [Fact]
+    public void NoGameHasTheNameThatTheGuideUses()
+    {
+        string name = GuideDocument.ReadExampleName();
+
+        Assert.False(
+            Directory.Exists(Path.Combine(Repository, "games", name)),
+            $"games/{name} exists, so the command in {GuideDocument.GuidePath} that makes a new game fails. Use another name in the "
+                + "guide, and in the help and errors of tools/Shvlchck.Cli.");
+    }
+
+    [Fact]
+    public void EveryScriptInTheGuideCanBePlayed()
+    {
+        GuideExample[] scripts = [.. GuideDocument.ReadExamples().Where(example => example.Language == "text")];
+
+        using GameData data = OpenStarterData();
+        Assert.NotEmpty(scripts);
+        Assert.All(scripts, script =>
+        {
+            using HeadlessGame<SquareGame> game = HeadlessGame.Start(start => new SquareGame(start), data: data);
+            game.Play(script.Code);
+            Assert.True(game.StepCount > 0);
+        });
+    }
+
+    [Fact]
+    public void TheSquareMovesWithThePlayer()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<SquareGame> game = HeadlessGame.Start(start => new SquareGame(start), data: data);
+        float before = GetNumber(game.GetState(), "x");
+
+        game.Play("hold move-right for 60 steps");
+
+        Assert.Equal(before + 6f, GetNumber(game.GetState(), "x"), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void TheMouseAimsAtThePlaceInTheWorld()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<AimGame> game = HeadlessGame.Start(start => new AimGame(start), data: data);
+
+        // The middle of the picture, and then the middle of its top.
+        game.Play("move mouse to 640 360\nwait 1 step");
+        AssertAim(new Vector2(100f, 50f), game.GetState());
+        game.Play("move mouse to 640 0\nwait 1 step");
+        AssertAim(new Vector2(100f, 60f), game.GetState());
+    }
+
+    [Fact]
+    public void ANarrowWindowStillShowsTheMinimumWidth()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<AimGame> game = HeadlessGame.Start(
+            start => new AimGame(start), data: data, screenSize: new ScreenSize(300, 600));
+
+        game.Play("move mouse to 0 300\nwait 1 step");
+
+        AssertAim(new Vector2(85f, 50f), game.GetState());
+    }
+
+    [Fact]
+    public void TheGamesWithPicturesCanBeDrawn()
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
+        using GameData data = OpenStarterData();
+
+        try
+        {
+            AssertShowsSomething(HeadlessGame.Start(start => new SquareGame(start), canTakeScreenshots: true, data: data));
+            AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
+            AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
+        }
+        catch (ShvlchckException exception) when (exception.Code == "SHV2001")
+        {
+            Assert.Skip(exception.Message);
+        }
+    }
+
+    [Fact]
+    public void TheEnemiesAreRead()
+    {
+        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "tests/Shvlchck.Samples.Tests/Guide"));
+
+        IReadOnlyDictionary<string, Enemy> enemies = data.Read("enemies.json", EnemiesFile.Format).Enemies;
+
+        Assert.Equal((1, null), (enemies["slime"].Health, enemies["slime"].Points));
+        Assert.Equal((EnemyMovement.FliesInCircles, 50), (enemies["bat"].Movement, enemies["bat"].Points));
+    }
+
+    /// <summary>The guide may leave out indentation, and Git may change line endings.</summary>
+    private static string Simplify(string code)
+    {
+        return string.Join('\n', code.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim())).Trim();
+    }
+
+    private static GameData OpenStarterData()
+    {
+        return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
+    }
+
+    private static float GetNumber(GameState state, string name)
+    {
+        return (float)JsonNode.Parse(state.ToJson())![name]!;
+    }
+
+    private static void AssertAim(Vector2 expected, GameState state)
+    {
+        JsonNode aim = JsonNode.Parse(state.ToJson())!["aim"]!;
+        Assert.Equal(expected.X, (float)aim["x"]!, tolerance: 0.001f);
+        Assert.Equal(expected.Y, (float)aim["y"]!, tolerance: 0.001f);
+    }
+
+    private static void AssertShowsSomething<TGame>(HeadlessGame<TGame> startedGame)
+        where TGame : Game
+    {
+        using HeadlessGame<TGame> game = startedGame;
+        game.Play("wait 10 steps");
+        Graphics.Image picture = game.TakeScreenshot();
+        Color corner = picture.GetPixel(picture.Width - 1, picture.Height - 1);
+
+        IEnumerable<Color> everyFourthPixel =
+            from y in Enumerable.Range(0, picture.Height / 4)
+            from x in Enumerable.Range(0, picture.Width / 4)
+            select picture.GetPixel(x * 4, y * 4);
+        Assert.Contains(everyFourthPixel, color => color != corner);
+    }
+}

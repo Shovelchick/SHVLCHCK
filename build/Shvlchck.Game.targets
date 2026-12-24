@@ -1,0 +1,61 @@
+<Project>
+
+  <!--
+    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in games/.
+    The export command in tools/Shvlchck.Cli builds the static library first, in the folder named here.
+  -->
+  <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <Sdl3StaticDirectory>$(RepositoryRoot)artifacts/native/sdl3-static/$(RuntimeIdentifier)/</Sdl3StaticDirectory>
+    <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))">$(Sdl3StaticDirectory)SDL3-static.lib</Sdl3StaticLibrary>
+    <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('osx'))">$(Sdl3StaticDirectory)libSDL3.a</Sdl3StaticLibrary>
+    <!-- Stops Windows from opening a console next to the game. -->
+    <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <!-- Calls SDL3 directly instead of looking for its library when the program starts. -->
+    <DirectPInvoke Include="SDL3" />
+    <NativeLibrary Include="$(Sdl3StaticLibrary)" />
+  </ItemGroup>
+
+  <!-- A program finds its data through one of these. See GameData.Open in src/Shvlchck.Core. -->
+  <ItemGroup Condition="'$(ShvlchckExport)' != 'true'">
+    <!-- While a game is being made, it reads its data folder directly. -->
+    <AssemblyMetadata Include="DataFolder" Value="$(MSBuildProjectDirectory)/data" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckDataPack)' != ''">
+    <!-- The export command makes the pack first, and gives its path here. -->
+    <EmbeddedResource Include="$(ShvlchckDataPack)" LogicalName="game.pack" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckLicenses)' != ''">
+    <!-- The export command writes this too. LicenseNotices in src/Shvlchck.Engine shows it to the player. -->
+    <EmbeddedResource Include="$(ShvlchckLicenses)" LogicalName="licenses.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <!-- Leaves out what only development needs. See DevelopmentOptions in src/Shvlchck.Engine. -->
+    <RuntimeHostConfigurationOption Include="Shvlchck.DevelopmentOptions" Value="false" Trim="true" />
+  </ItemGroup>
+
+  <Target Name="CheckDataPackIsGiven"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(ShvlchckExport)' == 'true' and !Exists('$(ShvlchckDataPack)')">
+    <Error Code="SHV1005"
+           Text="The program would be exported without its data. Use the export command, which packs the data first: dotnet run --project tools/Shvlchck.Cli -- export &lt;project folder&gt;" />
+  </Target>
+
+  <!-- SDL3 uses parts of the operating system, and its own build says which ones to link. -->
+  <Target Name="AddSdl3LinkerArguments"
+          BeforeTargets="SetupOSSpecificProps"
+          Condition="'$(ShvlchckExport)' == 'true'">
+    <Error Condition="!Exists('$(Sdl3StaticDirectory)linker-arguments.txt')"
+           Code="SHV1004"
+           Text="The SDL3 library for exported programs is not in '$(Sdl3StaticDirectory)'. Use the export command, which builds it: dotnet run --project tools/Shvlchck.Cli -- export &lt;project folder&gt;" />
+    <ReadLinesFromFile File="$(Sdl3StaticDirectory)linker-arguments.txt">
+      <Output TaskParameter="Lines" ItemName="LinkerArg" />
+    </ReadLinesFromFile>
+  </Target>
+
+</Project>

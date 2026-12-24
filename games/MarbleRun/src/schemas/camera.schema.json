@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "camera",
+  "description": "How the camera looks at the marble and follows it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "degreesDown": {
+      "description": "How steeply the camera looks down, in degrees. 90 looks straight down.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 90
+    },
+    "degreesAround": {
+      "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the tiles.",
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "distance": {
+      "description": "How far away the camera is.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000
+    },
+    "degreesOfView": {
+      "description": "The angle between the bottom and the top of the picture, in degrees. More shows more, and makes depth look stronger.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 170
+    },
+    "secondsBehind": {
+      "description": "How slowly the camera follows. In this many seconds it makes up about two thirds of the way. 0 stays exactly on the target.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "secondsBehindInHeight": {
+      "description": "The same for the way up and down. More keeps the picture calm when the target bounces.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "formatVersion",
+    "degreesDown",
+    "degreesAround",
+    "distance",
+    "degreesOfView",
+    "secondsBehind",
+    "secondsBehindInHeight"
+  ],
+  "additionalProperties": false
+}

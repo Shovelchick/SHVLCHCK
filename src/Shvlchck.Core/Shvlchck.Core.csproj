@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The check and pack commands use the same code as games, so that they can never disagree. -->
+    <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
+    <!-- The engine fills in what the player does, which games can only read. -->
+    <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

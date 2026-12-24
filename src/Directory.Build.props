@@ -1,0 +1,13 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Settings for the libraries that games use. -->
+  <PropertyGroup>
+    <!-- Turns on the Native AOT, trimming and single-file checks, because exported games are compiled to native code. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- Makes a public type or member without documentation a build error. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

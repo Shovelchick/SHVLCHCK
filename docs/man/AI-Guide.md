@@ -1,0 +1,594 @@
+# Making a game with SHVLCHCK: a guide for AI models
+
+You have not seen this engine before, so do not guess names from other engines. This page has what you need for a small game. Read all of it once before you write code.
+
+SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
+
+- Run all commands from the repository folder, the one with `Shvlchck.slnx`.
+- Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
+- `AGENTS.md` has the rules of this repository. They also count for games.
+
+## Commands
+
+If the build says that SDL3 is missing, run this once: `dotnet run --project tools/Shvlchck.Cli -- setup`
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch
+dotnet run --project games/StarCatch/src
+dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
+dotnet test --project tests/Shvlchck.StarCatch.Tests
+dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
+```
+
+1. **new** makes a small game that works: a basket catches falling stars. Change it into your game step by step. Remove what your game does not need, such as `BestScore.cs`, its test and the star's sounds.
+2. **dotnet run** opens the window. This is for people. You cannot see it, and it does not end by itself.
+3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
+4. **run** plays the game without a window. This is how you see what your game does.
+5. **dotnet test** runs the game's tests. Plain `dotnet test` runs those of the whole repository.
+6. **export** makes the game for players, as a zip in `games/StarCatch/release/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
+
+## Work in small steps
+
+1. Change one thing in the rules, the picture or the data.
+2. Use **run** with written input that reaches the change. Read the state that it prints, and open the screenshots and look at them.
+3. Write a test for the rule.
+4. Use **check** after changing data.
+
+A run without a window lists which sounds started, but it cannot tell you how the game sounds or feels. Say in your report that a person has to try that.
+
+## Play without a window
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt --steps 600 --seed 7 --screenshots 0,60,end
+```
+
+| Option | Meaning |
+|---|---|
+| `--steps <number>` | How many steps to play. 60 steps are usually one second. Without it, as many as the input has |
+| `--input <file>` | What the player does: a script (`.txt`) or a recording (`.json`). After its end the player does nothing |
+| `--seed <number>` | What the random numbers follow from. It is 0 if you leave it out |
+| `--screenshots <steps>` | After how many steps to save a picture. 0 is before the first step, and `end` is after the last one |
+| `--size <size>` | The size of the pictures, such as `640x360`. Without it, the size of the window |
+| `--output <folder>` | Where to save. Without it, `artifacts/runs/<Name>`, which is emptied first |
+
+Give `--steps`, `--input` or both. The command prints the final state as JSON, and saves it in `state.json` together with the state at each screenshot. The pictures are next to it, such as `step-60.png`. The command also prints how often each sound file started. The list `sounds` in `state.json` has every effect and all music that started, with the step, file, volume, pan and pitch. Its steps are counted like the screenshots, so a sound of step 60 belongs to what `step-60.png` shows, and 0 is while the game loads. The same program, data, seed and input give the same `state.json` every time on the same computer.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All went well |
+| 1 | A problem that is not in the game's code, such as a mistake in a data file or script |
+| 2 | Wrong options |
+| 3 | The game's code threw an error, or one step took longer than 30 seconds. The message names the step |
+| 4 | The game does not build. The errors of the compiler follow |
+
+A script has one instruction on each line. The names are the actions in the game's `data/input.json`:
+
+```text
+# Everything after a # is a comment.
+wait 30 steps
+press start
+hold move-left for 45 steps
+hold move-right and start for 10 steps
+hold move-left at 0.5 for 20 steps
+move mouse to 640 360
+wait 1 step
+```
+
+- `press` takes two steps: one with the key down and one with it up. All other keys are up during both.
+- `at 0.5` is a stick that is pushed halfway.
+- `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
+
+A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
+
+## The files of a game
+
+```sh
+games/StarCatch/
+  docs/manual.md        explains the game and its controls to players
+  release/              the exported game, made by the export command
+  src/
+    Program.cs          starts the game
+    StarCatchGame.cs    connects the rules to the input, picture and sound
+    Match.cs            the rules, without any drawing
+    DataFiles.cs        the C# types of the data files
+    BestScore.cs        what is kept for the player
+    data/               game.json, input.json and everything a person may want to tune
+    schemas/            made from DataFiles.cs, see "Data files"
+tests/Shvlchck.StarCatch.Tests/
+```
+
+Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. It is in `tests/Shvlchck.Samples.Tests`, so the game's own tests do not run it. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/StarCatch`, but `dotnet run` needs `games/StarCatch/src`.
+
+`Program.cs` only starts the game. Do not open windows or read arguments yourself:
+
+<!-- from games/Starter/src/Program.cs -->
+```csharp
+return GameRunner.Run(args, start => new StarterGame(start));
+```
+
+This is a complete game class. The names `move-left` and `move-right` are in its `input.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SquareGame.cs -->
+```csharp
+using System.Numerics;
+using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.Samples.Tests.Guide;
+
+/// <summary>A square that starts at a random place and moves with the player.</summary>
+internal sealed class SquareGame(GameStart start) : Game
+{
+    private const float UnitsPerSecond = 6f;
+
+    private SpriteSheet? white;
+    private float x = start.Random.NextFloat(-5f, 5f);
+    private float previousX;
+
+    // Once, before the first step. Textures, fonts and sounds are made here.
+    protected override void Load(GameDevices devices)
+    {
+        Image pixel = new(1, 1);
+        pixel.SetPixel(0, 0, Color.White);
+        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+    }
+
+    // Always the same number of times per second. Everything that changes the game belongs here.
+    protected override void Update(StepTime time, InputState input)
+    {
+        previousX = x;
+        x += (input.GetStrength("move-right") - input.GetStrength("move-left")) * UnitsPerSecond * time.StepSeconds;
+    }
+
+    // Once for each picture, which can be more or less often than Update. It must not change the game.
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.1f, 0.1f, 0.2f));
+        frame.Draw(new Sprite(white!) { Position = new Vector3(float.Lerp(previousX, x, frame.Blend), 0f, 0f) });
+    }
+
+    // For the run command and for tests.
+    protected override void ReportState(GameState state)
+    {
+        state.Add("x", x);
+    }
+}
+```
+
+In a real game the speed and the colors belong in a data file. `GameStart` gives the constructor three things: `Data`, `PlayerFiles` and `Random`.
+
+## The main ideas
+
+- **Steps and pictures are separate.** `Update` runs a fixed number of times per second, usually 60. `Draw` runs as often as the screen shows a new picture. Keep the place from the step before, and draw at `float.Lerp(previous, current, frame.Blend)`, or movement looks rough.
+- **A game repeats exactly.** Everything must follow from the input, the seed and the data. Never use `System.Random`, `DateTime`, `Stopwatch`, threads or the order of a `HashSet` in the rules.
+- **Rules know nothing about pictures.** Put them in classes of their own, such as `Match`, so that tests can use them.
+- **The world has units, not pixels.** X points right, Y points **up**, and Z points toward the viewer. A new `Camera` looks at 0,0 and shows 10 units from bottom to top, so Y goes from -5 to 5. The width depends on the window: at 16:9, X goes from about -8.9 to 8.9.
+- **The screen has pixels.** For `DrawOnScreen` and the mouse, 0,0 is the top left corner and Y points **down**.
+- **Numbers belong in data files.** Every size, place, speed, time, color and count that a person may want to change goes in `data/`, not in the code.
+
+## Draw
+
+Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`:
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+Texture picture = gameDevices.Graphics.CreateTexture(Image.Load(data, look.Picture));
+```
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+frame.Draw(new Sprite(loaded.Parts)
+{
+    Region = look.BasketPart.Pixels,
+    Position = new Vector3(float.Lerp(Match.PreviousBasketX, Match.BasketX, frame.Blend), rules.GroundY, 0f),
+    Size = new Vector2(rules.BasketWidth, look.BasketHeight),
+    Tint = look.BasketColor,
+});
+```
+
+- `Position` is the **center** of a sprite. `Rotation` is counterclockwise, in radians.
+- Without `Size`, the pixels and the sheet's `pixelsPerUnit` decide the size.
+- Of two sprites with the same Z, the one that is drawn later covers the other. A higher `Layer` always covers a lower one.
+- For pixel art, use `CreateTexture(image, TextureFilter.Pixelated)`.
+
+This game shows a camera, the mouse, and text in the world and on the screen:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/AimGame.cs -->
+```csharp
+internal sealed class AimGame(GameStart start) : Game
+{
+    private readonly Camera camera = new()
+    {
+        Target = new Vector3(100f, 50f, 0f),
+        ViewHeight = 20f,
+        MinimumViewWidth = 30f,
+    };
+
+    private Font? font;
+    private Vector2 aim;
+
+    protected override void Load(GameDevices devices)
+    {
+        font = Font.Load(start.Data, "fonts/plain.json", devices.Graphics);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (input.MousePosition is Vector2 mouse && camera.ScreenToWorld(mouse, input.ScreenSize) is Vector3 place)
+        {
+            aim = new Vector2(place.X, place.Y);
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.UseCamera(camera);
+
+        // In the world: units, Y points up, and the camera moves it.
+        frame.Draw(new Text(font!, "Here")
+        {
+            LineHeight = 1f,
+            Position = new Vector3(aim, 0f),
+            Alignment = TextAlignment.Center,
+        });
+
+        // On the screen: pixels from the top left, Y points down, and no camera moves it.
+        float lineHeight = frame.ScreenSize.Height * 0.06f;
+        frame.DrawOnScreen(new Text(font!, $"X {aim.X:0.0}, Y {aim.Y:0.0}")
+        {
+            LineHeight = lineHeight,
+            Position = new Vector3(lineHeight, lineHeight, 0f),
+        });
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("aim", aim);
+    }
+}
+```
+
+- The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size.
+- The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
+- The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
+- The width of the world changes with the shape of the window. To keep a whole field visible in every window, set `ViewHeight` to the height of the field and `MinimumViewWidth` to its width. In a narrow window the camera then shows more height. Without `MinimumViewWidth`, the sides are cut off there.
+
+3D uses the same world and the same frame. Sprites and models can be mixed:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CrateGame.cs -->
+```csharp
+private readonly Camera camera = new()
+{
+    View = CameraView.Perspective,
+    Rotation = Quaternion.CreateFromYawPitchRoll(yaw: -0.35f, pitch: -0.3f, roll: 0f),
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CrateGame.cs -->
+```csharp
+crate = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(3f)));
+ball = devices.Graphics.CreateMesh(MeshData.CreateBall(radius: 0.5f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CrateGame.cs -->
+```csharp
+frame.Draw(new MeshInstance(crate!, picture!) { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, smoothTurn) });
+```
+
+The picture is on every side of a box, and goes around a ball once, like a map of the world on a globe. `new MeshData(vertices, indices)` makes any other shape.
+
+### Light and shadows
+
+Without a light, everything has exactly its own colors. `UseLight` lights the models of the whole picture, and they throw shadows:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+private readonly Light sun = new()
+{
+    // The way that the light travels: a little to the right, down, and away from the viewer.
+    Direction = new Vector3(0.5f, -1f, -0.3f),
+    Color = new Color(1f, 0.95f, 0.85f),
+    Strength = 0.8f,
+    AmbientStrength = 0.25f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+frame.UseCamera(Camera);
+frame.UseLight(sun);
+```
+
+- There is one light in a picture, for all layers. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
+- Where both strengths together are 1, a surface that faces the light has its own color. More makes it brighter, up to white.
+- `IsLit = false` on a `MeshInstance` keeps its own color, for things that glow. It also throws no shadow.
+- A shape of your own needs nothing extra: the engine works out which way its triangles face, and the sides have sharp edges. For a round shape, set `Normal` of each `MeshVertex` to the direction away from the surface.
+- Shadows are drawn around the `Target` of the camera. `ShadowDistance` says how far, in units, and is twice the height of the view when you leave it out. Farther shadows are less sharp.
+- Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
+- Sprites and texts are never lit, and see-through models throw no shadow.
+
+### Sprites that stand in a 3D world
+
+A sprite faces the positive Z direction and looks squashed from above. `Facing` changes that. This tree stands upright and turns only around the vertical axis:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+frame.Draw(new Sprite(sprites!)
+{
+    Region = new PixelRegion(128, 0, 128, 128),
+    Position = placeOnGround + new Vector3(0f, TreeHeight / 2f, 0f),
+    Size = new Vector2(TreeHeight),
+    Facing = SpriteFacing.Upright,
+});
+```
+
+| `Facing` | For | Shadow |
+|---|---|---|
+| `Front`, the default | 2D games, and pictures on a wall that faces the viewer | None |
+| `Upright` | Trees, people and signs that stand on the ground | Yes, except from light straight above |
+| `Camera` | Sparks, stars and signs in the air. It always shows its whole picture | None |
+
+`Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
+
+### Free what is no longer needed
+
+Textures and meshes stay on the graphics card until the game ends. A game with many levels can free those of the last one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelBackground.cs -->
+```csharp
+/// <summary>Call it from Update when a level starts, and not from Draw.</summary>
+public void Show(string pictureName)
+{
+    Picture?.Dispose();
+    Picture = graphics.CreateTexture(Image.Load(data, pictureName));
+}
+```
+
+Drawing something that was freed is an `ObjectDisposedException`, and so is freeing something that is already on the picture. Tests and the `run` command find this too.
+
+## Input
+
+The code asks for actions, never for keys. `data/input.json` connects the two:
+
+<!-- from games/Starter/src/data/input.json -->
+```json
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "start": ["keySpace", "keyEnter", "gamepadSouth"],
+    "show-licenses": ["keyF1", "gamepadBack"]
+  }
+}
+```
+
+- `input.WasPressed("start")` is true only in the first step of a press. Use it for jumping, shooting and menus.
+- `input.IsDown("start")` is true in every step while it is held.
+- `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
+- The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
+- To end the game from a menu, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+## Data files
+
+Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/EnemiesFile.cs -->
+```csharp
+/// <summary>The contents of <c>enemies.json</c>.</summary>
+internal sealed record EnemiesFile
+{
+    public static DataFormat<EnemiesFile> Format { get; } = new(
+        "enemies", version: 1, "The enemies of each kind.", EnemiesJson.Default.EnemiesFile);
+
+    [DataValue("The enemies by name.")]
+    public required IReadOnlyDictionary<string, Enemy> Enemies { get; init; }
+}
+
+internal sealed record Enemy
+{
+    [DataValue("How many hits it takes.", Minimum = 1, Maximum = 100)]
+    public required int Health { get; init; }
+
+    [DataValue("How it moves.")]
+    public required EnemyMovement Movement { get; init; }
+
+    [DataValue("The color.")]
+    public required Color Color { get; init; }
+
+    // Not required, and nullable: a file can leave it out.
+    [DataValue("How many points it gives. 0 if it is left out.", Minimum = 0)]
+    public int? Points { get; init; }
+}
+
+[JsonConverter(typeof(DataEnumConverter<EnemyMovement>))]
+internal enum EnemyMovement
+{
+    Walks,
+    FliesInCircles,
+}
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(EnemiesFile))]
+internal sealed partial class EnemiesJson : JsonSerializerContext;
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/enemies.json -->
+```json
+{
+  "$schema": "../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "slime": { "health": 1, "movement": "walks", "color": "#4caf50" },
+    "bat": { "health": 2, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
+  }
+}
+```
+
+Read it in the constructor with `start.Data.Read("enemies.json", EnemiesFile.Format)`. To add a kind of file to a new game:
+
+1. Add the record to `DataFiles.cs`, and a `[JsonSerializable]` line for it to the JSON class at the end of that file.
+2. Add a line to `SavedSchema.AssertAreCurrent` in the test `TheSavedSchemasAreCurrent`.
+3. Run the test. It fails, and its message has one command for each schema that is not saved yet. Run them all, then the test again. Do the same after every change to a record.
+4. Write the file in `data/`, and run **check**.
+
+Names of data files have only lowercase letters, digits, hyphens and dots, such as `levels/first-level.json`. For a value that names another file, add `FileExtension = ".png"` to its `[DataValue]`, and **check** also looks whether that file exists. Properties can be `string`, `bool`, `int`, `float`, `double`, `Color`, an enum, another record, a list, or a dictionary with `string` keys. A place in the world is two `float` properties, because `Vector2` is not in the list.
+
+The engine has two records for parts of your own files. Use them as the type of a property, as `EnemiesFile` uses `Enemy`:
+
+| Record | In the file | In the code |
+|---|---|---|
+| `PicturePart` in `Shvlchck.Graphics` | `{ "x": 4, "y": 4, "width": 128, "height": 64 }` | `Region = look.BasketPart.Pixels` |
+| `SoundEntry` in `Shvlchck.Audio` | `{ "file": "sounds/hit.wav", "volume": 0.8 }` | `Sound.Load(data, sounds.Hit.File)` and `mixer.PlayEffect(hit, sounds.Hit.Volume)` |
+
+## What is kept for the player
+
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. A file that does not exist yet is `null`, and a damaged one must not stop the game:
+
+<!-- from games/Starter/src/BestScore.cs -->
+```csharp
+try
+{
+    Points = files.Read(BestScoreFile.FileName, BestScoreFile.Format)?.Points ?? 0;
+}
+catch (ShvlchckException exception)
+{
+    // A damaged file must not keep the player from playing.
+    Console.Error.WriteLine($"Warning: {exception.Message}");
+}
+```
+
+## Random numbers
+
+`start.Random` has `NextInteger(1, 6)`, which includes both ends, `NextFloat(-5f, 5f)`, `NextBool(chance: 0.2f)`, `Pick(list)` and `Shuffle(list)`. Use it only in `Update` and in the constructor. For something that is only drawn, such as sparks, make a second one with `new RandomNumbers(seed: 1)`, so that pictures never change the game.
+
+## Sound
+
+Sounds are WAV files. Load them with `Sound.Load(data, "sounds/hit.wav")` in `Load`, keep `devices.Mixer`, and play them in `Update`:
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+if (Match.HasCaughtStar)
+{
+    loaded.Mixer.PlayEffect(loaded.CatchSound);
+}
+```
+
+`PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
+
+To check in a test that a sound plays, look at `PlayedSounds` of `HeadlessGame`. It has the same list that **run** writes:
+
+<!-- from tests/Shvlchck.Pong.Tests/PongGameTests.cs -->
+```csharp
+Assert.Contains(
+    game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
+```
+
+`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`.
+
+The engine does not make sounds or pictures. The new game brings two sounds and one picture. Make others with a tool or a script of your own, and say in your report that a person has to listen to the sounds.
+
+## Report the state
+
+Override `ReportState` and add what someone who cannot see the picture needs: the screen, the score, and where things are. It is what **run** prints, and it must not change the game:
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+protected override void ReportState(GameState state)
+{
+    state.Add("isOver", Match.IsOver);
+    state.Add("score", Match.Score);
+    state.Add("lives", Match.Lives);
+    state.Add("bestScore", BestScore.Points);
+    state.Add("basketX", Match.BasketX);
+    state.AddList("stars", Match.Stars, (group, star) =>
+    {
+        group.Add("x", star.X);
+        group.Add("y", star.Y);
+    });
+}
+```
+
+`state.AddGroup("player")` gives a group for values that belong together. `state.Add` also takes an enum, such as the screen that is shown.
+
+## Export
+
+The file gets its name, publisher, version and icon from `game.json`. A new game has no icon. Make a PNG of 1024 by 1024 pixels and add `"icon": "art/icon.png"`.
+
+An exported game must let the player read the licenses of the software inside it. A new game does this with F1, and another key or a line in a menu works too. Keep `devices.Window` in `Load`, and call this in `Update`:
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+if (input.WasPressed("show-licenses"))
+{
+    GetDevices().Window.ShowLicenses();
+}
+```
+
+An exported game ignores all options, and the **run** command always plays the normal build. Look for mistakes there, before you export.
+
+## Test
+
+`HeadlessGame` plays the real game in a test. It needs no graphics card unless you ask for `canTakeScreenshots: true`:
+
+<!-- from tests/Shvlchck.Starter.Tests/StarterGameTests.cs -->
+```csharp
+[Fact]
+public void AGameThatNobodyPlaysEndsAndCanStartAgain()
+{
+    using HeadlessGame<StarterGame> game = HeadlessGame.Start(start => new StarterGame(start), seed: 1);
+
+    game.Play("wait 3000 steps");
+    Assert.True(game.Game.Match.IsOver);
+    Assert.All(game.Game.Match.Stars, star => Assert.Equal(star.PreviousY, star.Y));
+
+    game.Play("press start");
+    Assert.False(game.Game.Match.IsOver);
+}
+```
+
+- `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there.
+- `GetState()` gives what `ReportState` added, and `PlayedSounds` lists the sounds that started. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
+- Test the rules, not the numbers of the data files, so that tuning the game does not break its tests.
+- A script cannot react to what happens. To play like a person, loop in a test: look at `game.Game`, then `Play` a script of one step, such as `hold move-up for 1 step`.
+
+## Common mistakes
+
+| Mistake | What to do instead |
+|---|---|
+| Things move at another speed than planned | Multiply speeds with `time.StepSeconds` in `Update`, and nowhere else |
+| Things tremble while they stand still, such as in a menu or after the game | Set the previous place to the current one in **every** step, also when nothing moves |
+| Something flies across the picture when it is put somewhere else | Set the previous place too |
+| The sides of the field are cut off in a narrow window | Set `MinimumViewWidth` of the camera to the width of the field |
+| Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
+| Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
+| Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
+| `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
+| A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
+| `protected internal override` does not build | Write `protected override` |
+| "There is no action named ..." | Add the action to `data/input.json`. The names must match exactly |
+| A new record does not build, because the JSON class has no property for it | Add `[JsonSerializable(typeof(YourFile))]` |
+| A test says that a schema does not match | Run the command in its message |
+| Two runs differ | Something does not follow from the input, the seed and the data. See "The main ideas" |
+| A script does nothing | A title screen or menu may wait for a press first |
+
+## What the engine does not have
+
+Do not look for these. Write a small version in your game, or leave it out:
+
+- Collisions, physics, scenes, entities, components, menus, buttons, animations, particles and tile maps.
+- More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
+- MP3 and OGG files, stopping one effect early, and choosing which sound belongs to what happens.
+- The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
+- Networks, phones, browsers and Linux.
+
+## Larger examples
+
+- `games/Breakout` is a complete game with menus, levels, settings and high scores.
+- `games/MixedScene` mixes sprites with a 3D model.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
+- `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
+- Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

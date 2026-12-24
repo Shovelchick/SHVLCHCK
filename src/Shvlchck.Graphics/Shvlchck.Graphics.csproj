@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Needed to call SDL3. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The converted shaders are part of the library, so that an exported game stays one file. -->
+    <EmbeddedResource Include="Shaders/Converted/*.dxil" LogicalName="Shaders/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Shaders/Converted/*.msl" LogicalName="Shaders/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,1251 @@
+❰ [Back to repository main page](../../README.md)
+
+<div align="center">
+
+  <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+
+  <h1>Engine Design</h1>
+
+</div>
+
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 15 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course with a moving platform, a bumper and loose marbles, with physics of our own, in a light with shadows.
+
+| CONTENTS |
+|---|
+| [What we are building](#what-we-are-building) |
+| [Decisions](#decisions) |
+| [Design](#design) |
+| [What the first two games taught us](#what-the-first-two-games-taught-us) |
+| [The marble game](#the-marble-game) |
+| [Risks](#risks) |
+| [Open questions](#open-questions) |
+| [How the steps work](#how-the-steps-work) |
+| [Rules for every step](#rules-for-every-step) |
+| [Steps](#steps) |
+| [Sources](#sources) |
+
+***
+
+## What we are building
+
+SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a set of C# libraries, closer to MonoGame than to Unity or Godot, and it has no editor. An AI model writes most of the games made with it.
+
+| Goal | How the design meets it | Proven in |
+|---|---|---|
+| Code first | Games are ordinary C# programs that use the engine's libraries | Step 1 |
+| AI first | Runs without a window, repeatable results, screenshots, exact error messages, a guide written for AI | Steps 7 and 9 |
+| Windows and Apple Silicon Macs | SDL3 underneath, with our own layer over it | Steps 1, 2 and 8 |
+| 2D first, with real 3D | Sprites and models share one world, one camera and one depth buffer | Step 3 |
+| Many genres | Each game proves one new technology, and the reusable parts move into the engine | Step 12 onward |
+| Modular | A few libraries with one-way dependencies | Step 1 |
+| Information kept outside the engine | Settings, levels, art and text live in data folders and JSON | Step 4 |
+| Games start as "GameName", in one file when possible | Each game is exported as its own program with its data inside | Steps 2 and 8 |
+
+### Not planned for now
+
+- An editor.
+- Linux, phones, consoles and browsers. The design avoids blocking Linux later.
+- C# mods for exported games.
+- Networking.
+- Copying code from other projects. `AGENTS.md` has the rule.
+
+***
+
+## Decisions
+
+| Decision | Status | Reason |
+|---|---|---|
+| Apache 2.0 license | Decided, may change | Easiest to change before other people contribute code |
+| .NET 11 and C# 15 | Decided | Both were released in November 2026 |
+| Not built on MonoGame | Decided | We build most of the technology ourselves |
+| SDL3 for windows, input, sound output and graphics access | Decided | It covers Windows and macOS through one interface, and we can replace it because games never see it |
+| Breakout is the first game | Decided | Small, but it needs drawing, input, sound, text, data and export |
+| Features move into the engine once a game proves them | Decided | Keeps one-off code out of the engine |
+| Exported games read their packed data in place and never unpack it | Decided | An update can never run with old data |
+| No C# mods in exported games | Decided | Exported games are compiled to native code, which cannot load new C# |
+| Code names use `Shvlchck` | Decided | Matches the engine's name, SHVLCHCK |
+| "Open Anyway" on Macs is acceptable | Decided | Avoids the $99 a year Apple account |
+| Everything that changes how a game plays or looks is in data files, where possible | Decided | csb wants to tune games without touching code |
+| Everything needed to work on a game is in `games/<Name>/src/`, with its data and build output | Decided | Its manual and its download are next to it |
+| Exported games are committed as zips in `games/<Name>/release/` | Decided | Visitors can download the sample games next to their source. Git keeps every committed version, so a zip is replaced only when it is worth it |
+| Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
+| The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
+| The marble game's physics moves into the engine when the game is finished | Decided | Racing and other 3D games will need it |
+
+***
+
+## Design
+
+### Repository layout
+
+```text
+src/
+  Shvlchck.Core/        time, random numbers, input state, data loading, packs, errors
+  Shvlchck.Platform/    SDL3 calls, windows, input devices, sound device
+  Shvlchck.Graphics/    textures, sprites, meshes, cameras, text
+  Shvlchck.Audio/       sounds, music, mixing
+  Shvlchck.Engine/      the game loop, and the one library a game starts from
+tools/
+  Shvlchck.Cli/         setup, new, check, run, pack, export and shaders commands
+build/                  build settings shared by every program made with the engine
+games/                  games, and small test programs that each show one feature
+  README.md             a list of all of them, with links to their manuals, sources and downloads
+  Starter/              the game that the new command copies
+  Breakout/
+    docs/               manual.md, which explains the game to players
+    release/            the exported game for visitors to download, one zip for each system
+    src/                everything needed to work on the game: the project, the code, the schemas and the build output
+      data/             everything a person or an AI might want to change
+tests/
+```
+
+A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
+
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. A library is split only when a game would really want one half without the other. Physics, voice and user interface libraries will be added when a game needs them.
+
+`Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
+
+### Names
+
+Namespaces, projects, packages and commands start with `Shvlchck`. If the engine's name has to appear in a program, it comes from one place in the code.
+
+### SDL3
+
+- Use the stable 3.4 series, pinned to 3.4.22, which was the newest stable release on 2026-12-24.
+- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own between two steps, best before step 19, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
+- Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
+- No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
+- During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
+- The `setup` command downloads the pinned version, checks it and puts it in `artifacts/native/sdl3/`, which git ignores. Every fresh copy of the repository needs it once before building, including an automatic build. The command is `dotnet run --project tools/Shvlchck.Cli -- setup`.
+- The version number is in `src/Shvlchck.Platform/Sdl3/SdlVersion.cs`, and the checksums are in `tools/Shvlchck.Cli/Setup/Sdl3Package.cs` and `tools/Shvlchck.Cli/Export/Sdl3Source.cs`. Change them together.
+
+### Game loop and time
+
+Each frame runs in this order: read input, run zero or more simulation steps, update sound, draw, present.
+
+The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
+
+A game is a class that inherits `Game`. Its `Program.cs` has one line, `return GameRunner.Run(args, start => new MyGame(start));`. The `GameStart` holds the game's data, the player's files and the random numbers. The engine opens the window and calls these methods:
+
+- `Load` makes the game's textures, meshes, fonts and sounds. It runs once, at the start, and a game can leave it out. It gets the `GameDevices`: the graphics card, the sound mixer and the window. Through the window a game can switch to full screen or end itself.
+- `Update` runs one simulation step. It gets the step's number and length, and what the player does in that step.
+- `Draw` draws one picture and gets a `Frame`, whose `Blend` value says how far the picture is between the last two steps.
+- `ReportState` adds what someone who cannot see the picture needs to know, such as the score and the places of things. A game can leave it out.
+
+During development, the options after the program's name decide how it runs. Without any, it opens a window. `--record` and `--play` are described under [Input](#input), and `--headless` under [AI first](#ai-first).
+
+While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
+
+Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ. The marble game's physics tries for it, and [What step 13 settled](#what-step-13-settled) says what we know about .NET.
+
+### Input
+
+A game's code knows only the names of actions, such as "move-left". Its `data/input.json` connects each action to keys, mouse buttons, gamepad buttons and stick directions:
+
+```json
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "launch": ["keySpace", "mouseLeft", "gamepadSouth"]
+  }
+}
+```
+
+Step 5 built this. What it settled:
+
+- **`InputState`** answers three questions about an action: `IsDown`, `WasPressed` and `GetStrength`, which goes from 0 to 1 for a stick that is pushed only partly. It also has the place of the mouse and the size of the picture. An unknown action is an error that lists the actions the game has.
+- **Keys go by their place on the keyboard,** named after the letters of a US keyboard, so "keyA" is in the same place on every keyboard.
+- **Short presses count.** A key that is pressed and let go between two steps is still down for one step.
+- **All connected gamepads** control the same player. Several players on one computer wait for a game that needs them.
+- **Recordings** hold the seed and the actions of each step, not the keys. They still work after `input.json` connects other keys, but only with the same program and data. They are JSON and list only what changed.
+- **Recording and playing back** work in a window with `--record <file>` and `--play <file>`, for every game. Runs and tests without a window can use the same recordings.
+- **Scripts** are written input, such as `hold move-left for 30 steps`. They work wherever a recording does. Step 7 added them.
+- **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
+
+### Drawing 2D and 3D together
+
+- **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
+- **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down, and is measured in pixels. `Frame.DrawOnScreen` draws there, always on top of the whole world. The mouse and `Camera.WorldToScreen` use the same places.
+- **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z. `ViewHeight` says how much of the world is visible from bottom to top. `MinimumViewWidth`, which a game can leave out, is a width that is always visible: in a narrow window the camera then shows more height. Drawing and the mouse follow the same rule.
+- **One depth buffer.** In each draw layer, the solid models are drawn first. The sprites and see-through models follow from back to front, and the depth buffer hides the parts that are behind a solid model. All sprites count as see-through, because their edges usually are.
+- **Draw layers.** A higher layer always covers a lower one, whatever the positions are, so a 2D game can force the order. Sprites in the same layer with the same Z cover the ones drawn before them.
+- **Graphics access** goes through SDL3's GPU interface, which uses Direct3D 12 on Windows and Metal on macOS. On Windows it needs Windows 10 or newer.
+- **Shaders** are written once in HLSL and converted ahead of time for each system with SDL_shadercross. The converted files are kept in the repository, so only someone changing a shader needs the converter. The `shaders` command builds the converter and runs it, and a test fails when a shader changed but was not converted again. [DEVELOPMENT.md](DEVELOPMENT.md#change-a-shader) has the versions.
+- **Drawing without a window** uses the same code and writes to an image instead of the screen. This is how an AI takes screenshots.
+
+Step 3 proved this on Windows with the MixedScene sample. What it settled:
+
+- **Sprites** face the positive Z direction unless a game chooses another `Facing`, which step 15 added. They turn within their own plane, around their center.
+- **Batches.** Sprites that follow each other in the drawing order and use the same texture are drawn with one command. A game with many sprites should put them on few sheets.
+- **Two see-through things that pass through each other** are drawn whole, one after the other, so the overlap can look wrong. A sprite passing through a solid model is right.
+- **Screen and world.** `Camera.WorldToScreen` gives the pixel of a place in the world. `Camera.ScreenToWorld` gives the place under a pixel at a chosen Z, which is 0 for most 2D games. Both can answer that there is no such place.
+- **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
+- **Colors** are mixed in the same values that image files store, as most 2D programs do. Only the light itself is calculated in another way, as [Light and shadows](#light-and-shadows) explains.
+- **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
+- **Not there yet:** model files, smaller copies of textures for things that are far away, and smoothed model edges.
+
+### Light and shadows
+
+Step 15 built this, and the marble game uses all of it.
+
+**The light**
+
+- `Frame.UseLight` takes a `Light`: one light with a direction, a color and a strength, and a softer light from everywhere with a color and a strength of its own. It works like the camera: one for the whole picture and all layers, and the last one given counts.
+- A picture without a light is drawn exactly as before. The shaders and the shadow picture for light are not even made until a game uses one.
+- Every mesh is lit unless `MeshInstance.IsLit` is false. Sprites, texts and everything on the screen always keep their own colors.
+- `MeshVertex.Normal` says which way a surface faces, and may be left out. The engine then uses the way that each triangle faces, which gives sharp edges. Simple meshes are therefore written as before. `MeshData.CreateBall` sets it, so that a ball looks round.
+
+**How colors are mixed**
+
+- The light is calculated on a scale that follows the amount of real light. The shader turns the stored color into that scale, multiplies it with the light, and turns it back. In the stored values, half the light would look much too dark, and two lights together would not add up correctly.
+- What is see-through is still mixed with the picture behind it in the stored values. Changing that would change every game that exists, and saved pictures must stay the same.
+- A full light of 1 shows exactly the color in the file. More makes it brighter, up to white.
+
+**Shadows**
+
+- Before the picture, everything that throws a shadow is drawn as the light sees it, into one shadow picture of 2048 by 2048 pixels that holds only distances. A lit surface looks there whether something is nearer to the light. The edge is softened over 3 by 3 places.
+- The shadow picture covers a ball around the `Target` of the camera. Its radius is `Light.ShadowDistance`, or twice the height of the view. Shadows fade out in the last tenth.
+- **They are steady while the camera moves**, because the size of the area never changes, its directions follow only from the light, and it moves only by whole pixels of the shadow picture. A test moves the camera and compares.
+- Something between the light and the area throws its shadow into it, also from farther away.
+- **Layers make no difference for shadows.** A layer decides only what covers what on the screen. A thing in a higher layer still has its place in the world, so its shadow falls where it should.
+- Solid lit meshes and upright sprites throw shadows, and every lit mesh shows them. Unlit and see-through meshes, other sprites and texts throw none.
+
+**Sprites that turn**
+
+- `Sprite.Facing` is `Front` as always, `Camera` for one that always shows its whole picture, or `Upright` for one that stands and turns only around the vertical axis. All of them turn with the direction of the camera and not with their place, so a row of trees stays in line.
+- **Order.** They are see-through things like all sprites, so they go from back to front after the solid models of their layer. The distance is measured along the middle of the view to the plane of the sprite. That is exact between sprites with the same facing. Between different facings, and for things very close to each other, it can be wrong.
+- **Light.** They are not lit, because a flat picture has its light painted on already, and a tree would turn dark whenever the camera turned.
+- **Shadow.** An upright sprite stands broadside to the light when the shadow is drawn, so its shadow has the shape of the picture and does not change when the camera turns. Pixels that are less than half visible throw none. Light from straight above gives it no shadow. The other two kinds throw none, because their shadow would turn or be a line.
+
+**Freeing**
+
+- `Texture` and `Mesh` have `Dispose` and `IsFreed`. Drawing a freed one, or freeing one that is already on the picture, is an `ObjectDisposedException` that says what to do. It is found without a graphics card too, so `run` and tests notice it.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window, so the screen does not limit it):
+
+| | Before | After |
+|---|---|---|
+| Marble game at 1280 by 720 | About 20,000 pictures a second | About 16,000 |
+| Marble game at 2560 by 1440 | About 21,000 | About 13,600 |
+| MixedScene, which uses no light | About 17,800 | About 17,500 |
+| 180,000 sprites, no light | 78 | 75 |
+
+One picture of the lit marble game takes about 0.07 milliseconds, and a screen with 60 pictures a second leaves 16.7 for it. Drawing still makes no garbage. The sprites are a little slower because each one now also says how it faces.
+
+**What it cannot do:** lamps, more than one light, shiny surfaces, lit sprites and shadows of see-through things. Shadows far from the target of the camera are missing. The shaders are converted for Metal, but they have never drawn anything on a Mac.
+
+### Data outside the engine
+
+Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program. The starting file is `data/game.json`:
+
+```json
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "breakout",
+  "title": "Breakout",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60
+}
+```
+
+- **Everything a person might tune.** Sizes, positions, speeds, timings, colors and counts are in data files, also for things that are only drawn. A number stays in the code only when it is part of how the code works. csb decided this after playing Breakout.
+- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. A value can be left out only when its C# type can be null.
+- **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
+- **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
+- **Checked.** `check` reads all of a game's data and lists every problem at once, without starting the game.
+- **Small files.** One file per level, item or character, in clearly named folders, instead of one huge settings file.
+- **Exact names.** File names are lowercase, and the wrong case is an error on every system, so a game cannot work on Windows and fail elsewhere.
+
+JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
+
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They never go next to the game.
+
+Step 4 built this. What it settled:
+
+- **One checker.** A game and the `check` command use the same code. `check` does not know a game's C# types, so it reads the schema that each file names in `$schema`. Every JSON file in a data folder therefore needs a `$schema`. Rules that no schema can express, such as "each level has at least one brick", belong in the game's own tests.
+- **A new kind of file** is a C# record whose properties have a `[DataValue]` description, plus one `DataFormat`. [DEVELOPMENT.md](DEVELOPMENT.md#add-a-kind-of-data-file) shows how.
+- **Schemas** are in `schemas/` for the engine and in a `schemas/` folder next to each game's `data/`. A test fails when one is out of date, and gives the command that updates it.
+- **References.** A value can be the name of another data file. A name with no file behind it is an error on the line that has it.
+- **Pictures and sounds.** `check` also reads every PNG and WAV file completely.
+- **Broken JSON.** When a file is not JSON at all, only its first mistake is listed, because everything after it would be a guess. The other files are still checked.
+- **Packs** have a checksum for the index and one for each file, so any damage is noticed. Only the index stays in memory, and a file is read when the game asks for it.
+- **Saves** are written next to the old file, which is then replaced in one step. A save that cannot be read is kept with `.unreadable` after its name when a new one is written.
+- **Colors** are text such as `"#2b2b2b"`, or `"#2b2b2b80"` for one that is half see-through. Step 5 added them.
+- **Not there yet:** listing or deleting player files, and reading a very large file in parts.
+
+### Exporting a game
+
+Exporting turns a game into its own program with its own name, icon and version. The player never sees the engine's name unless the game shows it.
+
+1. `check` runs, and any data problem stops the export.
+2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
+3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
+4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
+5. A game is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac.
+
+The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
+
+Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, so the fallback of an `.exe` plus `SDL3.dll` is not needed there. GitHub's Mac has built and signed the Mac version of the sample, but nobody has started it on a real Mac yet. What step 2 settled:
+
+- The command is `dotnet run --project tools/Shvlchck.Cli -- export <program folder>`, and the result went in `artifacts/export/` until the games got their `release/` folders. Step 4 added parts 1, 2 and 4.
+- `dotnet publish` alone would leave the data out, so the build refuses it and names the export command.
+- A program can be exported when its folder imports `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, the way `games/` does.
+- The export stops if the build makes any other file that the program may need, so a second file can never be forgotten.
+- Exported Windows programs open no console window.
+- On a Mac, the oldest supported version is macOS 14, the same as .NET 11. SDL3, the program and the `.app` all say so.
+
+Step 8 did the rest with Breakout. What it settled, and [Exporting.md](../man/Exporting.md) explains it for people who make games:
+
+- **`game.json` names the game.** The file, its properties and its icon come from `title`, `publisher`, `version` and `icon`, read from the pack that goes into the program. The icon is one PNG of 1024 by 1024 pixels, and the export makes the Windows and Mac formats from it.
+- **Development options are gone.** A switch that the export sets removes their code while compiling. An exported game ignores all arguments.
+- **A problem shows a message.** It says what the player can do and has the error text for the people who made the game. It needs neither a window nor a graphics card.
+- **Licenses.** The export puts the licenses of the engine, SDL3 and .NET into the program. `GameWindow.ShowLicenses` opens them in the player's text program, because they are too long for a game's own screen. Every game has to offer this itself.
+- **Not there yet:** a warning when a game never offers its licenses, and signing with a certificate. The program also has the paths of the folders it was built in.
+
+A very large game may need its pack as a separate file.
+
+### AI first
+
+No AI model has seen this engine before, so these are core features:
+
+- **One way to do each thing**, with small and predictable names, so that a model does not have to guess.
+- **Errors that say how to fix the problem**, not only what went wrong.
+- **Runs that check themselves.** One command runs a game without a window for a set number of steps with recorded input, then saves screenshots and the game's state as JSON.
+- **A guide for AI** at `docs/man/AI-Guide.md`. It is short enough to read in one go, and every example in it is built by the tests.
+- **A real test.** In step 9, a model that knows only the guide has to build a small game.
+
+Step 7 built this. What it settled:
+
+- **The `run` command** builds a game, starts it as a separate program with `--headless` and shows what it says. A game that crashes completely can therefore still be reported. The exit code tells a mistake in the data (1) from wrong options (2), a mistake in the game's code (3) and one that keeps it from building (4).
+- **A step that takes longer than 30 seconds** ends the run, because it is most likely an endless loop.
+- **`state.json`** holds the seed, the number of steps and what the game reported at the end and at each screenshot, and every sound that started. Two equal runs give the same file, byte for byte, so it has no times or dates in it.
+- **Runs, recordings and tests** start like a new player. They keep the player's files in memory, so they never read or change the real ones.
+- **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
+- **Sounds can be checked without hearing them.** Since step 12, `HeadlessGame.PlayedSounds` and the list `sounds` in `state.json` have the step, file, volume, pan and pitch of every effect and all music that started. The volume leaves out the player's own settings. Music that a game asks for in every step is listed only when it starts. Nothing is collected while a person plays.
+- **The `new` command** copies `games/Starter` and its tests, and changes the names. Starter is built and tested like everything else, so a new game cannot be out of date.
+- **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
+
+### Sound and text
+
+Our own mixer combines sounds, and SDL3 sends the result to the speakers. WAV comes first, because Breakout needs only short sounds. Compressed music waits for a game that needs it.
+
+Text uses fonts stored as an image plus a JSON file. Reading TTF files directly waits for a game with a lot of text.
+
+Step 6 built both. What it settled for sound:
+
+- **`SoundMixer`** plays effects and one piece of music, which repeats. Each effect has a volume, a left-right position and a pitch. Effects and music also have a volume of their own, for the player's settings.
+- **`SoundEntry`** is the data record for a sound file with its volume, which any game can use in its own files. Choosing which sound to play stays in the game.
+- **Up to 64 effects** play at once. One more takes the place of an older one, so a game never has to count them.
+- **Loud moments** are squeezed instead of cut off, so many sounds at once do not crackle.
+- **WAV files** can be mono or stereo with 8, 16, 24 or 32 bits, at any common speed. The mixer works at 48,000 samples a second.
+- **No sound device** is not an error. The game writes one warning to the console and goes on in silence. Tests and screenshots use the mixer without a device.
+- **Not there yet:** compressed files, fading from one piece of music to another, and stopping one effect early.
+
+And for text:
+
+- **`Text`** has a font, words, a position, a line height and a color, and can be wrapped and aligned. The same type is drawn on the screen or in the world, and `Measure` says how large it is.
+- **A missing character** is an error that names it, because an empty box would go unnoticed. `Font.CanDraw` asks first.
+- **Characters are drawn as sprites,** so text needs no shader of its own. One font picture serves all sizes and gets softer when it is much larger than it was made.
+- **Not there yet:** letters that move closer together in pairs, several colors in one text, outlines, and languages that join letters or are written from right to left.
+
+The menus are in Breakout and not in the engine. They move in step 17, when the marble game needs them too. Breakout ships its settings for a new player in `data/settings.json`, and writes the player's own in the player's folder.
+
+***
+
+## What the first two games taught us
+
+Step 11 compared Breakout and Paddle Duel, which is in `games/Pong`. The rule for moving code is unchanged: a feature moves when a second game needs it. The two games have less in common than this plan expected, because Paddle Duel needed no menus, settings, saved files or mouse.
+
+### Code that another game would reuse
+
+| Code | Decision | Reason |
+|---|---|---|
+| Showing a whole field in a window of any shape | Step 12 | Both games have the same calculation. Breakout's mouse control needs it too |
+| `PicturePart`, the data for a rectangle in a picture | Step 12 | Breakout, Paddle Duel, Starter and Space Rocks have the same copy |
+| The data for a sound file with its volume | Step 12 | Both games have it under different names |
+| Breakout's menus: choosing, mouse, sliders, places and drawing | Step 17 | Paddle Duel has only fixed screens with one key for each action. The marble game is the second game that needs real menus |
+| Settings for volume and full screen, and turning a volume into loudness | Step 17 | Only Breakout has them. They belong to the menus |
+| Reading and writing the player's files without ever stopping the game | Step 17 | Breakout and Starter have it in different forms, and the marble game will show which one fits |
+| Following something with the camera, and 3D physics | Step 19 | They do not exist yet. The marble game has to prove them first |
+| Collisions of a ball in 2D | Stays | The two are different: Breakout checks a moving point against boxes, and Paddle Duel only checks when the ball passes a paddle. The marble game needs neither. A third 2D game would decide it |
+| Choosing which sound to play, and drawing one part of a picture | Stays | A few lines, and each game wants something else |
+| High scores, levels, rules, the computer player and the order of the screens | Stays | They are the game itself |
+
+Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
+
+### Problems found while building Paddle Duel
+
+The numbers are those in [Engine feedback](Engine-Feedback.md).
+
+| # | Problem | Decision | Reason |
+|---|---|---|---|
+| 1 | Sound cannot be checked | Fix now, step 12 | AI models write the games and cannot hear them. Step 18 depends on it |
+| 6 | One test run for each changed schema | Fix now, step 12 | Small, and every new kind of data file meets it |
+| 8 | Each game fits its field into the window | Fix now, step 12 | The same as the first line of the table above |
+| 9 | A comment above the wrong test | Fix now, step 12 | `new` copies the mistake into every game |
+| 10 | A gamepad test failed once | Look for the cause now, step 12 | A test that fails by chance teaches people to ignore failures |
+| 2 | No help with making sounds and pictures | Fix later, step 18 | The marble game needs about ten sounds, which shows what a command has to do. Pictures can wait for a game that needs more of them |
+| 7 | The game that `new` copies is a whole other game | Fix later, after step 17 | It should show the engine's menus, which do not exist before that. No new game is made between steps 13 and 19 |
+| 3 | A run cannot react to the game | Leave | A test can already look at the game and play one step at a time, with a strength for each direction. That is enough for the automatic player of step 16. A second way to do it would be one too many |
+| 4 | The guide left things out | Leave | The guide is corrected. Its readers can find the comments in the XML files |
+| 5 | A game cannot add its own checks to `check` | Leave | `check` reads schemas and does not run the game's code. The game's tests find these mistakes. A game that lets players make levels would change this |
+
+Step 12 fixed the first five. A real gamepad on the PC can change what the engine's gamepad tests read, which most likely caused problem 10, so those tests now see only their own pretend gamepads.
+
+### What was wrong in this plan
+
+- **Menus** were said to be needed by both games and to move in step 12. Only Breakout has real ones, so they move in step 17.
+- **Rolling a marble** was one step with the physics, all moving pieces, the camera and the whole course format. It is now steps 13 and 14, so csb can judge the rolling before anything else depends on it.
+- **Finishing the game** was one step with menus, a change to the mixer, all sounds and all art. It is now steps 17 and 18.
+- **Missing parts** were not mentioned. The engine has no ball shape, and its meshes do not say which way a surface faces, which light needs. Steps 13 and 15 now say so.
+- **Comparing Windows and Mac** was left to a workflow whose two jobs cannot see each other's results. Step 13 now adds a job that can.
+- **"Every example in the guide is tested"** was not the whole truth. The tests did not notice that its example name, `SpaceRocks`, had become a real game, so the first command failed. The guide now uses `StarCatch`, and step 12 adds the test.
+
+The steps after 13 have new numbers. The old steps 14, 15, 16 and 17 are now 15, 16, 17 with 18, and 19.
+
+***
+
+## The marble game
+
+csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. csb had not chosen a name when step 13 began, so the project is called `MarbleRun` and the game Marble Run.
+
+The player rolls a marble to the finish before time runs out.
+
+| Part | Plan |
+|---|---|
+| Courses | Three short ones, each finished in about a minute by a good player: one to learn, one with moving pieces, one hard |
+| Falling off | The marble returns to the last checkpoint, and the clock keeps running |
+| Obstacles | Slopes, gaps, walls, bumpers, moving platforms, and loose marbles that can be pushed |
+| Controls | Push the marble with the keyboard or a gamepad stick. Up on the stick is always up on the screen |
+| View | Slanted from above. The camera follows the marble but does not turn |
+| Look | 3D courses with light and shadows, and 2D sprites for scenery and effects |
+| Kept for the player | Best time for each course, and settings |
+| Data | Each course is one JSON file with a grid of heights and slopes that is readable in a text editor. Every speed, size, color and time is in data files too |
+
+**Not in this game:** a course editor, several players, stacked boxes, joints, vehicles, 3D model files, animated sprites and tile maps.
+
+### What the engine gains from it
+
+| Addition | Where it is built | Step |
+|---|---|---|
+| Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17 |
+| A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
+| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13 and 14 done, 19 |
+| Light from one direction, with shadows | In the engine, because games cannot add shaders | 15, done |
+| Sprites that face the camera | In the engine | 15, done |
+| Freeing textures and meshes before the game ends | In the engine | 15, done |
+| A camera that follows something smoothly | In the game first, then the engine | 13, 19 |
+| Sounds that go on, change while they play, and stop | In the engine's mixer | 18 |
+| Making simple sounds from a description in JSON | In the engine's tools | 18 |
+
+The course format and the code that turns a course into a 3D shape stay in the game until a second game needs them.
+
+### What the reference projects teach us
+
+These ideas come from the documentation and the most relevant source files of each project, not from all of their code. We write our own version, as always.
+
+| Project | What it is | What we take from it |
+|---|---|---|
+| Box3D (C, MIT) | A new 3D physics engine by the author of Box2D | The main reference. How to treat the seams of a surface, tests that find ghost collisions, slowing down by rolling as a value of its own, bounces that cannot add energy, and the same results on Windows and Mac |
+| Jolt Physics (C++, MIT) | The physics of Horizon Forbidden West and Death Stranding 2 | Marking in advance which edges are real and which are only seams. Its clearly written limits, listed below |
+| ReactPhysics3D (C++, zlib) | A smaller, simpler engine | An easy first read about how contacts are solved. It cannot stop fast objects from passing through thin walls, so it is no example for that |
+| jitterphysics2 (C#, MIT) | A 3D physics engine in our own language | How the same ideas look in C# |
+
+This changed four things in step 13, and all four are built:
+
+1. **The whole floor of a course is one connected surface.** Jolt's method fails when neighboring tiles are separate objects or their corners do not meet.
+2. **Fast marbles are handled with several small moves per step.** Jolt stops a fast object where it hits and loses the rest of the step. On a rolling marble that could show as a stutter.
+3. **Rolling resistance is a value of its own**, next to friction. It decides how soon a marble comes to rest.
+4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until GitHub's Mac has shown it. The comparison is in the workflow and runs with the next push.
+
+Box3D also moves things with a belt by giving a surface a speed. That would be a small addition, but conveyor belts are not in the plan unless csb wants them.
+
+### What step 13 settled
+
+**How the physics works**
+
+- It knows balls and surfaces made of triangles, and nothing else. A step is cut into at least four small moves, and into more for a fast ball, so that no move is longer than an eighth of the radius. All balls make their small moves together.
+- A place on a surface pushes a ball only if nothing beside it is nearer to the ball. This one rule covers floors, seams, crests, valleys, walls and cliffs. Edges that bend by less than 0.006 degrees count as seams and are left out.
+- A ball may come closer in a move until it just touches, so it never gets inside a surface and loses no time. After every move the ball has at most the energy it had before, plus what gravity and the push gave it on its way.
+- A slope holds a resting marble as long as it rises less than the rolling resistance: with 0.05, up to 5 units over a distance of 100.
+- Numbers inside the physics have double precision. A step on the test course takes about 0.004 milliseconds of the 16.7 that it has.
+
+**What it needs from a course**
+
+- Everything the marble rolls across is one `Surface`. Triangles are connected where their corners have exactly the same numbers, and an edge must not end in the middle of another one. `CourseShapeBuilder` takes care of that for tiles and walls, also where two slopes cross, and a test looks for holes in 300 random courses.
+- Triangles push only from their front.
+
+**Whether .NET calculates the same on Windows and Mac**
+
+- The source of .NET 11 rounds after every single addition and multiplication on both kinds of processors, unless code asks for both in one operation. On csb's PC the machine code confirms it. On a Mac nobody has looked yet.
+- Some methods may give another last digit on another processor: `float.Lerp`, `Vector3.Transform`, `Vector3.Reflect` and the multiplication of two `Quaternion` values. Others, such as `Vector3.Dot`, do not today, but nothing promises it. The physics therefore has its own small types, `PreciseVector` and `PreciseRotation`. The only function it takes from the system is the square root, which is always rounded exactly.
+- Sine and cosine come from the operating system. The physics uses neither, and a test keeps it that way. The direction of a push needs them once, when the game starts, to find where up on the screen is. The result is rounded to fewer digits.
+
+### What step 14 settled
+
+**Moving surfaces**
+
+- A `MovingSurface` is a `Surface` with a place. It moves without turning. The game says in each step where it goes, and it never leaves that way. Several platforms, and the ground, do not notice each other.
+- **Lying still on a platform is on purpose not real.** A real marble on a platform that starts to move would roll backward and keep only 2/7 of the movement. Here a platform that changes its speed takes the marble along, so one at rest keeps its place, and one that rolls goes on as if the platform stood still. The friction limits this: with the current data, a platform can change its speed by 20 units per second in one second before a marble slides. Two tiles in a little over one second are fine. On a surface without friction, nothing is taken along.
+- **A platform waits instead of crushing a marble.** When a marble has no way out, for example between a platform and a wall, the platform stands still until the way is free. `MovedShare` says how much of its way it made, and the platform's timetable waits by the same share, so it does not hurry afterwards. It also waits when the squeeze would shoot the marble away faster than a hit could.
+- An edge of a platform that is level with the ground beside it is left out, so a marble rolls onto it without a bump.
+
+**Balls, bumpers and areas**
+
+- Balls that can touch each other in a small move are solved together as a group. All are made of the same stuff, so one with twice the radius is eight times as heavy. The energy of the whole group is limited like that of one ball in step 13.
+- A bumper is a surface with a kick: a ball that hits it leaves with at least this speed. A ball that only lies beside it is left alone.
+- An `Area` is a box that notices the center of a ball. It looks at the whole way of each small move, so it also reports a ball that flies in and out again. `PhysicsWorld.AreaEvents` lists every entry and exit of the last step. Since step 16, they notice the checkpoints and the finish.
+- Each contact of a ball now says what it touched, which step 18 needs for its sounds.
+
+**The game**
+
+- A course file can have the lists `bumpers`, `platforms` and `looseMarbles`. All three can be left out, and checkpoints and a finish can be added in the same way. Every mistake that a schema cannot find names the file, the piece and what to do.
+- When the marble falls, only the marble returns, and everything else goes on. The restart key puts everything back. A loose marble that falls returns to its own place as soon as that is free.
+- On a platform, the push of the player is measured against the platform's own speed, so steering feels the same as on the ground.
+
+**What it costs:** a step on the test course with three marbles takes about 0.01 milliseconds of the 16.7 that it has, and 0.004 of that were there before. Marbles that lie in a heap cost much more: 8 in one heap take about 0.7 milliseconds.
+
+**What the physics cannot do**
+
+- Only balls move freely. There are no boxes that tumble, joints or vehicles, and platforms cannot turn, tilt or swing.
+- A ball can never slow a platform down or push it. It can only make it wait.
+- Platforms move right through the ground and through each other. A course is checked only at the points of a path, not between them.
+- A platform that starts or stops too suddenly leaves its marbles behind.
+- A marble that bounces to and fro between a wall and a platform that comes closer gets faster with each bounce. That is real, and ends at the speed of the platform divided by 1 minus the bounciness.
+- A large heap of balls never comes to rest completely. 8 of them still crept by about 0.0001 units per second, which nobody can see.
+- Areas are boxes that stand straight, and they notice the center of a ball and not its rim.
+
+### What step 15 settled
+
+[Light and shadows](#light-and-shadows) describes the engine's part. In the game:
+
+- `look.json` has the light: where it is, its color and strength, the softer light, and how far shadows are drawn. `CourseMesh` gives every part its plain color and no longer darkens anything.
+- A course file can have the list `scenery`. Each entry has a flat tile and a kind, and `look.json` describes the kinds: the part of the picture, the height and the facing. Scenery stops nothing. The test course has four trees and two stars.
+- **A shadow needs ground below it.** The marble's shadow shows well how high it is and where it lands. The platform of the test course moves only over a gap, where nothing is below, so its shadow is not visible and cannot show where it will be. Ground a few units below a gap would catch it.
+
+### What step 16 settled
+
+**The rules**
+
+- `CourseAttempt` adds the clock, the checkpoints and the finish to the marble and its course. `CourseSeries` puts the courses in order, and `ScreenText` says what the screen reads. None of them knows keys, the camera or drawing.
+- The clock starts with the first push, so a player can look at the course first.
+- Only a checkpoint that is farther on counts, so rolling back never costs progress.
+- After a finish, or when the time is up, the marble brakes. A finish that is reached in the last step counts.
+- The next course starts after 4 seconds, or at once with the `continue` action. After the last one, `continue` starts over. `restart` begins the course again with all its time.
+
+**Courses**
+
+- Version 2 of the course format adds `name`, `seconds`, `finish`, `checkpoints` and `pitHeight`. `rules.json` lists the courses, and `hud.json` has the words, colors and sizes of the text.
+- A pit is low ground in its own color. It answers what step 15 found: every platform and jump now has ground below it, so their shadows show how high they are. A marble has fallen half a unit above a pit, so it never rolls around down there.
+- Scenery may stand on a checkpoint or the finish. Bumpers and loose marbles may not, because a marble returns there.
+- Neither the engine nor the physics had to change.
+
+**Proof that each course can be won**
+
+An automatic player follows a fixed route through each course, brakes, waits for platforms and never falls. It needed 32 of 90 seconds on First Roll, 60 of 110 on Moving Ground and 54 of 120 on The Edge. That shows that each course can be won, not that it is easy or fun for a person. Only csb can tell that.
+
+Most tests of the whole game run on a test course of their own, so tuning the real courses does not break them. Only the automatic player follows the real ones.
+
+### Risks of this game
+
+| Risk | What we do about it |
+|---|---|
+| Rolling does not feel good. No test can measure that | csb played step 13 and said that it looks great. csb can try the platforms, bumpers and loose marbles on the three courses, and tune them in `data/feel.json` and in the course files |
+| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface, and in step 14 for a platform that is level with the ground beside it |
+| A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms that move toward the marble |
+| The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
+| It is hard to see how high the marble is | Its shadow shows it since step 15, but only where there is ground below |
+| Courses that nobody can finish | Since step 16, an automatic player in the tests finishes each one in time |
+
+***
+
+## Risks
+
+| Risk | What we do about it |
+|---|---|
+| An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
+| "General purpose" grows without end | Nothing enters the engine unless a game needs it |
+| GitHub does not always have a Mac free. On 2026-12-23 it gave up on several Mac builds after about 15 minutes, and the run turned red although nothing was wrong | Look at the reason before looking for a mistake, and use **Re-run failed jobs** |
+| Mac problems go unnoticed because most work happens on Windows | `.github/workflows/build.yml` builds, tests and exports on a Mac after each push to `development` or `main` |
+| Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
+| An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
+| SDL_shadercross has no published release | The `shaders` command pins exact commits and checks their checksums, and the converted shaders stay in the repository. GitHub makes the archives of the commits itself. If it ever packs them differently, the command refuses them until someone checks the new ones |
+| The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | The automatic Mac build tries to draw MixedScene and keeps the pictures. MixedScene has no light, so the marble game has to be looked at on a real Mac |
+| Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
+| Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
+| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. `games/*/release/` is an exception and is kept |
+| Each committed export makes the repository about 5 to 10 MB larger forever | Commit a new zip only for a version that visitors should have |
+
+***
+
+## Open questions
+
+1. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
+2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
+3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+4. **How does Paddle Duel play and sound?** Only csb can tell.
+5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+
+Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right.
+
+***
+
+## How the steps work
+
+When a step is finished, say **"Start the next step on a new thread"** in the project chat. A new thread opens with the model, effort and prompt written here.
+
+- The models are Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`). Opus is Anthropic's suggested starting point for long coding work. Sonnet costs half as much and suits smaller, well-defined work.
+- Higher effort is for steps that later steps are built on, where a mistake is expensive. Medium is the normal setting for both models.
+- Claude Fable 5.2 (`claude-fable-5-2`) costs twice as much as Opus. Use it at high effort if a step fails twice on Opus. Claude Haiku 5.5 is not suggested for any of these steps.
+- The prompts give permission for the downloads they name. Starting a step gives that permission.
+
+***
+
+## Rules for every step
+
+1. Read `AGENTS.md`, this document and the specialist files that `AGENTS.md` lists for the task. `.github/development/` is off-limits.
+2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
+3. Stage the files you changed, and only those. Never commit or push, because csb does both. Another thread may be working in the same folder, so leave its changes alone.
+4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
+5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
+6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
+7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
+8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
+
+***
+
+## Steps
+
+| Step | Status | What you can see at the end | Model | Effort |
+|---|---|---|---|---|
+| [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
+| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high |
+| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
+| [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium |
+| [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
+| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
+| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
+| [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
+| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium |
+| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium |
+| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high |
+| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
+| [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
+| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
+| [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
+| [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
+| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Next | Menus, settings and best times | Opus 5.6 | medium |
+| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Waiting | The finished game, with sounds and scenery | Opus 5.6 | medium |
+| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
+
+Status is one of Waiting, Next, In progress or Done.
+
+### Step 1: Open a window
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the project layout, the game loop and the SDL3 layer are hard to change later.
+
+**Result:** done on 2026-12-23. `dotnet run --project games/Window/src` opens the window on Windows, and `dotnet test` runs the tests. macOS is untested: the code and the setup command have a macOS path that has never been run. Drawing to a real window is not covered by the automatic tests, and was checked by running the sample.
+
+```text
+Do step 1 of the SHVLCHCK game engine: open a window.
+
+SHVLCHCK is a new C# game engine in D:\Repositories\Shovelchick\SHVLCHCK. It has no engine code yet. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there. Follow the design and its "Rules for every step".
+
+Build:
+- A solution for .NET 11 with the folder layout from the design. Create only the projects this step needs: Shvlchck.Core, Shvlchck.Platform, Shvlchck.Graphics, Shvlchck.Engine, Shvlchck.Cli, a sample named Window, and tests.
+- A Directory.Build.props that turns on EnforceCodeStyleInBuild, so that every build checks the braces rule in .editorconfig.
+- Shared build settings: nullable reference types on, warnings treated as errors, and the Native AOT compatibility checks on for the libraries.
+- Our own minimal SDL3 bindings, kept internal, with tests for structure sizes and layouts.
+- A "setup" command in Shvlchck.Cli that downloads the pinned SDL3 version into a folder git ignores and verifies its checksum.
+- Code names that start with Shvlchck.
+- The game loop from the design, with fixed steps, the limit after a stall and blending between steps. Test it with a fake clock.
+- The Window sample: it opens a window through SDL3's GPU interface, slowly changes its background color, survives resizing and minimizing, and closes cleanly.
+
+You may download SDL 3.4.22 from the official libsdl-org/SDL releases on GitHub, and xUnit with its test runner from NuGet.
+
+Leave out sprites, sound, game data and exporting. Later steps cover them.
+
+Done when one command, given in your report, opens the window on Windows, the tests pass, and SDL's own types do not appear in the public API. This PC cannot test macOS, so say that macOS is untested.
+```
+
+### Step 2: Prove the single-file export
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is the least certain part of the plan, and linking problems take patience.
+
+**Before you start it:** Windows exports need **Desktop development with C++** in Visual Studio Community 2026. It was installed when step 2 checked on 2026-12-23.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export games/Window` makes one `Window.exe` of 3.9 MB with SDL3 inside, and it runs from an empty folder with nothing beside it. On csb's PC (Windows 11, NVIDIA GeForce RTX 4070) its window appears after about 0.06 seconds and its first picture after about 0.55 seconds, measured over 10 starts. It has not been tried on a PC without developer tools. The Mac export, the `.app` and the GitHub Actions workflow are written but have not run, because they need a push first.
+
+```text
+Do step 2 of the SHVLCHCK game engine: prove that a program made with it can be exported as a single file.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 1 made a sample named Window that opens a window through SDL3.
+
+First check that Visual Studio's "Desktop development with C++" workload is installed. If it is not, stop and ask csb to add it in the Visual Studio Installer.
+
+Build:
+- An "export" command in Shvlchck.Cli that compiles a program with Native AOT for win-x64 and, on a Mac, for osx-arm64.
+- SDL3 built from source as a static library and linked in with the DirectPInvoke and NativeLibrary build items. Use the same SDL version as step 1.
+- On macOS, a .app bundle with an ad-hoc signature.
+- A GitHub Actions workflow that builds, tests and exports on Windows and on an Apple Silicon Mac after a push to development or main, and keeps the exported programs as downloads. It must need no secrets.
+- SDL's license notice in docs/NOTICES.md.
+- The results in the "Still unproven" table of .github/agents/SHVLCHCK-Export.agent.md.
+
+You may download the SDL source from the official libsdl-org/SDL releases on GitHub, and the .NET packages Native AOT needs from NuGet.
+
+If static linking still fails after you have tried to fix the real cause, use the fallback in the design, which is the .exe plus SDL3.dll. Record what failed and why in the design document.
+
+Done when the exported Window.exe runs on Windows from an empty folder with nothing beside it, or with only SDL3.dll if you used the fallback. Report its size and start time. The Mac build can only run after csb pushes, so tell csb where to find its result and what to check on a real Mac.
+```
+
+### Step 3: Draw sprites and a model together
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** adding 3D to a 2D renderer later would mean rewriting it, so this step gets the most thought.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/MixedScene/src` shows a turning crate with sprites behind it, in front of it and passing through it, and the space bar switches the view. Tests draw both views without a window and compare them with saved pictures. The exported `MixedScene.exe` is 4.3 MB and draws exactly the same pictures. Windows' own checks for Direct3D mistakes were not used, because its optional Graphics Tools are not installed on csb's PC. Nothing was tried on a Mac or on another graphics card.
+
+```text
+Do step 3 of the SHVLCHCK game engine: draw sprites and a 3D model in the same scene.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Drawing 2D and 3D together" and "Rules for every step". Steps 1 and 2 made the window, the game loop and the export command.
+
+Look at the drawing code of FNA, Monogame-Extended, Apos.Shapes and stride for ideas. docs/dev/Reference-Catalog.md says where they are.
+
+Build in Shvlchck.Graphics:
+- Loading PNG images into textures, with a decoder of our own in C#.
+- Sprites with position, size, rotation, tint, a region of a sheet, a draw layer and pixels per unit, drawn in large batches.
+- Simple textured meshes made in code. Loading model files comes later.
+- One camera type with a flat and a perspective view, and conversion between screen and world positions.
+- One depth buffer shared by sprites and meshes, with see-through things sorted from back to front.
+- Shaders written in HLSL and converted ahead of time with SDL_shadercross for Direct3D 12 and Metal. Keep the converted files in the repository, and write down the exact converter version and how to run it.
+- Drawing without a window into an image that can be saved as a PNG.
+- A sample named MixedScene: sprites in front of, behind and passing through a turning cube, with a key that switches between the flat and perspective views.
+
+You may download SDL_shadercross and the tools it needs from the official libsdl-org repositories, Microsoft's DirectXShaderCompiler releases and KhronosGroup's SPIRV-Cross. Make any test art yourself.
+
+Done when MixedScene runs on Windows, a test draws it without a window and compares the picture with a saved one within a small tolerance, and you have looked at the screenshots yourself and confirmed the overlaps are right. Report how many sprites it draws at 60 frames a second, whether drawing creates garbage each frame, and whether the exported version still works.
+```
+
+### Step 4: Load and check game data
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** every game depends on the file formats, but the design already settles most of it.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- check games/MixedScene` checks a sample's data. All three samples start from a `game.json`, and the pictures of MixedScene did not change. The exported `MixedScene.exe` is 7.3 MB, up from 4.3 MB. It read its data from the pack inside it, alone in another folder, and drew exactly the same pictures. A test program was stopped 25 times while it was saving, and its save was complete every time. A power failure was not tried, and nothing was tried on a Mac.
+
+```text
+Do step 4 of the SHVLCHCK game engine: load game data from outside the engine, and check it.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Data outside the engine" and "Rules for every step". Steps 1 to 3 made the window, the game loop, the export command and drawing.
+
+D:\Repositories\SHVLCHCK_DEV\Other\Dungine is an older engine of csb's that shows how they like to keep data outside the engine. Use it for ideas only and do not reuse its code.
+
+Build in Shvlchck.Core, with nothing that needs a window:
+- Reading JSON strictly with .NET's source-generated reader. Every error gives the file, the line, what was expected and how to fix it.
+- The game.json format, with a formatVersion.
+- JSON schemas generated from the C# types, saved in the repository, and a test that fails when they are out of date.
+- One way to read data that works the same for a loose folder and for a pack file. File names must match exactly, including upper and lower case, on every system.
+- A pack file format of our own with an index, read in place and never unpacked. A damaged pack must give a clear error.
+- Reading and writing player settings and saves in the player's own folder, written so that a crash cannot leave a half-written file.
+- "check" and "pack" commands in Shvlchck.Cli. "check" lists every problem at once.
+
+Change the samples to start from a game.json file, and move the art of MixedScene from the program into its data folder. The tests in tests/Shvlchck.Samples.Tests compare MixedScene with saved pictures, which must stay the same.
+
+The export command stops when a program needs a second file, so build each sample's pack into the program.
+
+Done when the tests cover good data, each kind of mistake, wrong upper and lower case, and damaged packs, and an exported sample still reads its data. In your report, show csb three real error messages from deliberately broken files, and the command to try it themselves.
+```
+
+### Step 5: Make Breakout playable
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the game is small and well known, and the hard parts are already in place.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout/src` starts the game with its three levels. Tests cover the bounces, scoring, winning and losing. They play 300 games with random bricks, angles and speeds in which the ball never enters a brick and always comes back, show that every level can be won, and replay a recorded game of 17,090 steps through all three levels with exactly the same result. Another recording was made with the mouse in a real window and played back there. The exported `Breakout.exe` is 7.8 MB and played the same recording alone in another folder. Real key presses in a window, a real gamepad, and how the game feels need a person, so csb has to try those. Automatic tests cover keys and gamepads with pretend ones. Nothing was tried on a Mac.
+
+```text
+Do step 5 of the SHVLCHCK game engine: make a playable Breakout-style game with it.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, including "Rules for every step". Steps 1 to 4 made the window, the game loop, the export command, drawing and data loading.
+
+This is the first real game, and its purpose is to prove the engine. Put it in games/Breakout. Give the games folder the same Directory.Build.props and Directory.Build.targets as the samples folder, so that games can be exported. Code that only Breakout needs stays in the game, even if it looks reusable. Step 11 decides what moves into the engine.
+
+Build in the engine:
+- Input from keyboard, mouse and gamepad, through named actions such as "move-left" that data files connect to keys and buttons. This replaces Game.KeyPressed and the Key type, which step 3 added as a stand-in. Change the MixedScene sample to use an action.
+- Recording input to a file and playing it back.
+
+Build in the game:
+- A paddle, a ball, walls, and bricks that take one or more hits. Where the ball hits the paddle changes its angle. The ball must never pass through a brick or get stuck in an endless loop.
+- Lives, a score, winning a level and losing the game. Show them with simple shapes for now, because text comes in step 6.
+- At least three levels, each in its own JSON file, with brick types, speeds and colors in data files as well. "Add a kind of data file" in docs/dev/DEVELOPMENT.md shows how. Data files cannot hold colors yet, so teach Shvlchck.Core to read them as text such as "#2b2b2b".
+- Simple original art, made by you.
+
+Keep the rules separate from drawing, so that tests can play the game without a window.
+
+Done when csb can play all three levels on Windows with a keyboard, mouse or gamepad, "check" passes, and tests cover the bounces, scoring, winning and losing, plus one recorded game that ends the same way every time. In your report, give the command to play, and one level file csb could edit to see a change.
+```
+
+### Step 6: Add sound, text and menus
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** three small, separate parts with clear results.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project games/Breakout/src` starts with a title screen and has settings, pause, results and five high scores that are kept. Every text, volume, place and color of the menus is in `data/menus.json` and `data/sounds/sounds.json`. The recording from step 5 still ends the same way. A second one goes through the menus, changes the volumes, pauses and loses. The exported `Breakout.exe` is 10.0 MB and played it alone in another folder. Nobody has heard the sounds yet. The numbers show that they are not too loud, start and end in silence, and that the tune repeats without a jump. Real key presses, a real gamepad and full screen in Breakout need a person. Nothing was tried on a Mac.
+
+```text
+Do step 6 of the SHVLCHCK game engine: add sound, text and menus, so that Breakout becomes a complete small game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Sound and text" and "Rules for every step". Step 5 made a playable Breakout in games/Breakout, and named actions for keyboard, mouse and gamepad.
+
+For ideas, look at Duack for sound and FontStashSharp for text. docs/dev/Reference-Catalog.md says where they are.
+
+Build in the engine:
+- Shvlchck.Audio: loading WAV files, and a mixer of our own that plays many sounds at once with volume, left-right position and pitch, plus separate volumes for music and effects. SDL3 sends the result to the speakers. The mixer must be testable without a sound device, and a missing sound device must not stop the game.
+- Drawing in screen space, on top of the world, which the engine cannot do yet.
+- Text drawn from an image font described by a JSON file, on the screen or in the world, with measuring and wrapping.
+
+Build in the game:
+- Sounds for the paddle, walls, bricks, losing a ball and winning, plus a short looping tune. Make them all yourself with code.
+- A title screen, pause, game over and a settings screen with volume and full screen. Keyboard, mouse and gamepad must all work in the menus.
+- Score and lives as text instead of the bars and balls in games/Breakout/src/Drawing/StatusPainter.cs, and high scores that are still there after a restart. PlayerFiles in Shvlchck.Core keeps files in the player's own folder.
+
+Keep every volume, size, position, color, timing and text of the menus in data files, and move what games/Breakout/src/data/art/look.json holds for the score and lives along with it.
+
+Keep the menu code in the game. Do not build a user interface library yet.
+
+Done when csb can start Breakout, change the volume, play, pause, lose, see a high score, and still see it after restarting. The recorded game in tests/Shvlchck.Breakout.Tests must still end the same way, or be recorded again if the title screen changes its input. Tests must cover the mixer, text measuring and high score saving. You cannot hear the result, so tell csb exactly which sounds to listen for.
+```
+
+### Step 7: Let AI run and check games
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this is what sets the engine apart, and it needs good judgment about what another model will find confusing.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end` plays 700 steps in about 0.3 seconds. Two runs gave the same state and the same pictures, byte for byte. `new` makes a small game about catching stars that builds, runs, and passes `check` and its own four tests. One trial game was exported, and its `.exe` gave the same state and picture as the normal build. Another got a new kind of data file by following the steps in the guide, but the Claude that did this had written the guide. Several names in the public API changed, and [the making of 26.12.0.3](makingof/R26.12.00.03.md) lists them with the reasons. Step 9 has the guide read by a model that does not know the engine. Nothing was tried on a Mac.
+
+```text
+Do step 7 of the SHVLCHCK game engine: let an AI run a game, check it and learn the engine without help.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "AI first" and "Rules for every step". Breakout, in games/Breakout, is complete. It starts with a title screen, so input has to choose "Play" first. tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json does that. Runs and recordings must not read or change the player's own settings and high scores. The engine can already record input and play it back, and GameRunner.TakeScreenshot draws a game without a window after playing part of a recording. "Input" in the design explains recordings.
+
+AI models will write most of the games made with this engine, and none of them has seen it before.
+
+Build:
+- A "run" command in Shvlchck.Cli that plays a game without a window, faster than real time, for a chosen number of steps, with a chosen starting number and recorded or written input. It can save screenshots at chosen steps and the game's state as JSON. It exits with a clear code when something fails.
+- A simple written input format, so that a model can say "hold left for 30 steps" without recording anything.
+- Random numbers in Shvlchck.Core that always follow from the starting number. The engine has none yet.
+- A small, clear way for a game to say what goes into its state.
+- A "new" command that creates a small game that runs right away, with its data folder and one test.
+- docs/man/AI-Guide.md: how to create, run, check and export a game, the main ideas, the common mistakes and complete short examples. A model should be able to read it in one go. The tests must build every example.
+- A review of the public API and the error messages from the view of a model that knows only the guide. Fix confusing names now, while only Breakout depends on them.
+
+Done when one command plays a recorded Breakout game without a window, gives the same final state every time on this PC, and saves screenshots that you have looked at. "new" must create a game that builds, runs and passes "check". In your report, list the API names you changed and why.
+```
+
+### Step 8: Export Breakout
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 2 already solved the hard part, and this adds the data and the finishing touches.
+
+**Result:** done on 2026-12-23 for Windows. `dotnet run --project tools/Shvlchck.Cli -- export games/Breakout` makes one `Breakout.exe` of 10.3 MB with its own name, icon, version and publisher. It ran alone in an empty folder that it could not write to. A newer export in the place of an older one used its new data at once and still showed the old high score. Without a usable graphics card it shows a message that says so. These runs were on a hidden desktop of csb's PC, with mouse clicks sent by a script. It has not been tried on a PC without developer tools, and the Windows warning for downloaded files has not been seen. The GitHub workflow exports Breakout for both systems, but has not run since that change. Nobody has started it on a Mac.
+
+```text
+Do step 8 of the SHVLCHCK game engine: export Breakout as a game that players can start.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, above all "Exporting a game" and "Rules for every step". Step 2 proved the export with a small sample, and its results are recorded in the design document. Step 4 made the export check the data, pack it and build the pack into the program.
+
+Players should start "Breakout", not the engine.
+
+Build:
+- A test of the data in the exported game: it must come from the pack inside the program, and a problem that "check" finds must stop the export. Both already work for the samples.
+- The game's own name, icon, version and publisher, taken from game.json. Today the export takes the version from the project instead. Make a simple original icon.
+- Exported games leave out the development options and never write next to themselves. Today an exported game still understands --headless, --record and --play, which GameArguments in src/Shvlchck.Engine reads.
+- The license notices an exported game must include, available to the player.
+- A clear message when the game cannot start, for example when the graphics card is not supported.
+- The Mac export added to the GitHub Actions workflow.
+- docs/man/Exporting.md: how to export a game, and what players see when they open an unsigned game on Windows and macOS.
+- The results in the "Still unproven" table of .github/agents/SHVLCHCK-Export.agent.md.
+
+Done when Breakout.exe runs on Windows from an empty, read-only folder, with nothing beside it unless the design document says step 2 used the SDL3.dll fallback. Replacing it with a newer export must use the new data at once and keep the high scores. Tell csb what to check on a Mac after pushing, and do not call macOS supported until csb confirms it on a real one.
+```
+
+### Step 9: Have a new AI build a game
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** this tests the engine, not the model. If a mid-priced model can build a game from the guide alone, "AI first" works.
+
+```text
+Do step 9 of the SHVLCHCK game engine: build a small game using only its guide, to find out whether the guide and the engine are good enough.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Read AGENTS.md, "Rules for every step" and "Step 9" in docs/dev/Engine-Design.md, and docs/man/AI-Guide.md.
+
+This is a test of the engine and not of you, so work like someone who has only just found it. Until the game is finished, do not read the engine's source in src/, the Breakout game in games/, or the rest of the design document. Use only the guide, the documentation comments your tools show, the JSON schemas, the error messages and the commands. When you get stuck, write down what you were trying to do, what you expected and what happened. If you truly cannot continue without reading the source, note it, read as little as possible, and carry on.
+
+Build a Pong-style game in games/Pong for one player against the computer:
+- Create it with the "new" command, which puts the project, the code and the data in games/Pong/src. Keep everything needed to work on the game in there.
+- Keep speeds, sizes, positions, timings, colors, texts and the winning score in data files.
+- Give it sound, a score, a title screen and a winner screen.
+- Test its rules, and use the "run" command to play it without a window and look at the screenshots.
+- Export it for Windows, which puts it in games/Pong/release, and correct games/Pong/docs/manual.md so that it explains your game and its controls.
+- Add the game to games/README.md, with links to its manual, source and download. A test fails until it is there.
+
+Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 12.
+
+Done when csb can play Pong on Windows, its tests and "check" pass, and the feedback is written. In your report, say plainly how often you had to read the source, and the three things that slowed you down most.
+```
+
+**Result:** done on 2026-12-24 for Windows. `games/Pong` is a game called Paddle Duel, which has its own name because Pong is another company's. Sonnet 5.6 built it from the guide without reading the engine's source. It did read the current making-of file, which it has to add to and which tells some of the history of the engine and Breakout. [Engine feedback](Engine-Feedback.md) lists ten problems; the worst are that sound cannot be checked, that nothing helps to make sounds and pictures, and that a run cannot react to the game. The guide now says what it left out. csb has not played or heard the game yet.
+
+### Step 10: Write the README and manual
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the facts exist by now, so this is careful writing rather than design.
+
+**Result:** done on 2026-12-24. [The front page](../../README.md), [the manual](../man/README.md), [the roadmap](../ROADMAP.md) and [the known issues](../KNOWN-ISSUES.md) are written, and the badge lists only Windows. The commands in the new documents were run on Windows in a fresh copy of the repository. The changelog, the release notes, the FAQ and the contributors page are still the repository template, so the front page does not link to the changelog or the FAQ. There is no website or demo address yet. No code changed.
+
+```text
+Do step 10 of the SHVLCHCK game engine: write its front page and manual.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md there, including "Rules for every step". AGENTS.md names one specialist file for the root README and another for all other documentation. Use both.
+
+The engine now has two small games, games/Breakout and games/Pong. The README still has a placeholder description and links that lead nowhere.
+
+Write:
+- README.md: what the engine is, who it is for, what works today, a screenshot, and how to build and play Breakout. Point visitors to games/README.md, which lists every game and test program with its manual, source and download. Say clearly that it is at an early stage. Remove Linux from the platform badge, because it is not supported yet, unless csb has said to keep it. List macOS as supported only if the design document says it was checked on a real Mac.
+- docs/man/README.md: a manual that starts with making a first game, then explains drawing, input, sound, text, data and exporting. Link to docs/man/AI-Guide.md and docs/man/Exporting.md instead of repeating them.
+- docs/ROADMAP.md: what is done and what comes next, taken from the design document.
+- docs/KNOWN-ISSUES.md: the real ones, from the design document and docs/dev/Engine-Feedback.md.
+
+Do not change any code. If the documentation and the code disagree, describe what the code does and report the difference.
+
+Done when you have run every command you wrote on Windows, every link between files works, and no placeholder text is left in the files you changed. In your report, list any link that needs something from csb, such as a website address.
+```
+
+### Step 11: Learn from the first two games
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it decides what becomes a lasting part of the engine.
+
+**Result:** done on 2026-12-24. [What the first two games taught us](#what-the-first-two-games-taught-us) has the decisions about the code, the problems and the mistakes in this plan. Two steps were too large and are now four, so the plan ends with step 19. The step that builds the courses goes to Sonnet, because step 9 showed that it can build a game from the guide. The steps with menus and sounds stay with Opus, because they change the engine, which Sonnet has not done yet. That choice rests on tests and screenshots only: csb has not played Paddle Duel yet. The prompt below has the old numbers of the steps. No code changed.
+
+```text
+Do step 11 of the SHVLCHCK game engine: decide what the first two games taught us, and correct the plan for the marble game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, all of docs/dev/Engine-Design.md, docs/dev/Engine-Feedback.md and the files in docs/dev/makingof/. Then read the engine and both games, games/Breakout and games/Pong.
+
+This is a planning step. Change documents only, not code. csb has already chosen the marble game and its size. "The marble game" and steps 12 to 17 plan it. Do not reopen that choice.
+
+Do this:
+- List the code in the games that another game would reuse, such as collisions, screens or menus. For each, say whether it should move into the engine now, move later or stay, and why. Prefer moving only what both games needed.
+- Sort the problems in Engine-Feedback.md into fix now, fix later and leave.
+- Write both results into the prompt of step 12, so that it names exactly what to move and what to fix.
+- Say which parts of the design turned out wrong, and correct them.
+- Check whether SDL 3.6 has been released, and say whether we should move to it and when.
+- Read steps 13 to 17 again with what you now know, and correct them where they are wrong or too large. Keep their form: what csb can see at the end, a model, an effort level, a reason and a complete prompt that makes sense to a Claude that has seen nothing else.
+- Say whether steps 15 and 16 can go to claude-sonnet-5-6, judged by how step 9 went.
+
+Done when the document is corrected and step 12 is marked Next. In your report, summarize what moves into the engine, what you changed in the plan and why, and the decisions that are csb's to make. Include the full text of every prompt you changed.
+```
+
+### Step 12: Move shared code into the engine
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** step 11 has already decided what moves, and the tests of both games show whether anything broke.
+
+**Result:** done on 2026-12-24 for Windows. All four games run on the moved code. Breakout lost 46 lines of C#, Paddle Duel 32, and Starter and Space Rocks 19 each. 48 pictures of the four games, in a wide, a normal and a narrow window, are the same byte for byte before and after, and Breakout's recordings end the same way. The moved camera width takes the place of `FieldCamera` in Breakout and `FitFieldIntoWindow` in Paddle Duel. [Problems found while building Paddle Duel](#problems-found-while-building-paddle-duel) says what came out about the gamepad test. Nobody has listened to the games since, and nothing was tried on a Mac.
+
+```text
+Do step 12 of the SHVLCHCK game engine: move the code that Breakout and Pong share into the engine, and fix the worst problems that building Pong found.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "What the first two games taught us", which gives the reason for everything below. The problem numbers are those of docs/dev/Engine-Feedback.md.
+
+Do these things and nothing more.
+
+First, before you move anything:
+- Pong has no recording. Add a test that plays a whole match with written input and a fixed seed, and checks how it ends.
+- Save screenshots of Breakout, Pong, Starter and SpaceRocks with the "run" command, in a wide, a normal and a narrow window (--size), to compare with later.
+
+Move into the engine:
+1. A smallest width for the camera (problem 8). Today Camera in Shvlchck.Graphics has only ViewHeight. Add a width that must always be visible, which a game can leave out. The camera then shows more height when the window is narrow. It must work for drawing, WorldToScreen and ScreenToWorld, in flat and perspective views. The camera learns the shape of the picture only when it is used, so the work belongs in CameraPose. Then delete FieldCamera from Breakout, which its mouse control also uses, and FitFieldIntoWindow from Pong.
+2. The data record PicturePart, a rectangle in a picture. Breakout, Pong, Starter and SpaceRocks each have the same copy. Move it to Shvlchck.Graphics, next to PixelRegion.
+3. The data record for a sound file with its volume. It is EffectSound in Breakout and SoundEntry in Pong. Move one version to Shvlchck.Audio under one clear name. Choosing and playing sounds stays in the games, because Breakout also picks a pitch and a side.
+The JSON files of the games stay as they are. Their schemas may get other descriptions.
+
+Fix:
+4. Sound can be checked without hearing it (problem 1). A test with HeadlessGame can ask which effects and music started, and in which step, with the file's name, volume, pan and pitch. The "run" command writes the same list to state.json, but does not print all of it. Two equal runs must still give the same file, byte for byte. Music that a game asks for in every step is listed only when it changes. Nothing is collected while a person plays. Then add a test to Breakout and to Pong that a hit is heard.
+5. All schemas that changed are reported at once (problem 6). SavedSchema in tests/Shared stops at the first one. Let it take all of a game's schemas and give one message with every command to run. Use it in every test that checks several schemas.
+6. The comment "When a record in DataFiles.cs changes" is above the wrong test in the tests of Starter and SpaceRocks (problem 9). Move it to the test of the schemas.
+7. The test AStickHasAStrengthAndIgnoresSmallMovements failed once (problem 10). Look for the cause. One possibility that nobody has checked: InputDevices opens every gamepad that is connected to the PC and uses the strongest value of all of them, so a real one can change what the test reads. Make the gamepad tests independent of the PC they run on. If that is not the cause and you cannot find it, say so.
+8. The help and the errors of tools/Shvlchck.Cli use SpaceRocks as an example of a new name, but that game exists, so the example fails. Use StarCatch, as the guide does. Add a test that no game in games/ has the name that the guide uses.
+
+Leave these alone: menus, settings and high scores (they move in step 17), collisions, and the template of the "new" command, apart from what points 2, 5 and 6 change in it.
+
+Design each new part for someone who knows only docs/man/AI-Guide.md: one way to do each thing, small and predictable names, and errors that say how to fix the problem. Everything a person may want to tune stays in the games' data files. Update docs/man/AI-Guide.md, its tested examples, its advice about fitting a field into the window and its list of what the engine does not have. Update docs/KNOWN-ISSUES.md too.
+
+The games must play exactly as before. Breakout's recordings in tests/ must still end the same way.
+
+Done when all games run on the moved code, all tests and "check" pass, and the screenshots from before and after look the same. In your report, list what moved, how much code each game lost, and what you found out about the gamepad test.
+```
+
+### Step 13: Roll a marble
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** later games will be built on this physics, and its mistakes are hard to see and expensive to fix.
+
+**Result:** done on 2026-12-24 for Windows. A marble rolls over a test course with a crest, a valley, a ramp, walls, a gap and open edges, pushed with the keyboard or a gamepad. [What step 13 settled](#what-step-13-settled) describes the physics and what was found out about .NET. Every test that the prompt asks for passes, among them 8,000 random runs. They found one mistake while it was built: a bouncing marble gained a little energy, because gravity was turned around in the bounce too. The course is drawn from the same triangles that the marble rolls on. csb played it the same day and said that it looks great. The comparison of Windows and Mac has not run, because it needs a push.
+
+```text
+Do step 13 of the SHVLCHCK game engine: make a marble that rolls well.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game".
+
+The game: roll a marble to the finish of a 3D course before time runs out. The view is slanted from above. This step makes only the rolling, on fixed ground. Moving platforms, bumpers and other marbles come in step 14, light in step 15, real courses and the clock in step 16, menus in step 17 and sounds in step 18.
+
+Create the game with the "new" command. Use the name csb has chosen for it, or MarbleRun if there is none, and use that name wherever this prompt says MarbleRun. Remove everything that belongs to the star-catching game it is a copy of. Correct its docs/manual.md and add it to games/README.md, because a test fails until it is there. Say there that it is not finished. Its download comes in step 19.
+
+Build the physics in games/MarbleRun/src/Physics. It may use Shvlchck.Core and nothing else, and must not know anything about this game, because step 19 moves it into the engine. Write it ourselves, in our own way. Study these for ideas first, and record what you use in docs/dev/Inspiration.md. They are in D:\Repositories\SHVLCHCK_DEV\Physic, which is read-only:
+- box3d, the main one. src/mesh_contact.c decides what happens at the edges between triangles, src/height_field.c does the same for grids of heights, and src/contact_solver.c has rolling resistance and bounces that cannot add energy. shared/ghost_collisions.h and the DiagonalRoll sample in samples/sample_ghost.cpp show how to test for bumps on seams.
+- joltphysics. Docs/Architecture.md has "Ghost Collisions", "Continuous Collision Detection" and "Deterministic Simulation". Jolt/Physics/Collision/ActiveEdges.h marks which edges are real.
+- reactphysics3d for a simpler contact solver, and jitterphysics2 for the same subject in C#.
+
+The physics needs:
+- Balls that roll, slide, spin, bounce and fall.
+- Fixed surfaces made of triangles: floors, slopes, walls and edges, with their own friction, bounciness and rolling resistance.
+- One connected surface for the whole floor of a course, with shared corners. Work out once, when it is made, which edges are real and which are only seams. A ball must never be pushed by a seam.
+- Several small moves within each step for a fast ball, so that it neither passes through anything nor loses time when it hits something.
+- A way to skip surfaces that are far away, so that large courses stay fast.
+- The same result on Windows and Mac, if that can be had cheaply. Use no sine, cosine or similar function of the system inside a step, and do not let the order of anything depend on chance. Find out whether .NET rounds the same way on both, and whether the methods of System.Numerics that you use may give different results on different processors.
+Step 14 adds moving surfaces, balls that push each other and areas that notice a ball, so leave a sensible place for them but do not build them. Do not build boxes that tumble, joints or vehicles at all.
+
+Build in the engine:
+- A ball shape in MeshData, next to CreateBox, with texture coordinates. Today a box is the only ready-made shape.
+
+Build in the game:
+- Pushing the marble with the keyboard or a gamepad stick. Up is always up on the screen, whatever the angle of the view is.
+- A camera that follows the marble smoothly. Its angle, distance and speed are in a data file. Keep it in a class that knows nothing about the game, because it may move into the engine as well.
+- The first part of a course format in JSON: a grid of heights, slopes and gaps that a person can read in a text editor, the start and the walls. Leave room for the pieces of step 14, checkpoints and a finish.
+- One plain test course with flat ground, slopes up and down, a crest, a valley, walls, a gap and an edge to fall from. A marble that falls returns to the start. Draw it in plain colors with darker sides. The marble needs a pattern, so that its rolling can be seen.
+- Everything that changes how the marble feels in one data file: gravity, push, friction, rolling resistance, bounciness, size and highest speed.
+- ReportState with the marble's place, speed and whether it touches the ground.
+
+Tests must show, without a window, that:
+- a marble rolling over the seams between flat tiles does not bump, change direction or lose more speed than on one large tile, along the grid and diagonally,
+- no contact ever pushes in a direction that lies outside the surfaces under the marble, on flat ground, over a crest, through a valley, along a wall and at a cliff,
+- a marble at the highest speed does not pass through the thinnest floor or wall, from many angles,
+- a marble at rest stays at rest, and none ever gains speed from nothing,
+- rolling down a slope matches the known formula for a solid ball,
+- thousands of random runs never give an impossible position or an endless loop,
+- the same recording always ends exactly the same way.
+
+Let the GitHub workflow compare Windows and Mac. Its two jobs cannot see each other's results, so let each upload the exact end of the same recorded run, and let a third job compare them. A difference is reported but does not fail the build.
+
+Done when csb can roll the marble around the test course on Windows and all of this is tested. In your report, give the command to play, how much of each step's time the physics takes, and the values csb should try first to change the feel. Ask csb to play it and say how it feels before step 14 starts, because everything after it depends on that.
+```
+
+### Step 14: Add the moving pieces
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it extends the physics that later games will use, but step 13 has already settled the hard part.
+
+**Result:** done on 2026-12-24 for Windows. A platform carries the marble over the gap of the test course, a bumper pushes it back, and two loose marbles can be pushed around. [What step 14 settled](#what-step-14-settled) describes how it works, what it costs and what the physics cannot do. Every test that the prompt asks for passes, and all tests of step 13 still do. The random tests found three mistakes while it was built: a rough platform got stuck on a marble that it pushed over rough ground, a marble put into another one could be pushed through the floor, and marbles that had almost stopped could lose their place altogether. A second recording uses every piece, and the workflow compares it too, but that has not run yet, because it needs a push. csb has not played with the new pieces yet.
+
+```text
+Do step 14 of the SHVLCHCK game engine: add moving platforms, bumpers and loose marbles to the marble game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. Its marble rolls on one test course with fixed ground, and csb has played it. If csb said how it should feel and that is not done yet, change the values in its data file first. If csb has not said anything about the feel, ask before you start.
+
+The physics is in the game's src/Physics folder. It may use Shvlchck.Core and nothing else, and must not know anything about this game, because step 19 moves it into the engine. Write it ourselves, in our own way, and record ideas from other projects in docs/dev/Inspiration.md. Box3D in D:\Repositories\SHVLCHCK_DEV\Physic, which is read-only, is the main reference.
+
+Add to the physics:
+- Balls that push each other.
+- Moving surfaces that carry a ball along, also up, down and to a stop, and that push it when they hit it from the side.
+- Surfaces that push a ball away with a set strength, for bumpers.
+- Areas that notice when a ball enters or leaves.
+Do not build boxes that tumble, joints or vehicles.
+
+Add to the game:
+- The rest of the course format: lists of bumpers, moving platforms with their path and timing, and loose marbles. Leave room for checkpoints and a finish.
+- One of each on the test course, in plain colors. Platforms are drawn between two steps as smoothly as the marble.
+- What a course must have that a schema cannot say, such as a platform with at least two different points on its path, is checked when the course is read. The error names the file and says how to fix it. A test reads every course.
+
+Tests must show, without a window, that:
+- a marble at rest on a platform stays in its place on it, while the platform moves, turns around and stops,
+- a marble at the highest speed does not pass through the thinnest platform, also when both move toward each other,
+- a marble between a platform and a wall never ends up inside either or gets an impossible speed,
+- marbles that hit each other never gain speed from nothing,
+- an area reports each entry and each exit once, also for a very fast marble,
+- every test of step 13 still passes, and a recording with all pieces always ends exactly the same way. Add it to the comparison between Windows and Mac.
+
+Done when csb can use every piece on the test course on Windows. In your report, give the command to play, how much of each step's time the physics takes now, and what the physics cannot do.
+```
+
+### Step 15: Light the course
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later 3D game will use this lighting, and it changes the renderer that all games share.
+
+**Result:** done on 2026-12-24 for Windows. The test course is lit, marbles, walls, the bumper and trees throw shadows, and a few test sprites stand on it. [Light and shadows](#light-and-shadows) has the decisions, their reasons and the frame rates, and [What step 15 settled](#what-step-15-settled) says what changed in the game. The saved pictures of MixedScene did not change, and 21 pictures of the seven other games and samples are the same byte for byte. Two new saved pictures show light, shadows and standing sprites. Not reached: the platform's shadow cannot show where it will be, because the platform moves only over a gap. The light has never been drawn on a Mac. csb said that it looks right.
+
+```text
+Do step 15 of the SHVLCHCK game engine: add light, shadows and standing sprites.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md, above all "Drawing 2D and 3D together", "Rules for every step" and "The marble game". The marble game is in games/ and has one test course in plain colors, with a moving platform, a bumper and loose marbles. Its CourseMesh class darkens the sides of everything by itself, which real light replaces.
+
+For ideas, look at stride and godot. docs/dev/Reference-Catalog.md says where they are.
+
+What the renderer lacks today, all in src/Shvlchck.Graphics:
+- MeshVertex has a position, texture coordinates and a color, but not which way the surface faces. Light needs that. It is a public type that MixedScene and the guide's examples use, so choose a way that keeps simple meshes simple to write.
+- The shaders that color the pixels get no values from the game, such as the light's color.
+- The depth buffer is cleared for each draw layer and not kept, so shadows need a drawing pass and a texture of their own. Decide what light and shadows do across layers.
+
+Build in Shvlchck.Graphics:
+- One light from a direction, like the sun, with a color, and a softer light from everywhere. Meshes can be lit or not. Decide how colors are mixed for lighting, because the engine mixes them today in the values that image files store. Write the decision and its reason in the design document.
+- Shadows from that light, on every lit mesh. They must be steady while the camera moves.
+- Sprites that turn to face the camera, or that stand upright and turn only around the vertical axis. Today every sprite faces the positive Z direction and looks squashed from above. Say in the design document how these sprites are put in order, and how they get along with light and shadows.
+- Freeing a texture or mesh before the game ends. Using a freed one must give a clear error.
+
+If this turns out to be too much, finish light and shadows first, and say what is left.
+
+Games that use none of this must draw exactly as before. The saved pictures in the tests must not change.
+
+Then use all of it in the marble game: a lit course, a shadow under everything that moves, which shows how high the marble is and where a platform will be, and a few test sprites standing on the course. Colors, light direction and strengths are in data files.
+
+Keep the shaders in HLSL and convert them with the "shaders" command. Update docs/man/AI-Guide.md with tested examples.
+
+Done when csb can roll the marble around the lit course on Windows, new saved pictures cover light, shadows and standing sprites, and you have looked at the screenshots yourself. Report the frame rate before and after, and whether drawing makes garbage. Say plainly that Metal is untested unless the Mac build on GitHub has drawn it.
+```
+
+### Step 16: Build the three courses
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** this is rules and course design inside the game, which Sonnet did well in step 9, and an automatic player proves the result. The effort is higher than in step 9, because each course needs several attempts.
+
+**Result:** done on 2026-12-24 for Windows. The marble game has three courses with a clock, checkpoints and a finish, and its name, time and messages are on the screen. An automatic player finishes all three in time, and screenshots of all three were looked at. [What step 16 settled](#what-step-16-settled) describes the rules and the courses. The engine and the physics did not change. csb has not played the courses yet, and nothing of this has run on a Mac.
+
+```text
+Do step 16 of the SHVLCHCK game engine: turn the rolling marble into a game with three courses.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, light and shadows, a course format with every kind of piece and with scenery, and one test course. "What step 14 settled" says what the physics can and cannot do, and "What step 15 settled" what shadows can show. Its Area class notices a marble at a checkpoint or finish, also a very fast one.
+
+Build in the game:
+- A clock that counts down, checkpoints and a finish. A marble that falls off returns to the last checkpoint while the clock keeps running. When time runs out, the course is lost.
+- Three courses, each in its own JSON file, that a good player finishes in about a minute: one that teaches rolling, one with moving platforms and bumpers, and one that is hard. Use every kind of piece at least once.
+- The next course after a finish. Free the meshes of the old course with Dispose, in Update and not in Draw, before the new ones are made.
+- The time left and the name of the course as text on the screen. Menus come in step 17.
+- ReportState with everything an AI needs to know without seeing the picture.
+
+Keep the rules separate from drawing. Speeds, times, sizes and colors stay in data files.
+
+Do not change the engine. Do not change the physics either, except to fix a clear mistake: first write a test that shows it, keep the fix small and free of anything about this game, and describe it in your report. If a course needs something the physics cannot do, design the course differently.
+
+Tests need an automatic player that steers toward a list of points and finishes every course in time, to prove that each one can be won. It looks at the game after each step and then plays a script of one step, as the guide shows under "Test". One script line can hold two directions with different strengths, such as "hold push-up at 0.8 and push-left at 0.3 for 1 step". Also test falling, checkpoints, running out of time, and one recorded game that always ends the same way. Reading a course without a start or a finish must give an error that says how to fix it, and a test must cover it.
+
+Use the "run" command to take screenshots of all three courses, and look at them. Check that a player can see where to go next and what is dangerous. A shadow shows how high something is only where there is ground below it, so think about lower ground under jumps and platforms.
+
+Done when csb can play all three courses on Windows and "check" passes. In your report, give the command to play and the times the automatic player needed, and name one small change in a course file that csb could try.
+```
+
+### Step 17: Give the game its menus
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** Breakout's menus work, but as a part of the engine their names and shape will be hard to change.
+
+```text
+Do step 17 of the SHVLCHCK game engine: move Breakout's menus into the engine, and use them in the marble game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "What the first two games taught us", "Rules for every step" and "The marble game". The marble game is in games/ and can be won and lost on three courses, but it has no menus. games/Breakout has menus, settings and high scores of its own. The marble game is the second game that needs them, so what both use now moves into the engine.
+
+First list what the marble game needs: a title screen, a choice of course, pause, results, settings and licenses, all usable with keyboard, mouse and gamepad. Then move only the parts that both games use. In games/Breakout/src these are the candidates:
+- Menus/Menu.cs, MenuInput.cs, MenuInputReader.cs and MenuLayout.cs, and Drawing/MenuPainter.cs: choosing with keys, mouse and gamepad, volume sliders, places and drawing.
+- The parts of Files/MenusFile.cs that say how a menu looks and what its items are. Texts, colors, sizes and places stay in each game's data files.
+- The part of Menus/GameFlow.cs that is the same in every game, such as going from a screen to the next and back. It is mixed with Breakout's rules today, so separate it or leave it.
+- The safe reading and writing in Menus/PlayerRecords.cs: a damaged file or a full disk gives a warning and never stops the game. Starter's BestScore.cs has a small version of the same.
+- The settings for the two volumes and full screen, with SoundPlayer.ToLoudness, which turns a volume setting into loudness.
+Breakout's high score table and its rules stay in Breakout.
+
+Decide first which library the menus belong to. They need input, text and pictures, and no game may have to use them. Write the decision and its reason in the design document. Design the public parts for someone who knows only the guide.
+
+Change Breakout to use the moved parts, and delete its own. It must look and play exactly as before, and its recordings must end the same way. Pong stays as it is.
+
+Then build in the marble game:
+- The screens listed above.
+- The best time for each course, kept for the player.
+- What ReportState says about the screens.
+
+Update docs/man/AI-Guide.md with a short, tested example of a menu, its list of what the engine does not have, the manual in docs/man/ and docs/KNOWN-ISSUES.md.
+
+Done when csb can start the marble game, choose a course, change the volume, play, pause, win, lose, and still see a best time after restarting. Tests must cover the menus with each kind of input, and saving best times. The recorded marble game must still end the same way, or be recorded again if the menus change its input. In your report, list the new public types and what each is for, and how much code Breakout lost.
+```
+
+### Step 18: Add sounds and scenery
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the engine's mixer needs a careful change, and a mistake in it can only be heard.
+
+```text
+Do step 18 of the SHVLCHCK game engine: give the marble game its sounds, scenery and effects.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "Rules for every step" and "The marble game". The marble game is in games/ and has three courses and menus, but no sounds and little to look at.
+
+Build in Shvlchck.Audio:
+- Effects that go on until they are stopped, and whose volume, pitch and left-right position can change while they play, without clicks. For ideas, look at Duack. docs/dev/Reference-Catalog.md says where it is. Voice.cs can already fade out and change its volume, but a game cannot reach that, because SoundMixer.PlayEffect returns nothing.
+- Tests with HeadlessGame and the "run" command already say which sounds started. Let them also say when such a sound stops.
+
+Build in tools/Shvlchck.Cli:
+- A "sounds" command that makes simple WAV files from a JSON description, such as the kind of tone, its pitch from start to end, its length, how it fades and how much noise it has. csb can then tune a sound without a program or code. The descriptions are in the game's src folder but outside data/, so that they are not exported. The same description always gives the same file. Problem 2 in docs/dev/Engine-Feedback.md is the reason: the sounds of Pong were made by a script that was never put in the repository. Keep it small. It is no music program.
+
+Build in the game:
+- A rolling sound that follows the marble's speed and is silent in the air and at rest.
+- Sounds for hits that depend on their strength, which each Contact of a ball says together with what it touched, bumpers, falling, checkpoints, the last seconds, finishing, losing and the menus, and a short tune that repeats. Make them all yourself with the new command. If the tune needs more than the command can do, make it with code that you keep in the repository.
+- 2D sprites for scenery and for small effects, such as dust or sparks. Courses already have a "scenery" list, and look.json describes its kinds. The trees and stars there are only test pictures. Make the art yourself, and keep any code that makes it in the repository. Scenery must never hide the marble or the way.
+
+Texts, volumes, places, colors and timings are in data files. Update docs/man/AI-Guide.md for the new sounds and the command.
+
+Done when the finished game runs on Windows, tests cover the new mixer features and the command, and tests show that the rolling sound starts, changes and stops when it should. The recorded game must still end the same way. You cannot hear the result, so tell csb exactly which sounds to listen for and which file to change when one is wrong.
+```
+
+### Step 19: Move the physics into the engine
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the names and shape of this library will be hard to change once other games use it.
+
+```text
+Do step 19 of the SHVLCHCK game engine: move the marble game's physics into the engine, and release the game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The finished marble game is in games/.
+
+csb has agreed that later games will need this physics, so it moves now.
+
+Do this:
+- Make src/Shvlchck.Physics from the Physics folder of the game. It depends on Shvlchck.Core only, and a game that does not use it must not carry it.
+- Review every public name for someone who knows only the AI guide. Fix confusing names now, while only one game depends on them.
+- Move the camera that follows into the engine, if it still knows nothing about the game.
+- Leave the course format and the code that builds courses in the game.
+- Change the game to use the library. It must play exactly as before, and its recordings must end the same way.
+- Add physics to docs/man/AI-Guide.md with short, tested examples: a ball on a floor, a slope, a moving platform and an area that notices a ball. Add it to the manual in docs/man/ as well.
+- Create .github/agents/SHVLCHCK-Physics.agent.md with the rules for changing the physics, and list it in AGENTS.md.
+- Give the game an icon, bring its docs/manual.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Add the Mac export to the GitHub workflow, which exports only Breakout today.
+
+Done when the exported game runs on Windows from an empty folder, all tests pass, and Breakout and Pong are unchanged. In your report, list the public types of Shvlchck.Physics and what each is for, say what the physics cannot do yet, and tell csb what to check on a Mac after pushing.
+```
+
+### Not in a step yet
+
+| Work | When |
+|---|---|
+| Move to SDL 3.6 | On its own, after its first bug-fix release and best before step 19. [SDL3](#sdl3) has the reasons |
+| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | After step 17, because it needs the engine's menus, and before the next new game |
+
+***
+
+## Sources
+
+Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
+
+- [.NET 11 and C# 15 release](https://infoq.com/news/2026/11/dotnet-11-release)
+- [Native AOT: requirements and limits](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
+- [Native AOT: building native libraries in](https://learn.microsoft.com/dotnet/core/deploying/native-aot/interop)
+- [Native AOT: requirements for Windows and macOS](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites)
+- [GitHub's build computers](https://github.com/actions/runner-images) and [their prices](https://docs.github.com/billing/reference/actions-runner-pricing)
+- [Native AOT: building for another system](https://learn.microsoft.com/dotnet/core/deploying/native-aot/cross-compile)
+- [SDL releases](https://github.com/libsdl-org/SDL/releases)
+- [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)
+- [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
+- Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
+- [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
+- [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
+- [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
+- [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)
+
+***
+
+❰ [Back to repository main page](../../README.md)

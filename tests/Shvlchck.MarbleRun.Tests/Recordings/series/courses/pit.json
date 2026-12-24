@@ -1,0 +1,18 @@
+{
+  "formatVersion": 2,
+  "name": "Beside the Pit",
+  "seconds": 30,
+  "tileSize": 2,
+  "heightStep": 1,
+  "groundDepth": 2,
+  "ground": [
+    "0 0 0 0 0 0 0 0 0 0",
+    "-4 -4 -4 -4 -4 -4 -4 -4 -4 -4"
+  ],
+  "pitHeight": -4,
+  "start": { "column": 0, "row": 0 },
+  "checkpoints": [{ "on": { "column": 2, "row": 0 } }],
+  "finish": { "on": { "column": 6, "row": 0 } },
+  "wallThickness": 0.4,
+  "walls": []
+}

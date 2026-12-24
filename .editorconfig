@@ -1,0 +1,7 @@
+# The code rules are in AGENTS.md. This file holds the ones that tools can check.
+root = true
+
+[*.cs]
+# Always use braces. A build reports this when EnforceCodeStyleInBuild is true.
+csharp_prefer_braces = true:warning
+dotnet_diagnostic.IDE0011.severity = warning

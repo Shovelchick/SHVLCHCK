@@ -1,0 +1,13 @@
+{
+  "$schema": "../schemas/texts.schema.json",
+  "formatVersion": 1,
+  "title": "PADDLE DUEL",
+  "goal": "First to {score} points wins",
+  "startHint": "Press Space to start",
+  "controlsHint": "Move: W and S, or the up and down arrows\nPause: Esc    Quit: Q    Licenses: F1",
+  "paused": "Paused",
+  "pausedHint": "Esc: go on    Q: back to the title",
+  "playerWins": "You win!",
+  "computerWins": "The computer wins",
+  "resultHint": "Press Space"
+}
