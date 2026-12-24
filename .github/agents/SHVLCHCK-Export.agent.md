@@ -6,7 +6,7 @@ description: Guides turning a game into a finished program for Windows and Apple
   SHVLCHCK Export Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261224
 -->
 
 # SHVLCHCK Export Agent
@@ -32,6 +32,7 @@ Own how a game becomes something a player can start: building, packing data, nam
 The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does.
 
 - Put an exported game in `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. The user decided this on 2026-12-23. The zips are committed, so no test may write there. Test programs get one too, so every program needs a key or a menu line for its licenses.
+- The user builds the Mac versions on their own Mac from time to time, because GitHub often had no free Mac. The user decided this on 2026-12-24, and the GitHub workflow no longer has a Mac job. A release folder without a Mac zip holds `Where-is-the-MacOS-version.md`, which asks visitors to check back later. Give a new release folder that file, and delete it when the Mac zip is added.
 - Compile with .NET Native AOT.
 - Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
 - Take the list of system libraries to link from the `sdl3.pc` file that SDL's own build writes. Do not keep a separate list.
@@ -57,7 +58,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 
 | Part | Windows | Apple Silicon Mac |
 | --- | --- | --- |
-| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 10.3 MB with its data, icon and licenses | The Window sample was built on GitHub's Mac, 2026-12-23. Breakout has not been tried yet. The GitHub Actions workflow tries it after each push |
+| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 10.3 MB with its data, icon and licenses | The Window sample was built on GitHub's Mac, 2026-12-23. Breakout has not been tried yet |
 | SDL3 linked in statically | Works, 2026-12-23: SDL 3.4.22. The program ran alone in an empty folder on Windows 11 and loaded no library from outside Windows. The same is true for Breakout | Linked for the Window sample on GitHub's Mac, 2026-12-23. Not looked at on a real one |
 | Ad-hoc signed `.app` | Does not apply | Signed and verified for the Window sample on GitHub's Mac, 2026-12-23. Its program also ran there for 5 seconds. Nobody has opened it on a real one |
 | Name, publisher, version and icon from `game.json` | Works for Breakout, 2026-12-23. The file's properties and the icon in it are right | Not tested. Only the contents of the `.app` are, on Windows |

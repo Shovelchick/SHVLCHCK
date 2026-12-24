@@ -32,8 +32,6 @@ A Windows game is exported on Windows, and a Mac game on a Mac with Apple Silico
 - **On Windows:** Visual Studio with **Desktop development with C++**.
 - **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
 
-Without a Mac, let GitHub export it. After a push to `development` or `main`, it exports Breakout for both systems. [Automatic builds](../dev/DEVELOPMENT.md#automatic-builds) says where to find the files.
-
 ## Export
 
 Run this from the repository folder:
@@ -48,6 +46,8 @@ The command first checks the game's data, and any problem stops it. It then pack
 |---|---|
 | Windows | `games/Breakout/release/Breakout.zip`, with `Breakout.exe` inside |
 | macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Breakout.app` inside |
+
+A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
 
 A new export replaces the zip for its system. Give players only this file. The zips are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
