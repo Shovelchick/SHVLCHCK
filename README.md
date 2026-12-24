@@ -6,7 +6,7 @@
   <br>
   <br>
 
-  ![Release 26.12.0.4](https://img.shields.io/badge/Release-26.12.0.4-teal)&nbsp;
+  ![Release 26.12.0.5](https://img.shields.io/badge/Release-26.12.0.5-teal)&nbsp;
   ![Apache 2.0 license](https://img.shields.io/badge/License-Apache-blue)&nbsp;
   ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey)&nbsp;
 
