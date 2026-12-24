@@ -42,6 +42,7 @@ The user reviews, commits and pushes all work.
 - When a task is done, stage the files it changed, by name. Never commit or push, and do not stage with `git add .` or `git add -A`.
 - Leave changes you did not make unstaged, and tell the user about them. If a file holds both your changes and someone else's, say so.
 - Do not unstage or alter what is already staged.
+- When you write a commit message, including for a commit or push the user asks for, follow [GitHub-CommitMessage.md](.github/agents/GitHub-CommitMessage.md): a short title that says what changed, then bullet points on what and why.
 
 ## Code rules
 
