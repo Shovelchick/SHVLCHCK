@@ -4,6 +4,7 @@
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
   </Folder>
   <Folder Name="/tools/">
@@ -26,6 +27,7 @@
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
     <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />

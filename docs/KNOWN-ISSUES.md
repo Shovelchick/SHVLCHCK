@@ -18,6 +18,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Sound](#sound) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
+| [Menus](#menus) |
 | [Exported games](#exported-games) |
 | [Missing altogether](#missing-altogether) |
 
@@ -29,14 +30,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Windows is tested on one computer with an NVIDIA graphics card. It has not been tried on a computer without developer tools.
 - Linux, phones, consoles and browsers do not work.
 - A game is not promised to give identical results on Windows and on a Mac.
-- GitHub sometimes has no Mac free, and an automatic build then fails although nothing is wrong. **Re-run failed jobs** helps.
+- Nothing is built or tested on a Mac automatically, so a Mac problem shows only when someone builds there.
 
 ## Making and testing games
 
 - **Nobody but a person can judge a sound.** `run` and tests list which sounds started, but not how they sound.
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field. Those mistakes are only found by the game's own tests.
-- A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen.
+- A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen or menu.
 - There is no help with making sounds or pictures.
 
 ## Drawing
@@ -65,6 +66,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
+## Menus
+
+- A menu is one list of lines. There are no columns, pages, scrolling or text fields, so a long list does not fit.
+- The only settings that a menu changes by itself are the two volumes and full screen.
+- Marble Run has no sounds yet, so its two volumes change nothing that you can hear.
+- When a game is paused, moving things can tremble slightly on a fast screen. Breakout does this. Marble Run does not.
+
 ## Exported games
 
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
@@ -74,7 +82,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Collisions and physics, scenes and entities, menus and buttons, animations, particles, tile maps, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Collisions and physics, scenes and entities, animations, particles, tile maps, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 

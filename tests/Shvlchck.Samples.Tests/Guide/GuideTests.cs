@@ -17,7 +17,7 @@ public sealed class GuideTests
     [Fact]
     public void EveryCodeExampleIsAPartOfAFileThatIsBuilt()
     {
-        GuideExample[] examples = [.. GuideDocument.ReadExamples().Where(example => example.Language is "csharp" or "json")];
+        GuideExample[] examples = [.. GuideDocument.ReadExamples().Where(example => example.Language is "csharp" or "json" or "xml")];
 
         Assert.NotEmpty(examples);
         Assert.All(examples, example =>
@@ -106,6 +106,8 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(start => new SquareGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
+            using MenuGameData folder = new();
+            AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -124,6 +126,30 @@ public sealed class GuideTests
         Assert.Equal((EnemyMovement.FliesInCircles, 50), (enemies["bat"].Movement, enemies["bat"].Points));
     }
 
+    [Fact]
+    public void TheMenuStartsTheGameAndKeepsTheSettings()
+    {
+        using MenuGameData folder = new();
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (HeadlessGame<MenuGame> game = StartMenuGame(folder, playerFiles))
+        {
+            // Down to the music, three times quieter, and back up to Play.
+            game.Play("press menu-down\npress menu-left\npress menu-left\npress menu-left\npress menu-up");
+            Assert.Equal("play", GetText(game.GetState(), "selectedMenuItem"));
+            game.Play("press menu-select");
+            Assert.Null(GetText(game.GetState(), "selectedMenuItem"));
+            game.Play("press pause");
+            Assert.Equal("play", GetText(game.GetState(), "selectedMenuItem"));
+        }
+
+        using HeadlessGame<MenuGame> restarted = StartMenuGame(folder, playerFiles);
+        Assert.Equal(20, (int)JsonNode.Parse(restarted.GetState().ToJson())!["settings"]!["musicVolume"]!);
+
+        restarted.Play("press menu-up\npress menu-select");
+        Assert.True(restarted.IsClosed);
+    }
+
     /// <summary>The guide may leave out indentation, and Git may change line endings.</summary>
     private static string Simplify(string code)
     {
@@ -133,6 +159,18 @@ public sealed class GuideTests
     private static GameData OpenStarterData()
     {
         return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
+    }
+
+    private static HeadlessGame<MenuGame> StartMenuGame(
+        MenuGameData folder, PlayerFiles playerFiles, bool canTakeScreenshots = false)
+    {
+        return HeadlessGame.Start(
+            start => new MenuGame(start), canTakeScreenshots: canTakeScreenshots, data: folder.Data, playerFiles: playerFiles);
+    }
+
+    private static string? GetText(GameState state, string name)
+    {
+        return (string?)JsonNode.Parse(state.ToJson())![name];
     }
 
     private static float GetNumber(GameState state, string name)

@@ -8,7 +8,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 1, "The text on the screen during the game.", MarbleRunJson.Default.HudFile);
+        "hud", version: 2, "The text on the screen during the game.", MarbleRunJson.Default.HudFile);
 
     [DataValue("The font of the text.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -28,7 +28,7 @@ internal sealed record HudFile
     [DataValue("How high a line of small text is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
     public required float LineHeight { get; init; }
 
-    [DataValue("How high the time and the large messages are, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    [DataValue("How high the time is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
     public required float LargeLineHeight { get; init; }
 
     [DataValue("How long the message of a checkpoint stays.", Minimum = 0, Maximum = 60)]
@@ -46,22 +46,4 @@ internal sealed record HudWords
 
     [DataValue("Shown when the marble reaches a checkpoint.")]
     public required string Checkpoint { get; init; }
-
-    [DataValue("Shown when the marble reaches the finish.")]
-    public required string Finished { get; init; }
-
-    [DataValue("Shown under 'finished' when another course follows.")]
-    public required string NextCourse { get; init; }
-
-    [DataValue("Shown when the last course is finished.")]
-    public required string AllFinished { get; init; }
-
-    [DataValue("Shown under 'allFinished'.")]
-    public required string BeginAgain { get; init; }
-
-    [DataValue("Shown when the time runs out.")]
-    public required string Lost { get; init; }
-
-    [DataValue("Shown under 'lost'.")]
-    public required string TryAgain { get; init; }
 }

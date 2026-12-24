@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 15 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course with a moving platform, a bumper and loose marbles, with physics of our own, in a light with shadows.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 17 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows. It uses the same menus as Breakout, which are now in the engine.
 
 | CONTENTS |
 |---|
@@ -84,6 +84,7 @@ src/
   Shvlchck.Platform/    SDL3 calls, windows, input devices, sound device
   Shvlchck.Graphics/    textures, sprites, meshes, cameras, text
   Shvlchck.Audio/       sounds, music, mixing
+  Shvlchck.Menus/       menus and the player's settings, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, pack, export and shaders commands
@@ -101,7 +102,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. A library is split only when a game would really want one half without the other. Physics, voice and user interface libraries will be added when a game needs them.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. A library is split only when a game would really want one half without the other. Physics and voice libraries will be added when a game needs them.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -353,7 +354,19 @@ And for text:
 - **Characters are drawn as sprites,** so text needs no shader of its own. One font picture serves all sizes and gets softer when it is much larger than it was made.
 - **Not there yet:** letters that move closer together in pairs, several colors in one text, outlines, and languages that join letters or are written from right to left.
 
-The menus are in Breakout and not in the engine. They move in step 17, when the marble game needs them too. Breakout ships its settings for a new player in `data/settings.json`, and writes the player's own in the player's folder.
+### Menus
+
+Step 17 moved the menus from Breakout into the engine, when Marble Run needed them too.
+
+**They are a library of their own, `Shvlchck.Menus`.** Menus need input and data from `Core`, and text and pictures from `Graphics`. They could have been a part of `Graphics` or `Engine`, but then every game would have them, and Paddle Duel shows that a game can do without. A game adds one line to its project. The library does not know `Engine`, `Audio` or the window, so the game applies the settings to them itself, in three lines.
+
+- **`Menu`** knows which line is selected. `Step` takes a `MenuInput` and answers what the player chose. It draws nothing, so tests need no graphics card.
+- **A line has an action or a setting.** An action is a value of an enum that each game makes for itself, so `check` finds a misspelled one. A setting is one of the engine's: two volumes and full screen. The menu shows, changes and saves it without code of the game.
+- **Texts, places, sizes and colors** are in each game's `data/menus.json`, as `MenuScreen` and `MenuStyle`. Places are in a screen of a size that the game chooses, and `MenuPainter` fits it into every window.
+- **Which screen comes next stays in the game.** After the menus and settings had moved, what Breakout's `GameFlow` had in common with other games was one `switch` and the memory of where the settings were opened from. A class for that would be harder to understand than the code it saves.
+- **Settings** are in `PlayerSettings`, and `SettingsKeeper` keeps them for the player. A game ships those of a new player in `data/settings.json`. All games share `schemas/settings.schema.json`. Volumes go from 0 to 100, and their loudness is the square of that, so that a slider sounds even.
+- **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
+- **Not there yet:** columns, pages, scrolling, text fields and settings of a game's own.
 
 ***
 
@@ -376,7 +389,7 @@ Step 11 compared Breakout and Paddle Duel, which is in `games/Pong`. The rule fo
 | Choosing which sound to play, and drawing one part of a picture | Stays | A few lines, and each game wants something else |
 | High scores, levels, rules, the computer player and the order of the screens | Stays | They are the game itself |
 
-Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
+Step 17 moved the next three on 2026-12-24, and [Menus](#menus) says how. Starter now uses the shared way to read and write files, and Space Rocks keeps its copy as an example of a game that was made earlier. Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
 
 ### Problems found while building Paddle Duel
 
@@ -412,7 +425,7 @@ The steps after 13 have new numbers. The old steps 14, 15, 16 and 17 are now 15,
 
 ## The marble game
 
-csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. csb had not chosen a name when step 13 began, so the project is called `MarbleRun` and the game Marble Run.
+csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. The project is called `MarbleRun` and the game Marble Run. That was a working name at first, and csb kept it on 2026-12-24.
 
 The player rolls a marble to the finish before time runs out.
 
@@ -433,7 +446,7 @@ The player rolls a marble to the finish before time runs out.
 
 | Addition | Where it is built | Step |
 |---|---|---|
-| Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17 |
+| Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17, done |
 | A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
 | Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13 and 14 done, 19 |
 | Light from one direction, with shadows | In the engine, because games cannot add shaders | 15, done |
@@ -551,6 +564,18 @@ An automatic player follows a fixed route through each course, brakes, waits for
 
 Most tests of the whole game run on a test course of their own, so tuning the real courses does not break them. Only the automatic player follows the real ones.
 
+### What step 17 settled
+
+[Menus](#menus) describes the engine's part. In the game:
+
+- The screens are a title, the choice of a course, the settings, pause, and a result after a finish or a loss. `GameFlow` leads from one to the next and knows no keys, camera or drawing. `Do` and `GoBack` in it say where everything leads.
+- **Every course can be chosen from the start.** Nothing has to be unlocked.
+- **A result screen replaces the automatic next course** of step 16 and its `continue` action. "Next course" is the first line, so one press goes on. The marble still rolls to a stop behind the screen, which ignores buttons for half a second, so that steering chooses nothing by mistake. `secondsBeforeGoingOn` in `rules.json` is that time.
+- **Everything stands still during a pause,** and is drawn at the last step instead of between the last two. Otherwise it would tremble.
+- **Best times** are in `best-times.json` in the player's folder, by the name of the course's file, so a course can get another name or place in the order. Only a shorter time replaces one. A course that changes a lot keeps its old best times, because nothing notices that it changed.
+- The licenses are a line in the settings, and no longer a key.
+- The two recorded runs of the physics are the same in every digit as before. The recorded game through three small courses has new presses for the menus, and ends in the same place with the same time left.
+
 ### Risks of this game
 
 | Risk | What we do about it |
@@ -570,10 +595,8 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 |---|---|
 | An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
-| GitHub does not always have a Mac free. On 2026-12-23 it gave up on several Mac builds after about 15 minutes, and the run turned red although nothing was wrong | Look at the reason before looking for a mistake, and use **Re-run failed jobs** |
-| Mac problems go unnoticed because most work happens on Windows | `.github/workflows/build.yml` builds, tests and exports on a Mac after each push to `development` or `main` |
-| Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
-| An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
+| Mac problems go unnoticed because most work happens on Windows | Run `dotnet test` and the export on a real Mac from time to time. GitHub's Mac was dropped on 2026-12-24, because it was often not free. [Revisit this](../ROADMAP.md#to-revisit) |
+| Automatic builds use up GitHub's monthly allowance if the repository is private | A new push cancels the run before it |
 | SDL_shadercross has no published release | The `shaders` command pins exact commits and checks their checksums, and the converted shaders stay in the repository. GitHub makes the archives of the commits itself. If it ever packs them differently, the command refuses them until someone checks the new ones |
 | The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | The automatic Mac build tries to draw MixedScene and keeps the pictures. MixedScene has no light, so the marble game has to be looked at on a real Mac |
 | Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
@@ -586,12 +609,11 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 ## Open questions
 
 1. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
-2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
-3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-4. **How does Paddle Duel play and sound?** Only csb can tell.
-5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+2. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+3. **How does Paddle Duel play and sound?** Only csb can tell.
+4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
-Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right.
+Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
 ***
 
@@ -639,8 +661,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
 | [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
 | [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
-| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Next | Menus, settings and best times | Opus 5.6 | medium |
-| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Waiting | The finished game, with sounds and scenery | Opus 5.6 | medium |
+| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium |
+| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Next | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -1141,6 +1163,8 @@ Done when csb can play all three courses on Windows and "check" passes. In your 
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** Breakout's menus work, but as a part of the engine their names and shape will be hard to change.
 
+**Result:** done on 2026-12-24 for Windows. `dotnet run --project games/MarbleRun/src` starts with a title screen and has a choice of course with best times, settings, pause and results. The menus are the new library `Shvlchck.Menus`, which Breakout uses too. Breakout's C# code is 604 lines shorter, and 12 pictures of its menus and what it reports are the same byte for byte as before. Its recordings end the same way. [Menus](#menus) and [What step 17 settled](#what-step-17-settled) have the decisions. Nobody has played with the new menus by hand yet.
+
 ```text
 Do step 17 of the SHVLCHCK game engine: move Breakout's menus into the engine, and use them in the marble game.
 
@@ -1175,7 +1199,7 @@ Done when csb can start the marble game, choose a course, change the volume, pla
 ```text
 Do step 18 of the SHVLCHCK game engine: give the marble game its sounds, scenery and effects.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "Rules for every step" and "The marble game". The marble game is in games/ and has three courses and menus, but no sounds and little to look at.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "Rules for every step" and "The marble game". The marble game is in games/ and has three courses and menus, but no sounds and little to look at. Its settings already set both volumes of the mixer, and MenuResponse says when a sound for a menu is due.
 
 Build in Shvlchck.Audio:
 - Effects that go on until they are stopped, and whose volume, pitch and left-right position can change while they play, without clicks. For ideas, look at Duack. docs/dev/Reference-Catalog.md says where it is. Voice.cs can already fade out and change its volume, but a game cannot reach that, because SoundMixer.PlayEffect returns nothing.
@@ -1213,7 +1237,7 @@ Do this:
 - Change the game to use the library. It must play exactly as before, and its recordings must end the same way.
 - Add physics to docs/man/AI-Guide.md with short, tested examples: a ball on a floor, a slope, a moving platform and an area that notices a ball. Add it to the manual in docs/man/ as well.
 - Create .github/agents/SHVLCHCK-Physics.agent.md with the rules for changing the physics, and list it in AGENTS.md.
-- Give the game an icon, bring its docs/manual.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Add the Mac export to the GitHub workflow, which exports only Breakout today.
+- Give the game an icon, bring its docs/manual.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Give its release folder the note about the Mac version, which csb builds by hand.
 
 Done when the exported game runs on Windows from an empty folder, all tests pass, and Breakout and Pong are unchanged. In your report, list the public types of Shvlchck.Physics and what each is for, say what the physics cannot do yet, and tell csb what to check on a Mac after pushing.
 ```
@@ -1223,7 +1247,7 @@ Done when the exported game runs on Windows from an empty folder, all tests pass
 | Work | When |
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release and best before step 19. [SDL3](#sdl3) has the reasons |
-| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | After step 17, because it needs the engine's menus, and before the next new game |
+| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus, and before the next new game |
 
 ***
 

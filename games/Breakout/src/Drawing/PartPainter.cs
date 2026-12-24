@@ -22,18 +22,6 @@ internal sealed class PartPainter(Texture picture)
             Layer = (int)layer,
         });
     }
-
-    /// <summary>Draws on top of the world, in pixels from the top left corner of the screen.</summary>
-    public void DrawOnScreen(Frame frame, PicturePart part, Vector2 center, Vector2 size, Color color)
-    {
-        frame.DrawOnScreen(new Sprite(sheet)
-        {
-            Region = part.Pixels,
-            Position = new Vector3(center, 0f),
-            Size = size,
-            Tint = color,
-        });
-    }
 }
 
 /// <summary>What covers what in the world. Later layers cover earlier ones.</summary>

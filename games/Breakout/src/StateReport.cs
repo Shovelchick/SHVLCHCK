@@ -11,10 +11,7 @@ internal static class StateReport
     {
         state.Add("screen", flow.Screen);
 
-        if (flow.Menu is Menu menu)
-        {
-            state.Add("selectedMenuItem", menu.SelectedAction);
-        }
+        flow.Menu?.ReportState(state);
 
         WriteMatch(state.AddGroup("match"), flow.Match);
         WriteRecords(state, flow.Records);
@@ -37,10 +34,7 @@ internal static class StateReport
 
     private static void WriteRecords(GameState state, PlayerRecords records)
     {
-        GameState settings = state.AddGroup("settings");
-        settings.Add("musicVolume", records.Settings.MusicVolume);
-        settings.Add("effectsVolume", records.Settings.EffectsVolume);
-        settings.Add("isFullScreen", records.Settings.IsFullScreen);
+        records.Settings.Current.ReportState(state.AddGroup("settings"));
 
         state.AddList("highScores", records.HighScores, (group, highScore) =>
         {

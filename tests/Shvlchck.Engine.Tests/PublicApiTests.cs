@@ -2,6 +2,7 @@ using System.Reflection;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Engine.Tests;
 
@@ -16,6 +17,7 @@ public sealed class PublicApiTests
     private static readonly Assembly AudioLibrary = typeof(SoundMixer).Assembly;
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
+    private static readonly Assembly MenusLibrary = typeof(MenuPainter).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -26,7 +28,7 @@ public sealed class PublicApiTests
     [Fact]
     public void NoPublicMemberUsesSdlOrPointers()
     {
-        Assembly[] libraries = [CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary];
+        Assembly[] libraries = [CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary];
 
         IEnumerable<string> leaks =
             from type in libraries.SelectMany(library => library.GetExportedTypes())
@@ -47,6 +49,9 @@ public sealed class PublicApiTests
         Assert.Equal(
             ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"],
             GetEngineReferences(EngineLibrary));
+
+        // Only games know this one, so a game without menus does not carry it.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(MenusLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

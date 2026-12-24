@@ -3,6 +3,7 @@ using Shvlchck.Cli.Tests;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Breakout.Tests;
 
@@ -92,7 +93,7 @@ public sealed class GameFlowTests : IDisposable
         harness.Choose(MenuAction.Settings);
         harness.Choose(MenuAction.Back);
         Assert.Equal(GameScreen.Title, Flow.Screen);
-        Assert.Equal(MenuAction.Settings, Flow.Menu!.SelectedAction);
+        Assert.Equal(MenuAction.Settings, Flow.Menu!.SelectedItem.Action);
 
         harness.Choose(MenuAction.Play);
         harness.Press(new MenuInput { IsPausePressed = true });
@@ -105,47 +106,47 @@ public sealed class GameFlowTests : IDisposable
     public void KeysChangeAVolumeUntilTheEnds()
     {
         harness.Choose(MenuAction.Settings);
-        harness.Select(MenuAction.EffectsVolume);
-        int before = Flow.Records.Settings.EffectsVolume;
+        harness.Select(MenuSetting.EffectsVolume);
+        int before = Flow.Records.Settings.Current.EffectsVolume;
 
         harness.Press(new MenuInput { IsLeftPressed = true });
-        Assert.Equal(before - harness.Menus.VolumeStep, Flow.Records.Settings.EffectsVolume);
+        Assert.Equal(before - harness.Menus.Style.VolumeStep, Flow.Records.Settings.Current.EffectsVolume);
         Assert.Equal(MenuEvent.Moved, Flow.MenuEvent);
 
         PressOften(new MenuInput { IsRightPressed = true });
-        Assert.Equal(100, Flow.Records.Settings.EffectsVolume);
+        Assert.Equal(100, Flow.Records.Settings.Current.EffectsVolume);
         Assert.Equal(MenuEvent.None, Flow.MenuEvent);
 
         PressOften(new MenuInput { IsLeftPressed = true });
-        Assert.Equal(0, Flow.Records.Settings.EffectsVolume);
-        Assert.Equal(harness.NewPlayerSettings.MusicVolume, Flow.Records.Settings.MusicVolume);
+        Assert.Equal(0, Flow.Records.Settings.Current.EffectsVolume);
+        Assert.Equal(harness.NewPlayerSettings.MusicVolume, Flow.Records.Settings.Current.MusicVolume);
     }
 
     [Fact]
     public void TheMouseDragsAVolumeAlsoOutsideOfTheLine()
     {
         harness.Choose(MenuAction.Settings);
-        MenuBox slider = harness.GetSlider(MenuAction.MusicVolume);
+        MenuBox slider = harness.GetSlider(MenuSetting.MusicVolume);
         Vector2 quarter = new(slider.Left + (slider.Width / 4f), slider.Center.Y);
 
         harness.Press(new MenuInput { Pointer = quarter, IsClickPressed = true, IsClickDown = true });
-        Assert.Equal(25, Flow.Records.Settings.MusicVolume);
+        Assert.Equal(25, Flow.Records.Settings.Current.MusicVolume);
 
         // Down over the other lines, and far beyond the right end.
         Vector2 outside = new(slider.Right + 500f, harness.GetPlace(MenuAction.Back).Y);
         harness.Press(new MenuInput { Pointer = outside, HasMouseMoved = true, IsClickDown = true });
-        Assert.Equal(100, Flow.Records.Settings.MusicVolume);
-        Assert.Equal(MenuAction.MusicVolume, Flow.Menu!.SelectedAction);
+        Assert.Equal(100, Flow.Records.Settings.Current.MusicVolume);
+        Assert.Equal(MenuSetting.MusicVolume, Flow.Menu!.SelectedItem.Setting);
 
         harness.Press(new MenuInput { Pointer = quarter, HasMouseMoved = true });
-        Assert.Equal(100, Flow.Records.Settings.MusicVolume);
+        Assert.Equal(100, Flow.Records.Settings.Current.MusicVolume);
     }
 
     [Fact]
     public void AClickBesideTheSliderOnlySelectsTheLine()
     {
         harness.Choose(MenuAction.Settings);
-        MenuBox slider = harness.GetSlider(MenuAction.EffectsVolume);
+        MenuBox slider = harness.GetSlider(MenuSetting.EffectsVolume);
 
         harness.Press(new MenuInput
         {
@@ -154,8 +155,8 @@ public sealed class GameFlowTests : IDisposable
             IsClickDown = true,
         });
 
-        Assert.Equal(harness.NewPlayerSettings, Flow.Records.Settings);
-        Assert.Equal(MenuAction.EffectsVolume, Flow.Menu!.SelectedAction);
+        Assert.Equal(harness.NewPlayerSettings, Flow.Records.Settings.Current);
+        Assert.Equal(MenuSetting.EffectsVolume, Flow.Menu!.SelectedItem.Setting);
     }
 
     [Fact]
@@ -163,14 +164,14 @@ public sealed class GameFlowTests : IDisposable
     {
         harness.Choose(MenuAction.Settings);
 
-        harness.Choose(MenuAction.FullScreen);
-        Assert.True(Flow.Records.Settings.IsFullScreen);
+        harness.Choose(MenuSetting.FullScreen);
+        Assert.True(Flow.Records.Settings.Current.IsFullScreen);
 
         harness.Press(new MenuInput { IsLeftPressed = true });
-        Assert.False(Flow.Records.Settings.IsFullScreen);
+        Assert.False(Flow.Records.Settings.Current.IsFullScreen);
 
-        harness.Press(new MenuInput { Pointer = harness.GetPlace(MenuAction.FullScreen), IsClickPressed = true, IsClickDown = true });
-        Assert.True(Flow.Records.Settings.IsFullScreen);
+        harness.Press(new MenuInput { Pointer = harness.GetPlace(MenuSetting.FullScreen), IsClickPressed = true, IsClickDown = true });
+        Assert.True(Flow.Records.Settings.Current.IsFullScreen);
     }
 
     [Fact]
@@ -192,12 +193,12 @@ public sealed class GameFlowTests : IDisposable
         Vector2 place = harness.GetPlace(MenuAction.Quit);
 
         harness.Press(new MenuInput { Pointer = place, HasMouseMoved = true });
-        Assert.Equal(MenuAction.Quit, Flow.Menu!.SelectedAction);
+        Assert.Equal(MenuAction.Quit, Flow.Menu!.SelectedItem.Action);
         Assert.False(Flow.IsQuitRequested);
 
         // A mouse that rests there does not take the selection back.
         harness.Press(new MenuInput { Pointer = place, IsUpPressed = true });
-        Assert.NotEqual(MenuAction.Quit, Flow.Menu.SelectedAction);
+        Assert.NotEqual(MenuAction.Quit, Flow.Menu.SelectedItem.Action);
 
         harness.Press(new MenuInput { Pointer = place, IsClickPressed = true, IsClickDown = true });
         Assert.True(Flow.IsQuitRequested);
@@ -262,16 +263,16 @@ public sealed class GameFlowTests : IDisposable
     public void SettingsAndHighScoresAreStillThereAfterARestart()
     {
         harness.Choose(MenuAction.Settings);
-        harness.Select(MenuAction.MusicVolume);
+        harness.Select(MenuSetting.MusicVolume);
         harness.Press(new MenuInput { IsLeftPressed = true });
         harness.Choose(MenuAction.Back);
         harness.Choose(MenuAction.Play);
         harness.LoseGame();
-        Assert.NotEqual(harness.NewPlayerSettings, Flow.Records.Settings);
+        Assert.NotEqual(harness.NewPlayerSettings, Flow.Records.Settings.Current);
 
         using MenuHarness restarted = new(folder.FullPath);
 
-        Assert.Equal(Flow.Records.Settings, restarted.Flow.Records.Settings);
+        Assert.Equal(Flow.Records.Settings.Current, restarted.Flow.Records.Settings.Current);
         Assert.Equal(Flow.Records.HighScores, restarted.Flow.Records.HighScores);
         Assert.Empty(restarted.Warnings.ToString());
     }
@@ -286,9 +287,9 @@ public sealed class GameFlowTests : IDisposable
         };
 
         Core.ShvlchckException error = Assert.Throws<Core.ShvlchckException>(
-            () => new GameFlow(matchMaker: null!, broken, new MenuLayout(broken), Flow.Records));
+            () => new GameFlow(matchMaker: null!, broken, Flow.Records));
 
-        Assert.Contains("BREAKOUT1: menus.json: The screen \"Paused\" has no 'items'", error.Message);
+        Assert.Contains("SHV6001: The menu \"Paused\" has no 'items'", error.Message);
     }
 
     private void PressOften(MenuInput input)

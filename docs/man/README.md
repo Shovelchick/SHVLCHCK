@@ -17,6 +17,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [How a game works](#how-a-game-works) |
 | [Drawing](#drawing) |
 | [Input](#input) |
+| [Menus](#menus) |
 | [Sound](#sound) |
 | [Text](#text) |
 | [Data](#data) |
@@ -137,6 +138,12 @@ dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
 ```sh
 dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 ```
+
+## Menus
+
+The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.
+
+Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
 ## Sound
 

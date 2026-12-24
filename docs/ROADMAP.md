@@ -30,6 +30,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 14 | A moving platform, a bumper and loose marbles on the same course |
 | 15 | Light, shadows and standing sprites on the course |
 | 16 | Three courses with a clock, checkpoints and a finish: the first [marble game](../games/MarbleRun/docs/manual.md) that can be won and lost |
+| 17 | Menus, settings and best times in the [marble game](../games/MarbleRun/docs/manual.md), with menus that any game can use |
 
 All of it was made and tried on Windows.
 
@@ -37,16 +38,19 @@ All of it was made and tried on Windows.
 
 | Step | What you will see |
 |---|---|
-| 17. Give the game its menus | Menus, settings and best times, with menus that any game can use |
+| 18. Add sounds and scenery | The finished marble game, with sounds and scenery |
 
 ## Later: a marble game
 
-The next game is a marble that you roll to the finish of a 3D course before time runs out. Its name is not decided, so it is called Marble Run for now. It brought light to the engine, and physics will follow.
+The next game is a marble that you roll to the finish of a 3D course before time runs out. It is called Marble Run. It brought light to the engine, and physics will follow.
 
 | Step | What you will see |
 |---|---|
-| 18. Add sounds and scenery | The finished game |
 | 19. Move the physics into the engine | A download, and physics that any game can use |
+
+## To revisit
+
+- **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the marble's physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 
 ## Not planned for now
 

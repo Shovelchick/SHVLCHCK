@@ -10,35 +10,29 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
-    },
-    "font": {
-      "description": "The font of all texts.",
-      "type": "string",
-      "x-dataFile": ".json"
-    },
-    "designWidth": {
-      "description": "The width of the picture that all places and sizes in the menus are for. On other screens the menus grow or shrink.",
-      "type": "number",
-      "minimum": 100,
-      "maximum": 10000
-    },
-    "designHeight": {
-      "description": "The height of that picture. Places are counted from its top.",
-      "type": "number",
-      "minimum": 100,
-      "maximum": 10000
-    },
-    "volumeStep": {
-      "description": "How much a key changes a volume, which goes from 0 to 100.",
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 100
+      "const": 2
     },
     "style": {
       "description": "The sizes and colors that all menus share.",
       "type": "object",
       "properties": {
+        "font": {
+          "description": "The font of the menus.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "designWidth": {
+          "description": "The width of the picture that all places and sizes in the menus are for. On other screens the menus grow or shrink.",
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000
+        },
+        "designHeight": {
+          "description": "The height of that picture. Places are counted from its top.",
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000
+        },
         "shade": {
           "description": "What covers the game behind a menu.",
           "type": "string",
@@ -145,7 +139,7 @@
           "maximum": 1000
         },
         "rowMargin": {
-          "description": "The space between the ends of a line and its texts, when it shows a setting.",
+          "description": "The space between the ends of a line and its texts, when it shows a setting or a value.",
           "type": "number",
           "minimum": 0,
           "maximum": 1000
@@ -195,9 +189,26 @@
             "fullColor"
           ],
           "additionalProperties": false
+        },
+        "volumeStep": {
+          "description": "How much a key changes a volume, which goes from 0 to 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "on": {
+          "description": "The text for a setting that is on.",
+          "type": "string"
+        },
+        "off": {
+          "description": "The text for a setting that is off.",
+          "type": "string"
         }
       },
       "required": [
+        "font",
+        "designWidth",
+        "designHeight",
         "shade",
         "heading",
         "note",
@@ -207,7 +218,10 @@
         "rowWidth",
         "rowHeight",
         "rowMargin",
-        "slider"
+        "slider",
+        "volumeStep",
+        "on",
+        "off"
       ],
       "additionalProperties": false
     },
@@ -424,38 +438,30 @@
       ],
       "additionalProperties": false
     },
-    "texts": {
-      "description": "Texts that appear only sometimes.",
+    "newHighScore": {
+      "description": "Replaces the text below the heading after one of the best games. {score} is the number of points.",
+      "type": "string"
+    },
+    "playerFiles": {
+      "description": "What the player reads when the settings or high scores are damaged or cannot be saved.",
       "type": "object",
       "properties": {
-        "on": {
-          "description": "A setting that is on.",
+        "unreadable": {
+          "description": "Appears when something that was kept for the player is damaged.",
           "type": "string"
         },
-        "off": {
-          "description": "A setting that is off.",
+        "notSaved": {
+          "description": "Appears when something could not be saved.",
           "type": "string"
         },
-        "newHighScore": {
-          "description": "Replaces the text below the heading after one of the best games. {score} is the number of points.",
-          "type": "string"
-        },
-        "filesUnreadable": {
-          "description": "Appears when the player's settings or high scores are damaged.",
-          "type": "string"
-        },
-        "filesNotSaved": {
-          "description": "Appears when the settings or high scores could not be saved.",
-          "type": "string"
-        },
-        "problemTop": {
-          "description": "Where the top of the last two texts is.",
+        "top": {
+          "description": "Where the top of the text is.",
           "type": "number",
           "minimum": 0,
           "maximum": 10000
         },
-        "problemStyle": {
-          "description": "The size and color of the last two texts.",
+        "style": {
+          "description": "The size and color.",
           "type": "object",
           "properties": {
             "lineHeight": {
@@ -480,13 +486,10 @@
         }
       },
       "required": [
-        "on",
-        "off",
-        "newHighScore",
-        "filesUnreadable",
-        "filesNotSaved",
-        "problemTop",
-        "problemStyle"
+        "unreadable",
+        "notSaved",
+        "top",
+        "style"
       ],
       "additionalProperties": false
     },
@@ -498,6 +501,12 @@
           "description": "The first screen.",
           "type": "object",
           "properties": {
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
             "heading": {
               "description": "The large text.",
               "type": "string"
@@ -509,7 +518,7 @@
               "maximum": 10000
             },
             "note": {
-              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "description": "The text below the heading. Without it there is none.",
               "type": "string"
             },
             "noteTop": {
@@ -529,7 +538,7 @@
                     "type": "string"
                   },
                   "action": {
-                    "description": "What it does.",
+                    "description": "What it does when it is chosen. A line has either this or 'setting'.",
                     "enum": [
                       "play",
                       "continue",
@@ -537,28 +546,30 @@
                       "back",
                       "title",
                       "quit",
-                      "musicVolume",
-                      "effectsVolume",
-                      "fullScreen",
                       "licenses"
                     ]
+                  },
+                  "setting": {
+                    "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                    "enum": [
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen"
+                    ]
+                  },
+                  "value": {
+                    "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "text",
-                  "action"
+                  "text"
                 ],
                 "additionalProperties": false
               }
             },
             "itemsTop": {
               "description": "Where the top of the first line is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "highScoresTop": {
-              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
               "type": "number",
               "minimum": 0,
               "maximum": 10000
@@ -577,6 +588,12 @@
           "description": "The settings.",
           "type": "object",
           "properties": {
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
             "heading": {
               "description": "The large text.",
               "type": "string"
@@ -588,7 +605,7 @@
               "maximum": 10000
             },
             "note": {
-              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "description": "The text below the heading. Without it there is none.",
               "type": "string"
             },
             "noteTop": {
@@ -608,7 +625,7 @@
                     "type": "string"
                   },
                   "action": {
-                    "description": "What it does.",
+                    "description": "What it does when it is chosen. A line has either this or 'setting'.",
                     "enum": [
                       "play",
                       "continue",
@@ -616,28 +633,30 @@
                       "back",
                       "title",
                       "quit",
-                      "musicVolume",
-                      "effectsVolume",
-                      "fullScreen",
                       "licenses"
                     ]
+                  },
+                  "setting": {
+                    "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                    "enum": [
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen"
+                    ]
+                  },
+                  "value": {
+                    "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "text",
-                  "action"
+                  "text"
                 ],
                 "additionalProperties": false
               }
             },
             "itemsTop": {
               "description": "Where the top of the first line is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "highScoresTop": {
-              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
               "type": "number",
               "minimum": 0,
               "maximum": 10000
@@ -656,6 +675,12 @@
           "description": "The screen while the game is paused.",
           "type": "object",
           "properties": {
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
             "heading": {
               "description": "The large text.",
               "type": "string"
@@ -667,7 +692,7 @@
               "maximum": 10000
             },
             "note": {
-              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "description": "The text below the heading. Without it there is none.",
               "type": "string"
             },
             "noteTop": {
@@ -687,7 +712,7 @@
                     "type": "string"
                   },
                   "action": {
-                    "description": "What it does.",
+                    "description": "What it does when it is chosen. A line has either this or 'setting'.",
                     "enum": [
                       "play",
                       "continue",
@@ -695,28 +720,30 @@
                       "back",
                       "title",
                       "quit",
-                      "musicVolume",
-                      "effectsVolume",
-                      "fullScreen",
                       "licenses"
                     ]
+                  },
+                  "setting": {
+                    "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                    "enum": [
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen"
+                    ]
+                  },
+                  "value": {
+                    "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "text",
-                  "action"
+                  "text"
                 ],
                 "additionalProperties": false
               }
             },
             "itemsTop": {
               "description": "Where the top of the first line is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "highScoresTop": {
-              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
               "type": "number",
               "minimum": 0,
               "maximum": 10000
@@ -735,6 +762,12 @@
           "description": "The screen after losing the last ball.",
           "type": "object",
           "properties": {
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
             "heading": {
               "description": "The large text.",
               "type": "string"
@@ -746,7 +779,7 @@
               "maximum": 10000
             },
             "note": {
-              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "description": "The text below the heading. Without it there is none.",
               "type": "string"
             },
             "noteTop": {
@@ -766,7 +799,7 @@
                     "type": "string"
                   },
                   "action": {
-                    "description": "What it does.",
+                    "description": "What it does when it is chosen. A line has either this or 'setting'.",
                     "enum": [
                       "play",
                       "continue",
@@ -774,28 +807,30 @@
                       "back",
                       "title",
                       "quit",
-                      "musicVolume",
-                      "effectsVolume",
-                      "fullScreen",
                       "licenses"
                     ]
+                  },
+                  "setting": {
+                    "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                    "enum": [
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen"
+                    ]
+                  },
+                  "value": {
+                    "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "text",
-                  "action"
+                  "text"
                 ],
                 "additionalProperties": false
               }
             },
             "itemsTop": {
               "description": "Where the top of the first line is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "highScoresTop": {
-              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
               "type": "number",
               "minimum": 0,
               "maximum": 10000
@@ -814,6 +849,12 @@
           "description": "The screen after winning the last level.",
           "type": "object",
           "properties": {
+            "highScoresTop": {
+              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
             "heading": {
               "description": "The large text.",
               "type": "string"
@@ -825,7 +866,7 @@
               "maximum": 10000
             },
             "note": {
-              "description": "The text below the heading, where {score} is the number of points. Without it there is none.",
+              "description": "The text below the heading. Without it there is none.",
               "type": "string"
             },
             "noteTop": {
@@ -845,7 +886,7 @@
                     "type": "string"
                   },
                   "action": {
-                    "description": "What it does.",
+                    "description": "What it does when it is chosen. A line has either this or 'setting'.",
                     "enum": [
                       "play",
                       "continue",
@@ -853,28 +894,30 @@
                       "back",
                       "title",
                       "quit",
-                      "musicVolume",
-                      "effectsVolume",
-                      "fullScreen",
                       "licenses"
                     ]
+                  },
+                  "setting": {
+                    "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                    "enum": [
+                      "musicVolume",
+                      "effectsVolume",
+                      "fullScreen"
+                    ]
+                  },
+                  "value": {
+                    "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "text",
-                  "action"
+                  "text"
                 ],
                 "additionalProperties": false
               }
             },
             "itemsTop": {
               "description": "Where the top of the first line is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "highScoresTop": {
-              "description": "Where the top of the list of the best games is. Without it the screen has no list.",
               "type": "number",
               "minimum": 0,
               "maximum": 10000
@@ -902,14 +945,11 @@
   },
   "required": [
     "formatVersion",
-    "font",
-    "designWidth",
-    "designHeight",
-    "volumeStep",
     "style",
     "highScores",
     "status",
-    "texts",
+    "newHighScore",
+    "playerFiles",
     "screens"
   ],
   "additionalProperties": false

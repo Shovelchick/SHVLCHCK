@@ -119,7 +119,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows. Delete a file there to start fresh.
+Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
 
 ## Sound and text
 
@@ -230,9 +230,11 @@ The files in `artifacts/publish/` are for finding the cause of a crash. Players 
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows and on an Apple Silicon Mac. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
-A last job checks whether the marble's physics gives the same result on both systems. A test plays two recorded runs and saves every digit in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. The job compares the files from Windows and the Mac. A difference is only a warning. The summary of the run shows the lines that differ.
+Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
+
+The tests save every digit of two recorded marble runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. To see whether Windows and a Mac give the same physics, compare the files from both.
 
 ## Contributing
 

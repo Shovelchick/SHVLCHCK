@@ -5,7 +5,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.MarbleRun.Drawing;
 
-/// <summary>Draws the text on the screen: the course at the top left, the time at the top and messages in the middle.</summary>
+/// <summary>Draws the text on the screen: the course at the top left, the time at the top and a message in the middle.</summary>
 internal sealed class Hud
 {
     /// <summary>How far the shadow is from its text, as a part of the height of a line.</summary>
@@ -35,24 +35,16 @@ internal sealed class Hud
             frame, ScreenText.GetCourseTitle(series), new Vector2(margin, margin), lineHeight, TextAlignment.Left, file.TextColor);
         DrawText(
             frame,
-            ScreenText.FormatTime(secondsLeft),
+            ScreenText.FormatTimeLeft(secondsLeft),
             new Vector2(width / 2f, margin),
             largeLineHeight,
             TextAlignment.Center,
             secondsLeft <= file.WarningSeconds ? file.WarningColor : file.TextColor);
 
-        ScreenMessage message = ScreenText.GetMessage(series, file);
-        float top = frame.ScreenSize.Height * MessageShare;
-
-        if (message.Title is string title)
+        if (ScreenText.GetMessage(series.Attempt, file) is string message)
         {
-            DrawText(frame, title, new Vector2(width / 2f, top), largeLineHeight, TextAlignment.Center, file.TextColor);
-            top += largeLineHeight;
-        }
-
-        if (message.Hint is string hint)
-        {
-            DrawText(frame, hint, new Vector2(width / 2f, top), lineHeight, TextAlignment.Center, file.TextColor);
+            Vector2 place = new(width / 2f, frame.ScreenSize.Height * MessageShare);
+            DrawText(frame, message, place, lineHeight, TextAlignment.Center, file.TextColor);
         }
     }
 

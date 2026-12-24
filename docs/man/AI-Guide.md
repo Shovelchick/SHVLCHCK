@@ -366,11 +366,214 @@ The code asks for actions, never for keys. `data/input.json` connects the two:
 }
 ```
 
-- `input.WasPressed("start")` is true only in the first step of a press. Use it for jumping, shooting and menus.
+- `input.WasPressed("start")` is true only in the first step of a press. Use it for jumping and shooting.
 - `input.IsDown("start")` is true in every step while it is held.
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
-- To end the game from a menu, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+- To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+## Menus
+
+The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game does not have it. Add the second of these lines to the `.csproj` file of your game:
+
+<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+```
+
+A menu needs these actions in `data/input.json`, with exactly these names. Add them to the actions of your game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/menu-game/input.json -->
+```json
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"]
+```
+
+What the lines of your menus can do is an enum of your own. The texts, places, sizes and colors are in a data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MenusFile.cs -->
+```csharp
+internal sealed record MenusFile
+{
+    public static DataFormat<MenusFile> Format { get; } = new(
+        "menus", version: 1, "The menus of the game.", MenusFileJson.Default.MenusFile);
+
+    [DataValue("The sizes and colors that all menus share.")]
+    public required MenuStyle Style { get; init; }
+
+    [DataValue("The first screen.")]
+    public required MenuScreen<MenuAction> Title { get; init; }
+}
+
+[JsonConverter(typeof(DataEnumConverter<MenuAction>))]
+internal enum MenuAction
+{
+    Play,
+    Quit,
+}
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(MenusFile))]
+internal sealed partial class MenusFileJson : JsonSerializerContext;
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/menu-game/menus.json -->
+```json
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10231cc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#d5e6da" },
+    "item": { "lineHeight": 42, "color": "#d5e6da" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#3f8f6ccc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "title": {
+    "heading": "My Game",
+    "headingTop": 130,
+    "noteTop": 250,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play", "action": "play" },
+      { "text": "Music", "setting": "musicVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  }
+}
+```
+
+A line has either an `action`, which your code does, or a `setting`, which the menu shows, changes and saves by itself. The settings are `musicVolume`, `effectsVolume` and `fullScreen`. All places are in a screen of `designWidth` by `designHeight`, which fits itself into every window.
+
+The settings of a new player are in `data/settings.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/menu-game/settings.json -->
+```json
+{
+  "$schema": "../../../../schemas/settings.schema.json",
+  "formatVersion": 1,
+  "musicVolume": 50,
+  "effectsVolume": 80,
+  "isFullScreen": false
+}
+```
+
+This is a whole game with a title screen:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MenuGame.cs -->
+```csharp
+internal sealed class MenuGame : Game
+{
+    private readonly GameData data;
+    private readonly MenusFile menus;
+    private readonly SettingsKeeper settings;
+    private GameDevices? devices;
+    private MenuPainter? painter;
+
+    // Null while the game is played.
+    private Menu<MenuAction>? menu;
+
+    public MenuGame(GameStart start)
+    {
+        data = start.Data;
+        menus = data.Read("menus.json", MenusFile.Format);
+        settings = new SettingsKeeper(
+            new SafePlayerFiles(start.PlayerFiles), data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        menu = new Menu<MenuAction>(menus.Title, menus.Style, settings);
+    }
+
+    protected override void Load(GameDevices devices)
+    {
+        this.devices = devices;
+        painter = new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, devices.Graphics), devices.Graphics);
+        ApplySettings();
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        MenuInput menuInput = MenuInput.Read(input);
+
+        if (menu is null)
+        {
+            // Your game goes on here. Without a menu, only the pause button counts.
+            if (menuInput.IsPausePressed)
+            {
+                menu = new Menu<MenuAction>(menus.Title, menus.Style, settings);
+            }
+
+            return;
+        }
+
+        switch (menu.Step(menuInput).Chosen)
+        {
+            case MenuAction.Play:
+                menu = null;
+                break;
+
+            case MenuAction.Quit:
+                devices!.Window.Close();
+                break;
+        }
+
+        ApplySettings();
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0x2E, 0x7D, 0x5B));
+
+        if (menu is not null)
+        {
+            painter!.Draw(frame, menu);
+        }
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        menu?.ReportState(state);
+        settings.Current.ReportState(state.AddGroup("settings"));
+    }
+
+    private void ApplySettings()
+    {
+        PlayerSettings current = settings.Current;
+        devices!.Mixer.MusicVolume = current.MusicLoudness;
+        devices.Mixer.EffectsVolume = current.EffectsLoudness;
+
+        if (devices.Window.IsFullScreen != current.IsFullScreen)
+        {
+            devices.Window.IsFullScreen = current.IsFullScreen;
+        }
+    }
+}
+```
+
+- Make a new `Menu` for each screen that opens. It remembers which line is selected.
+- Step a menu **or** the game in one `Update`, never both, or the button that chooses "Play" also does something in the game.
+- `MenuInput` also has `IsBackPressed` and `IsPausePressed`. The menu does not use them, because only your game knows where back leads.
+- `Step` gives a `MenuResponse`. `HasMoved` and `HasChosen` are for sounds.
+- To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
+- To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
+- In a script, use `press menu-down` and `press menu-select`.
 
 ## Data files
 
@@ -446,20 +649,10 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. A file that does not exist yet is `null`, and a damaged one must not stop the game:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`:
 
 <!-- from games/Starter/src/BestScore.cs -->
-```csharp
-try
-{
-    Points = files.Read(BestScoreFile.FileName, BestScoreFile.Format)?.Points ?? 0;
-}
-catch (ShvlchckException exception)
-{
-    // A damaged file must not keep the player from playing.
-    Console.Error.WriteLine($"Warning: {exception.Message}");
-}
-```
+()=>'```csharp\n'+best+'\n```\n\n`Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.'
 
 ## Random numbers
 
@@ -579,9 +772,10 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Collisions, physics, scenes, entities, components, menus, buttons, animations, particles and tile maps.
+- Collisions, physics, scenes, entities, components, animations, particles and tile maps.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early, and choosing which sound belongs to what happens.
+- Menus with columns or pages, buttons in the middle of a game, and text fields.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
@@ -589,6 +783,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. It has no sounds yet.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

@@ -5,21 +5,13 @@ namespace Shvlchck.Games.Starter;
 /// <summary>The player's best score, which is still there after a restart.</summary>
 internal sealed class BestScore
 {
-    private readonly PlayerFiles files;
+    private readonly SafePlayerFiles files;
 
     public BestScore(PlayerFiles files)
     {
-        this.files = files;
-
-        try
-        {
-            Points = files.Read(BestScoreFile.FileName, BestScoreFile.Format)?.Points ?? 0;
-        }
-        catch (ShvlchckException exception)
-        {
-            // A damaged file must not keep the player from playing.
-            Console.Error.WriteLine($"Warning: {exception.Message}");
-        }
+        // A damaged file or a full disk must not keep the player from playing.
+        this.files = new SafePlayerFiles(files);
+        Points = this.files.Read(BestScoreFile.FileName, BestScoreFile.Format)?.Points ?? 0;
     }
 
     public int Points { get; private set; }
@@ -33,14 +25,6 @@ internal sealed class BestScore
         }
 
         Points = points;
-
-        try
-        {
-            files.Write(BestScoreFile.FileName, new BestScoreFile { Points = points }, BestScoreFile.Format);
-        }
-        catch (ShvlchckException exception)
-        {
-            Console.Error.WriteLine($"Warning: {exception.Message}");
-        }
+        files.Write(BestScoreFile.FileName, new BestScoreFile { Points = points }, BestScoreFile.Format);
     }
 }

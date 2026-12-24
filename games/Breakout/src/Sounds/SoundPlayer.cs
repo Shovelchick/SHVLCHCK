@@ -38,8 +38,8 @@ internal sealed class SoundPlayer
     /// <summary>Plays what the last step needs. Call this once after every step.</summary>
     public void Play(GameFlow flow)
     {
-        mixer.MusicVolume = ToLoudness(flow.Records.Settings.MusicVolume);
-        mixer.EffectsVolume = ToLoudness(flow.Records.Settings.EffectsVolume);
+        mixer.MusicVolume = flow.Records.Settings.Current.MusicLoudness;
+        mixer.EffectsVolume = flow.Records.Settings.Current.EffectsLoudness;
         mixer.PlayMusic(tune, flow.Screen == GameScreen.Paused ? file.Music.PausedVolume : file.Music.Volume);
 
         foreach (MatchEvent matchEvent in flow.MatchEvents)
@@ -51,13 +51,6 @@ internal sealed class SoundPlayer
         {
             Play(menuChoice);
         }
-    }
-
-    /// <summary>Ears notice changes of quiet sounds more, so half the volume is a quarter of the loudness.</summary>
-    internal static float ToLoudness(int percent)
-    {
-        float part = percent / 100f;
-        return part * part;
     }
 
     private void Play(EffectChoice choice)

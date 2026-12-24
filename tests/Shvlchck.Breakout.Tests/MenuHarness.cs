@@ -4,6 +4,7 @@ using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Breakout.Tests;
 
@@ -13,22 +14,20 @@ internal sealed class MenuHarness : IDisposable
     private const float LongPause = 1f;
 
     private readonly GameData data = GameData.Open(typeof(BreakoutGame).Assembly);
-    private readonly MenuLayout layout;
 
     public MenuHarness(string playerFolder)
     {
         Menus = data.Read(MenusFile.FileName, MenusFile.Format);
-        NewPlayerSettings = data.Read(SettingsFile.FileName, SettingsFile.Format);
-        layout = new MenuLayout(Menus);
-        PlayerRecords records = new(PlayerFiles.InFolder(playerFolder), NewPlayerSettings, Menus.HighScores.Count, Warnings);
-        Flow = new GameFlow(new MatchMaker(data), Menus, layout, records);
+        NewPlayerSettings = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
+        PlayerRecords records = new(new SafePlayerFiles(PlayerFiles.InFolder(playerFolder), Warnings), NewPlayerSettings, Menus.HighScores.Count);
+        Flow = new GameFlow(new MatchMaker(data), Menus, records);
     }
 
     public GameFlow Flow { get; }
 
     public MenusFile Menus { get; }
 
-    public SettingsFile NewPlayerSettings { get; }
+    public PlayerSettings NewPlayerSettings { get; }
 
     public StringWriter Warnings { get; } = new();
 
@@ -37,36 +36,47 @@ internal sealed class MenuHarness : IDisposable
         data.Dispose();
     }
 
+    /// <summary>Plays one long step. At this size of the screen, a pixel is one unit of the menus.</summary>
     public void Press(MenuInput input)
     {
-        Flow.Step(default, input, LongPause);
+        ScreenSize screenSize = new((int)Menus.Style.DesignWidth, (int)Menus.Style.DesignHeight);
+        Flow.Step(default, input with { ScreenSize = screenSize }, LongPause);
     }
 
     /// <summary>Goes down to the line with this action, and chooses it.</summary>
     public void Choose(MenuAction action)
     {
-        Select(action);
+        Select(GetIndex(action));
         Press(new MenuInput { IsSelectPressed = true });
     }
 
-    public void Select(MenuAction action)
+    /// <summary>Goes down to the line with this setting, and chooses it.</summary>
+    public void Choose(MenuSetting setting)
     {
-        for (int count = 0; Flow.Menu!.SelectedAction != action; count++)
-        {
-            Assert.True(count < Flow.Menu.Screen.Items.Count, $"The screen '{Flow.Menu.Screen.Heading}' has no line for {action}.");
-            Press(new MenuInput { IsDownPressed = true });
-        }
+        Select(setting);
+        Press(new MenuInput { IsSelectPressed = true });
+    }
+
+    public void Select(MenuSetting setting)
+    {
+        Select(GetIndex(setting));
     }
 
     /// <summary>Gives the middle of the line with this action.</summary>
     public Vector2 GetPlace(MenuAction action)
     {
-        return layout.GetRow(Flow.Menu!.Screen, GetIndex(action)).Center;
+        return Flow.Menu!.GetRow(GetIndex(action)).Center;
     }
 
-    public MenuBox GetSlider(MenuAction action)
+    /// <summary>Gives the middle of the line with this setting.</summary>
+    public Vector2 GetPlace(MenuSetting setting)
     {
-        return layout.GetSlider(layout.GetRow(Flow.Menu!.Screen, GetIndex(action)));
+        return Flow.Menu!.GetRow(GetIndex(setting)).Center;
+    }
+
+    public MenuBox GetSlider(MenuSetting setting)
+    {
+        return Flow.Menu!.GetSlider(GetIndex(setting));
     }
 
     /// <summary>Plays until the match is lost, without moving much.</summary>
@@ -82,8 +92,21 @@ internal sealed class MenuHarness : IDisposable
         Assert.Equal(GameScreen.GameLost, Flow.Screen);
     }
 
+    private void Select(int index)
+    {
+        while (Flow.Menu!.SelectedIndex != index)
+        {
+            Press(new MenuInput { IsDownPressed = true });
+        }
+    }
+
     private int GetIndex(MenuAction action)
     {
         return Flow.Menu!.Screen.Items.Index().First(item => item.Item.Action == action).Index;
+    }
+
+    private int GetIndex(MenuSetting setting)
+    {
+        return Flow.Menu!.Screen.Items.Index().First(item => item.Item.Setting == setting).Index;
     }
 }

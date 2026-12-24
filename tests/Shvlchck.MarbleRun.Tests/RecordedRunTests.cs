@@ -24,8 +24,7 @@ public sealed class RecordedRunTests
     private static readonly string Folder = TestData.Recordings;
 
     /// <summary>
-    /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit. The GitHub
-    /// workflow compares all digits.
+    /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit.
     /// </summary>
     [Theory]
     [InlineData(AroundTheCourse, 3, 3f, 0.5f, 24.5835f)]
@@ -53,8 +52,8 @@ public sealed class RecordedRunTests
     }
 
     /// <summary>
-    /// Saves every digit of the run in <c>artifacts</c>. The GitHub workflow compares the file from Windows with the one from
-    /// macOS, to find out whether the physics is the same on both.
+    /// Saves every digit of the run in <c>artifacts</c>. Comparing the file from Windows with the one from macOS shows whether
+    /// the physics is the same on both.
     /// </summary>
     [Theory]
     [InlineData(AroundTheCourse, "MarbleRun.txt")]
@@ -104,6 +103,9 @@ public sealed class RecordedRunTests
             this.script = script;
             data = GameData.OpenFolder(Path.Combine(Folder, script == OverAllPieces ? "data-with-pieces" : "data"));
             game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+
+            // The recordings are older than the menus, so they begin with the first step of the course.
+            game.Play(TestData.StartFirstCourse);
         }
 
         public CourseRun Run => game.Game.Run;

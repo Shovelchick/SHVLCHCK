@@ -26,8 +26,7 @@ public sealed class GameDataTests : IDisposable
             (LevelFile.Format.CreateSchema(), "games/Breakout/src/schemas/level.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Breakout/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/Breakout/src/schemas/menus.schema.json"),
-            (SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"),
-            (SettingsFile.Format.CreateSchema(), "games/Breakout/src/schemas/settings.schema.json"));
+            (SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"));
     }
 
     [Fact]

@@ -9,6 +9,7 @@
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <Compile Include="../Shvlchck.Platform.Tests/SdlTestControl.cs" Link="SdlTestControl.cs" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
   </ItemGroup>
 
 </Project>

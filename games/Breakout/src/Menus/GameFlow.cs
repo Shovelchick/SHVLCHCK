@@ -1,5 +1,6 @@
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Rules;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Breakout.Menus;
 
@@ -30,27 +31,28 @@ internal enum MenuEvent
 internal sealed class GameFlow
 {
     private readonly MatchMaker matchMaker;
-    private readonly MenusFile menus;
-    private readonly MenuLayout layout;
+    private readonly Dictionary<GameScreen, Menu<MenuAction>> menusByScreen;
     private float secondsOnScreen;
 
     /// <summary>Where the settings were opened from.</summary>
-    private (GameScreen Screen, Menu? Menu) beforeSettings;
+    private GameScreen screenBeforeSettings;
 
     /// <exception cref="Core.ShvlchckException">
     /// Thrown when a screen has no lines, because the player could never leave it.
     /// </exception>
-    public GameFlow(MatchMaker matchMaker, MenusFile menus, MenuLayout layout, PlayerRecords records)
+    public GameFlow(MatchMaker matchMaker, MenusFile menus, PlayerRecords records)
     {
-        if (menus.Screens.All.FirstOrDefault(screen => screen.Items.Count == 0) is MenuScreen emptyScreen)
+        // All of them at once, so that a mistake in a file is noticed at the start.
+        menusByScreen = new Dictionary<GameScreen, Menu<MenuAction>>
         {
-            throw DataMistake.In(
-                MenusFile.FileName, $"The screen \"{emptyScreen.Heading}\" has no 'items', so nobody could leave it. Add at least one.");
-        }
+            [GameScreen.Title] = new(menus.Screens.Title, menus.Style, records.Settings),
+            [GameScreen.Settings] = new(menus.Screens.Settings, menus.Style, records.Settings),
+            [GameScreen.Paused] = new(menus.Screens.Paused, menus.Style, records.Settings),
+            [GameScreen.GameLost] = new(menus.Screens.GameLost, menus.Style, records.Settings),
+            [GameScreen.GameWon] = new(menus.Screens.GameWon, menus.Style, records.Settings),
+        };
 
         this.matchMaker = matchMaker;
-        this.menus = menus;
-        this.layout = layout;
         Records = records;
         Match = matchMaker.CreateMatch();
         Open(GameScreen.Title);
@@ -61,7 +63,7 @@ internal sealed class GameFlow
     public GameScreen Screen { get; private set; }
 
     /// <summary>The menu on the screen, or null while playing.</summary>
-    public Menu? Menu { get; private set; }
+    public Menu<MenuAction>? Menu => menusByScreen.GetValueOrDefault(Screen);
 
     /// <summary>The match that is played, or that is behind the menu.</summary>
     public Match Match { get; private set; }
@@ -117,7 +119,7 @@ internal sealed class GameFlow
         }
     }
 
-    private void StepMenu(Menu menu, in MenuInput input)
+    private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
     {
         if (input.IsBackPressed || (input.IsPausePressed && Screen == GameScreen.Paused))
         {
@@ -125,25 +127,17 @@ internal sealed class GameFlow
             return;
         }
 
-        MenuResponse response = menu.Step(input);
+        MenuResponse<MenuAction> response = menu.Step(input);
 
         if (response.HasMoved)
         {
             MenuEvent = MenuEvent.Moved;
         }
 
-        ChangeSetting(menu.SelectedAction, response);
-
-        if (response.Chosen is MenuAction action && !IsTooEarly())
+        if (response.HasChosen && !IsTooEarly())
         {
             MenuEvent = MenuEvent.Chosen;
-            Do(action);
-        }
-
-        // While the mouse drags a volume, it changes in almost every step.
-        if (!input.IsClickDown)
-        {
-            Records.SaveSettings();
+            Do(response.Chosen);
         }
     }
 
@@ -153,7 +147,7 @@ internal sealed class GameFlow
         return Screen is GameScreen.GameLost or GameScreen.GameWon && secondsOnScreen < matchMaker.Rules.SecondsBeforeGoingOn;
     }
 
-    private void Do(MenuAction action)
+    private void Do(MenuAction? action)
     {
         switch (action)
         {
@@ -168,7 +162,7 @@ internal sealed class GameFlow
                 break;
 
             case MenuAction.Settings:
-                beforeSettings = (Screen, Menu);
+                screenBeforeSettings = Screen;
                 Open(GameScreen.Settings);
                 break;
 
@@ -187,10 +181,6 @@ internal sealed class GameFlow
             case MenuAction.Licenses:
                 AreLicensesRequested = true;
                 break;
-
-            case MenuAction.FullScreen:
-                Records.Settings = Records.Settings with { IsFullScreen = !Records.Settings.IsFullScreen };
-                break;
         }
     }
 
@@ -205,11 +195,10 @@ internal sealed class GameFlow
 
             case GameScreen.Settings:
                 MenuEvent = MenuEvent.Chosen;
-                Records.SaveSettings();
-                Open(beforeSettings.Screen);
+                Records.Settings.Save();
 
-                // The menu still knows which line was selected.
-                Menu = beforeSettings.Menu;
+                // The line that was selected there stays selected.
+                Show(screenBeforeSettings);
                 break;
         }
     }
@@ -230,46 +219,15 @@ internal sealed class GameFlow
         NewHighScorePlace = Records.AddScore(Match.Score, Match.LevelIndex + 1);
     }
 
-    private void ChangeSetting(MenuAction action, in MenuResponse response)
-    {
-        SettingsFile before = Records.Settings;
-
-        Records.Settings = action switch
-        {
-            MenuAction.MusicVolume => before with { MusicVolume = ChangeVolume(before.MusicVolume, response) },
-            MenuAction.EffectsVolume => before with { EffectsVolume = ChangeVolume(before.EffectsVolume, response) },
-            MenuAction.FullScreen when response.Change != 0 => before with { IsFullScreen = response.Change > 0 },
-            _ => before,
-        };
-
-        if (Records.Settings != before)
-        {
-            MenuEvent = MenuEvent.Moved;
-        }
-    }
-
-    private int ChangeVolume(int volume, in MenuResponse response)
-    {
-        return response.SliderPart is float part
-            ? (int)MathF.Round(part * 100f)
-            : Math.Clamp(volume + (response.Change * menus.VolumeStep), 0, 100);
-    }
-
     private void Open(GameScreen screen)
+    {
+        Show(screen);
+        Menu?.Select(0);
+    }
+
+    private void Show(GameScreen screen)
     {
         Screen = screen;
         secondsOnScreen = 0f;
-
-        MenuScreen? menuScreen = screen switch
-        {
-            GameScreen.Title => menus.Screens.Title,
-            GameScreen.Settings => menus.Screens.Settings,
-            GameScreen.Paused => menus.Screens.Paused,
-            GameScreen.GameLost => menus.Screens.GameLost,
-            GameScreen.GameWon => menus.Screens.GameWon,
-            _ => null,
-        };
-
-        Menu = menuScreen is null ? null : new Menu(menuScreen, layout);
     }
 }

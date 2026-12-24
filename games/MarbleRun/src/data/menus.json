@@ -1,0 +1,120 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10231cc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#d5e6da" },
+    "item": { "lineHeight": 42, "color": "#d5e6da" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#3f8f6ccc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "bestTime": "Best {best}",
+  "noBestTime": "Not finished yet",
+  "newBestTime": "{course} in {time}. That is your best time!",
+  "playerFiles": {
+    "unreadable": "Your settings or best times are damaged, so new ones were started.",
+    "notSaved": "Your settings or best times could not be saved.",
+    "top": 678,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  },
+  "screens": {
+    "title": {
+      "heading": "Marble Run",
+      "headingTop": 130,
+      "note": "Roll to the finish before the time runs out",
+      "noteTop": 250,
+      "itemsTop": 330,
+      "items": [
+        { "text": "Play", "action": "courses" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Quit", "action": "quit" }
+      ]
+    },
+    "courses": {
+      "heading": "Courses",
+      "headingTop": 90,
+      "note": "Choose where to roll",
+      "noteTop": 210,
+      "itemsTop": 280,
+      "items": [{ "text": "Back", "action": "back" }]
+    },
+    "settings": {
+      "heading": "Settings",
+      "headingTop": 110,
+      "noteTop": 230,
+      "itemsTop": 280,
+      "items": [
+        { "text": "Music", "setting": "musicVolume" },
+        { "text": "Sounds", "setting": "effectsVolume" },
+        { "text": "Full screen", "setting": "fullScreen" },
+        { "text": "Licenses", "action": "licenses" },
+        { "text": "Back", "action": "back" }
+      ]
+    },
+    "paused": {
+      "heading": "Paused",
+      "headingTop": 110,
+      "note": "{course}, {left} left",
+      "noteTop": 230,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Continue", "action": "continue" },
+        { "text": "Start again", "action": "restart" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Other courses", "action": "courses" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    },
+    "finished": {
+      "heading": "Finished!",
+      "headingTop": 110,
+      "note": "{course} in {time}. Your best is {best}.",
+      "noteTop": 230,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Next course", "action": "nextCourse" },
+        { "text": "Play again", "action": "restart" },
+        { "text": "Other courses", "action": "courses" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    },
+    "lastFinished": {
+      "heading": "You did it!",
+      "headingTop": 110,
+      "note": "{course} in {time}. Your best is {best}.",
+      "noteTop": 230,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Other courses", "action": "courses" },
+        { "text": "Play again", "action": "restart" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    },
+    "lost": {
+      "heading": "Time is up",
+      "headingTop": 110,
+      "note": "The finish of {course} is still waiting",
+      "noteTop": 230,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Try again", "action": "restart" },
+        { "text": "Other courses", "action": "courses" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    }
+  }
+}

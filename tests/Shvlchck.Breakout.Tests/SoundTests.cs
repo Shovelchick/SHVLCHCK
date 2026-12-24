@@ -5,6 +5,7 @@ using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
+using Shvlchck.Menus;
 using Shvlchck.Games.Breakout.Sounds;
 
 namespace Shvlchck.Breakout.Tests;
@@ -68,10 +69,10 @@ public sealed class SoundTests : IDisposable
         SoundMixer mixer = new();
         SoundPlayer player = new(data, mixer, TestFiles.Field);
         MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
-        SettingsFile settings = new() { MusicVolume = 50, EffectsVolume = 0, IsFullScreen = false };
-        PlayerRecords records = new(PlayerFiles.InMemory(), settings, mostScores: 1, TextWriter.Null);
+        PlayerSettings settings = new() { MusicVolume = 50, EffectsVolume = 0, IsFullScreen = false };
+        PlayerRecords records = new(new SafePlayerFiles(PlayerFiles.InMemory()), settings, mostScores: 1);
 
-        player.Play(new GameFlow(new MatchMaker(data), menus, new MenuLayout(menus), records));
+        player.Play(new GameFlow(new MatchMaker(data), menus, records));
 
         Assert.Equal(0.25f, mixer.MusicVolume);
         Assert.Equal(0f, mixer.EffectsVolume);
@@ -97,13 +98,6 @@ public sealed class SoundTests : IDisposable
 
         PlayedSound tune = Assert.Single(game.PlayedSounds, sound => sound.IsMusic);
         Assert.Equal((0, file.Music.File), (tune.Step, tune.File));
-    }
-
-    [Fact]
-    public void AFullVolumeIsAsLoudAsPossible()
-    {
-        Assert.Equal(1f, SoundPlayer.ToLoudness(100));
-        Assert.Equal(0f, SoundPlayer.ToLoudness(0));
     }
 
     private static bool IsBrickHit(MatchEvent matchEvent)

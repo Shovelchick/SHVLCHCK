@@ -65,6 +65,9 @@ internal sealed class CourseAttempt
     /// <summary>Gets how much time the player has left. It is exact to a small part of a step.</summary>
     public double SecondsLeft { get; private set; }
 
+    /// <summary>Gets how long the clock has run.</summary>
+    public double SecondsUsed => Course.Seconds - SecondsLeft;
+
     /// <summary>Gets how many checkpoints count: the number of the farthest one that the marble reached.</summary>
     public int CheckpointsReached { get; private set; }
 

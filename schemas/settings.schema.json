@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "settings",
-  "description": "What a player can change on the settings screen of Breakout.",
+  "description": "What a player can change on the settings screen.",
   "type": "object",
   "properties": {
     "$schema": {

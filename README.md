@@ -60,13 +60,14 @@ These tools help an AI assistant implement, inspect and test changes. A person s
 | Lighting | Directional lighting, shadows, and upright or camera-facing sprites |
 | Text | Bitmap fonts, world and screen text, wrapping and alignment |
 | Input | Named keyboard, mouse and gamepad actions; input recording and playback |
+| Menus | Title, pause and settings screens for keyboard, mouse and gamepad, with volume and full-screen settings; an optional library |
 | Audio | Uncompressed WAV sound effects and one looping music track, with separate volume controls |
 | Game data | JSON configuration, schema generation and validation, external assets and packaged data |
 | Player data | Settings, high scores and saves stored separately from the game |
 | Testing | Headless games, scripted input, screenshots, JSON state reports and sound-event checks |
 | Tools and export | Game scaffolding, data validation, game execution without a window, data packing and standalone game exports |
 
-The engine does not yet provide general-purpose physics, model loading, scene and entity systems, built-in menus, animations, particles or tile maps. Marble Run has its own physics code; making that code reusable by other games is a planned engine feature.
+The engine does not yet provide general-purpose physics, model loading, scene and entity systems, animations, particles or tile maps. Marble Run has its own physics code; making that code reusable by other games is a planned engine feature.
 
 See [Known issues](docs/KNOWN-ISSUES.md) for limitations and [Roadmap](docs/ROADMAP.md) for planned work.
 
@@ -97,7 +98,7 @@ Move the paddle with the arrow keys, A and D, the mouse or a gamepad. Press Spac
 | Breakout | Brick-breaking game with three levels | [Manual](games/Breakout/docs/manual.md) · [Download](games/Breakout/release/Breakout.zip) |
 | Paddle Duel | Table tennis against the computer | [Manual](games/Pong/docs/manual.md) · [Download](games/Pong/release/Pong.zip) |
 | Space Rocks | A small star-catching game created with the game scaffolding tool | [Manual](games/SpaceRocks/docs/manual.md) · [Download](games/SpaceRocks/release/SpaceRocks.zip) |
-| Marble Run | A playable 3D prototype with three timed courses, checkpoints, moving platforms and bumpers; menus, best times and sound are still planned | [Manual](games/MarbleRun/docs/manual.md) · [Source](games/MarbleRun/src) |
+| Marble Run | A playable 3D prototype with three timed courses, checkpoints, moving platforms, bumpers, menus and best times; sound is still planned | [Manual](games/MarbleRun/docs/manual.md) · [Source](games/MarbleRun/src) |
 | Starter | The starter game copied when a new game is created | [Source](games/Starter/src) |
 
 The [full games and samples list](games/README.md) also includes Window, MixedScene and ManySprites, which demonstrate individual engine capabilities.
@@ -180,6 +181,7 @@ Follow the [manual](docs/man/README.md) for a complete walkthrough, the [AI guid
 | [src/Shvlchck.Platform](src/Shvlchck.Platform) | Native SDL3 integration and platform services |
 | [src/Shvlchck.Graphics](src/Shvlchck.Graphics) | Rendering, cameras, sprites, meshes, lighting, textures and fonts |
 | [src/Shvlchck.Audio](src/Shvlchck.Audio) | Sound loading and mixing |
+| [src/Shvlchck.Menus](src/Shvlchck.Menus) | Menus and player settings, for games that want them |
 | [src/Shvlchck.Engine](src/Shvlchck.Engine) | Game lifecycle, game loop and headless execution |
 | [tools/Shvlchck.Cli](tools/Shvlchck.Cli) | Setup, scaffolding, validation, execution and export commands |
 | [games/](games/) | Playable games, prototypes and test programs |

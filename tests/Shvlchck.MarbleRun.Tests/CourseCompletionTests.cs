@@ -54,6 +54,7 @@ public sealed class CourseCompletionTests(ITestOutputHelper output)
         AutomaticPlayer player = new(game);
         Waypoint[][] routes = [FirstRoll, MovingGround, TheEdge];
         Assert.Equal(routes.Length, game.Game.Series.Count);
+        game.Play(TestData.StartFirstCourse);
 
         for (int index = 0; index < routes.Length; index++)
         {
@@ -66,22 +67,15 @@ public sealed class CourseCompletionTests(ITestOutputHelper output)
 
             if (index < routes.Length - 1)
             {
-                // The next course starts by itself, with new meshes, and those of the last one are freed.
-                for (int step = 0; step < 600 && game.Game.Series.Index == index; step++)
-                {
-                    game.Play("wait 1 step");
-                }
-
+                // The first line of the menu starts the next course, with new meshes, and those of the last one are freed.
+                game.Play("wait 60 steps\npress menu-select");
                 Assert.True(picture.IsDisposed);
                 Assert.False(game.Game.Picture!.IsDisposed);
             }
         }
 
-        Assert.True(game.Game.Series.IsAllFinished);
-        game.Play("wait 600 steps");
-        Assert.Equal(2, game.Game.Series.Index);
-
-        game.Play("press continue");
-        Assert.Equal((0, AttemptState.Ready), (game.Game.Series.Index, game.Game.Series.Attempt.State));
+        Assert.Equal(GameScreen.Finished, game.Game.Flow.Screen);
+        Assert.True(game.Game.Series.IsLast);
+        Assert.All(Enumerable.Range(0, routes.Length), index => Assert.NotNull(game.Game.Flow.GetBestTime(index)));
     }
 }

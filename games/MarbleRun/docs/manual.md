@@ -2,25 +2,29 @@
 
 Roll a marble to the finish of a course that hangs in the air, before the time runs out. There are three courses.
 
-**This game is not finished.** It has no menus, best times or sounds yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+**This game is not finished.** It has no sounds yet, so the two volumes in the settings change nothing. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
 
 ## Controls
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Push the marble | Arrow keys, or W, A, S and D | Left stick or direction buttons |
-| Go on after a finish, or try again after the time ran out | Space or Enter | Bottom button |
-| Start the course again | R | Top button |
-| Read the licenses | F1 | Back button |
+| | Keyboard | Mouse | Gamepad |
+|---|---|---|---|
+| Push the marble | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Pause, and go on | Escape or P | | Start button |
+| Start the course again | R | | Top button |
+| Move in a menu | Arrow keys, or W, A, S and D | Move the mouse | Left stick or direction buttons |
+| Choose in a menu | Enter or Space | Left button | Bottom button or Start button |
+| Change a volume | Left and right | Drag the bar | Left and right |
+| Go back in a menu | Escape or Backspace | | Right button |
 
 Up always pushes the marble up on the screen. The farther you push the stick, the stronger the push.
 
 ## The goal
 
 - The clock at the top starts with your first push.
-- Reach the checkered floor between the two flags before the time is up. The next course then starts by itself.
+- Reach the checkered floor between the two flags before the time is up. Then go on to the next course, or try to be faster.
 - A yellow floor with a flag is a checkpoint. It turns green when you reach it.
 - If your marble falls off or into the dark red pit, it returns to the last checkpoint, or to the start. The clock keeps running.
+- Any course can be chosen from the start. The list shows your best time for each one, and the game keeps it.
 - R starts the course again with all the time and no checkpoints.
 
 | Course | Time | What it is about |
@@ -28,6 +32,8 @@ Up always pushes the marble up on the screen. The farther you push the stick, th
 | First Roll | 90 seconds | Rolling, braking and turning |
 | Moving Ground | 110 seconds | Platforms that carry you, and bumpers |
 | The Edge | 120 seconds | Narrow paths without walls |
+
+The settings have the volume of the music and the sounds, full screen, and the licenses.
 
 ## What is on the course
 
@@ -48,13 +54,17 @@ There is no download yet. To start it from the source, run this in the folder of
 dotnet run --project games/MarbleRun/src
 ```
 
+Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a file there to start fresh. A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `best-times.json`.
+
 ## Change the game
 
 | File | What it changes |
 |---|---|
-| [`rules.json`](../src/data/rules.json) | Which courses are played and in which order, the wait before the next one, and how high above a checkpoint a marble still counts |
+| [`rules.json`](../src/data/rules.json) | Which courses are played and in which order, how long the screen after a finish ignores buttons, and how high above a checkpoint a marble still counts |
 | [`courses/first-roll.json`](../src/data/courses/first-roll.json), [`courses/moving-ground.json`](../src/data/courses/moving-ground.json), [`courses/the-edge.json`](../src/data/courses/the-edge.json) | The three courses |
-| [`hud.json`](../src/data/hud.json) | The words, colors and sizes of the text on the screen |
+| [`menus.json`](../src/data/menus.json) | The words, colors, sizes and places of all menus |
+| [`settings.json`](../src/data/settings.json) | The settings of a new player |
+| [`hud.json`](../src/data/hud.json) | The words, colors and sizes of the text while playing |
 | [`feel.json`](../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
 | [`camera.json`](../src/data/camera.json) | The angle, distance and speed of the camera |
 | [`look.json`](../src/data/look.json) | The colors, the light, the flags, the patterns of the marbles and the kinds of scenery |

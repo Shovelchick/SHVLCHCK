@@ -2,8 +2,8 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
-using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Breakout.Tests;
 
@@ -17,8 +17,11 @@ public sealed class MenuTextTests : IDisposable
     public MenuTextTests()
     {
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
-        font = Font.Load(data, menus.Font, graphics: null);
+        font = Font.Load(data, menus.Style.Font, graphics: null);
     }
+
+    private BreakoutScreen[] AllScreens =>
+        [menus.Screens.Title, menus.Screens.Settings, menus.Screens.Paused, menus.Screens.GameLost, menus.Screens.GameWon];
 
     public void Dispose()
     {
@@ -28,27 +31,30 @@ public sealed class MenuTextTests : IDisposable
     [Fact]
     public void TheMenuTextsFitOnTheScreen()
     {
-        Assert.All(menus.Screens.All, screen =>
+        Assert.All(AllScreens, screen =>
         {
-            Assert.InRange(Measure(screen.Heading, menus.Style.Heading).X, 1f, menus.DesignWidth);
-            Assert.InRange(Measure(screen.Note ?? "", menus.Style.Note).X, 0f, menus.DesignWidth);
+            Assert.InRange(Measure(screen.Heading, menus.Style.Heading).X, 1f, menus.Style.DesignWidth);
+            Assert.InRange(Measure(screen.Note ?? "", menus.Style.Note).X, 0f, menus.Style.DesignWidth);
             Assert.All(screen.Items, item => Assert.InRange(Measure(item.Text, menus.Style.Item).X, 1f, menus.Style.RowWidth));
         });
-        Assert.InRange(Measure(menus.Texts.NewHighScore, menus.Style.Note).X, 1f, menus.DesignWidth);
-        Assert.InRange(Measure(menus.Texts.FilesUnreadable, menus.Texts.ProblemStyle).X, 1f, menus.DesignWidth);
-        Assert.InRange(Measure(menus.Texts.FilesNotSaved, menus.Texts.ProblemStyle).X, 1f, menus.DesignWidth);
+        Assert.InRange(Measure(menus.NewHighScore, menus.Style.Note).X, 1f, menus.Style.DesignWidth);
+        Assert.InRange(Measure(menus.PlayerFiles.Unreadable, menus.PlayerFiles.Style).X, 1f, menus.Style.DesignWidth);
+        Assert.InRange(Measure(menus.PlayerFiles.NotSaved, menus.PlayerFiles.Style).X, 1f, menus.Style.DesignWidth);
     }
 
     [Fact]
     public void ASettingLeavesRoomForItsSlider()
     {
-        MenuLayout layout = new(menus);
-        MenuBox row = layout.GetRow(menus.Screens.Settings, 0);
+        SettingsKeeper settings = new(
+            new SafePlayerFiles(PlayerFiles.InMemory()), data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        Menu<MenuAction> menu = new(menus.Screens.Settings, menus.Style, settings);
+        MenuBox row = menu.GetRow(0);
+        MenuBox slider = menu.GetSlider(0);
         float textEnd = row.Left + menus.Style.RowMargin
-            + menus.Screens.Settings.Items.Where(item => Menu.IsVolume(item.Action)).Max(item => Measure(item.Text, menus.Style.Item).X);
+            + menus.Screens.Settings.Items.Where(item => item.Setting is not null).Max(item => Measure(item.Text, menus.Style.Item).X);
 
-        Assert.True(textEnd < layout.GetSlider(row).Left);
-        Assert.True(layout.GetSlider(row).Right < row.Right - menus.Style.RowMargin - Measure("100", menus.Style.Item).X);
+        Assert.True(textEnd < slider.Left);
+        Assert.True(slider.Right < row.Right - menus.Style.RowMargin - Measure("100", menus.Style.Item).X);
     }
 
     [Fact]
@@ -56,11 +62,11 @@ public sealed class MenuTextTests : IDisposable
     {
         float height = menus.HighScores.HeadingStyle.LineHeight + (menus.HighScores.Count * menus.HighScores.RowStyle.LineHeight);
 
-        Assert.All(menus.Screens.All, screen =>
+        Assert.All(AllScreens, screen =>
         {
             float itemsEnd = screen.ItemsTop + (screen.Items.Count * menus.Style.RowHeight);
-            Assert.True(itemsEnd <= (screen.HighScoresTop ?? menus.DesignHeight));
-            Assert.True((screen.HighScoresTop ?? 0f) + height <= menus.Texts.ProblemTop);
+            Assert.True(itemsEnd <= (screen.HighScoresTop ?? menus.Style.DesignHeight));
+            Assert.True((screen.HighScoresTop ?? 0f) + height <= menus.PlayerFiles.Top);
         });
     }
 
@@ -74,19 +80,6 @@ public sealed class MenuTextTests : IDisposable
         Assert.True(sides + Measure(status.Level, status.Line).X < field.Width);
         Assert.InRange(Measure(status.Ready, status.Message).X, 1f, field.Width);
         Assert.InRange(Measure(status.LevelWon, status.Message).X, 1f, field.Width);
-    }
-
-    [Theory]
-    [InlineData(1280, 720, 1f, 0f, 0f)]
-    [InlineData(2560, 1440, 2f, 0f, 0f)]
-    [InlineData(1920, 720, 1f, 320f, 0f)]
-    [InlineData(640, 720, 0.5f, 0f, 180f)]
-    public void TheMenusFillTheScreenAndStayInTheMiddle(int width, int height, float scale, float left, float top)
-    {
-        MenuFit fit = new MenuLayout(menus with { DesignWidth = 1280f, DesignHeight = 720f }).Fit(new ScreenSize(width, height));
-
-        Assert.Equal(new MenuFit(scale, new Vector2(left, top)), fit);
-        Assert.Equal(new Vector2(100f, 50f), fit.FromScreen(fit.ToScreen(new Vector2(100f, 50f))));
     }
 
     /// <summary>Also fails when the font does not have a character.</summary>

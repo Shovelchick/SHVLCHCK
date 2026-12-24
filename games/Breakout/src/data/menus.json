@@ -1,11 +1,10 @@
 {
   "$schema": "../schemas/menus.schema.json",
-  "formatVersion": 1,
-  "font": "fonts/plain.json",
-  "designWidth": 1280,
-  "designHeight": 720,
-  "volumeStep": 10,
+  "formatVersion": 2,
   "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
     "shade": "#0b0d14c8",
     "heading": { "lineHeight": 120, "color": "#ffd257" },
     "note": { "lineHeight": 36, "color": "#c9cfdd" },
@@ -15,7 +14,10 @@
     "rowWidth": 620,
     "rowHeight": 54,
     "rowMargin": 24,
-    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" }
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
   },
   "highScores": {
     "count": 5,
@@ -41,14 +43,12 @@
     "levelWon": "Level {level} is done!\nPress Space, the mouse button or gamepad A to go on",
     "levelWonDistance": 2.4
   },
-  "texts": {
-    "on": "On",
-    "off": "Off",
-    "newHighScore": "{score} points. A new high score!",
-    "filesUnreadable": "Your settings or high scores are damaged, so new ones were started.",
-    "filesNotSaved": "Your settings or high scores could not be saved.",
-    "problemTop": 678,
-    "problemStyle": { "lineHeight": 30, "color": "#ff9a8f" }
+  "newHighScore": "{score} points. A new high score!",
+  "playerFiles": {
+    "unreadable": "Your settings or high scores are damaged, so new ones were started.",
+    "notSaved": "Your settings or high scores could not be saved.",
+    "top": 678,
+    "style": { "lineHeight": 30, "color": "#ff9a8f" }
   },
   "screens": {
     "title": {
@@ -70,9 +70,9 @@
       "noteTop": 208,
       "itemsTop": 270,
       "items": [
-        { "text": "Music", "action": "musicVolume" },
-        { "text": "Sounds", "action": "effectsVolume" },
-        { "text": "Full screen", "action": "fullScreen" },
+        { "text": "Music", "setting": "musicVolume" },
+        { "text": "Sounds", "setting": "effectsVolume" },
+        { "text": "Full screen", "setting": "fullScreen" },
         { "text": "Licenses", "action": "licenses" },
         { "text": "Back", "action": "back" }
       ]

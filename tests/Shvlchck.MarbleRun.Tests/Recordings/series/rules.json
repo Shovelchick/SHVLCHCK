@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../games/MarbleRun/src/schemas/rules.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "courses": ["courses/straight.json", "courses/pit.json", "courses/short.json"],
-  "secondsBeforeNextCourse": 4,
+  "secondsBeforeGoingOn": 0.5,
   "zoneHeight": 3
 }

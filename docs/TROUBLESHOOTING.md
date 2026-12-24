@@ -33,7 +33,9 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV4003` | A script with written input has a mistake | The message names the line and what is allowed there. [The guide for AI models](man/AI-Guide.md#play-without-a-window) shows every instruction |
 | `SHV5001` | A sound could not be read, because it is damaged or is not an uncompressed WAV file | The message names the sound and the problem. Open it in a sound program and save it as WAV with 16 bits |
 | `SHV5002` | The computer has no sound device that works | This is only a warning, and the game goes on in silence. Connect speakers or headphones, then start the game again |
+| `SHV6001` | A menu has a mistake, such as no lines, or a line with both an `action` and a `setting` | The message names the menu by its heading and says what to do. Correct it in the data file with the menus |
 | `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 
 ## Exit codes
 
