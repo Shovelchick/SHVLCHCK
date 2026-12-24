@@ -45,6 +45,12 @@ internal static class CourseFiles
         return course with { LooseMarbles = [.. course.LooseMarbles ?? [], marble] };
     }
 
+    public static CourseFile WithScenery(this CourseFile course, int column, int row, string kind)
+    {
+        SceneryEntry scenery = new() { On = CreatePlace(column, row), Kind = kind };
+        return course with { Scenery = [.. course.Scenery ?? [], scenery] };
+    }
+
     /// <summary>Adds a platform that covers one tile and is 0.5 units thick.</summary>
     public static CourseFile WithPlatform(this CourseFile course, params PathPoint[] path)
     {

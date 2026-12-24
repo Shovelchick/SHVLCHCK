@@ -198,11 +198,13 @@ The download addresses and checksums are in `tools/Shvlchck.Cli/Shaders/ShaderCo
 
 ## Change what MixedScene looks like
 
-The tests compare MixedScene with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
+The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
 
 ```sh
 dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests/Pictures
 ```
+
+The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
 
 ## Export a program
 

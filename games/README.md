@@ -13,7 +13,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 | **Breakout** | A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
 | **Paddle Duel** | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
 | **Space Rocks** | A small game about catching falling stars, made with the `new` command | [Manual](SpaceRocks/docs/manual.md) | [Source](SpaceRocks/src) | [Download](SpaceRocks/release/SpaceRocks.zip) |
-| **Marble Run** | A marble to roll over a 3D course with a moving platform, a bumper and loose marbles. It is not finished: there is one test course, without a goal | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | Not yet |
+| **Marble Run** | A marble to roll over a 3D course with a moving platform, a bumper and loose marbles, in a light with shadows. It is not finished: there is one test course, without a goal | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | Not yet |
 | **Starter** | The game that the `new` command copies. Every new game starts like this one | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
 
 ## Test programs

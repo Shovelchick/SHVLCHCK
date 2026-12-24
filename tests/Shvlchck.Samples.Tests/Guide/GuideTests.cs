@@ -9,6 +9,7 @@ namespace Shvlchck.Samples.Tests.Guide;
 /// <summary>
 /// Keeps docs/man/AI-Guide.md true. Every example in it is a part of a file that is built, and the games among them are played.
 /// </summary>
+[Collection(SavedPicture.CollectionName)]
 public sealed class GuideTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();

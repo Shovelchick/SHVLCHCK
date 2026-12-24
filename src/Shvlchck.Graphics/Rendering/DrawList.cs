@@ -20,8 +20,12 @@ internal sealed class DrawList
 
     public ReadOnlySpan<MeshInstance> Meshes => CollectionsMarshal.AsSpan(meshes);
 
+    /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
+    public bool HasUprightSprites { get; private set; }
+
     public void Add(in SpriteInstance sprite, Texture texture, int layer)
     {
+        HasUprightSprites |= sprite.Facing == SpriteFacing.Upright;
         items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer));
         sprites.Add(sprite);
         spriteTextures.Add(texture);
@@ -40,5 +44,6 @@ internal sealed class DrawList
         sprites.Clear();
         spriteTextures.Clear();
         meshes.Clear();
+        HasUprightSprites = false;
     }
 }

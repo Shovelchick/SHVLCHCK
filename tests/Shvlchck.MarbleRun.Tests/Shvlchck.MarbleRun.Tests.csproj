@@ -7,6 +7,12 @@
     <None Include="../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/MarbleRun/src/data/art/*.png"
+          Link="Recordings/data/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/MarbleRun/src/data/art/*.png"
+          Link="Recordings/data-with-pieces/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="Recordings/data/*.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json"
           Link="Recordings/data-with-pieces/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />

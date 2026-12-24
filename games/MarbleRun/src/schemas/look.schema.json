@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "look",
-  "description": "The colors of everything.",
+  "description": "The colors of everything, the light and the pictures on the course.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 2
+      "const": 3
     },
     "background": {
       "description": "The color behind everything.",
@@ -62,7 +62,7 @@
       "format": "color-hex"
     },
     "light": {
-      "description": "Where the light comes from. It makes slopes and sides lighter or darker.",
+      "description": "The light on the course and the marbles.",
       "type": "object",
       "properties": {
         "right": {
@@ -72,7 +72,7 @@
           "maximum": 100
         },
         "up": {
-          "description": "How far the light is up.",
+          "description": "How far the light is up. The higher it is compared with 'right' and 'near', the closer a shadow is under its marble.",
           "type": "number",
           "minimum": 0.1,
           "maximum": 100
@@ -83,18 +83,48 @@
           "minimum": -100,
           "maximum": 100
         },
-        "darkest": {
-          "description": "How bright a side is that faces away from the light. 1 is as bright as a side that faces the light.",
+        "color": {
+          "description": "The color of the light.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "strength": {
+          "description": "How strong the light is. Something that gets a light of 1, together with 'ambientStrength', has exactly the color that this file gives it.",
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 10
+        },
+        "ambientColor": {
+          "description": "The color of the light from everywhere. It is what colors the shadows.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ambientStrength": {
+          "description": "How strong the light from everywhere is. With less of it, the shadows are darker.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "shadowDistance": {
+          "description": "How far from the marble shadows are drawn. A smaller distance makes their edges sharper, but far shadows are missing.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
         }
       },
       "required": [
         "right",
         "up",
         "near",
-        "darkest"
+        "color",
+        "strength",
+        "ambientColor",
+        "ambientStrength",
+        "shadowDistance"
       ],
       "additionalProperties": false
     },
@@ -189,6 +219,95 @@
         "sides"
       ],
       "additionalProperties": false
+    },
+    "scenery": {
+      "description": "The pictures that can stand on a course, such as trees.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The picture file with all of them.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "kinds": {
+          "description": "Each kind of scenery. The file of a course uses these names.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "description": "Where it is in the picture file.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How many pixels it is from the left side of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "y": {
+                    "description": "How many pixels it is from the top of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "width": {
+                    "description": "The width in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  },
+                  "height": {
+                    "description": "The height in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              "height": {
+                "description": "Its height on the course. A tile is 2 wide.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "above": {
+                "description": "How far its lower edge is above the ground.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "facing": {
+                "description": "Which way it faces. Only 'upright' stands like a tree and throws a shadow, and 'camera' leans toward the viewer.",
+                "enum": [
+                  "front",
+                  "camera",
+                  "upright"
+                ]
+              }
+            },
+            "required": [
+              "part",
+              "height",
+              "above",
+              "facing"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "picture",
+        "kinds"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -202,7 +321,8 @@
     "bumpers",
     "light",
     "marble",
-    "looseMarbles"
+    "looseMarbles",
+    "scenery"
   ],
   "additionalProperties": false
 }

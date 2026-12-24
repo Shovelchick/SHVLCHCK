@@ -18,6 +18,7 @@ public sealed class Frame
 
     private readonly GraphicsDevice? device;
     private readonly Camera screenCamera = new() { View = CameraView.Flat };
+    private int freedCountAtStart;
 
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
@@ -39,6 +40,9 @@ public sealed class Frame
     internal Color BackgroundColor { get; private set; }
 
     internal CameraPose CameraPose { get; private set; }
+
+    /// <summary>The light on the meshes of the world, or null when every mesh has its own colors.</summary>
+    internal LightPose? LightPose { get; private set; }
 
     internal DrawList DrawList { get; } = new();
 
@@ -68,10 +72,26 @@ public sealed class Frame
         CameraPose = new CameraPose(camera, ScreenSize.AspectRatio);
     }
 
+    /// <summary>Chooses the light on this picture's meshes. Without this call every mesh has its own colors.</summary>
+    /// <remarks>
+    /// One light counts for the whole picture and all its layers, also for what was drawn before this call. If a game calls this
+    /// again, the last light counts. Changing the light afterwards has no effect on this picture.<br/>
+    /// It changes no sprites, no texts and nothing on the screen. <see cref="MeshInstance.IsLit"/> takes a mesh out.
+    /// </remarks>
+    /// <param name="light">The light.</param>
+    public void UseLight(Light light)
+    {
+        ArgumentNullException.ThrowIfNull(light);
+        LightPose = new LightPose(light);
+    }
+
     /// <summary>Draws a sprite.</summary>
     /// <param name="sprite">The sprite to draw.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when the sprite has no sheet, its region is not on the sheet, or one of its numbers is not finite.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// Thrown when the texture belongs to another run of the game.
@@ -79,7 +99,7 @@ public sealed class Frame
     public void Draw(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
-        ThrowIfFromAnotherDevice(sprite.Sheet.Texture.Device);
+        ThrowIfUnusable(sprite.Sheet.Texture);
         DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
     }
 
@@ -88,14 +108,17 @@ public sealed class Frame
     /// <exception cref="ArgumentException">
     /// Thrown when the mesh or texture is missing, a scale is below 0, or one of the numbers is not finite.
     /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the mesh or texture was freed.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     /// Thrown when the mesh or texture belongs to another run of the game.
     /// </exception>
     public void Draw(in MeshInstance mesh)
     {
         CheckMesh(mesh);
-        ThrowIfFromAnotherDevice(mesh.Mesh.Device);
-        ThrowIfFromAnotherDevice(mesh.Texture.Device);
+        ThrowIfUnusable(mesh.Mesh);
+        ThrowIfUnusable(mesh.Texture);
         DrawList.Add(mesh);
     }
 
@@ -123,13 +146,16 @@ public sealed class Frame
     /// <exception cref="ArgumentException">
     /// Thrown when the sprite has no sheet, its region is not on the sheet, or one of its numbers is not finite.
     /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     /// Thrown when the texture belongs to another run of the game.
     /// </exception>
     public void DrawOnScreen(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
-        ThrowIfFromAnotherDevice(sprite.Sheet.Texture.Device);
+        ThrowIfUnusable(sprite.Sheet.Texture);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
         instance.Center.Y = -instance.Center.Y;
         ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
@@ -156,9 +182,27 @@ public sealed class Frame
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
         CameraPose = new CameraPose(DefaultCamera, screenSize.AspectRatio);
+        LightPose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
+        freedCountAtStart = device?.FreedCount ?? 0;
+    }
+
+    /// <summary>Notices a texture or mesh that was drawn on this picture and then freed. The engine asks after the game has drawn.</summary>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when something on this picture no longer exists.
+    /// </exception>
+    internal void ThrowIfSomethingWasFreed()
+    {
+        // Looking through a whole picture takes time, and games almost never free anything while they draw.
+        if (device is null || device.FreedCount == freedCountAtStart)
+        {
+            return;
+        }
+
+        CheckForFreed(DrawList);
+        CheckForFreed(ScreenDrawList);
     }
 
     private CameraPose CreateScreenPose(ScreenSize screenSize)
@@ -186,6 +230,55 @@ public sealed class Frame
                 $"The scale is {mesh.Scale}, but no part of it can be below 0, because that turns a mesh inside out.",
                 nameof(mesh));
         }
+    }
+
+    private static void CheckForFreed(DrawList list)
+    {
+        const string Remedy = "It was freed after it was drawn on this picture. Free it in the game's Update method instead.";
+
+        foreach (Texture texture in list.SpriteTextures)
+        {
+            ThrowIfFreed(texture, Remedy);
+        }
+
+        foreach (MeshInstance mesh in list.Meshes)
+        {
+            ThrowIfFreed(mesh.Mesh, Remedy);
+            ThrowIfFreed(mesh.Texture, Remedy);
+        }
+    }
+
+    private static void ThrowIfFreed(Texture texture, string remedy)
+    {
+        if (texture.IsFreed)
+        {
+            throw CreateFreedError(nameof(Texture), $"This {texture.Width} by {texture.Height} texture", remedy);
+        }
+    }
+
+    private static void ThrowIfFreed(Mesh mesh, string remedy)
+    {
+        if (mesh.IsFreed)
+        {
+            throw CreateFreedError(nameof(Mesh), $"This mesh with {mesh.IndexCount / 3} triangles", remedy);
+        }
+    }
+
+    private static ObjectDisposedException CreateFreedError(string type, string description, string remedy)
+    {
+        return new ObjectDisposedException(type, $"{description} no longer exists. {remedy}");
+    }
+
+    private void ThrowIfUnusable(Texture texture)
+    {
+        ThrowIfFromAnotherDevice(texture.Device);
+        ThrowIfFreed(texture, "The game called Dispose on it. Free a texture only when nothing draws it anymore.");
+    }
+
+    private void ThrowIfUnusable(Mesh mesh)
+    {
+        ThrowIfFromAnotherDevice(mesh.Device);
+        ThrowIfFreed(mesh, "The game called Dispose on it. Free a mesh only when nothing draws it anymore.");
     }
 
     private void ThrowIfFromAnotherDevice(GraphicsDevice owner)

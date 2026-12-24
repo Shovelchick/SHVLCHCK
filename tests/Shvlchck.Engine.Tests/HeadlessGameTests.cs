@@ -158,6 +158,18 @@ public sealed class HeadlessGameTests : IDisposable
         return recorder.Finish();
     }
 
+    /// <summary>The run command draws without a graphics card, so it finds this mistake too.</summary>
+    [Fact]
+    public void ATextureThatIsFreedWhileItIsOnThePictureIsNoticed()
+    {
+        using HeadlessGame<FreeingGame> game = HeadlessGame.Start(_ => new FreeingGame(), data: files.Data);
+        game.DrawFrame();
+
+        game.Game.FreesTooEarly = true;
+
+        Assert.Throws<ObjectDisposedException>(game.DrawFrame);
+    }
+
     private List<int> Roll(int seed)
     {
         using HeadlessGame<RecordingGame> game = Start(seed: seed);
@@ -183,6 +195,33 @@ public sealed class HeadlessGameTests : IDisposable
         {
             Assert.Skip(exception.Message);
             throw;
+        }
+    }
+
+    /// <summary>Draws a texture, and can free it right after that.</summary>
+    private sealed class FreeingGame : Game
+    {
+        private Texture? texture;
+
+        public bool FreesTooEarly { get; set; }
+
+        protected internal override void Load(GameDevices devices)
+        {
+            texture = devices.Graphics.CreateTexture(new Image(1, 1));
+        }
+
+        protected internal override void Update(StepTime time, InputState input)
+        {
+        }
+
+        protected internal override void Draw(Frame frame)
+        {
+            frame.DrawOnScreen(new Sprite(new SpriteSheet(texture!, pixelsPerUnit: 1f)));
+
+            if (FreesTooEarly)
+            {
+                texture!.Dispose();
+            }
         }
     }
 }

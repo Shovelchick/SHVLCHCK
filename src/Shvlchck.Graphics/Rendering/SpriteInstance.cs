@@ -20,6 +20,9 @@ internal struct SpriteInstance
 
     public PackedColor Tint;
 
+    /// <summary>A number for the shader, which has a place for each way that a sprite can face.</summary>
+    public SpriteFacing Facing;
+
     /// <summary>Checks a sprite and works out the values that it leaves open.</summary>
     public static SpriteInstance Create(in Sprite sprite)
     {
@@ -37,6 +40,8 @@ internal struct SpriteInstance
         NumberCheck.ThrowIfNotFinite(size, nameof(sprite.Size));
         NumberCheck.ThrowIfNotFinite(sprite.Rotation, nameof(sprite.Rotation));
 
+        CheckFacing(sprite.Facing);
+
         return new SpriteInstance
         {
             Center = sprite.Position,
@@ -48,7 +53,17 @@ internal struct SpriteInstance
                 (float)(region.X + region.Width) / texture.Width,
                 (float)(region.Y + region.Height) / texture.Height),
             Tint = PackedColor.From(sprite.Tint),
+            Facing = sprite.Facing,
         };
+    }
+
+    /// <summary>The shader would look outside its list with any other number.</summary>
+    private static void CheckFacing(SpriteFacing facing)
+    {
+        if (facing is not (SpriteFacing.Front or SpriteFacing.Camera or SpriteFacing.Upright))
+        {
+            throw new ArgumentException($"The facing is {facing}, but it must be Front, Camera or Upright.", nameof(facing));
+        }
     }
 
     private static void CheckRegion(in PixelRegion region, Texture texture)

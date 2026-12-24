@@ -3,7 +3,12 @@
 
 cbuffer Scene : register(b0, space1)
 {
+    // These come from SceneUniforms.cs, in the same order.
     float4x4 WorldToClip;
+
+    // Which way the right side and the top of a sprite point, for each SpriteFacing.
+    float4 RightOf[3];
+    float4 UpOf[3];
 };
 
 struct SpriteInput
@@ -14,6 +19,7 @@ struct SpriteInput
     float2 Size : TEXCOORD2;
     float4 TextureArea : TEXCOORD3;
     float4 Tint : TEXCOORD4;
+    uint Facing : TEXCOORD5;
     uint CornerNumber : SV_VertexID;
 };
 
@@ -38,8 +44,10 @@ SpriteCorner main(SpriteInput input)
         (offset.x * cosine) - (offset.y * sine),
         (offset.x * sine) + (offset.y * cosine));
 
+    float3 position = input.Center + (RightOf[input.Facing].xyz * turned.x) + (UpOf[input.Facing].xyz * turned.y);
+
     SpriteCorner output;
-    output.Position = mul(WorldToClip, float4(input.Center.xy + turned, input.Center.z, 1.0));
+    output.Position = mul(WorldToClip, float4(position, 1.0));
 
     // Y points up in the world and down in a texture.
     output.TextureCoordinates = lerp(input.TextureArea.xy, input.TextureArea.zw, float2(corner.x, 1.0 - corner.y));

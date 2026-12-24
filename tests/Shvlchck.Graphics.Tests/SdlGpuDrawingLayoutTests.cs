@@ -52,7 +52,9 @@ public sealed class SdlGpuDrawingLayoutTests
 
     [Theory]
     [InlineData(SdlGpuTextureFormat.Rgba8, 4)]
+    [InlineData(SdlGpuTextureFormat.DepthInteger16, 58)]
     [InlineData(SdlGpuTextureFormat.DepthFloat32, 60)]
+    [InlineData(SdlGpuVertexElementFormat.UnsignedInteger1, 5)]
     [InlineData(SdlGpuVertexElementFormat.Float1, 9)]
     [InlineData(SdlGpuVertexElementFormat.Float2, 10)]
     [InlineData(SdlGpuVertexElementFormat.Float3, 11)]
@@ -62,9 +64,11 @@ public sealed class SdlGpuDrawingLayoutTests
     [InlineData(SdlGpuBlendFactor.One, 2)]
     [InlineData(SdlGpuBlendFactor.OneMinusSourceAlpha, 8)]
     [InlineData(SdlGpuBlendOperation.Add, 1)]
+    [InlineData(SdlGpuCullMode.None, 0)]
     [InlineData(SdlGpuCullMode.Back, 2)]
     [InlineData(SdlGpuPrimitiveType.TriangleStrip, 1)]
     [InlineData(SdlGpuSamplerAddressMode.Repeat, 0)]
+    [InlineData(SdlGpuSamplerAddressMode.ClampToEdge, 2)]
     public void ConstantsMatchSdl(object constant, int expectedValue)
     {
         Assert.Equal(expectedValue, Convert.ToInt32(constant));

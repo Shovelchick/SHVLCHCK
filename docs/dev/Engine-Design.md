@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 14 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course with a moving platform, a bumper and loose marbles, with physics of our own.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 15 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course with a moving platform, a bumper and loose marbles, with physics of our own, in a light with shadows.
 
 | CONTENTS |
 |---|
@@ -177,14 +177,64 @@ Step 5 built this. What it settled:
 
 Step 3 proved this on Windows with the MixedScene sample. What it settled:
 
-- **Sprites** always face the positive Z direction. They turn only within their own plane, around their center.
+- **Sprites** face the positive Z direction unless a game chooses another `Facing`, which step 15 added. They turn within their own plane, around their center.
 - **Batches.** Sprites that follow each other in the drawing order and use the same texture are drawn with one command. A game with many sprites should put them on few sheets.
 - **Two see-through things that pass through each other** are drawn whole, one after the other, so the overlap can look wrong. A sprite passing through a solid model is right.
 - **Screen and world.** `Camera.WorldToScreen` gives the pixel of a place in the world. `Camera.ScreenToWorld` gives the place under a pixel at a chosen Z, which is 0 for most 2D games. Both can answer that there is no such place.
 - **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
-- **Colors** are mixed in the same values that image files store, as most 2D programs do. Lighting will need a different way of mixing.
+- **Colors** are mixed in the same values that image files store, as most 2D programs do. Only the light itself is calculated in another way, as [Light and shadows](#light-and-shadows) explains.
 - **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
-- **Not there yet:** lighting, model files, smaller copies of textures for things that are far away, smoothed model edges, and a way to free a texture or mesh before the game ends.
+- **Not there yet:** model files, smaller copies of textures for things that are far away, and smoothed model edges.
+
+### Light and shadows
+
+Step 15 built this, and the marble game uses all of it.
+
+**The light**
+
+- `Frame.UseLight` takes a `Light`: one light with a direction, a color and a strength, and a softer light from everywhere with a color and a strength of its own. It works like the camera: one for the whole picture and all layers, and the last one given counts.
+- A picture without a light is drawn exactly as before. The shaders and the shadow picture for light are not even made until a game uses one.
+- Every mesh is lit unless `MeshInstance.IsLit` is false. Sprites, texts and everything on the screen always keep their own colors.
+- `MeshVertex.Normal` says which way a surface faces, and may be left out. The engine then uses the way that each triangle faces, which gives sharp edges. Simple meshes are therefore written as before. `MeshData.CreateBall` sets it, so that a ball looks round.
+
+**How colors are mixed**
+
+- The light is calculated on a scale that follows the amount of real light. The shader turns the stored color into that scale, multiplies it with the light, and turns it back. In the stored values, half the light would look much too dark, and two lights together would not add up correctly.
+- What is see-through is still mixed with the picture behind it in the stored values. Changing that would change every game that exists, and saved pictures must stay the same.
+- A full light of 1 shows exactly the color in the file. More makes it brighter, up to white.
+
+**Shadows**
+
+- Before the picture, everything that throws a shadow is drawn as the light sees it, into one shadow picture of 2048 by 2048 pixels that holds only distances. A lit surface looks there whether something is nearer to the light. The edge is softened over 3 by 3 places.
+- The shadow picture covers a ball around the `Target` of the camera. Its radius is `Light.ShadowDistance`, or twice the height of the view. Shadows fade out in the last tenth.
+- **They are steady while the camera moves**, because the size of the area never changes, its directions follow only from the light, and it moves only by whole pixels of the shadow picture. A test moves the camera and compares.
+- Something between the light and the area throws its shadow into it, also from farther away.
+- **Layers make no difference for shadows.** A layer decides only what covers what on the screen. A thing in a higher layer still has its place in the world, so its shadow falls where it should.
+- Solid lit meshes and upright sprites throw shadows, and every lit mesh shows them. Unlit and see-through meshes, other sprites and texts throw none.
+
+**Sprites that turn**
+
+- `Sprite.Facing` is `Front` as always, `Camera` for one that always shows its whole picture, or `Upright` for one that stands and turns only around the vertical axis. All of them turn with the direction of the camera and not with their place, so a row of trees stays in line.
+- **Order.** They are see-through things like all sprites, so they go from back to front after the solid models of their layer. The distance is measured along the middle of the view to the plane of the sprite. That is exact between sprites with the same facing. Between different facings, and for things very close to each other, it can be wrong.
+- **Light.** They are not lit, because a flat picture has its light painted on already, and a tree would turn dark whenever the camera turned.
+- **Shadow.** An upright sprite stands broadside to the light when the shadow is drawn, so its shadow has the shape of the picture and does not change when the camera turns. Pixels that are less than half visible throw none. Light from straight above gives it no shadow. The other two kinds throw none, because their shadow would turn or be a line.
+
+**Freeing**
+
+- `Texture` and `Mesh` have `Dispose` and `IsFreed`. Drawing a freed one, or freeing one that is already on the picture, is an `ObjectDisposedException` that says what to do. It is found without a graphics card too, so `run` and tests notice it.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window, so the screen does not limit it):
+
+| | Before | After |
+|---|---|---|
+| Marble game at 1280 by 720 | About 20,000 pictures a second | About 16,000 |
+| Marble game at 2560 by 1440 | About 21,000 | About 13,600 |
+| MixedScene, which uses no light | About 17,800 | About 17,500 |
+| 180,000 sprites, no light | 78 | 75 |
+
+One picture of the lit marble game takes about 0.07 milliseconds, and a screen with 60 pictures a second leaves 16.7 for it. Drawing still makes no garbage. The sprites are a little slower because each one now also says how it faces.
+
+**What it cannot do:** lamps, more than one light, shiny surfaces, lit sprites and shadows of see-through things. Shadows far from the target of the camera are missing. The shaders are converted for Metal, but they have never drawn anything on a Mac.
 
 ### Data outside the engine
 
@@ -386,9 +436,9 @@ The player rolls a marble to the finish before time runs out.
 | Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17 |
 | A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
 | Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13 and 14 done, 19 |
-| Light from one direction, with shadows | In the engine, because games cannot add shaders | 15 |
-| Sprites that face the camera | In the engine | 15 |
-| Freeing textures and meshes before the game ends | In the engine | 15 |
+| Light from one direction, with shadows | In the engine, because games cannot add shaders | 15, done |
+| Sprites that face the camera | In the engine | 15, done |
+| Freeing textures and meshes before the game ends | In the engine | 15, done |
 | A camera that follows something smoothly | In the game first, then the engine | 13, 19 |
 | Sounds that go on, change while they play, and stop | In the engine's mixer | 18 |
 | Making simple sounds from a description in JSON | In the engine's tools | 18 |
@@ -470,6 +520,14 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 - A large heap of balls never comes to rest completely. 8 of them still crept by about 0.0001 units per second, which nobody can see.
 - Areas are boxes that stand straight, and they notice the center of a ball and not its rim.
 
+### What step 15 settled
+
+[Light and shadows](#light-and-shadows) describes the engine's part. In the game:
+
+- `look.json` has the light: where it is, its color and strength, the softer light, and how far shadows are drawn. `CourseMesh` gives every part its plain color and no longer darkens anything.
+- A course file can have the list `scenery`. Each entry has a flat tile and a kind, and `look.json` describes the kinds: the part of the picture, the height and the facing. Scenery stops nothing. The test course has four trees and two stars.
+- **A shadow needs ground below it.** The marble's shadow shows well how high it is and where it lands. The platform of the test course moves only over a gap, where nothing is below, so its shadow is not visible and cannot show where it will be. Ground a few units below a gap would catch it.
+
 ### Risks of this game
 
 | Risk | What we do about it |
@@ -478,7 +536,7 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 | The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface, and in step 14 for a platform that is level with the ground beside it |
 | A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms that move toward the marble |
 | The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
-| It is hard to see how high the marble is | Shadows come in step 15, before the real courses in step 16 |
+| It is hard to see how high the marble is | Its shadow shows it since step 15, but only where there is ground below |
 | Courses that nobody can finish | An automatic player in the tests has to finish each one |
 
 ***
@@ -494,7 +552,7 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 | Automatic builds use up GitHub's monthly allowance if the repository is private, and Mac minutes cost about six times as much as Windows minutes | A new push cancels the run before it. If the allowance runs low, run the Mac build only for `main` |
 | An automatic Mac build cannot show how a game looks, sounds or feels | Someone has to play on a real Mac before we call macOS supported |
 | SDL_shadercross has no published release | The `shaders` command pins exact commits and checks their checksums, and the converted shaders stay in the repository. GitHub makes the archives of the commits itself. If it ever packs them differently, the command refuses them until someone checks the new ones |
-| The Metal shaders have never drawn anything | The automatic Mac build tries to draw MixedScene and keeps the pictures |
+| The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | The automatic Mac build tries to draw MixedScene and keeps the pictures. MixedScene has no light, so the marble game has to be looked at on a real Mac |
 | Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
 | `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. `games/*/release/` is an exception and is kept |
@@ -505,10 +563,11 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 ## Open questions
 
 1. **How do the moving pieces feel?** csb liked the rolling of step 13. Only csb can tell whether the platform carries the marble well, the bumper pushes hard enough and the loose marbles have the right weight.
-2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
-3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-4. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
-5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+2. **Does the light look right?** csb can change it in `data/look.json` of the marble game.
+3. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
+4. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+5. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
+6. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported.
 
@@ -556,8 +615,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
 | [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
 | [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
-| [15. Light the course](#step-15-light-the-course) | Next | The same course with light, shadows and standing sprites | Opus 5.6 | high |
-| [16. Build the three courses](#step-16-build-the-three-courses) | Waiting | A game to win and lose | Sonnet 5.6 | high |
+| [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
+| [16. Build the three courses](#step-16-build-the-three-courses) | Next | A game to win and lose | Sonnet 5.6 | high |
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Waiting | Menus, settings and best times | Opus 5.6 | medium |
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Waiting | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
@@ -996,6 +1055,8 @@ Done when csb can use every piece on the test course on Windows. In your report,
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later 3D game will use this lighting, and it changes the renderer that all games share.
 
+**Result:** done on 2026-12-24 for Windows. The test course is lit, marbles, walls, the bumper and trees throw shadows, and a few test sprites stand on it. [Light and shadows](#light-and-shadows) has the decisions, their reasons and the frame rates, and [What step 15 settled](#what-step-15-settled) says what changed in the game. The saved pictures of MixedScene did not change, and 21 pictures of the seven other games and samples are the same byte for byte. Two new saved pictures show light, shadows and standing sprites. Not reached: the platform's shadow cannot show where it will be, because the platform moves only over a gap. The light has never been drawn on a Mac. csb has not played the lit course yet.
+
 ```text
 Do step 15 of the SHVLCHCK game engine: add light, shadows and standing sprites.
 
@@ -1032,12 +1093,12 @@ Done when csb can roll the marble around the lit course on Windows, new saved pi
 ```text
 Do step 16 of the SHVLCHCK game engine: turn the rolling marble into a game with three courses.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, the lighting, a course format with every kind of piece, and one test course. "What step 14 settled" says what the physics can and cannot do. Its Area class notices a marble at a checkpoint or finish, also a very fast one.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, light and shadows, a course format with every kind of piece and with scenery, and one test course. "What step 14 settled" says what the physics can and cannot do, and "What step 15 settled" what shadows can show. Its Area class notices a marble at a checkpoint or finish, also a very fast one.
 
 Build in the game:
 - A clock that counts down, checkpoints and a finish. A marble that falls off returns to the last checkpoint while the clock keeps running. When time runs out, the course is lost.
 - Three courses, each in its own JSON file, that a good player finishes in about a minute: one that teaches rolling, one with moving platforms and bumpers, and one that is hard. Use every kind of piece at least once.
-- The next course after a finish. Free the shapes of the old course before the new one is made.
+- The next course after a finish. Free the meshes of the old course with Dispose, in Update and not in Draw, before the new ones are made.
 - The time left and the name of the course as text on the screen. Menus come in step 17.
 - ReportState with everything an AI needs to know without seeing the picture.
 
@@ -1047,7 +1108,7 @@ Do not change the engine. Do not change the physics either, except to fix a clea
 
 Tests need an automatic player that steers toward a list of points and finishes every course in time, to prove that each one can be won. It looks at the game after each step and then plays a script of one step, as the guide shows under "Test". One script line can hold two directions with different strengths, such as "hold push-up at 0.8 and push-left at 0.3 for 1 step". Also test falling, checkpoints, running out of time, and one recorded game that always ends the same way. Reading a course without a start or a finish must give an error that says how to fix it, and a test must cover it.
 
-Use the "run" command to take screenshots of all three courses, and look at them. Check that a player can see where to go next and what is dangerous.
+Use the "run" command to take screenshots of all three courses, and look at them. Check that a player can see where to go next and what is dangerous. A shadow shows how high something is only where there is ground below it, so think about lower ground under jumps and platforms.
 
 Done when csb can play all three courses on Windows and "check" passes. In your report, give the command to play and the times the automatic player needed, and name one small change in a course file that csb could try.
 ```
@@ -1102,7 +1163,7 @@ Build in tools/Shvlchck.Cli:
 Build in the game:
 - A rolling sound that follows the marble's speed and is silent in the air and at rest.
 - Sounds for hits that depend on their strength, which each Contact of a ball says together with what it touched, bumpers, falling, checkpoints, the last seconds, finishing, losing and the menus, and a short tune that repeats. Make them all yourself with the new command. If the tune needs more than the command can do, make it with code that you keep in the repository.
-- 2D sprites for scenery and for small effects, such as dust or sparks. Make the art yourself, and keep any code that makes it in the repository. Scenery must never hide the marble or the way.
+- 2D sprites for scenery and for small effects, such as dust or sparks. Courses already have a "scenery" list, and look.json describes its kinds. The trees and stars there are only test pictures. Make the art yourself, and keep any code that makes it in the repository. Scenery must never hide the marble or the way.
 
 Texts, volumes, places, colors and timings are in data files. Update docs/man/AI-Guide.md for the new sounds and the command.
 

@@ -16,3 +16,8 @@ internal sealed record MovingPlatform(IReadOnlyList<CourseFace> Faces, PlatformP
 /// <param name="Place">Where its center is in the beginning.</param>
 /// <param name="Radius">Its radius.</param>
 internal sealed record LooseMarble(Vector3 Place, float Radius);
+
+/// <summary>A picture that stands on the course. Marbles roll through it.</summary>
+/// <param name="Kind">Its name in the look file.</param>
+/// <param name="Place">The place on the ground where it stands.</param>
+internal sealed record Scenery(string Kind, Vector3 Place);

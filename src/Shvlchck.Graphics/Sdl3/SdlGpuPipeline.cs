@@ -19,6 +19,9 @@ internal enum SdlGpuPrimitiveType
 /// <summary>The SDL_GPUVertexElementFormat values that the engine uses.</summary>
 internal enum SdlGpuVertexElementFormat
 {
+    /// <summary>A whole number without a sign.</summary>
+    UnsignedInteger1 = 5,
+
     Float1 = 9,
     Float2 = 10,
     Float3 = 11,

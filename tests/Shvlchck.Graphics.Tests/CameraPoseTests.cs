@@ -41,7 +41,7 @@ public sealed class CameraPoseTests
     {
         CameraPose pose = new(new Camera { View = view, Rotation = Quaternion.CreateFromYawPitchRoll(0.5f, -0.4f, 0f) }, AspectRatio);
 
-        Assert.True(pose.GetSpriteDistance(new Vector3(0f, 0f, -1f)) > pose.GetSpriteDistance(new Vector3(0f, 0f, 1f)));
+        Assert.True(pose.GetSpriteDistance(new Vector3(0f, 0f, -1f), SpriteFacing.Front) > pose.GetSpriteDistance(new Vector3(0f, 0f, 1f), SpriteFacing.Front));
         Assert.True(pose.GetDistance(new Vector3(0f, 0f, -1f)) > pose.GetDistance(new Vector3(0f, 0f, 1f)));
     }
 
@@ -52,7 +52,7 @@ public sealed class CameraPoseTests
     {
         CameraPose pose = new(new Camera { View = view, Rotation = Quaternion.CreateFromYawPitchRoll(0.5f, -0.4f, 0f) }, AspectRatio);
 
-        Assert.Equal(pose.GetSpriteDistance(new Vector3(-9f, 3f, 0.7f)), pose.GetSpriteDistance(new Vector3(5f, -4f, 0.7f)));
+        Assert.Equal(pose.GetSpriteDistance(new Vector3(-9f, 3f, 0.7f), SpriteFacing.Front), pose.GetSpriteDistance(new Vector3(5f, -4f, 0.7f), SpriteFacing.Front));
     }
 
     [Fact]
@@ -60,8 +60,8 @@ public sealed class CameraPoseTests
     {
         CameraPose pose = new(new Camera(), AspectRatio);
 
-        Assert.False(float.IsNegative(pose.GetSpriteDistance(new Vector3(0f, 0f, 0f))));
-        Assert.False(float.IsNegative(pose.GetSpriteDistance(new Vector3(0f, 0f, -0f))));
+        Assert.False(float.IsNegative(pose.GetSpriteDistance(new Vector3(0f, 0f, 0f), SpriteFacing.Front)));
+        Assert.False(float.IsNegative(pose.GetSpriteDistance(new Vector3(0f, 0f, -0f), SpriteFacing.Front)));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class CameraPoseTests
         CameraPose pose = new(new Camera { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2f) }, AspectRatio);
 
         // This camera looks along the negative X direction.
-        Assert.True(pose.GetSpriteDistance(new Vector3(-5f, 0f, 0f)) > pose.GetSpriteDistance(new Vector3(5f, 0f, 0f)));
+        Assert.True(pose.GetSpriteDistance(new Vector3(-5f, 0f, 0f), SpriteFacing.Front) > pose.GetSpriteDistance(new Vector3(5f, 0f, 0f), SpriteFacing.Front));
     }
 
     private static float GetDepth(in CameraPose pose, Vector3 position)

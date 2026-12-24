@@ -7,6 +7,7 @@ internal enum SdlGpuTextureFormat
 {
     Invalid = 0,
     Rgba8 = 4,
+    DepthInteger16 = 58,
     DepthFloat32 = 60,
 }
 

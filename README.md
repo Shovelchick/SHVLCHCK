@@ -52,14 +52,14 @@ It is made for AI models, which are expected to write most of the games, and for
 
 | Area | What you get |
 |---|---|
-| Drawing | 2D sprites and simple 3D shapes in one scene, and text from image fonts |
+| Drawing | 2D sprites and simple 3D shapes in one scene, with light and shadows, and text from image fonts |
 | Input | Keyboard, mouse and gamepad through named actions, with recording and playback |
 | Sound | WAV effects and one looping piece of music |
 | Data | Settings, levels and art in files outside the code, checked before you play |
 | Testing | Runs without a window, repeatable results, screenshots, a list of the sounds that started and a test helper |
 | Export | One program with the game's own name, which players start without installing anything |
 
-It is not there yet: lighting, model files, physics, built-in menus and more. [Known issues](docs/KNOWN-ISSUES.md) lists what is missing, and the [roadmap](docs/ROADMAP.md) says what comes next.
+It is not there yet: model files, physics, built-in menus and more. [Known issues](docs/KNOWN-ISSUES.md) lists what is missing, and the [roadmap](docs/ROADMAP.md) says what comes next.
 
 **Platforms:** 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs with Apple Silicon, but nobody has tried it on a real Mac, so macOS is not supported yet.
 

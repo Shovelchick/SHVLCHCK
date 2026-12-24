@@ -19,9 +19,7 @@ internal readonly struct CameraPose
     private const float SmallestSlope = 0.0001f;
 
     private readonly bool isFlat;
-    private readonly float viewHeight;
     private readonly Quaternion rotation;
-    private readonly Vector3 forward;
 
     /// <summary>Where a perspective camera is. For a flat view, distances are measured from the target.</summary>
     private readonly Vector3 origin;
@@ -34,12 +32,28 @@ internal readonly struct CameraPose
     public CameraPose(Camera camera, float aspectRatio)
     {
         isFlat = camera.View == CameraView.Flat;
-        viewHeight = FindViewHeight(camera, aspectRatio);
+        ViewHeight = FindViewHeight(camera, aspectRatio);
+        Target = camera.Target;
         rotation = camera.Rotation;
-        forward = Vector3.Transform(-Vector3.UnitZ, rotation);
-        targetDistance = viewHeight / 2f / MathF.Tan(camera.FieldOfView / 2f);
-        origin = isFlat ? camera.Target : camera.Target - (forward * targetDistance);
+        Forward = Vector3.Transform(-Vector3.UnitZ, rotation);
+        targetDistance = ViewHeight / 2f / MathF.Tan(camera.FieldOfView / 2f);
+        origin = isFlat ? camera.Target : camera.Target - (Forward * targetDistance);
     }
+
+    /// <summary>The point in the middle of the picture.</summary>
+    public Vector3 Target { get; }
+
+    /// <summary>How much of the world fits between the bottom and the top of the picture at the target.</summary>
+    public float ViewHeight { get; }
+
+    /// <summary>The way that the camera looks, with a length of 1.</summary>
+    public Vector3 Forward { get; }
+
+    /// <summary>The direction in the world that points right on the picture.</summary>
+    public Vector3 Right => Vector3.Transform(Vector3.UnitX, rotation);
+
+    /// <summary>The direction in the world that points up on the picture.</summary>
+    public Vector3 Up => Vector3.Transform(Vector3.UnitY, rotation);
 
     /// <summary>Gives the matrix that places the world on the picture, for multiplying with a row vector on the left.</summary>
     /// <param name="aspectRatio">
@@ -57,22 +71,22 @@ internal readonly struct CameraPose
     /// <summary>Gives how far away a point is, measured straight along the view.</summary>
     public float GetDistance(Vector3 position)
     {
-        return MakeSortable(Vector3.Dot(position - origin, forward));
+        return MakeSortable(Vector3.Dot(position - origin, Forward));
     }
 
     /// <summary>Gives how far along the middle of the view a sprite's plane is.</summary>
     /// <remarks>
-    /// Sprites are parallel, so this order is right for whole sprites even when the camera is tilted. Sprites with the
-    /// same Z get exactly the same distance.
+    /// Sprites that face the same way are parallel, so this order is right for whole sprites even when the camera is tilted.
+    /// Sprites that face the front and have the same Z get exactly the same distance.
     /// </remarks>
-    public float GetSpriteDistance(Vector3 center)
+    public float GetSpriteDistance(Vector3 center, SpriteFacing facing)
     {
-        if (MathF.Abs(forward.Z) < SmallestSlope)
+        return facing switch
         {
-            return GetDistance(center);
-        }
-
-        return MakeSortable((center.Z - origin.Z) / forward.Z);
+            SpriteFacing.Camera => GetDistance(center),
+            SpriteFacing.Upright => GetUprightDistance(center),
+            _ => GetFrontDistance(center),
+        };
     }
 
     /// <summary>Follows the view from a place on the picture to the point with the given Z.</summary>
@@ -83,10 +97,10 @@ internal readonly struct CameraPose
     public Vector3? FindPointAtZ(Vector2 fromCenter, float aspectRatio, float z)
     {
         Vector3 offset = Vector3.Transform(
-            new Vector3(fromCenter.X * aspectRatio, fromCenter.Y, 0f) * viewHeight / 2f, rotation);
+            new Vector3(fromCenter.X * aspectRatio, fromCenter.Y, 0f) * ViewHeight / 2f, rotation);
 
         Vector3 start = isFlat ? origin + offset : origin;
-        Vector3 direction = isFlat ? forward : (forward * targetDistance) + offset;
+        Vector3 direction = isFlat ? Forward : (Forward * targetDistance) + offset;
 
         if (MathF.Abs(direction.Z) < SmallestSlope * direction.Length())
         {
@@ -111,6 +125,32 @@ internal readonly struct CameraPose
             : camera.ViewHeight;
     }
 
+    /// <summary>A sprite that faces the front fills a plane with one Z.</summary>
+    private float GetFrontDistance(Vector3 center)
+    {
+        if (MathF.Abs(Forward.Z) < SmallestSlope)
+        {
+            return GetDistance(center);
+        }
+
+        return MakeSortable((center.Z - origin.Z) / Forward.Z);
+    }
+
+    /// <summary>An upright sprite fills a vertical plane, which is straight across the horizontal part of the view.</summary>
+    private float GetUprightDistance(Vector3 center)
+    {
+        Vector2 horizontalForward = new(Forward.X, Forward.Z);
+        float slope = horizontalForward.LengthSquared();
+
+        if (slope < SmallestSlope)
+        {
+            return GetDistance(center);
+        }
+
+        Vector3 offset = center - origin;
+        return MakeSortable(Vector2.Dot(new Vector2(offset.X, offset.Z), horizontalForward) / slope);
+    }
+
     /// <summary>A flat view shows both sides of its target. A perspective view has two sides that never overlap.</summary>
     private float MakeSortable(float distance)
     {
@@ -120,18 +160,18 @@ internal readonly struct CameraPose
 
     private Matrix4x4 GetFlatProjection(float aspectRatio)
     {
-        float reach = FlatReach * viewHeight;
+        float reach = FlatReach * ViewHeight;
 
         return new Matrix4x4(
-            2f / (viewHeight * aspectRatio), 0f, 0f, 0f,
-            0f, 2f / viewHeight, 0f, 0f,
+            2f / (ViewHeight * aspectRatio), 0f, 0f, 0f,
+            0f, 2f / ViewHeight, 0f, 0f,
             0f, 0f, 0.5f / reach, 0f,
             0f, 0f, 0.5f, 1f);
     }
 
     private Matrix4x4 GetPerspectiveProjection(float aspectRatio)
     {
-        float scale = targetDistance / (viewHeight / 2f);
+        float scale = targetDistance / (ViewHeight / 2f);
 
         // The depth is nearest / distance, so it reaches 0 only infinitely far away.
         return new Matrix4x4(

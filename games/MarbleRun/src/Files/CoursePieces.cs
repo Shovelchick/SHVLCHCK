@@ -79,3 +79,13 @@ internal sealed record LooseMarbleEntry
         "Its radius. One that is twice as large as the player's marble is eight times as heavy.", Minimum = 0.1, Maximum = 10)]
     public required float Radius { get; init; }
 }
+
+/// <summary>A picture that stands on the course.</summary>
+internal sealed record SceneryEntry
+{
+    [DataValue("The tile on which it stands, in the middle. It must be flat, and nothing else can stand there.")]
+    public required GridPlace On { get; init; }
+
+    [DataValue("What it is: one of the names in 'scenery' of look.json.")]
+    public required string Kind { get; init; }
+}

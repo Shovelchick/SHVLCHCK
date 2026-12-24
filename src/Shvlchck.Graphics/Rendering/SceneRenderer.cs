@@ -1,4 +1,3 @@
-using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -7,23 +6,22 @@ namespace Shvlchck.Graphics.Rendering;
 /// <summary>Draws a frame on a picture, which is either the window's next picture or one that will be saved.</summary>
 internal sealed unsafe class SceneRenderer : IDisposable
 {
-    private const uint CornersPerSprite = 4;
-    private const uint SceneUniformSlot = 0;
-    private const uint MeshUniformSlot = 1;
-
+    private readonly GraphicsDevice device;
+    private readonly SdlGpuTextureFormat targetFormat;
     private readonly ScenePipelines pipelines;
     private readonly SpriteBuffer worldSprites;
     private readonly SpriteBuffer screenSprites;
     private readonly DepthBuffer depthBuffer;
-    private readonly GraphicsDevice device;
     private readonly DrawPlan worldPlan = new();
     private readonly DrawPlan screenPlan = new();
+    private LightRenderer? lightRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
     public SceneRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat)
     {
         this.device = device;
+        this.targetFormat = targetFormat;
         pipelines = new ScenePipelines(device, targetFormat);
         worldSprites = new SpriteBuffer(device);
         screenSprites = new SpriteBuffer(device);
@@ -39,9 +37,12 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldSprites.Upload(commandBuffer, frame.DrawList.Sprites, worldPlan.SpriteOrder);
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList.Sprites, screenPlan.SpriteOrder);
 
+        Scene world = new(frame.DrawList, worldPlan, worldSprites);
+        LightRenderer? worldLight = PrepareLight(commandBuffer, frame, world);
+
         PushCamera(commandBuffer, frame.CameraPose, targetSize);
         SdlGpuRenderPass* renderPass = BeginFirstPass(commandBuffer, target, frame);
-        renderPass = DrawBatches(commandBuffer, renderPass, target, new Scene(frame.DrawList, worldPlan, worldSprites));
+        renderPass = DrawBatches(commandBuffer, renderPass, target, world, worldLight);
 
         if (!screenPlan.Batches.IsEmpty)
         {
@@ -49,8 +50,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             SdlGpu.EndRenderPass(renderPass);
             PushCamera(commandBuffer, frame.ScreenPose, targetSize);
             renderPass = BeginNextPass(commandBuffer, target);
-            renderPass = DrawBatches(
-                commandBuffer, renderPass, target, new Scene(frame.ScreenDrawList, screenPlan, screenSprites));
+            Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
+            renderPass = DrawBatches(commandBuffer, renderPass, target, screen, light: null);
         }
 
         SdlGpu.EndRenderPass(renderPass);
@@ -58,6 +59,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     public void Dispose()
     {
+        lightRenderer?.Dispose();
         depthBuffer.Dispose();
         screenSprites.Dispose();
         worldSprites.Dispose();
@@ -66,15 +68,32 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     private static void PushCamera(SdlGpuCommandBuffer* commandBuffer, in CameraPose pose, ScreenSize targetSize)
     {
-        Matrix4x4 worldToClip = pose.GetWorldToClip(targetSize.AspectRatio);
-        SdlGpu.PushVertexUniformData(commandBuffer, SceneUniformSlot, &worldToClip, (uint)sizeof(Matrix4x4));
+        DrawCommands.PushScene(commandBuffer, SceneUniforms.ForCamera(pose, targetSize.AspectRatio));
+    }
+
+    /// <summary>Draws the shadows. Returns null when the frame has no light.</summary>
+    private LightRenderer? PrepareLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world)
+    {
+        if (frame.LightPose is not LightPose light)
+        {
+            return null;
+        }
+
+        lightRenderer ??= new LightRenderer(device, targetFormat);
+        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, world);
+        return lightRenderer;
     }
 
     /// <summary>Draws the world or the screen. Returns the pass that is open at the end, which can be a new one.</summary>
     private SdlGpuRenderPass* DrawBatches(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, SdlGpuTexture* target, in Scene scene)
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        SdlGpuTexture* target,
+        in Scene scene,
+        LightRenderer? light)
     {
         SdlGpuPipeline* boundPipeline = null;
+        light?.BindShadowMap(renderPass);
 
         foreach (DrawBatch batch in scene.Plan.Batches)
         {
@@ -83,9 +102,10 @@ internal sealed unsafe class SceneRenderer : IDisposable
                 SdlGpu.EndRenderPass(renderPass);
                 renderPass = BeginNextPass(commandBuffer, target);
                 boundPipeline = null;
+                light?.BindShadowMap(renderPass);
             }
 
-            SdlGpuPipeline* pipeline = GetPipeline(batch.Kind);
+            SdlGpuPipeline* pipeline = GetPipeline(batch, scene.List, light);
 
             if (pipeline != boundPipeline)
             {
@@ -95,25 +115,34 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
             if (batch.Kind == DrawKind.Sprite)
             {
-                DrawSprites(renderPass, batch, scene);
+                DrawCommands.DrawSprites(renderPass, batch, scene);
             }
             else
             {
-                DrawMesh(commandBuffer, renderPass, scene.List.Meshes[batch.First]);
+                MeshInstance mesh = scene.List.Meshes[batch.First];
+                DrawCommands.BindTexture(renderPass, mesh.Texture);
+                DrawCommands.DrawMesh(commandBuffer, renderPass, mesh);
             }
         }
 
         return renderPass;
     }
 
-    private SdlGpuPipeline* GetPipeline(DrawKind kind)
+    private SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list, LightRenderer? light)
     {
-        return kind switch
+        if (batch.Kind == DrawKind.Sprite)
         {
-            DrawKind.SolidMesh => pipelines.SolidMeshes,
-            DrawKind.SeeThroughMesh => pipelines.SeeThroughMeshes,
-            _ => pipelines.Sprites,
-        };
+            return pipelines.Sprites;
+        }
+
+        bool isSolid = batch.Kind == DrawKind.SolidMesh;
+
+        if (light is not null && list.Meshes[batch.First].IsLit)
+        {
+            return isSolid ? light.SolidMeshes : light.SeeThroughMeshes;
+        }
+
+        return isSolid ? pipelines.SolidMeshes : pipelines.SeeThroughMeshes;
     }
 
     /// <summary>Starts with nothing but the background.</summary>
@@ -165,43 +194,4 @@ internal sealed unsafe class SceneRenderer : IDisposable
         SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing a frame.");
         return renderPass;
     }
-
-    private void DrawSprites(SdlGpuRenderPass* renderPass, in DrawBatch batch, in Scene scene)
-    {
-        BindTexture(renderPass, scene.List.SpriteTextures[scene.Plan.SpriteOrder[batch.First]]);
-
-        SdlGpuBufferBinding sprites = new() { Buffer = scene.Sprites.Handle };
-        SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in sprites, bindingCount: 1);
-        SdlGpu.DrawPrimitives(
-            renderPass, CornersPerSprite, (uint)batch.Count, firstVertex: 0, firstInstance: (uint)batch.First);
-    }
-
-    private void DrawMesh(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in MeshInstance mesh)
-    {
-        BindTexture(renderPass, mesh.Texture);
-
-        MeshUniforms uniforms = MeshUniforms.From(mesh);
-        SdlGpu.PushVertexUniformData(commandBuffer, MeshUniformSlot, &uniforms, (uint)sizeof(MeshUniforms));
-
-        SdlGpuBufferBinding vertices = new() { Buffer = mesh.Mesh.VertexBuffer };
-        SdlGpuBufferBinding indices = new() { Buffer = mesh.Mesh.IndexBuffer };
-        SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in vertices, bindingCount: 1);
-        SdlGpu.BindIndexBuffer(renderPass, in indices, SdlGpuIndexElementSize.ThirtyTwoBits);
-        SdlGpu.DrawIndexedPrimitives(
-            renderPass, (uint)mesh.Mesh.IndexCount, instanceCount: 1, firstIndex: 0, vertexOffset: 0, firstInstance: 0);
-    }
-
-    private void BindTexture(SdlGpuRenderPass* renderPass, Texture texture)
-    {
-        SdlGpuTextureSamplerBinding binding = new()
-        {
-            Texture = texture.Handle,
-            Sampler = device.GetSampler(texture.Filter),
-        };
-
-        SdlGpu.BindFragmentSamplers(renderPass, firstSlot: 0, in binding, bindingCount: 1);
-    }
-
-    /// <summary>What belongs together: the things to draw, their order, and the sprites on the graphics card.</summary>
-    private readonly record struct Scene(DrawList List, DrawPlan Plan, SpriteBuffer Sprites);
 }

@@ -19,9 +19,20 @@ public sealed class CourseMeshTests
         Walls = new Color(1f, 1f, 0f),
         Platforms = new Color(0f, 1f, 1f),
         Bumpers = new Color(1f, 0f, 1f),
-        Light = new LightLook { Right = 0f, Up = 1f, Near = 0f, Darkest = 0.5f },
+        Light = new LightLook
+        {
+            Right = 0.5f,
+            Up = 2f,
+            Near = -1f,
+            Color = new Color(1f, 0.9f, 0.8f),
+            Strength = 0.7f,
+            AmbientColor = new Color(0.8f, 0.9f, 1f),
+            AmbientStrength = 0.2f,
+            ShadowDistance = 12f,
+        },
         Marble = new MarbleLook { FirstColor = Color.White, SecondColor = Color.Black, FieldsAround = 6, FieldsDown = 4, Sides = 8 },
         LooseMarbles = new MarbleLook { FirstColor = Color.Black, SecondColor = Color.White, FieldsAround = 2, FieldsDown = 1, Sides = 8 },
+        Scenery = new SceneryLook { Picture = "art/none.png", Kinds = new Dictionary<string, SceneryKind>() },
     };
 
     [Fact]
@@ -44,9 +55,8 @@ public sealed class CourseMeshTests
         }
     }
 
-    /// <summary>The light comes from straight above, so level ground is as bright as its color and an upright side is darker.</summary>
     [Fact]
-    public void EachPartHasItsColorAndSidesAreDarker()
+    public void EachPartHasItsColorOnAllSides()
     {
         Course course = CourseFiles.Create("0 0").WithWall(2, 0, 2, 1).Build();
 
@@ -54,9 +64,9 @@ public sealed class CourseMeshTests
 
         AssertColor(CoursePart.LightTile, isLevel: true, new Color(1f, 0f, 0f));
         AssertColor(CoursePart.DarkTile, isLevel: true, new Color(0f, 1f, 0f));
-        AssertColor(CoursePart.GroundSide, isLevel: false, new Color(0f, 0f, 0.75f));
+        AssertColor(CoursePart.GroundSide, isLevel: false, new Color(0f, 0f, 1f));
         AssertColor(CoursePart.Wall, isLevel: true, new Color(1f, 1f, 0f));
-        AssertColor(CoursePart.Wall, isLevel: false, new Color(0.75f, 0.75f, 0f));
+        AssertColor(CoursePart.Wall, isLevel: false, new Color(1f, 1f, 0f));
 
         void AssertColor(CoursePart part, bool isLevel, Color expected)
         {
@@ -66,6 +76,19 @@ public sealed class CourseMeshTests
             Assert.Equal(expected.Green, color.Green, 0.001f);
             Assert.Equal(expected.Blue, color.Blue, 0.001f);
         }
+    }
+
+    /// <summary>The file says where the light is, and the engine wants to know where it goes.</summary>
+    [Fact]
+    public void TheLightIsWhatTheFileSays()
+    {
+        Light light = CourseLight.Create(Look.Light);
+
+        Assert.True(Vector3.Distance(Vector3.Normalize(new Vector3(-0.5f, -2f, 1f)), light.Direction) < 0.0001f);
+        Assert.Equal((Look.Light.Color, 0.7f), (light.Color, light.Strength));
+        Assert.Equal((Look.Light.AmbientColor, 0.2f), (light.AmbientColor, light.AmbientStrength));
+        Assert.Equal(12f, light.ShadowDistance);
+        Assert.True(light.HasShadows);
     }
 
     [Fact]

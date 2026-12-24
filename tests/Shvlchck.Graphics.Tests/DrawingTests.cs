@@ -1,5 +1,6 @@
 using System.Numerics;
 using Shvlchck.Core;
+using static Shvlchck.Graphics.Tests.PictureAssert;
 
 namespace Shvlchck.Graphics.Tests;
 
@@ -410,30 +411,6 @@ public sealed class DrawingTests : IDisposable
         long allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
         GC.KeepAlive(image);
         return allocated;
-    }
-
-    private static void AssertPlain(Color expected, Image picture)
-    {
-        for (int y = 0; y < picture.Height; y++)
-        {
-            for (int x = 0; x < picture.Width; x++)
-            {
-                AssertColor(expected, picture, x, y);
-            }
-        }
-    }
-
-    private static void AssertColor(Color expected, Image picture, int x, int y)
-    {
-        const float Tolerance = 2.5f / 255f;
-        Color actual = picture.GetPixel(x, y);
-
-        bool isClose = MathF.Abs(expected.Red - actual.Red) <= Tolerance
-            && MathF.Abs(expected.Green - actual.Green) <= Tolerance
-            && MathF.Abs(expected.Blue - actual.Blue) <= Tolerance
-            && MathF.Abs(expected.Alpha - actual.Alpha) <= Tolerance;
-
-        Assert.True(isClose, $"The pixel at ({x}, {y}) should be {expected}, but it is {actual}.");
     }
 
     private void StartFrame()

@@ -20,8 +20,8 @@ public sealed class MeshData
     /// counterclockwise. The back of a triangle is not drawn.
     /// </param>
     /// <exception cref="ArgumentException">
-    /// Thrown when there are no triangles, a triangle is not complete, a triangle uses a vertex that does not exist, or a
-    /// vertex has a number that is not finite.
+    /// Thrown when there are no triangles, a triangle is not complete, a triangle uses a vertex that does not exist, a vertex
+    /// has a number that is not finite, or a vertex has a normal that points nowhere.
     /// </exception>
     public MeshData(ReadOnlySpan<MeshVertex> vertices, ReadOnlySpan<int> indices)
     {
@@ -156,16 +156,25 @@ public sealed class MeshData
         // of that triangle's part of the texture.
         if (row == 0)
         {
-            return new MeshVertex(new Vector3(0f, radius, 0f), new Vector2((column + 0.5f) / sides, 0f), Color.White);
+            return CreateRoundVertex(Vector3.UnitY, radius, new Vector2((column + 0.5f) / sides, 0f));
         }
 
         if (row == rows)
         {
-            return new MeshVertex(new Vector3(0f, -radius, 0f), new Vector2((column - 0.5f) / sides, 1f), Color.White);
+            return CreateRoundVertex(-Vector3.UnitY, radius, new Vector2((column - 0.5f) / sides, 1f));
         }
 
         Vector3 direction = new(sine * distanceFromAxis, height, cosine * distanceFromAxis);
-        return new MeshVertex(direction * radius, new Vector2(across, down), Color.White);
+        return CreateRoundVertex(direction, radius, new Vector2(across, down));
+    }
+
+    /// <summary>
+    /// The surface of a ball faces away from its center. The vertices say so themselves, because the two columns at the back share
+    /// a place but not their triangles, and light would show a line between them.
+    /// </summary>
+    private static MeshVertex CreateRoundVertex(Vector3 direction, float radius, Vector2 textureCoordinates)
+    {
+        return new MeshVertex(direction * radius, textureCoordinates, Color.White) { Normal = direction };
     }
 
     private static void CheckVertices(ReadOnlySpan<MeshVertex> vertices)
@@ -174,6 +183,11 @@ public sealed class MeshData
         {
             NumberCheck.ThrowIfNotFinite(vertex.Position, nameof(vertices));
             NumberCheck.ThrowIfNotFinite(vertex.TextureCoordinates, nameof(vertices));
+
+            if (vertex.Normal is Vector3 normal)
+            {
+                NumberCheck.ThrowIfNotDirection(normal, nameof(MeshVertex.Normal));
+            }
         }
     }
 

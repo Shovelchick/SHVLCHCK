@@ -18,6 +18,8 @@ internal sealed class MarbleRunGame : Game
     private readonly LookFile look;
     private readonly Course course;
     private readonly FollowCamera camera;
+    private readonly Image sceneryImage;
+    private readonly Light light;
 
     private GameWindow? window;
     private Texture? white;
@@ -27,10 +29,13 @@ internal sealed class MarbleRunGame : Game
     private Mesh? marbleMesh;
     private Mesh[] platformMeshes = [];
     private Mesh[] looseMeshes = [];
+    private Sprite[] scenery = [];
 
     public MarbleRunGame(GameStart start)
     {
         look = start.Data.Read(LookFile.FileName, LookFile.Format);
+        light = CourseLight.Create(look.Light);
+        sceneryImage = Image.Load(start.Data, look.Scenery.Picture);
         course = Course.Load(start.Data, CourseName);
         Run = new CourseRun(course, start.Data.Read(FeelFile.FileName, FeelFile.Format));
         camera = new FollowCamera(start.Data.Read(CameraFile.FileName, CameraFile.Format), Run.Marble.Position);
@@ -56,6 +61,8 @@ internal sealed class MarbleRunGame : Game
             .. Run.LooseMarbles.Select(
                 marble => devices.Graphics.CreateMesh(MeshData.CreateBall(marble.Radius, look.LooseMarbles.Sides))),
         ];
+        scenery = SceneryPictures.Create(
+            course.Scenery, look.Scenery, devices.Graphics.CreateTexture(sceneryImage), CourseName);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -93,6 +100,7 @@ internal sealed class MarbleRunGame : Game
 
         frame.Clear(look.Background);
         frame.UseCamera(camera.GetCamera(frame.Blend));
+        frame.UseLight(light);
         frame.Draw(new MeshInstance(courseMesh, white));
 
         for (int index = 0; index < platformMeshes.Length; index++)
@@ -109,6 +117,11 @@ internal sealed class MarbleRunGame : Game
         for (int index = 0; index < looseMeshes.Length; index++)
         {
             DrawBall(frame, Run.LooseMarbles[index], looseMeshes[index], loosePattern);
+        }
+
+        foreach (Sprite sprite in scenery)
+        {
+            frame.Draw(sprite);
         }
     }
 

@@ -315,6 +315,47 @@
         ],
         "additionalProperties": false
       }
+    },
+    "scenery": {
+      "description": "Pictures that stand on the course, such as trees. Marbles roll through them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it stands, in the middle. It must be flat, and nothing else can stand there.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "description": "What it is: one of the names in 'scenery' of look.json.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

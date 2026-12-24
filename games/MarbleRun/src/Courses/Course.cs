@@ -23,6 +23,8 @@ internal sealed class Course
 
     public required IReadOnlyList<LooseMarble> LooseMarbles { get; init; }
 
+    public required IReadOnlyList<Scenery> Scenery { get; init; }
+
     /// <summary>Gets the place on the ground where the marble starts.</summary>
     public required Vector3 Start { get; init; }
 
@@ -57,6 +59,7 @@ internal sealed class Course
             Bumpers = pieces.ReadBumpers(),
             Platforms = platforms,
             LooseMarbles = pieces.ReadLooseMarbles(),
+            Scenery = pieces.ReadScenery(),
             Start = start,
             LowestHeight = platforms.Aggregate(lowestGround, (lowest, platform) => Math.Min(lowest, platform.Path.LowestHeight)),
         };

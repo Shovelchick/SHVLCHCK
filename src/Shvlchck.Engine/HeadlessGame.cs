@@ -215,6 +215,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
         // A blend of 1 shows the game exactly as the last step left it.
         frame.Begin(blend: 1f, screenSize);
         Game.Draw(frame);
+        frame.ThrowIfSomethingWasFreed();
     }
 
     private void RememberSound(StartedSound sound)

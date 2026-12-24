@@ -1,0 +1,22 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+    float4 in_var_TEXCOORD1 [[user(locn1), flat]];
+    float4 in_var_TEXCOORD2 [[user(locn2)]];
+};
+
+fragment void main0(main0_in in [[stage_in]], texture2d<float> SheetTexture [[texture(0)]], sampler SheetSampler [[sampler(0)]])
+{
+    uint2 _34 = uint2(SheetTexture.get_width(), SheetTexture.get_height());
+    float2 _40 = float2(0.5) / float2(float(_34.x), float(_34.y));
+    if (((SheetTexture.sample(SheetSampler, fast::clamp(in.in_var_TEXCOORD0, in.in_var_TEXCOORD1.xy + _40, in.in_var_TEXCOORD1.zw - _40)).w * in.in_var_TEXCOORD2.w) - 0.5) < 0.0)
+    {
+        discard_fragment();
+    }
+}
+

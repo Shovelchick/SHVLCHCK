@@ -48,6 +48,15 @@ internal sealed class PieceReader(CourseFile file, TileGrid tiles, string fileNa
         ];
     }
 
+    public Scenery[] ReadScenery()
+    {
+        return
+        [
+            .. (file.Scenery ?? []).Select(
+                (scenery, index) => new Scenery(scenery.Kind, TakeTile(scenery.On, $"Scenery {index}"))),
+        ];
+    }
+
     public MovingPlatform[] ReadPlatforms()
     {
         return [.. (file.Platforms ?? []).Select((platform, index) => ReadPlatform(platform, $"Platform {index}"))];

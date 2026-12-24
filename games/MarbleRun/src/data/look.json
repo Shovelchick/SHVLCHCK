@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "background": "#1b2436",
   "lightTiles": "#e9dfc6",
   "darkTiles": "#cdbd98",
@@ -8,7 +8,16 @@
   "walls": "#5f8fb0",
   "platforms": "#8fbf6a",
   "bumpers": "#e8a02e",
-  "light": { "right": -0.5, "up": 0.9, "near": -0.8, "darkest": 0.2 },
+  "light": {
+    "right": -0.45,
+    "up": 1,
+    "near": 0.2,
+    "color": "#fff6e4",
+    "strength": 0.9,
+    "ambientColor": "#d6e2ff",
+    "ambientStrength": 0.24,
+    "shadowDistance": 28
+  },
   "marble": {
     "firstColor": "#d8432f",
     "secondColor": "#fbeedd",
@@ -22,5 +31,22 @@
     "fieldsAround": 6,
     "fieldsDown": 4,
     "sides": 48
+  },
+  "scenery": {
+    "picture": "art/scenery.png",
+    "kinds": {
+      "tree": {
+        "part": { "x": 128, "y": 0, "width": 128, "height": 128 },
+        "height": 2.4,
+        "above": 0,
+        "facing": "upright"
+      },
+      "star": {
+        "part": { "x": 384, "y": 0, "width": 128, "height": 128 },
+        "height": 0.9,
+        "above": 0.5,
+        "facing": "camera"
+      }
+    }
   }
 }

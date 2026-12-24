@@ -47,6 +47,9 @@ internal sealed record CourseFile
 
     [DataValue("Marbles that nobody steers. The player's marble can push them around.")]
     public IReadOnlyList<LooseMarbleEntry>? LooseMarbles { get; init; }
+
+    [DataValue("Pictures that stand on the course, such as trees. Marbles roll through them.")]
+    public IReadOnlyList<SceneryEntry>? Scenery { get; init; }
 }
 
 /// <summary>A tile, or a corner of the tiles.</summary>

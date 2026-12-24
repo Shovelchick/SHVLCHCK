@@ -202,6 +202,14 @@ internal static unsafe partial class SdlGpu
         void* data,
         uint length);
 
+    /// <summary>The data stays in its slot for the rest of the command buffer, or until it is replaced.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_PushGPUFragmentUniformData")]
+    public static partial void PushFragmentUniformData(
+        SdlGpuCommandBuffer* commandBuffer,
+        uint slot,
+        void* data,
+        uint length);
+
     /// <summary>
     /// The first vertex must be 0 when the shader reads SV_VertexID. The first instance may be anything, as long as the
     /// shader reads its instances from a vertex buffer and not from SV_InstanceID.

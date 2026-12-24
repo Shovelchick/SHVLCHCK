@@ -45,12 +45,16 @@ internal sealed class DrawPlan
                 DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
                 DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
-                _ => SortEntry.CreateSeeThroughKey(
-                    item.Layer, camera.GetSpriteDistance(list.Sprites[item.Index].Center)),
+                _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
             };
 
             entries.Add(new SortEntry(key, itemIndex));
         }
+    }
+
+    private static float GetDistance(in SpriteInstance sprite, in CameraPose camera)
+    {
+        return camera.GetSpriteDistance(sprite.Center, sprite.Facing);
     }
 
     private void CreateBatches(DrawList list)
@@ -90,6 +94,13 @@ internal sealed class DrawPlan
             }
 
             spriteOrder.Add(item.Index);
+
+            // Looking at every sprite in this order is slow, because they are all over the memory.
+            if (list.HasUprightSprites)
+            {
+                CollectionsMarshal.AsSpan(batches)[^1].HasUprightSprites |=
+                    list.Sprites[item.Index].Facing == SpriteFacing.Upright;
+            }
         }
     }
 }

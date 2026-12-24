@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -7,11 +8,14 @@ using Shvlchck.Platform.Sdl3;
 namespace Shvlchck.Graphics;
 
 /// <summary>The connection to the graphics card. A game gets it when it loads, to make its textures and meshes.</summary>
-/// <remarks>Textures and meshes stay on the graphics card until the game ends. The engine then removes them.</remarks>
+/// <remarks>
+/// Textures and meshes stay on the graphics card until the game ends. The engine then frees them. A game can free one earlier
+/// with <see cref="Texture.Dispose"/> or <see cref="Mesh.Dispose"/>.
+/// </remarks>
 public sealed unsafe class GraphicsDevice : IDisposable
 {
-    private readonly List<Texture> textures = [];
-    private readonly List<Mesh> meshes = [];
+    private readonly HashSet<Texture> textures = [];
+    private readonly HashSet<Mesh> meshes = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
 
@@ -45,6 +49,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
     internal SdlGpuDevice* Handle { get; private set; }
+
+    /// <summary>How many textures and meshes the game has freed. A frame compares it to notice that one was freed too early.</summary>
+    internal int FreedCount { get; private set; }
 
     /// <summary>Makes a device that needs no graphics card. Its textures and meshes can be put on a frame, but nobody sees them.</summary>
     internal static GraphicsDevice CreateWithoutCard()
@@ -101,11 +108,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
         ObjectDisposedException.ThrowIf(isDisposed, this);
 
         GpuMeshVertex[] vertices = new GpuMeshVertex[data.Vertices.Length];
+        Vector3[] normals = MeshNormals.Find(data);
         bool isSeeThrough = false;
 
         for (int index = 0; index < vertices.Length; index++)
         {
-            vertices[index] = GpuMeshVertex.From(data.Vertices[index]);
+            vertices[index] = GpuMeshVertex.From(data.Vertices[index], normals[index]);
             isSeeThrough |= vertices[index].Color.Alpha < byte.MaxValue;
         }
 
@@ -141,14 +149,36 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         foreach (Mesh mesh in meshes)
         {
-            SdlGpu.ReleaseBuffer(Handle, mesh.VertexBuffer);
-            SdlGpu.ReleaseBuffer(Handle, mesh.IndexBuffer);
+            ReleaseBuffers(mesh);
         }
 
         SdlGpu.ReleaseSampler(Handle, smoothSampler);
         SdlGpu.ReleaseSampler(Handle, pixelatedSampler);
         SdlGpu.DestroyDevice(Handle);
         Handle = null;
+    }
+
+    /// <summary>Frees a texture before the game ends. SDL waits until the graphics card has finished with it.</summary>
+    internal void Free(Texture texture)
+    {
+        FreedCount++;
+
+        // Nothing is left to do when the device ended first, or when it only pretends.
+        if (textures.Remove(texture) && Handle != null)
+        {
+            SdlGpu.ReleaseTexture(Handle, texture.Handle);
+        }
+    }
+
+    /// <summary>Frees a mesh before the game ends. SDL waits until the graphics card has finished with it.</summary>
+    internal void Free(Mesh mesh)
+    {
+        FreedCount++;
+
+        if (meshes.Remove(mesh) && Handle != null)
+        {
+            ReleaseBuffers(mesh);
+        }
     }
 
     internal SdlGpuBuffer* CreateBuffer(SdlGpuBufferUsages usage, int size)
@@ -192,6 +222,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
         }
 
         return false;
+    }
+
+    private void ReleaseBuffers(Mesh mesh)
+    {
+        SdlGpu.ReleaseBuffer(Handle, mesh.VertexBuffer);
+        SdlGpu.ReleaseBuffer(Handle, mesh.IndexBuffer);
     }
 
     private SdlGpuSampler* CreateSampler(SdlGpuFilter filter)

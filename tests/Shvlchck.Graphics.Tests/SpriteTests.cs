@@ -94,9 +94,11 @@ public sealed class SpriteTests
     [Fact]
     public void TheStructuresForTheShadersHaveNoGaps()
     {
-        Assert.Equal(44, Unsafe.SizeOf<SpriteInstance>());
-        Assert.Equal(24, Unsafe.SizeOf<GpuMeshVertex>());
-        Assert.Equal(80, Unsafe.SizeOf<MeshUniforms>());
+        Assert.Equal(48, Unsafe.SizeOf<SpriteInstance>());
+        Assert.Equal(36, Unsafe.SizeOf<GpuMeshVertex>());
+        Assert.Equal(144, Unsafe.SizeOf<MeshUniforms>());
+        Assert.Equal(160, Unsafe.SizeOf<SceneUniforms>());
+        Assert.Equal(112, Unsafe.SizeOf<LightUniforms>());
         Assert.Equal(4, Unsafe.SizeOf<PackedColor>());
     }
 }

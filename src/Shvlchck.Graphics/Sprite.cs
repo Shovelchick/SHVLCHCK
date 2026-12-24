@@ -4,9 +4,10 @@ using Shvlchck.Core;
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// A flat picture. Draw it in the world with <see cref="Frame.Draw(in Sprite)"/>, where it always faces the positive Z
-/// direction, or on the screen with <see cref="Frame.DrawOnScreen(in Sprite)"/>.
+/// A flat picture. Draw it in the world with <see cref="Frame.Draw(in Sprite)"/>, or on the screen with
+/// <see cref="Frame.DrawOnScreen(in Sprite)"/>.
 /// </summary>
+/// <remarks>Light changes only meshes. A sprite always has its own colors, and <see cref="Tint"/> can make it darker.</remarks>
 /// <param name="Sheet">The sheet that the picture comes from.</param>
 public readonly record struct Sprite(SpriteSheet Sheet)
 {
@@ -26,6 +27,9 @@ public readonly record struct Sprite(SpriteSheet Sheet)
 
     /// <summary>Gets how far the sprite is turned counterclockwise, in radians.</summary>
     public float Rotation { get; init; }
+
+    /// <summary>Gets which way the sprite faces in the world. Without a choice it always faces the positive Z direction.</summary>
+    public SpriteFacing Facing { get; init; }
 
     /// <summary>Gets the color that the picture is multiplied by. White changes nothing, and a lower alpha fades it.</summary>
     public Color Tint { get; init; } = Color.White;

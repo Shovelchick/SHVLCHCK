@@ -277,7 +277,76 @@ ball = devices.Graphics.CreateMesh(MeshData.CreateBall(radius: 0.5f));
 frame.Draw(new MeshInstance(crate!, picture!) { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, smoothTurn) });
 ```
 
-The picture is on every side of a box, and goes around a ball once, like a map of the world on a globe. `new MeshData(vertices, indices)` makes any other shape. There is no lighting, so give the vertices of the darker sides a darker color, as `games/MixedScene/src/ShadedCube.cs` does.
+The picture is on every side of a box, and goes around a ball once, like a map of the world on a globe. `new MeshData(vertices, indices)` makes any other shape.
+
+### Light and shadows
+
+Without a light, everything has exactly its own colors. `UseLight` lights the models of the whole picture, and they throw shadows:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+private readonly Light sun = new()
+{
+    // The way that the light travels: a little to the right, down, and away from the viewer.
+    Direction = new Vector3(0.5f, -1f, -0.3f),
+    Color = new Color(1f, 0.95f, 0.85f),
+    Strength = 0.8f,
+    AmbientStrength = 0.25f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+frame.UseCamera(Camera);
+frame.UseLight(sun);
+```
+
+- There is one light in a picture, for all layers. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
+- Where both strengths together are 1, a surface that faces the light has its own color. More makes it brighter, up to white.
+- `IsLit = false` on a `MeshInstance` keeps its own color, for things that glow. It also throws no shadow.
+- A shape of your own needs nothing extra: the engine works out which way its triangles face, and the sides have sharp edges. For a round shape, set `Normal` of each `MeshVertex` to the direction away from the surface.
+- Shadows are drawn around the `Target` of the camera. `ShadowDistance` says how far, in units, and is twice the height of the view when you leave it out. Farther shadows are less sharp.
+- Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
+- Sprites and texts are never lit, and see-through models throw no shadow.
+
+### Sprites that stand in a 3D world
+
+A sprite faces the positive Z direction and looks squashed from above. `Facing` changes that. This tree stands upright and turns only around the vertical axis:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForestGame.cs -->
+```csharp
+frame.Draw(new Sprite(sprites!)
+{
+    Region = new PixelRegion(128, 0, 128, 128),
+    Position = placeOnGround + new Vector3(0f, TreeHeight / 2f, 0f),
+    Size = new Vector2(TreeHeight),
+    Facing = SpriteFacing.Upright,
+});
+```
+
+| `Facing` | For | Shadow |
+|---|---|---|
+| `Front`, the default | 2D games, and pictures on a wall that faces the viewer | None |
+| `Upright` | Trees, people and signs that stand on the ground | Yes, except from light straight above |
+| `Camera` | Sparks, stars and signs in the air. It always shows its whole picture | None |
+
+`Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
+
+### Free what is no longer needed
+
+Textures and meshes stay on the graphics card until the game ends. A game with many levels can free those of the last one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelBackground.cs -->
+```csharp
+/// <summary>Call it from Update when a level starts, and not from Draw.</summary>
+public void Show(string pictureName)
+{
+    Picture?.Dispose();
+    Picture = graphics.CreateTexture(Image.Load(data, pictureName));
+}
+```
+
+Drawing something that was freed is an `ObjectDisposedException`, and so is freeing something that is already on the picture. Tests and the `run` command find this too.
 
 ## Input
 
@@ -496,7 +565,9 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 | The sides of the field are cut off in a narrow window | Set `MinimumViewWidth` of the camera to the width of the field |
 | Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
-| Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`. Nothing can be freed before the game ends |
+| Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
+| `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
+| A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | `protected internal override` does not build | Write `protected override` |
 | "There is no action named ..." | Add the action to `data/input.json`. The names must match exactly |
 | A new record does not build, because the JSON class has no property for it | Add `[JsonSerializable(typeof(YourFile))]` |
@@ -509,7 +580,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 Do not look for these. Write a small version in your game, or leave it out:
 
 - Collisions, physics, scenes, entities, components, menus, buttons, animations, particles and tile maps.
-- Lighting, model files such as glTF, shaders made by a game, and letters from TTF files.
+- More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early, and choosing which sound belongs to what happens.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
@@ -518,6 +589,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

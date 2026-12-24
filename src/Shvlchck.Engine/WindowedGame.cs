@@ -59,6 +59,7 @@ internal sealed class WindowedGame(
         // A window without an area is not drawn, but the game may still calculate with the size.
         frame.Begin(blend, new ScreenSize(Math.Max(1, width), Math.Max(1, height)));
         game.Draw(frame);
+        frame.ThrowIfSomethingWasFreed();
         renderer.Present(frame);
     }
 }

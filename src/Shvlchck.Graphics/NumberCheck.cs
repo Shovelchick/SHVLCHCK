@@ -13,6 +13,14 @@ internal static class NumberCheck
         }
     }
 
+    public static void ThrowIfBelowZero(float value, string name)
+    {
+        if (!float.IsFinite(value) || value < 0f)
+        {
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be an ordinary number of at least 0.");
+        }
+    }
+
     public static void ThrowIfNotFinite(float value, string name)
     {
         if (!float.IsFinite(value))
@@ -34,6 +42,17 @@ internal static class NumberCheck
         if (!Vector3.AllWhereAllBitsSet(Vector3.IsFinite(value)))
         {
             throw new ArgumentException($"{name} is {value}, but every part must be an ordinary number.", name);
+        }
+    }
+
+    /// <summary>A direction may have any length, but not so little that nobody can say where it points.</summary>
+    public static void ThrowIfNotDirection(Vector3 value, string name)
+    {
+        float length = value.Length();
+
+        if (!float.IsFinite(length) || length < 0.000001f)
+        {
+            throw new ArgumentException($"{name} is {value}, which does not point anywhere. At least one part must not be 0.", name);
         }
     }
 

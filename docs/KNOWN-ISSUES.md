@@ -41,9 +41,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Drawing
 
-- There is no lighting, and no model files can be loaded.
+- No model files can be loaded.
+- There is one light, from one direction, and no lamps. Sprites and texts are not lit, and see-through models throw no shadow.
+- Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
+- The light and shadows have never been drawn on a Mac.
+- Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
-- Textures and meshes cannot be freed before the game ends.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
 - Smaller copies of textures for faraway things and smoothing of model edges are missing.
 - Pictures can differ slightly between graphics cards.
