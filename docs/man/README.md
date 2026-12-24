@@ -1,0 +1,176 @@
+❰ [Back to repository main page](../../README.md)
+
+<div align="center">
+
+  <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+
+  <h1>Manual</h1>
+
+</div>
+
+This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too.
+
+| CONTENTS |
+|---|
+| [What you need](#what-you-need) |
+| [Your first game](#your-first-game) |
+| [How a game works](#how-a-game-works) |
+| [Drawing](#drawing) |
+| [Input](#input) |
+| [Sound](#sound) |
+| [Text](#text) |
+| [Data](#data) |
+| [Exporting](#exporting) |
+
+***
+
+## What you need
+
+- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [nobody has tried it on a real one](../KNOWN-ISSUES.md#platforms).
+- The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+- This repository, cloned or downloaded. Run every command in its folder, the one with `Shvlchck.slnx`.
+
+Download SDL3 once. It opens the window and reads input:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- setup
+```
+
+## Your first game
+
+A new game is a small one that already works: a basket catches falling stars. You change it into your own.
+
+**1. Make it.** The name starts with a capital letter, has only letters and digits, and does not end in `Game`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch
+```
+
+This makes the game in `games/StarCatch/`, a test project in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution.
+
+**2. Play it.** A window opens. Move the basket with the arrow keys, or A and D, and close the window to end:
+
+```sh
+dotnet run --project games/StarCatch/src
+```
+
+**3. Change something.** Open `games/StarCatch/src/data/rules.json` and make `basketWidth` larger. Play again, and the basket is wider. No code changed.
+
+**4. Check the data.** A spelling mistake or a missing value is found without starting the game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
+```
+
+**5. Look at it without a window.** This plays 120 steps, which is two seconds, then prints the game's state and saves a picture:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
+```
+
+The picture and the state are in `artifacts/runs/StarCatch/`. To press keys too, make a file named `play.txt` with these lines:
+
+```text
+hold move-left for 45 steps
+wait 60 steps
+```
+
+Then give it to the game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt --screenshots end
+```
+
+**6. Test it.** The new game brings five tests:
+
+```sh
+dotnet test --project tests/Shvlchck.StarCatch.Tests
+```
+
+**7. Add it to the list.** Add a row for your game to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do, so plain `dotnet test` fails too.
+
+The code to change is in `games/StarCatch/src/`. `Match.cs` has the rules, `StarCatchGame.cs` connects them to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+
+## How a game works
+
+A game is a class that inherits `Game`. `Program.cs` only starts it:
+
+```csharp
+return GameRunner.Run(args, start => new StarterGame(start));
+```
+
+The engine calls these methods:
+
+| Method | When | What goes in it |
+|---|---|---|
+| `Load` | Once, at the start | Making textures, fonts and sounds |
+| `Update` | A fixed number of times per second, usually 60 | All the rules and movement |
+| `Draw` | For each picture on the screen | Drawing only. It must not change the game |
+| `ReportState` | When run without a window | What someone who cannot see the picture needs, such as the score |
+
+Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving things between their last two places, using `frame.Blend`. A game must give the same result from the same input, so take random numbers from `start.Random` and never from the system. [The main ideas](AI-Guide.md#the-main-ideas) says more.
+
+## Drawing
+
+Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
+
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. There is no lighting yet, so give the darker sides of a shape a darker color.
+
+[Draw](AI-Guide.md#draw) has complete examples, including 3D.
+
+## Input
+
+Code asks for actions, such as `move-left`, and never for keys. `data/input.json` connects each action to keys, mouse buttons and gamepad controls:
+
+```json
+"move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+```
+
+The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
+
+You can record a game in the window and play it back. A recording starts like a new player and does not touch your own settings or high scores:
+
+```sh
+dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
+```
+
+```sh
+dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
+```
+
+## Sound
+
+Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
+
+The engine does not make sounds, so you bring your own. [Sound](AI-Guide.md#sound) has the calls.
+
+## Text
+
+A font is a PNG with white characters and a JSON file that says where each character is. A new game brings one with the characters of a US keyboard. `games/Breakout/src/data/fonts/plain.json` shows the format.
+
+Text can be drawn in the world or on the screen, wrapped, aligned and measured. A character that the font does not have is an error, so check with `font.CanDraw` before you show text that a player typed or that was translated. [Draw](AI-Guide.md#draw) has an example.
+
+## Data
+
+Everything a person may want to change goes in `data/`: sizes, speeds, timings, colors and words. The code reads it through a C# record, which also says what is allowed. The engine makes a JSON schema from the record, so editors can help while you type.
+
+- Every file starts with `$schema` and `formatVersion`.
+- A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
+- File names have only lowercase letters, digits, hyphens and dots.
+- Settings, high scores and saves go in the player's own folder, never next to the game.
+
+[Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.
+
+## Exporting
+
+Exporting makes one program with your game's name, icon and data, which players start without installing anything. On Windows you also need Visual Studio with **Desktop development with C++**:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
+```
+
+The result is `games/StarCatch/release/StarCatch.zip`. [Exporting a game](Exporting.md) covers names, icons, licenses and what players see.
+
+***
+
+❰ [Back to repository main page](../../README.md)

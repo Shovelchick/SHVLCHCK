@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 8 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 10 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start.
 
 | CONTENTS |
 |---|
@@ -394,7 +394,6 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 2. **What is the marble game called?** `MarbleRun` is a working name. The real one is needed before step 13, because the project, the folder and the player's saved files are named after it.
 3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
-5. **Should the README still list Linux?** Its badge does, but Linux is waiting. Step 10 removes it unless you say otherwise.
 
 ***
 
@@ -417,7 +416,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
 5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
-7. Update this document: set the step's status, and correct any part of the design that turned out differently. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
+7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
 8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
 
 ***
@@ -435,8 +434,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
 | [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
 | [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium |
-| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Next | A front page that explains the engine | Sonnet 5.6 | medium |
-| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Waiting | The marble game's plan, corrected | Opus 5.6 | high |
+| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium |
+| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Next | The marble game's plan, corrected | Opus 5.6 | high |
 | [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Waiting | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
 | [13. Roll a marble](#step-13-roll-a-marble) | Waiting | A marble to roll around a plain test course | Opus 5.6 | xhigh |
 | [14. Light the course](#step-14-light-the-course) | Waiting | The same course with light, shadows and standing sprites | Opus 5.6 | high |
@@ -699,6 +698,8 @@ Done when csb can play Pong on Windows, its tests and "check" pass, and the feed
 ### Step 10: Write the README and manual
 
 **Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the facts exist by now, so this is careful writing rather than design.
+
+**Result:** done on 2026-12-24. [The front page](../../README.md), [the manual](../man/README.md), [the roadmap](../ROADMAP.md) and [the known issues](../KNOWN-ISSUES.md) are written, and the badge lists only Windows. The commands in the new documents were run on Windows in a fresh copy of the repository. The changelog, the release notes, the FAQ and the contributors page are still the repository template, so the front page does not link to the changelog or the FAQ. There is no website or demo address yet. No code changed.
 
 ```text
 Do step 10 of the SHVLCHCK game engine: write its front page and manual.
