@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "background": "#1b2436",
   "lightTiles": "#e9dfc6",
   "darkTiles": "#cdbd98",
@@ -8,6 +8,18 @@
   "walls": "#5f8fb0",
   "platforms": "#8fbf6a",
   "bumpers": "#e8a02e",
+  "pit": "#5b2733",
+  "checkpoint": "#f2d24b",
+  "checkpointReached": "#4bbf73",
+  "finishLight": "#ffffff",
+  "finishDark": "#22262e",
+  "flags": {
+    "pole": "#d9dde4",
+    "poleHeight": 2.2,
+    "poleThickness": 0.14,
+    "clothWidth": 0.9,
+    "clothHeight": 0.6
+  },
   "light": {
     "right": -0.45,
     "up": 1,

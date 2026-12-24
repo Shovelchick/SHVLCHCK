@@ -14,6 +14,21 @@ internal sealed class Course
     {
     }
 
+    /// <summary>Gets the name that the screen shows.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Gets how many seconds the player has.</summary>
+    public required float Seconds { get; init; }
+
+    /// <summary>Gets where the course ends.</summary>
+    public required Zone Finish { get; init; }
+
+    /// <summary>Gets the places to return to, in the order in which the player comes to them.</summary>
+    public required IReadOnlyList<Zone> Checkpoints { get; init; }
+
+    /// <summary>Gets the height of the highest pit, or null when the course has none.</summary>
+    public required float? PitHeight { get; init; }
+
     /// <summary>Gets all triangles of the ground and the walls. The marble rolls on the same ones that are drawn.</summary>
     public required IReadOnlyList<CourseFace> Faces { get; init; }
 
@@ -51,10 +66,18 @@ internal sealed class Course
 
         // The start is on a tile, so there is at least one.
         float lowestGround = tiles.FindLowestHeight() ?? 0f;
-        CellGrid cells = new(tiles, walls, file.TileSize, file.WallThickness, lowestGround - file.GroundDepth);
+        float? pitHeight = file.PitHeight * file.HeightStep;
+        CellGrid cells = new(tiles, walls, file.TileSize, file.WallThickness, lowestGround - file.GroundDepth, pitHeight);
+        Zone finish = pieces.ReadFinish();
+        Zone[] checkpoints = pieces.ReadCheckpoints();
         MovingPlatform[] platforms = pieces.ReadPlatforms();
         return new Course
         {
+            Name = file.Name,
+            Seconds = file.Seconds,
+            Finish = finish,
+            Checkpoints = checkpoints,
+            PitHeight = pitHeight,
             Faces = CourseShapeBuilder.Build(cells),
             Bumpers = pieces.ReadBumpers(),
             Platforms = platforms,

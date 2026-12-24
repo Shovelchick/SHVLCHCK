@@ -8,5 +8,7 @@ namespace Shvlchck.Games.MarbleRun.Files;
 [JsonSerializable(typeof(CourseFile))]
 [JsonSerializable(typeof(FeelFile))]
 [JsonSerializable(typeof(FollowCameraSettings))]
+[JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(LookFile))]
+[JsonSerializable(typeof(RulesFile))]
 internal sealed partial class MarbleRunJson : JsonSerializerContext;

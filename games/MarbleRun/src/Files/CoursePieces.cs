@@ -2,6 +2,19 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Games.MarbleRun.Files;
 
+/// <summary>A rectangle of flat tiles that notices the marble: a checkpoint or the finish.</summary>
+internal sealed record ZoneEntry
+{
+    [DataValue("Its far left tile. All its tiles must be flat ground of the same height.")]
+    public required GridPlace On { get; init; }
+
+    [DataValue("How many tiles wide it is, from left to right. 1 if it is left out.", Minimum = 1, Maximum = 100)]
+    public int? Columns { get; init; }
+
+    [DataValue("How many tiles deep it is, from the far side to the near side. 1 if it is left out.", Minimum = 1, Maximum = 100)]
+    public int? Rows { get; init; }
+}
+
 /// <summary>A round post that pushes every marble away that hits it.</summary>
 internal sealed record BumperEntry
 {

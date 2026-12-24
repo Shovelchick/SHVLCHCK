@@ -3,14 +3,20 @@ using Shvlchck.Core;
 namespace Shvlchck.Games.MarbleRun.Files;
 
 /// <summary>The contents of a file in <c>courses/</c>.</summary>
-/// <remarks>
-/// A course can leave out the lists of pieces that it does not have. Checkpoints and the finish will be further ones that can be
-/// left out, so the courses that exist by then stay as they are.
-/// </remarks>
+/// <remarks>A course can leave out the lists of pieces that it does not have.</remarks>
 internal sealed record CourseFile
 {
     public static DataFormat<CourseFile> Format { get; } = new(
-        "course", version: 1, "One course: its ground, its walls, its start and its pieces.", MarbleRunJson.Default.CourseFile);
+        "course", version: 2, "One course: its ground, its walls, its start, its finish and its pieces.", MarbleRunJson.Default.CourseFile);
+
+    [DataValue("The name of the course, as the screen shows it.")]
+    public required string Name { get; init; }
+
+    [DataValue(
+        "How many seconds the player has to reach the finish. The clock starts with the first push.",
+        Minimum = 1,
+        Maximum = 3600)]
+    public required float Seconds { get; init; }
 
     [DataValue("The width and the depth of a tile. The marble's size is in feel.json.", Minimum = 0.5, Maximum = 20)]
     public required float TileSize { get; init; }
@@ -30,8 +36,23 @@ internal sealed record CourseFile
         PatternMeaning = "tiles with spaces between them, where a tile is a height such as 2, a slope such as 0^1, or a dot for a gap")]
     public required IReadOnlyList<string> Ground { get; init; }
 
+    [DataValue(
+        "Ground with this number in 'ground', or a smaller one, is a pit: a marble that touches it has fallen off. Leave it out "
+            + "for a course without a pit.",
+        Minimum = -99,
+        Maximum = 99)]
+    public int? PitHeight { get; init; }
+
     [DataValue("The tile on which the marble starts. It must be flat.")]
     public required GridPlace Start { get; init; }
+
+    [DataValue("The tiles that the marble must reach to finish the course.")]
+    public required ZoneEntry Finish { get; init; }
+
+    [DataValue(
+        "Places on the way, in the order in which the player comes to them. A marble that falls off returns to the last one "
+            + "that it reached.")]
+    public IReadOnlyList<ZoneEntry>? Checkpoints { get; init; }
 
     [DataValue("How thick all walls are. It must be less than the size of a tile.", Minimum = 0.1, Maximum = 10)]
     public required float WallThickness { get; init; }

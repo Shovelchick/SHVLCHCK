@@ -81,10 +81,10 @@ public sealed class SceneryTests
         using GameData data = GameData.Open(typeof(MarbleRunGame).Assembly);
         SceneryLook look = data.Read(LookFile.FileName, LookFile.Format).Scenery;
         Image picture = Image.Load(data, look.Picture);
-        Course course = Course.Load(data, "courses/test-course.json");
+        RulesFile rules = data.Read(RulesFile.FileName, RulesFile.Format);
 
-        Assert.NotEmpty(course.Scenery);
-        Assert.All(course.Scenery, scenery => Assert.Contains(scenery.Kind, look.Kinds.Keys));
+        Assert.All(rules.Courses, name =>
+            Assert.All(Course.Load(data, name).Scenery, scenery => Assert.Contains(scenery.Kind, look.Kinds.Keys)));
         Assert.All(look.Kinds.Values, kind =>
         {
             Assert.InRange(kind.Part.X + kind.Part.Width, 1, picture.Width);

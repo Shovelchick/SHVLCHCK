@@ -13,13 +13,20 @@ internal sealed class CourseRun
     /// <summary>A wall pushes the marble sideways. Only something that also pushes it up a little counts as ground.</summary>
     private const float LeastUpwardPush = 0.1f;
 
+    /// <summary>A marble whose lowest point is this close above a pit has fallen into it. It may bounce a little there.</summary>
+    private const float PitReach = 0.5f;
+
     private readonly FeelFile feel;
     private readonly PhysicsWorld world;
     private readonly Vector3 start;
     private readonly float lowestPlace;
+    private readonly float? pitHeight;
     private readonly RunningPlatform[] platforms;
     private readonly Vector3[] loosePlaces;
     private readonly Ball[] looseMarbles;
+
+    /// <summary>Where the center of the marble is put after a fall.</summary>
+    private Vector3 returnPlace;
 
     /// <summary>How the ground under the marble moves. It is 0 unless the marble is on a platform.</summary>
     private Vector3 groundVelocity;
@@ -29,6 +36,7 @@ internal sealed class CourseRun
         this.feel = feel;
         start = course.Start + new Vector3(0f, feel.MarbleRadius, 0f);
         lowestPlace = course.LowestHeight - feel.FallDepth;
+        pitHeight = course.PitHeight;
         world = new PhysicsWorld
         {
             Gravity = new Vector3(0f, -feel.Gravity, 0f),
@@ -73,16 +81,32 @@ internal sealed class CourseRun
     /// <summary>Gets the platforms in the order of the course's file. The middle of the top is their position.</summary>
     public IReadOnlyList<MovingSurface> Platforms { get; }
 
-    /// <summary>Gets how often the marble has fallen off the course.</summary>
+    /// <summary>Gets which balls entered or left an area in the last step.</summary>
+    public IReadOnlyList<AreaEvent> AreaEvents => world.AreaEvents;
+
+    /// <summary>Gets how often the marble has fallen off the course since the last restart.</summary>
     public int FallCount { get; private set; }
 
     /// <summary>Gets whether the marble was on the ground, or on something that lies on it, in the last step.</summary>
     public bool TouchesGround { get; private set; }
 
+    /// <summary>Adds a box that notices the marbles.</summary>
+    public void Add(Area area)
+    {
+        world.Add(area);
+    }
+
+    /// <summary>Makes another place the one that the marble returns to after a fall.</summary>
+    /// <param name="placeOnGround">The place on the ground.</param>
+    public void ReturnTo(Vector3 placeOnGround)
+    {
+        returnPlace = placeOnGround + new Vector3(0f, feel.MarbleRadius, 0f);
+    }
+
     /// <summary>Lets everything move on for one step.</summary>
     /// <param name="direction">Where the player pushes on the ground. Its length is from 0 to 1.</param>
     /// <param name="seconds">How long the step is.</param>
-    /// <returns>Whether the marble fell off the course, and is back at the start.</returns>
+    /// <returns>Whether the marble fell off the course, and was put back.</returns>
     public bool Step(Vector3 direction, float seconds)
     {
         foreach (RunningPlatform platform in platforms)
@@ -101,13 +125,13 @@ internal sealed class CourseRun
         LookAtGround();
         ReturnFallenLooseMarbles();
 
-        if (Marble.Position.Y >= lowestPlace)
+        if (!HasFallen(Marble))
         {
             return false;
         }
 
         FallCount++;
-        ReturnToStart();
+        ReturnMarble();
         return true;
     }
 
@@ -124,22 +148,24 @@ internal sealed class CourseRun
             looseMarbles[index].Place(loosePlaces[index]);
         }
 
-        ReturnToStart();
+        FallCount = 0;
+        returnPlace = start;
+        ReturnMarble();
     }
 
     /// <summary>Puts only the marble back. It lies still there, and everything else goes on.</summary>
-    private void ReturnToStart()
+    private void ReturnMarble()
     {
         for (int index = 0; index < looseMarbles.Length; index++)
         {
             // One that was pushed onto the start would be in the way.
-            if (Overlaps(looseMarbles[index], start, Marble.Radius))
+            if (Overlaps(looseMarbles[index], returnPlace, Marble.Radius))
             {
                 looseMarbles[index].Place(loosePlaces[index]);
             }
         }
 
-        Marble.Place(start);
+        Marble.Place(returnPlace);
         TouchesGround = false;
         groundVelocity = Vector3.Zero;
     }
@@ -149,11 +175,16 @@ internal sealed class CourseRun
     {
         for (int index = 0; index < looseMarbles.Length; index++)
         {
-            if (looseMarbles[index].Position.Y < lowestPlace && IsFree(loosePlaces[index], looseMarbles[index].Radius))
+            if (HasFallen(looseMarbles[index]) && IsFree(loosePlaces[index], looseMarbles[index].Radius))
             {
                 looseMarbles[index].Place(loosePlaces[index]);
             }
         }
+    }
+
+    private bool HasFallen(Ball ball)
+    {
+        return ball.Position.Y < lowestPlace || ball.Position.Y - ball.Radius < pitHeight + PitReach;
     }
 
     private bool IsFree(Vector3 place, float radius)
@@ -210,6 +241,7 @@ internal sealed class CourseRun
             CoursePart.Wall => feel.Walls,
             CoursePart.Platform => feel.Platforms,
             CoursePart.Bumper => feel.Bumpers,
+            CoursePart.Pit => feel.Ground,
             _ => feel.Ground,
         };
     }

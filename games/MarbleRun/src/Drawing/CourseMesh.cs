@@ -36,6 +36,7 @@ internal static class CourseMesh
             CoursePart.Wall => look.Walls,
             CoursePart.Platform => look.Platforms,
             CoursePart.Bumper => look.Bumpers,
+            CoursePart.Pit => look.Pit,
             _ => look.GroundSides,
         };
     }

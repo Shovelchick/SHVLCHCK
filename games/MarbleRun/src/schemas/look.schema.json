@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 3
+      "const": 4
     },
     "background": {
       "description": "The color behind everything.",
@@ -60,6 +60,86 @@
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
+    },
+    "pit": {
+      "description": "The color of the pit, the low ground on which a marble counts as fallen.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "checkpoint": {
+      "description": "The color of a checkpoint and its flag before the marble reaches it.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "checkpointReached": {
+      "description": "The color of a checkpoint and its flag after the marble has reached it.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "finishLight": {
+      "description": "The color of the light fields of the finish and its flags.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "finishDark": {
+      "description": "The color of the dark fields of the finish and its flags.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "flags": {
+      "description": "The flags that mark the checkpoints and the finish.",
+      "type": "object",
+      "properties": {
+        "pole": {
+          "description": "The color of the poles.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "poleHeight": {
+          "description": "The height of a pole. A tile is 2 wide.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "poleThickness": {
+          "description": "The thickness of a pole.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10
+        },
+        "clothWidth": {
+          "description": "How far the cloth reaches from its pole.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "clothHeight": {
+          "description": "The height of the cloth.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "pole",
+        "poleHeight",
+        "poleThickness",
+        "clothWidth",
+        "clothHeight"
+      ],
+      "additionalProperties": false
     },
     "light": {
       "description": "The light on the course and the marbles.",
@@ -319,6 +399,12 @@
     "walls",
     "platforms",
     "bumpers",
+    "pit",
+    "checkpoint",
+    "checkpointReached",
+    "finishLight",
+    "finishDark",
+    "flags",
     "light",
     "marble",
     "looseMarbles",

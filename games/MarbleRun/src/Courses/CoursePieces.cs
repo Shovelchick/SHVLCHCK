@@ -2,6 +2,15 @@ using System.Numerics;
 
 namespace Shvlchck.Games.MarbleRun.Courses;
 
+/// <summary>A rectangle of flat ground that notices the marble: a checkpoint or the finish.</summary>
+/// <param name="FarLeft">Its far left corner, on the ground.</param>
+/// <param name="NearRight">Its near right corner, at the same height.</param>
+internal sealed record Zone(Vector3 FarLeft, Vector3 NearRight)
+{
+    /// <summary>Gets the middle of the zone, on the ground.</summary>
+    public Vector3 Middle => (FarLeft + NearRight) / 2f;
+}
+
 /// <summary>A post that pushes marbles away.</summary>
 /// <param name="Faces">Its triangles, where they are in the world.</param>
 /// <param name="Kick">The speed with which it pushes, in units per second.</param>

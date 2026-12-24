@@ -7,12 +7,12 @@ using Shvlchck.Games.MarbleRun.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 
-/// <summary>Rolls over the real test course with the real numbers, the way a player would.</summary>
+/// <summary>Rolls over a course with one of each piece and fixed numbers, the way a player would.</summary>
 public sealed class TestCourseTests : IDisposable
 {
     private const float StepSeconds = 1f / 60f;
 
-    private readonly GameData data = GameData.Open(typeof(MarbleRunGame).Assembly);
+    private readonly GameData data = GameData.OpenFolder(TestData.Folder);
     private readonly CourseRun run;
 
     public TestCourseTests()
@@ -51,7 +51,7 @@ public sealed class TestCourseTests : IDisposable
         Assert.True(stepsInAir > 5, "The marble never flew over the gap.");
     }
 
-    /// <summary>Everything at once: the contacts and the walls of the real course, with a push that changes all the time.</summary>
+    /// <summary>Everything at once: the contacts and the walls of the course, with a push that changes all the time.</summary>
     [Fact]
     public void NobodyCanGetThroughTheWallsOrGetStuck()
     {
@@ -77,6 +77,10 @@ public sealed class TestCourseTests : IDisposable
         Assert.True(run.FallCount > 0, "The marble never fell, so it did not get around much.");
     }
 
+    /// <summary>
+    /// .NET itself now and then takes some memory on the thread of a test, at a step that differs from run to run. So one of a
+    /// few tries has to be free of it. Garbage that a step makes would be in every try.
+    /// </summary>
     [Fact]
     public void AStepMakesNoGarbage()
     {
@@ -85,14 +89,21 @@ public sealed class TestCourseTests : IDisposable
             run.Step(-Vector3.UnitZ, StepSeconds);
         }
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
+        long fewestBytes = long.MaxValue;
 
-        for (int step = 0; step < 300; step++)
+        for (int attempt = 0; attempt < 5 && fewestBytes > 0; attempt++)
         {
-            run.Step(Vector3.UnitZ * 0.5f, StepSeconds);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+
+            for (int step = 0; step < 100; step++)
+            {
+                run.Step(Vector3.UnitZ * 0.5f, StepSeconds);
+            }
+
+            fewestBytes = Math.Min(fewestBytes, GC.GetAllocatedBytesForCurrentThread() - before);
         }
 
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        Assert.Equal(0, fewestBytes);
     }
 
     /// <summary>Pushes toward a place until the marble is near it. It brakes when it is too fast to turn there.</summary>

@@ -8,6 +8,7 @@ internal sealed class CellGrid
 
     private readonly TileGrid tiles;
     private readonly WallGrid walls;
+    private readonly float? pitHeight;
     private readonly Cell gap;
     private readonly CellSpan[] columns;
     private readonly CellSpan[] rows;
@@ -18,10 +19,13 @@ internal sealed class CellGrid
     /// <param name="tileSize">The size of a tile.</param>
     /// <param name="wallThickness">The thickness of a wall.</param>
     /// <param name="bottom">Where the sides of the ground end.</param>
-    public CellGrid(TileGrid tiles, WallGrid walls, float tileSize, float wallThickness, float bottom)
+    /// <param name="pitHeight">Ground that is no higher than this is a pit, or null when there is none.</param>
+    public CellGrid(
+        TileGrid tiles, WallGrid walls, float tileSize, float wallThickness, float bottom, float? pitHeight = null)
     {
         this.tiles = tiles;
         this.walls = walls;
+        this.pitHeight = pitHeight;
         gap = new Cell(Part: null, new Tile(bottom, bottom, bottom, bottom));
         columns = CellSpan.Create(tiles.Columns, tileSize, wallThickness / 2f, walls.UsesColumnLine);
         rows = CellSpan.Create(tiles.Rows, tileSize, wallThickness / 2f, walls.UsesRowLine);
@@ -56,8 +60,18 @@ internal sealed class CellGrid
         }
 
         return tiles.GetTile(column.Tile, row.Tile) is Tile tile
-            ? new Cell((column.Tile + row.Tile) % 2 == 0 ? CoursePart.LightTile : CoursePart.DarkTile, CutOut(tile, column, row))
+            ? new Cell(GetGroundPart(tile, column.Tile, row.Tile), CutOut(tile, column, row))
             : gap;
+    }
+
+    private CoursePart GetGroundPart(Tile tile, int column, int row)
+    {
+        if (tile.HighestCorner <= pitHeight)
+        {
+            return CoursePart.Pit;
+        }
+
+        return (column + row) % 2 == 0 ? CoursePart.LightTile : CoursePart.DarkTile;
     }
 
     /// <returns>The top of the wall in this cell, or null when there is none.</returns>

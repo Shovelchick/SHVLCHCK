@@ -1,0 +1,15 @@
+{
+  "formatVersion": 2,
+  "name": "Short Time",
+  "seconds": 3,
+  "tileSize": 2,
+  "heightStep": 1,
+  "groundDepth": 2,
+  "ground": [
+    "0 0 0 0 0 0 0 0 0 0"
+  ],
+  "start": { "column": 0, "row": 0 },
+  "finish": { "on": { "column": 3, "row": 0 } },
+  "wallThickness": 0.4,
+  "walls": []
+}

@@ -20,6 +20,18 @@ internal static class SceneryPictures
         return [.. scenery.Select((entry, index) => Create(entry, GetKind(entry, index, look, courseName), sheet))];
     }
 
+    /// <summary>Finds a kind that the look file does not have, before the course is played.</summary>
+    /// <param name="scenery">What stands on the course.</param>
+    /// <param name="look">What each kind of scenery looks like.</param>
+    /// <param name="courseName">The file of the course, for error messages.</param>
+    public static void CheckKinds(IReadOnlyList<Scenery> scenery, SceneryLook look, string courseName)
+    {
+        for (int index = 0; index < scenery.Count; index++)
+        {
+            GetKind(scenery[index], index, look, courseName);
+        }
+    }
+
     private static Sprite Create(Scenery entry, SceneryKind kind, SpriteSheet sheet)
     {
         float width = kind.Height * kind.Part.Width / kind.Part.Height;

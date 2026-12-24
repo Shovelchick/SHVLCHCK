@@ -15,10 +15,26 @@ internal sealed class PieceReader(CourseFile file, TileGrid tiles, string fileNa
     /// <summary>What stands on each tile that is taken already.</summary>
     private readonly Dictionary<GridPlace, string> takenTiles = [];
 
+    /// <summary>The checkpoint or finish that covers each tile. Scenery may stand on such a tile, but nothing that is solid.</summary>
+    private readonly Dictionary<GridPlace, string> zoneTiles = [];
+
     /// <returns>The place on the ground where the player's marble starts.</returns>
     public Vector3 ReadStart()
     {
+        ThrowIfPit(file.Start, "The start");
         return TakeTile(file.Start, "The start");
+    }
+
+    /// <summary>Reads the finish. Read it before the pieces that stand on tiles.</summary>
+    public Zone ReadFinish()
+    {
+        return ReadZone(file.Finish, "The finish");
+    }
+
+    /// <summary>Reads the checkpoints. Read them before the pieces that stand on tiles.</summary>
+    public Zone[] ReadCheckpoints()
+    {
+        return [.. (file.Checkpoints ?? []).Select((checkpoint, index) => ReadZone(checkpoint, $"Checkpoint {index}"))];
     }
 
     public Bumper[] ReadBumpers()
@@ -29,7 +45,9 @@ internal sealed class PieceReader(CourseFile file, TileGrid tiles, string fileNa
             {
                 string name = $"Bumper {index}";
                 ThrowIfTooLarge(bumper.Radius, name);
+                ThrowIfPit(bumper.On, name);
                 Vector3 place = TakeTile(bumper.On, name);
+                ThrowIfInZone(bumper.On, name);
                 return new Bumper(PieceShape.CreatePost(place, bumper.Radius, bumper.Height), bumper.Kick);
             }),
         ];
@@ -43,7 +61,10 @@ internal sealed class PieceReader(CourseFile file, TileGrid tiles, string fileNa
             {
                 string name = $"Loose marble {index}";
                 ThrowIfTooLarge(marble.Radius, name);
-                return new LooseMarble(TakeTile(marble.On, name) + new Vector3(0f, marble.Radius, 0f), marble.Radius);
+                ThrowIfPit(marble.On, name);
+                Vector3 place = TakeTile(marble.On, name);
+                ThrowIfInZone(marble.On, name);
+                return new LooseMarble(place + new Vector3(0f, marble.Radius, 0f), marble.Radius);
             }),
         ];
     }
@@ -137,6 +158,61 @@ internal sealed class PieceReader(CourseFile file, TileGrid tiles, string fileNa
         }
 
         return new Vector3((place.Column + 0.5f) * file.TileSize, tile.FarLeft, (place.Row + 0.5f) * file.TileSize);
+    }
+
+    private Zone ReadZone(ZoneEntry zone, string name)
+    {
+        int columns = zone.Columns ?? 1;
+        int rows = zone.Rows ?? 1;
+        float? height = null;
+
+        for (int column = zone.On.Column; column < zone.On.Column + columns; column++)
+        {
+            for (int row = zone.On.Row; row < zone.On.Row + rows; row++)
+            {
+                GridPlace place = new() { Column = column, Row = row };
+                ThrowIfPit(place, name);
+
+                if (tiles.GetTile(column, row) is not { IsLevel: true } tile || (height is float other && tile.FarLeft != other))
+                {
+                    throw DataMistake.In(
+                        fileName,
+                        $"{name} covers column {column} of row {row}, where the ground is not flat or not as high as beside it. "
+                            + "Choose tiles that are the same number in 'ground', or make 'columns' or 'rows' smaller.");
+                }
+
+                height = tile.FarLeft;
+                zoneTiles.TryAdd(place, name);
+            }
+        }
+
+        // There is at least one tile, so the height is known.
+        float ground = height.GetValueOrDefault();
+        return new Zone(
+            new Vector3(zone.On.Column * file.TileSize, ground, zone.On.Row * file.TileSize),
+            new Vector3((zone.On.Column + columns) * file.TileSize, ground, (zone.On.Row + rows) * file.TileSize));
+    }
+
+    private void ThrowIfPit(GridPlace place, string name)
+    {
+        if (tiles.GetTile(place.Column, place.Row) is Tile tile && tile.HighestCorner <= file.PitHeight * file.HeightStep)
+        {
+            throw DataMistake.In(
+                fileName,
+                $"{name} is in column {place.Column} of row {place.Row}, which is in the pit. Choose a tile that is higher than "
+                    + "'pitHeight'.");
+        }
+    }
+
+    private void ThrowIfInZone(GridPlace place, string name)
+    {
+        if (zoneTiles.TryGetValue(place, out string? zone))
+        {
+            throw DataMistake.In(
+                fileName,
+                $"{name} is in column {place.Column} of row {place.Row}, which belongs to {zone.ToLowerInvariant()}. A marble that "
+                    + "returns there needs the place, so choose another tile.");
+        }
     }
 
     private void ThrowIfTooLarge(float radius, string name)

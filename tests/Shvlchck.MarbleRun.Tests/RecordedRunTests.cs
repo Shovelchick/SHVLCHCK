@@ -21,7 +21,7 @@ public sealed class RecordedRunTests
 
     private const int StepsPerLine = 60;
 
-    private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Recordings");
+    private static readonly string Folder = TestData.Recordings;
 
     /// <summary>
     /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit. The GitHub

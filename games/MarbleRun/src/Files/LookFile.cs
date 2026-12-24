@@ -9,7 +9,7 @@ internal sealed record LookFile
     public const string FileName = "look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 3, "The colors of everything, the light and the pictures on the course.", MarbleRunJson.Default.LookFile);
+        "look", version: 4, "The colors of everything, the light and the pictures on the course.", MarbleRunJson.Default.LookFile);
 
     [DataValue("The color behind everything.")]
     public required Color Background { get; init; }
@@ -31,6 +31,24 @@ internal sealed record LookFile
 
     [DataValue("The color of the bumpers.")]
     public required Color Bumpers { get; init; }
+
+    [DataValue("The color of the pit, the low ground on which a marble counts as fallen.")]
+    public required Color Pit { get; init; }
+
+    [DataValue("The color of a checkpoint and its flag before the marble reaches it.")]
+    public required Color Checkpoint { get; init; }
+
+    [DataValue("The color of a checkpoint and its flag after the marble has reached it.")]
+    public required Color CheckpointReached { get; init; }
+
+    [DataValue("The color of the light fields of the finish and its flags.")]
+    public required Color FinishLight { get; init; }
+
+    [DataValue("The color of the dark fields of the finish and its flags.")]
+    public required Color FinishDark { get; init; }
+
+    [DataValue("The flags that mark the checkpoints and the finish.")]
+    public required FlagLook Flags { get; init; }
 
     [DataValue("The light on the course and the marbles.")]
     public required LightLook Light { get; init; }
@@ -107,6 +125,25 @@ internal sealed record SceneryKind
 
     [DataValue("Which way it faces. Only 'upright' stands like a tree and throws a shadow, and 'camera' leans toward the viewer.")]
     public required SpriteFacing Facing { get; init; }
+}
+
+/// <summary>The flags of the checkpoints and the finish. Marbles roll through them.</summary>
+internal sealed record FlagLook
+{
+    [DataValue("The color of the poles.")]
+    public required Color Pole { get; init; }
+
+    [DataValue("The height of a pole. A tile is 2 wide.", Minimum = 0.1, Maximum = 100)]
+    public required float PoleHeight { get; init; }
+
+    [DataValue("The thickness of a pole.", Minimum = 0.01, Maximum = 10)]
+    public required float PoleThickness { get; init; }
+
+    [DataValue("How far the cloth reaches from its pole.", Minimum = 0.1, Maximum = 100)]
+    public required float ClothWidth { get; init; }
+
+    [DataValue("The height of the cloth.", Minimum = 0.1, Maximum = 100)]
+    public required float ClothHeight { get; init; }
 }
 
 /// <summary>Fields in two colors, like on a globe with a chessboard on it.</summary>

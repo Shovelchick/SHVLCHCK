@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "course",
-  "description": "One course: its ground, its walls, its start and its pieces.",
+  "description": "One course: its ground, its walls, its start, its finish and its pieces.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -10,7 +10,17 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
+    },
+    "name": {
+      "description": "The name of the course, as the screen shows it.",
+      "type": "string"
+    },
+    "seconds": {
+      "description": "How many seconds the player has to reach the finish. The clock starts with the first push.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3600
     },
     "tileSize": {
       "description": "The width and the depth of a tile. The marble's size is in feel.json.",
@@ -39,6 +49,12 @@
         "patternErrorMessage": "tiles with spaces between them, where a tile is a height such as 2, a slope such as 0^1, or a dot for a gap"
       }
     },
+    "pitHeight": {
+      "description": "Ground with this number in 'ground', or a smaller one, is a pit: a marble that touches it has fallen off. Leave it out for a course without a pit.",
+      "type": "integer",
+      "minimum": -99,
+      "maximum": 99
+    },
     "start": {
       "description": "The tile on which the marble starts. It must be flat.",
       "type": "object",
@@ -61,6 +77,99 @@
         "row"
       ],
       "additionalProperties": false
+    },
+    "finish": {
+      "description": "The tiles that the marble must reach to finish the course.",
+      "type": "object",
+      "properties": {
+        "on": {
+          "description": "Its far left tile. All its tiles must be flat ground of the same height.",
+          "type": "object",
+          "properties": {
+            "column": {
+              "description": "Counted from the left, beginning with 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "row": {
+              "description": "Counted from the far end, beginning with 0.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "column",
+            "row"
+          ],
+          "additionalProperties": false
+        },
+        "columns": {
+          "description": "How many tiles wide it is, from left to right. 1 if it is left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rows": {
+          "description": "How many tiles deep it is, from the far side to the near side. 1 if it is left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoints": {
+      "description": "Places on the way, in the order in which the player comes to them. A marble that falls off returns to the last one that it reached.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "Its far left tile. All its tiles must be flat ground of the same height.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "columns": {
+            "description": "How many tiles wide it is, from left to right. 1 if it is left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "rows": {
+            "description": "How many tiles deep it is, from the far side to the near side. 1 if it is left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
     },
     "wallThickness": {
       "description": "How thick all walls are. It must be less than the size of a tile.",
@@ -360,11 +469,14 @@
   },
   "required": [
     "formatVersion",
+    "name",
+    "seconds",
     "tileSize",
     "heightStep",
     "groundDepth",
     "ground",
     "start",
+    "finish",
     "wallThickness",
     "walls"
   ],

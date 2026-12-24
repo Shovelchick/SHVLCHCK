@@ -499,7 +499,7 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 
 - Balls that can touch each other in a small move are solved together as a group. All are made of the same stuff, so one with twice the radius is eight times as heavy. The energy of the whole group is limited like that of one ball in step 13.
 - A bumper is a surface with a kick: a ball that hits it leaves with at least this speed. A ball that only lies beside it is left alone.
-- An `Area` is a box that notices the center of a ball. It looks at the whole way of each small move, so it also reports a ball that flies in and out again. `PhysicsWorld.AreaEvents` lists every entry and exit of the last step. The game does not use areas yet. They are for the checkpoints and the finish in step 16.
+- An `Area` is a box that notices the center of a ball. It looks at the whole way of each small move, so it also reports a ball that flies in and out again. `PhysicsWorld.AreaEvents` lists every entry and exit of the last step. Since step 16, they notice the checkpoints and the finish.
 - Each contact of a ball now says what it touched, which step 18 needs for its sounds.
 
 **The game**
@@ -528,16 +528,39 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 - A course file can have the list `scenery`. Each entry has a flat tile and a kind, and `look.json` describes the kinds: the part of the picture, the height and the facing. Scenery stops nothing. The test course has four trees and two stars.
 - **A shadow needs ground below it.** The marble's shadow shows well how high it is and where it lands. The platform of the test course moves only over a gap, where nothing is below, so its shadow is not visible and cannot show where it will be. Ground a few units below a gap would catch it.
 
+### What step 16 settled
+
+**The rules**
+
+- `CourseAttempt` adds the clock, the checkpoints and the finish to the marble and its course. `CourseSeries` puts the courses in order, and `ScreenText` says what the screen reads. None of them knows keys, the camera or drawing.
+- The clock starts with the first push, so a player can look at the course first.
+- Only a checkpoint that is farther on counts, so rolling back never costs progress.
+- After a finish, or when the time is up, the marble brakes. A finish that is reached in the last step counts.
+- The next course starts after 4 seconds, or at once with the `continue` action. After the last one, `continue` starts over. `restart` begins the course again with all its time.
+
+**Courses**
+
+- Version 2 of the course format adds `name`, `seconds`, `finish`, `checkpoints` and `pitHeight`. `rules.json` lists the courses, and `hud.json` has the words, colors and sizes of the text.
+- A pit is low ground in its own color. It answers what step 15 found: every platform and jump now has ground below it, so their shadows show how high they are. A marble has fallen half a unit above a pit, so it never rolls around down there.
+- Scenery may stand on a checkpoint or the finish. Bumpers and loose marbles may not, because a marble returns there.
+- Neither the engine nor the physics had to change.
+
+**Proof that each course can be won**
+
+An automatic player follows a fixed route through each course, brakes, waits for platforms and never falls. It needed 32 of 90 seconds on First Roll, 60 of 110 on Moving Ground and 54 of 120 on The Edge. That shows that each course can be won, not that it is easy or fun for a person. Only csb can tell that.
+
+Most tests of the whole game run on a test course of their own, so tuning the real courses does not break them. Only the automatic player follows the real ones.
+
 ### Risks of this game
 
 | Risk | What we do about it |
 |---|---|
-| Rolling does not feel good. No test can measure that | csb played step 13 and said that it looks great. The platforms, the bumper and the loose marbles are new, and csb can tune them in `data/feel.json` and in the course |
+| Rolling does not feel good. No test can measure that | csb played step 13 and said that it looks great. csb can try the platforms, bumpers and loose marbles on the three courses, and tune them in `data/feel.json` and in the course files |
 | The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface, and in step 14 for a platform that is level with the ground beside it |
 | A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms that move toward the marble |
 | The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
 | It is hard to see how high the marble is | Its shadow shows it since step 15, but only where there is ground below |
-| Courses that nobody can finish | An automatic player in the tests has to finish each one |
+| Courses that nobody can finish | Since step 16, an automatic player in the tests finishes each one in time |
 
 ***
 
@@ -562,14 +585,13 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 
 ## Open questions
 
-1. **How do the moving pieces feel?** csb liked the rolling of step 13. Only csb can tell whether the platform carries the marble well, the bumper pushes hard enough and the loose marbles have the right weight.
-2. **Does the light look right?** csb can change it in `data/look.json` of the marble game.
-3. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
-4. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-5. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
-6. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
+2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
+3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+4. **How does Paddle Duel play and sound?** Only csb can tell.
+5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
-Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported.
+Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right.
 
 ***
 
@@ -616,8 +638,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
 | [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
 | [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
-| [16. Build the three courses](#step-16-build-the-three-courses) | Next | A game to win and lose | Sonnet 5.6 | high |
-| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Waiting | Menus, settings and best times | Opus 5.6 | medium |
+| [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
+| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Next | Menus, settings and best times | Opus 5.6 | medium |
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Waiting | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
 
@@ -1055,7 +1077,7 @@ Done when csb can use every piece on the test course on Windows. In your report,
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later 3D game will use this lighting, and it changes the renderer that all games share.
 
-**Result:** done on 2026-12-24 for Windows. The test course is lit, marbles, walls, the bumper and trees throw shadows, and a few test sprites stand on it. [Light and shadows](#light-and-shadows) has the decisions, their reasons and the frame rates, and [What step 15 settled](#what-step-15-settled) says what changed in the game. The saved pictures of MixedScene did not change, and 21 pictures of the seven other games and samples are the same byte for byte. Two new saved pictures show light, shadows and standing sprites. Not reached: the platform's shadow cannot show where it will be, because the platform moves only over a gap. The light has never been drawn on a Mac. csb has not played the lit course yet.
+**Result:** done on 2026-12-24 for Windows. The test course is lit, marbles, walls, the bumper and trees throw shadows, and a few test sprites stand on it. [Light and shadows](#light-and-shadows) has the decisions, their reasons and the frame rates, and [What step 15 settled](#what-step-15-settled) says what changed in the game. The saved pictures of MixedScene did not change, and 21 pictures of the seven other games and samples are the same byte for byte. Two new saved pictures show light, shadows and standing sprites. Not reached: the platform's shadow cannot show where it will be, because the platform moves only over a gap. The light has never been drawn on a Mac. csb said that it looks right.
 
 ```text
 Do step 15 of the SHVLCHCK game engine: add light, shadows and standing sprites.
@@ -1089,6 +1111,8 @@ Done when csb can roll the marble around the lit course on Windows, new saved pi
 ### Step 16: Build the three courses
 
 **Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** this is rules and course design inside the game, which Sonnet did well in step 9, and an automatic player proves the result. The effort is higher than in step 9, because each course needs several attempts.
+
+**Result:** done on 2026-12-24 for Windows. The marble game has three courses with a clock, checkpoints and a finish, and its name, time and messages are on the screen. An automatic player finishes all three in time, and screenshots of all three were looked at. [What step 16 settled](#what-step-16-settled) describes the rules and the courses. The engine and the physics did not change. csb has not played the courses yet, and nothing of this has run on a Mac.
 
 ```text
 Do step 16 of the SHVLCHCK game engine: turn the rolling marble into a game with three courses.

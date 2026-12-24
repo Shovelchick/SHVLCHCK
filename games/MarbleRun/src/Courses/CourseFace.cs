@@ -11,6 +11,7 @@ internal enum CoursePart
     Wall,
     Platform,
     Bumper,
+    Pit,
 }
 
 /// <summary>A triangle of a course. Seen from its front, the corners run counterclockwise.</summary>

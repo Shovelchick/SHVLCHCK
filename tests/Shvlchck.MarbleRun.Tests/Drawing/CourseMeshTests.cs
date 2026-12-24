@@ -19,6 +19,12 @@ public sealed class CourseMeshTests
         Walls = new Color(1f, 1f, 0f),
         Platforms = new Color(0f, 1f, 1f),
         Bumpers = new Color(1f, 0f, 1f),
+        Pit = new Color(0.5f, 0f, 0f),
+        Checkpoint = Color.White,
+        CheckpointReached = Color.Black,
+        FinishLight = Color.White,
+        FinishDark = Color.Black,
+        Flags = new FlagLook { Pole = Color.White, PoleHeight = 2f, PoleThickness = 0.1f, ClothWidth = 1f, ClothHeight = 0.5f },
         Light = new LightLook
         {
             Right = 0.5f,
@@ -76,6 +82,19 @@ public sealed class CourseMeshTests
             Assert.Equal(expected.Green, color.Green, 0.001f);
             Assert.Equal(expected.Blue, color.Blue, 0.001f);
         }
+    }
+
+    [Fact]
+    public void GroundOfThePitHasItsOwnColor()
+    {
+        Course course = CourseFiles.Create("0 -4").WithPit(-4).Build();
+
+        MeshData mesh = CourseMesh.Create(course.Faces, Look);
+
+        int index = course.Faces.ToList().FindIndex(face => face.Part == CoursePart.Pit);
+        Assert.Equal(-4f, course.Faces[index].First.Y);
+        Assert.Equal(0.5f, mesh.Vertices[index * 3].Color.Red, 0.001f);
+        Assert.Equal(-4f, course.PitHeight);
     }
 
     /// <summary>The file says where the light is, and the engine wants to know where it goes.</summary>

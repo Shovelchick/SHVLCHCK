@@ -1,6 +1,8 @@
 {
-  "$schema": "../../schemas/course.schema.json",
-  "formatVersion": 1,
+  "$schema": "../../../../games/MarbleRun/src/schemas/course.schema.json",
+  "formatVersion": 2,
+  "name": "Test Course",
+  "seconds": 3600,
   "tileSize": 2,
   "heightStep": 0.5,
   "groundDepth": 2,
@@ -20,6 +22,7 @@
     "    0     0     0     .     .     .     0     0     0"
   ],
   "start": { "column": 1, "row": 11 },
+  "finish": { "on": { "column": 8, "row": 0 } },
   "wallThickness": 0.3,
   "walls": [
     { "from": { "column": 0, "row": 0 }, "to": { "column": 0, "row": 13 }, "height": 1 },

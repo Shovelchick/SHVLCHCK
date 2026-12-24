@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
@@ -7,16 +8,26 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;
 
-/// <summary>Plays the real game with its real data, without a window.</summary>
+/// <summary>
+/// Plays the real game without a window, on the test course of <see cref="TestData"/>, so that new courses do not break these
+/// tests.
+/// </summary>
 public sealed class MarbleRunGameTests : IDisposable
 {
-    private readonly HeadlessGame<MarbleRunGame> game = HeadlessGame.Start(start => new MarbleRunGame(start));
+    private readonly GameData data = GameData.OpenFolder(TestData.Folder);
+    private readonly HeadlessGame<MarbleRunGame> game;
+
+    public MarbleRunGameTests()
+    {
+        game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+    }
 
     private Ball Marble => game.Game.Run.Marble;
 
     public void Dispose()
     {
         game.Dispose();
+        data.Dispose();
     }
 
     [Fact]
@@ -118,7 +129,14 @@ public sealed class MarbleRunGameTests : IDisposable
 
         string state = game.GetState().ToJson();
 
-        foreach (string name in new[] { "position", "velocity", "speed", "touchesGround", "falls", "platforms", "waitsForMarble", "looseMarbles" })
+        string[] names =
+        [
+            "course", "number", "count", "name", "state", "allFinished", "secondsLeft", "secondsUntilNextCourse", "message",
+            "position", "velocity", "speed", "touchesGround", "falls", "checkpointsReached", "returnPlace", "finish",
+            "checkpoints", "pitHeight", "bumpers", "platforms", "waitsForMarble", "looseMarbles",
+        ];
+
+        foreach (string name in names)
         {
             Assert.Contains($"\"{name}\"", state);
         }
@@ -141,7 +159,9 @@ public sealed class MarbleRunGameTests : IDisposable
             (CourseFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/course.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/feel.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/camera.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/look.schema.json"));
+            (HudFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/hud.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/look.schema.json"),
+            (RulesFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/rules.schema.json"));
     }
 
     private float PlayAndGetSpeed(string script)

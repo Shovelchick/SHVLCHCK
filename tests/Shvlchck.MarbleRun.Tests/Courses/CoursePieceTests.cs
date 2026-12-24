@@ -25,14 +25,19 @@ public sealed class CoursePieceTests
     }
 
     [Fact]
-    public void TheTestCourseHasOneOfEachPiece()
+    public void TheCoursesOfTheGameUseEveryKindOfPiece()
     {
         using GameData data = GameData.Open(typeof(MarbleRunGame).Assembly);
-        Course course = Course.Load(data, "courses/test-course.json");
+        RulesFile rules = data.Read(RulesFile.FileName, RulesFile.Format);
+        Course[] courses = [.. rules.Courses.Select(name => Course.Load(data, name))];
 
-        Assert.NotEmpty(course.Bumpers);
-        Assert.NotEmpty(course.Platforms);
-        Assert.NotEmpty(course.LooseMarbles);
+        Assert.Equal(3, courses.Length);
+        Assert.Contains(courses, course => course.Checkpoints.Count > 0);
+        Assert.Contains(courses, course => course.Bumpers.Count > 0);
+        Assert.Contains(courses, course => course.Platforms.Count > 0);
+        Assert.Contains(courses, course => course.LooseMarbles.Count > 0);
+        Assert.Contains(courses, course => course.Scenery.Count > 0);
+        Assert.Contains(courses, course => course.PitHeight is not null);
     }
 
     [Fact]

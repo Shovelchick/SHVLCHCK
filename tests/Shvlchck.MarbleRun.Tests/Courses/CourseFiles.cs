@@ -12,11 +12,16 @@ internal static class CourseFiles
     {
         return new CourseFile
         {
+            Name = "Test",
+            Seconds = 60f,
             TileSize = 2f,
             HeightStep = 1f,
             GroundDepth = 3f,
             Ground = ground,
             Start = CreatePlace(0, 0),
+
+            // Where the finish is changes nothing until the rules of an attempt look at it. A test of those gives its own.
+            Finish = new ZoneEntry { On = FindFlatTile(ground) },
             WallThickness = 0.4f,
             Walls = [],
         };
@@ -25,6 +30,22 @@ internal static class CourseFiles
     public static CourseFile WithStart(this CourseFile course, int column, int row)
     {
         return course with { Start = CreatePlace(column, row) };
+    }
+
+    public static CourseFile WithFinish(this CourseFile course, int column, int row, int columns = 1, int rows = 1)
+    {
+        return course with { Finish = new ZoneEntry { On = CreatePlace(column, row), Columns = columns, Rows = rows } };
+    }
+
+    public static CourseFile WithCheckpoint(this CourseFile course, int column, int row, int columns = 1, int rows = 1)
+    {
+        ZoneEntry checkpoint = new() { On = CreatePlace(column, row), Columns = columns, Rows = rows };
+        return course with { Checkpoints = [.. course.Checkpoints ?? [], checkpoint] };
+    }
+
+    public static CourseFile WithPit(this CourseFile course, int height)
+    {
+        return course with { PitHeight = height };
     }
 
     public static CourseFile WithWall(this CourseFile course, int fromColumn, int fromRow, int toColumn, int toRow, float height = 1f)
@@ -69,6 +90,23 @@ internal static class CourseFiles
     public static Course Build(this CourseFile course)
     {
         return Course.Create(course, FileName);
+    }
+
+    /// <summary>Finds a tile that is only a number. A course needs one for its start anyway.</summary>
+    private static GridPlace FindFlatTile(string[] ground)
+    {
+        for (int row = 0; row < ground.Length; row++)
+        {
+            string[] tiles = ground[row].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int column = Array.FindIndex(tiles, tile => int.TryParse(tile, out _));
+
+            if (column >= 0)
+            {
+                return CreatePlace(column, row);
+            }
+        }
+
+        return CreatePlace(0, 0);
     }
 
     private static GridPlace CreatePlace(int column, int row)
