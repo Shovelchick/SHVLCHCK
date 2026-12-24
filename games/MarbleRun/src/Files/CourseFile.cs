@@ -4,13 +4,13 @@ namespace Shvlchck.Games.MarbleRun.Files;
 
 /// <summary>The contents of a file in <c>courses/</c>.</summary>
 /// <remarks>
-/// Pieces that move, checkpoints and the finish will be further lists beside <see cref="Walls"/>. A course that does not need
-/// them can leave them out, so the courses that exist by then stay as they are.
+/// A course can leave out the lists of pieces that it does not have. Checkpoints and the finish will be further ones that can be
+/// left out, so the courses that exist by then stay as they are.
 /// </remarks>
 internal sealed record CourseFile
 {
     public static DataFormat<CourseFile> Format { get; } = new(
-        "course", version: 1, "One course: its ground, its walls and its start.", MarbleRunJson.Default.CourseFile);
+        "course", version: 1, "One course: its ground, its walls, its start and its pieces.", MarbleRunJson.Default.CourseFile);
 
     [DataValue("The width and the depth of a tile. The marble's size is in feel.json.", Minimum = 0.5, Maximum = 20)]
     public required float TileSize { get; init; }
@@ -38,6 +38,15 @@ internal sealed record CourseFile
 
     [DataValue("The walls. They stand on the lines between the tiles.")]
     public required IReadOnlyList<WallLine> Walls { get; init; }
+
+    [DataValue("Round posts that push every marble away that hits them.")]
+    public IReadOnlyList<BumperEntry>? Bumpers { get; init; }
+
+    [DataValue("Flat pieces of ground that move from point to point and carry what lies on them.")]
+    public IReadOnlyList<PlatformEntry>? Platforms { get; init; }
+
+    [DataValue("Marbles that nobody steers. The player's marble can push them around.")]
+    public IReadOnlyList<LooseMarbleEntry>? LooseMarbles { get; init; }
 }
 
 /// <summary>A tile, or a corner of the tiles.</summary>

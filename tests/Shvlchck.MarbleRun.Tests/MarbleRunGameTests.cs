@@ -98,6 +98,19 @@ public sealed class MarbleRunGameTests : IDisposable
         Assert.Equal(0, game.Game.Run.FallCount);
     }
 
+    /// <summary>The platform waits for 2 seconds at first, and is on its way after 3.</summary>
+    [Fact]
+    public void TheRestartActionPutsThePlatformBackToo()
+    {
+        Vector3 start = game.Game.Run.Platforms[0].Position;
+        game.Play("wait 180 steps");
+        Assert.NotEqual(start, game.Game.Run.Platforms[0].Position);
+
+        game.Play("press restart");
+
+        Assert.Equal(start, game.Game.Run.Platforms[0].Position);
+    }
+
     [Fact]
     public void TheStateSaysWhereTheMarbleIsAndHowItMoves()
     {
@@ -105,7 +118,7 @@ public sealed class MarbleRunGameTests : IDisposable
 
         string state = game.GetState().ToJson();
 
-        foreach (string name in new[] { "position", "velocity", "speed", "touchesGround", "falls" })
+        foreach (string name in new[] { "position", "velocity", "speed", "touchesGround", "falls", "platforms", "waitsForMarble", "looseMarbles" })
         {
             Assert.Contains($"\"{name}\"", state);
         }

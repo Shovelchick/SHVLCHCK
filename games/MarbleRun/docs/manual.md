@@ -2,17 +2,27 @@
 
 Roll a marble over a course that hangs in the air, seen from above. A marble that falls off starts again.
 
-**This game is not finished.** There is one test course for trying out how the marble rolls. It has no finish, clock, menus or sounds yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+**This game is not finished.** There is one test course for trying out how the marble rolls and what it can meet. It has no finish, clock, menus or sounds yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
 
 ## Controls
 
 | | Keyboard | Gamepad |
 |---|---|---|
 | Push the marble | Arrow keys, or W, A, S and D | Left stick or direction buttons |
-| Go back to the start | R | Top button |
+| Put everything back to the start | R | Top button |
 | Read the licenses | F1 | Back button |
 
 Up always pushes the marble up on the screen. The farther you push the stick, the stronger the push.
+
+## What is on the course
+
+| | |
+|---|---|
+| Green platform | Carries the marble over the gap. It waits for 2 seconds on each side |
+| Orange post | A bumper. It pushes back whatever hits it |
+| Blue marbles | They lie around until you push them. The larger one is almost three times as heavy as yours |
+
+A marble that falls off the course returns: yours to the start, and a blue one to its own place. When a marble gets stuck between a platform and something else, the platform waits until it is free.
 
 ## Start the game
 
@@ -26,9 +36,9 @@ dotnet run --project games/MarbleRun/src
 
 | File | What it changes |
 |---|---|
-| [`feel.json`](../src/data/feel.json) | How the marble rolls: gravity, push, friction, bouncing, size and highest speed |
+| [`feel.json`](../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
 | [`camera.json`](../src/data/camera.json) | The angle, distance and speed of the camera |
-| [`look.json`](../src/data/look.json) | The colors, the light and the pattern of the marble |
+| [`look.json`](../src/data/look.json) | The colors, the light and the patterns of the marbles |
 | [`courses/test-course.json`](../src/data/courses/test-course.json) | The course |
 
 The ground of a course is a drawing made of text, seen from above:
@@ -39,7 +49,19 @@ The ground of a course is a drawing made of text, seen from above:
 | `0^1` | A slope from 0 up to 1. The arrow points uphill: `^` to the far end, `v` to the near end, `<` to the left and `>` to the right |
 | `.` | A gap |
 
-A wall goes from one corner of the tiles to another in a straight line. Corners are counted from 0, beginning at the far left. After a change, run the first command to find mistakes. A wall in the air or a start on a slope is only found when the game starts, or by the second one:
+A wall goes from one corner of the tiles to another in a straight line. Corners are counted from 0, beginning at the far left.
+
+A course can also have these lists. Leave out the ones that you do not need. Tiles are counted from 0 as well:
+
+| List | What each entry says |
+|---|---|
+| `bumpers` | The tile that it stands `on`, its `radius` and `height`, and its `kick`: the speed that it gives to a marble |
+| `platforms` | Its size in `columns` and `rows` of tiles, its `thickness` and its `path` |
+| `looseMarbles` | The tile that it lies `on`, and its `radius` |
+
+The `path` of a platform is a list of points. Each one has the `column` and `row` of the platform's far left tile, the `height` of its top, counted like the numbers in the ground, how many `waitSeconds` it stays there, and the `secondsToNext` point. After the last point it goes back to the first one. A platform moves right through the ground and through other platforms, so choose a free way.
+
+After a change, run the first command to find mistakes. A wall in the air, a start on a slope or a platform inside the ground is only found when the game starts, or by the second one:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- check games/MarbleRun

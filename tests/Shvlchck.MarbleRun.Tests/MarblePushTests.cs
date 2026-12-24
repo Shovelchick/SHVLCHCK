@@ -1,25 +1,12 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.MarbleRun.Tests.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 
 public sealed class MarblePushTests
 {
-    private static readonly FeelFile Feel = new()
-    {
-        Gravity = 20f,
-        MarbleRadius = 0.5f,
-        Push = 12f,
-        PushInAir = 0.25f,
-        FastestPushedSpeed = 10f,
-        HighestSpeed = 30f,
-        SlowestBounce = 1f,
-        FallDepth = 5f,
-        Ground = Ground.CreateMaterial(),
-        Walls = Ground.CreateMaterial(),
-    };
+    private static readonly FeelFile Feel = FeelFiles.Normal;
 
     [Theory]
     [InlineData(0f, 12f)]

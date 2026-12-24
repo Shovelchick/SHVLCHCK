@@ -1,6 +1,6 @@
 namespace Shvlchck.Games.MarbleRun.Physics;
 
-/// <summary>Moves a ball by one small move at a time.</summary>
+/// <summary>Moves everything in a world by one small move at a time.</summary>
 internal sealed class BallMover
 {
     /// <summary>
@@ -12,83 +12,142 @@ internal sealed class BallMover
     /// <summary>Even a slow ball gets this many moves in a step, which makes bounces and curves more exact.</summary>
     private const int FewestMoves = 4;
 
-    /// <summary>Surfaces are looked for a little farther away than the ball can move, as a part of the radius.</summary>
-    private const double ExtraReach = 0.01;
+    /// <summary>
+    /// What is hit by something much heavier, or by something it bounces off, can get up to twice as fast as that. Usually it
+    /// gets less, and this decides only how far to look for things in the way.
+    /// </summary>
+    private const double FastestAfterHit = 2.0;
 
+    private readonly List<Surface> surfaces = [];
+    private readonly List<MovingSurface> movingSurfaces = [];
+    private readonly List<BallMove> balls = [];
+    private readonly BallGroups groups = new();
     private readonly NearPointFinder finder = new();
     private readonly ContactSolver solver = new();
-    private readonly List<NearPoint> nearPoints = [];
+    private double fastestKick;
 
-    /// <summary>Finds how many small moves the ball needs in a step.</summary>
-    public static int CountMoves(Ball ball, PreciseVector gravity, double seconds)
+    public void Add(Surface surface)
     {
-        double highestSpeed = Math.Min(GetReachableSpeed(ball, ball.ExactVelocity, gravity, seconds), ball.HighestSpeed);
-        double moves = Math.Ceiling(highestSpeed * seconds / (ball.Radius * LongestMove));
+        surfaces.Add(surface);
+        fastestKick = Math.Max(fastestKick, surface.Kick);
+    }
+
+    public void Add(MovingSurface surface)
+    {
+        movingSurfaces.Add(surface);
+        fastestKick = Math.Max(fastestKick, surface.Shape.Kick);
+    }
+
+    public void Add(Ball ball)
+    {
+        balls.Add(new BallMove(ball));
+    }
+
+    /// <summary>Finds how many small moves are needed for a step, so that nothing gets too far in one of them.</summary>
+    public int CountMoves(PreciseVector gravity, double seconds)
+    {
+        double smallestRadius = double.PositiveInfinity;
+        double fastestBall = fastestKick;
+
+        foreach (BallMove move in balls)
+        {
+            Ball ball = move.Ball;
+            smallestRadius = Math.Min(smallestRadius, ball.Radius);
+            fastestBall = Math.Max(
+                fastestBall, Math.Min(BallMove.GetReachableSpeed(ball, gravity, seconds), ball.HighestSpeed));
+        }
+
+        double moves = Math.Ceiling((fastestBall + FindFastestSurface()) * seconds / (smallestRadius * LongestMove));
         return (int)Math.Max(moves, FewestMoves);
     }
 
-    public void Move(Ball ball, IReadOnlyList<Surface> surfaces, PreciseVector gravity, double seconds, double slowestBounce)
+    public void Move(in MoveRules rules)
     {
-        Motion before = new(ball.ExactVelocity.LimitLength(ball.HighestSpeed), ball.ExactSpin);
-        PreciseVector pulled = (before.Velocity + ((gravity + ball.ExactPush) * seconds)).LimitLength(ball.HighestSpeed);
-        FindNearPoints(ball, surfaces, GetReachableSpeed(ball, before.Velocity, gravity, seconds) * seconds);
-
-        Motion motion = solver.Solve(before, pulled - before.Velocity, ball.Radius, nearPoints, seconds, slowestBounce);
-        ball.ExactVelocity = motion.Velocity.LimitLength(ball.HighestSpeed);
-        ball.ExactSpin = motion.Spin;
-        ball.ExactPosition += (ball.ExactVelocity * seconds) + FindWayOut();
-        ball.ExactRotation = ball.ExactRotation.Turn(motion.Spin * seconds);
-        AddContacts(ball);
-    }
-
-    /// <summary>The speed that the ball can have at most after this time. A ball that spins faster than it rolls speeds up.</summary>
-    private static double GetReachableSpeed(Ball ball, PreciseVector velocity, PreciseVector gravity, double seconds)
-    {
-        return velocity.Length + ((gravity + ball.ExactPush).Length * seconds) + (ball.ExactSpin.Length * ball.Radius);
-    }
-
-    private void FindNearPoints(Ball ball, IReadOnlyList<Surface> surfaces, double distance)
-    {
-        nearPoints.Clear();
-
-        for (int index = 0; index < surfaces.Count; index++)
+        foreach (MovingSurface surface in movingSurfaces)
         {
-            finder.Find(surfaces[index], ball.ExactPosition, ball.Radius, distance + (ball.Radius * ExtraReach), nearPoints);
+            surface.BeginMove();
         }
+
+        double speedFromOthers = FindSpeedFromOthers(rules);
+
+        foreach (BallMove ball in balls)
+        {
+            ball.Begin(surfaces, movingSurfaces, finder, rules, speedFromOthers);
+        }
+
+        groups.Form(balls);
+
+        while (!SolveAllGroups(rules))
+        {
+            // Each time at least one more surface waits, so this ends when all of them do.
+        }
+
+        FinishMove(rules.Seconds);
     }
 
-    /// <summary>
-    /// The way out of every surface that the ball is inside of. In normal play this only corrects rounding, because no move ends
-    /// inside a surface. It changes the place but not the speed, so it cannot shoot the ball away.
-    /// </summary>
-    private PreciseVector FindWayOut()
+    private double FindFastestSurface()
     {
-        PreciseVector way = PreciseVector.Zero;
+        double fastest = 0.0;
 
-        foreach (NearPoint nearPoint in nearPoints)
+        foreach (MovingSurface surface in movingSurfaces)
         {
-            double depth = -nearPoint.Gap - PreciseVector.Dot(way, nearPoint.Normal);
+            fastest = Math.Max(fastest, surface.PlannedSpeed);
+        }
 
-            if (nearPoint.Gap < 0.0 && depth > 0.0)
+        return fastest;
+    }
+
+    /// <summary>Finds how much faster any ball can get in this move because something hits it.</summary>
+    private double FindSpeedFromOthers(in MoveRules rules)
+    {
+        double fastestBall = 0.0;
+
+        for (int index = 0; index < balls.Count && balls.Count > 1; index++)
+        {
+            fastestBall = Math.Max(fastestBall, BallMove.GetReachableSpeed(balls[index].Ball, rules.Gravity, rules.Seconds));
+        }
+
+        return FastestAfterHit * (fastestBall + FindFastestSurface() + fastestKick);
+    }
+
+    /// <returns>False when a surface has to wait, so that everything must be worked out again.</returns>
+    private bool SolveAllGroups(in MoveRules rules)
+    {
+        for (int index = 0; index < groups.Count; index++)
+        {
+            if (!solver.Solve(groups[index], rules))
             {
-                way += nearPoint.Normal * depth;
+                return false;
             }
         }
 
-        return way;
+        return true;
     }
 
-    private void AddContacts(Ball ball)
+    private void FinishMove(double seconds)
     {
-        for (int index = 0; index < nearPoints.Count; index++)
+        foreach (BallMove ball in balls)
         {
-            double strength = solver.GetStrength(index);
+            ball.FindWayOut();
+        }
 
-            if (strength > 0.0)
+        for (int index = 0; index < groups.Count; index++)
+        {
+            foreach (BallPair pair in groups[index].Pairs)
             {
-                NearPoint nearPoint = nearPoints[index];
-                ball.AddContact(new Contact(nearPoint.Place.ToVector3(), nearPoint.Normal.ToVector3(), (float)strength));
+                pair.AddContacts();
+                pair.AddWayOut();
             }
+        }
+
+        foreach (BallMove ball in balls)
+        {
+            ball.Finish(seconds);
+        }
+
+        foreach (MovingSurface surface in movingSurfaces)
+        {
+            surface.FinishMove(seconds);
         }
     }
 }

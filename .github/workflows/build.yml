@@ -30,13 +30,13 @@ jobs:
       - name: Build and test
         run: dotnet test
 
-      # A test writes this file with every digit. The last job compares it with the one from the Mac.
-      - name: Keep the exact recorded run of MarbleRun
+      # Tests write these files with every digit. The last job compares them with the ones from the Mac.
+      - name: Keep the exact recorded runs of MarbleRun
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: recorded-run-windows
-          path: artifacts/recorded-runs/MarbleRun.txt
+          name: recorded-runs-windows
+          path: artifacts/recorded-runs/*.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -87,12 +87,12 @@ jobs:
       - name: Build and test
         run: dotnet test
 
-      - name: Keep the exact recorded run of MarbleRun
+      - name: Keep the exact recorded runs of MarbleRun
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: recorded-run-macos
-          path: artifacts/recorded-runs/MarbleRun.txt
+          name: recorded-runs-macos
+          path: artifacts/recorded-runs/*.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -154,37 +154,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Get the run on Windows
+      - name: Get the runs on Windows
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: recorded-run-windows
+          name: recorded-runs-windows
           path: windows
 
-      - name: Get the run on macOS
+      - name: Get the runs on macOS
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: recorded-run-macos
+          name: recorded-runs-macos
           path: macos
 
-      # Both computers played the same recording, so the physics should end with the same digits. No game needs that so far, so a
+      # Both computers played the same recordings, so the physics should end with the same digits. No game needs that so far, so a
       # difference is a warning and does not fail the build. The summary of the run shows the first lines that differ.
       - name: Compare every digit
         run: |
-          if [ ! -f windows/MarbleRun.txt ] || [ ! -f macos/MarbleRun.txt ]; then
-            message="A recorded run of MarbleRun is missing, so Windows and macOS were not compared."
-            echo "::warning::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-          elif cmp --silent windows/MarbleRun.txt macos/MarbleRun.txt; then
-            echo "MarbleRun ended exactly the same way on Windows and macOS." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            message="MarbleRun did not end exactly the same way on Windows and macOS."
-            echo "::warning::$message"
-            {
-              echo "$message Lines with < are from Windows, and lines with > are from macOS:"
-              echo '```'
-              { diff windows/MarbleRun.txt macos/MarbleRun.txt || true; } | head -n 8
-              echo '```'
-            } | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          # The first run goes around the course, and the second one uses the platform, the bumper and the loose marbles.
+          for run in MarbleRun.txt MarbleRun-pieces.txt; do
+            if [ ! -f "windows/$run" ] || [ ! -f "macos/$run" ]; then
+              message="The recorded run $run is missing, so Windows and macOS were not compared."
+              echo "::warning::$message"
+              echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            elif cmp --silent "windows/$run" "macos/$run"; then
+              echo "$run is exactly the same on Windows and macOS." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              message="$run is not exactly the same on Windows and macOS."
+              echo "::warning::$message"
+              {
+                echo "$message Lines with < are from Windows, and lines with > are from macOS:"
+                echo '```'
+                { diff "windows/$run" "macos/$run" || true; } | head -n 8
+                echo '```'
+              } | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done

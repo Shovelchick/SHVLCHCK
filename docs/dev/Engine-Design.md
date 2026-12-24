@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 13 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course, with physics of our own.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 14 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. The third game has begun: a marble rolls over a test course with a moving platform, a bumper and loose marbles, with physics of our own.
 
 | CONTENTS |
 |---|
@@ -385,7 +385,7 @@ The player rolls a marble to the finish before time runs out.
 |---|---|---|
 | Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17 |
 | A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
-| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13, 14, 19 |
+| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13 and 14 done, 19 |
 | Light from one direction, with shadows | In the engine, because games cannot add shaders | 15 |
 | Sprites that face the camera | In the engine | 15 |
 | Freeing textures and meshes before the game ends | In the engine | 15 |
@@ -430,25 +430,53 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 - Everything the marble rolls across is one `Surface`. Triangles are connected where their corners have exactly the same numbers, and an edge must not end in the middle of another one. `CourseShapeBuilder` takes care of that for tiles and walls, also where two slopes cross, and a test looks for holes in 300 random courses.
 - Triangles push only from their front.
 
-**Where step 14 fits in**
-
-- Moving surfaces: a `Surface` never changes, so one that moves needs a place and a speed of its own, looked up again in each small move. The grip in `ContactSolver` then compares the ball with the speed of the surface, and `BallMover.CountMoves` has to count that speed too.
-- Balls that push each other: `ContactSolver` solves one ball at a time. The pushes on all balls then belong in one list that is solved together.
-- Areas: they are checked after each small move in `PhysicsWorld.Step`, so that a fast ball is not missed.
-
 **Whether .NET calculates the same on Windows and Mac**
 
 - The source of .NET 11 rounds after every single addition and multiplication on both kinds of processors, unless code asks for both in one operation. On csb's PC the machine code confirms it. On a Mac nobody has looked yet.
 - Some methods may give another last digit on another processor: `float.Lerp`, `Vector3.Transform`, `Vector3.Reflect` and the multiplication of two `Quaternion` values. Others, such as `Vector3.Dot`, do not today, but nothing promises it. The physics therefore has its own small types, `PreciseVector` and `PreciseRotation`. The only function it takes from the system is the square root, which is always rounded exactly.
 - Sine and cosine come from the operating system. The physics uses neither, and a test keeps it that way. The direction of a push needs them once, when the game starts, to find where up on the screen is. The result is rounded to fewer digits.
 
+### What step 14 settled
+
+**Moving surfaces**
+
+- A `MovingSurface` is a `Surface` with a place. It moves without turning. The game says in each step where it goes, and it never leaves that way. Several platforms, and the ground, do not notice each other.
+- **Lying still on a platform is on purpose not real.** A real marble on a platform that starts to move would roll backward and keep only 2/7 of the movement. Here a platform that changes its speed takes the marble along, so one at rest keeps its place, and one that rolls goes on as if the platform stood still. The friction limits this: with the current data, a platform can change its speed by 20 units per second in one second before a marble slides. Two tiles in a little over one second are fine. On a surface without friction, nothing is taken along.
+- **A platform waits instead of crushing a marble.** When a marble has no way out, for example between a platform and a wall, the platform stands still until the way is free. `MovedShare` says how much of its way it made, and the platform's timetable waits by the same share, so it does not hurry afterwards. It also waits when the squeeze would shoot the marble away faster than a hit could.
+- An edge of a platform that is level with the ground beside it is left out, so a marble rolls onto it without a bump.
+
+**Balls, bumpers and areas**
+
+- Balls that can touch each other in a small move are solved together as a group. All are made of the same stuff, so one with twice the radius is eight times as heavy. The energy of the whole group is limited like that of one ball in step 13.
+- A bumper is a surface with a kick: a ball that hits it leaves with at least this speed. A ball that only lies beside it is left alone.
+- An `Area` is a box that notices the center of a ball. It looks at the whole way of each small move, so it also reports a ball that flies in and out again. `PhysicsWorld.AreaEvents` lists every entry and exit of the last step. The game does not use areas yet. They are for the checkpoints and the finish in step 16.
+- Each contact of a ball now says what it touched, which step 18 needs for its sounds.
+
+**The game**
+
+- A course file can have the lists `bumpers`, `platforms` and `looseMarbles`. All three can be left out, and checkpoints and a finish can be added in the same way. Every mistake that a schema cannot find names the file, the piece and what to do.
+- When the marble falls, only the marble returns, and everything else goes on. The restart key puts everything back. A loose marble that falls returns to its own place as soon as that is free.
+- On a platform, the push of the player is measured against the platform's own speed, so steering feels the same as on the ground.
+
+**What it costs:** a step on the test course with three marbles takes about 0.01 milliseconds of the 16.7 that it has, and 0.004 of that were there before. Marbles that lie in a heap cost much more: 8 in one heap take about 0.7 milliseconds.
+
+**What the physics cannot do**
+
+- Only balls move freely. There are no boxes that tumble, joints or vehicles, and platforms cannot turn, tilt or swing.
+- A ball can never slow a platform down or push it. It can only make it wait.
+- Platforms move right through the ground and through each other. A course is checked only at the points of a path, not between them.
+- A platform that starts or stops too suddenly leaves its marbles behind.
+- A marble that bounces to and fro between a wall and a platform that comes closer gets faster with each bounce. That is real, and ends at the speed of the platform divided by 1 minus the bounciness.
+- A large heap of balls never comes to rest completely. 8 of them still crept by about 0.0001 units per second, which nobody can see.
+- Areas are boxes that stand straight, and they notice the center of a ball and not its rim.
+
 ### Risks of this game
 
 | Risk | What we do about it |
 |---|---|
-| Rolling does not feel good. No test can measure that | csb plays it now, before moving pieces and courses are built, and can tune it in `data/feel.json` |
-| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface. Between two separate surfaces a seam can still be felt, which step 14 has to keep in mind for platforms |
-| A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms |
+| Rolling does not feel good. No test can measure that | csb played step 13 and said that it looks great. The platforms, the bumper and the loose marbles are new, and csb can tune them in `data/feel.json` and in the course |
+| The marble bumps on the invisible seams between flat tiles, a well-known problem in physics engines called ghost collisions | Solved in step 13 for one connected surface, and in step 14 for a platform that is level with the ground beside it |
+| A fast marble passes through a thin floor or wall | Step 13 tests it from 144 directions, also at 400 units per second, which is 13 times the speed in the data. Step 14 does the same for platforms that move toward the marble |
 | The physics grows into a general 3D physics engine | Only what the table above lists is built. Boxes that tumble wait for a game that needs them |
 | It is hard to see how high the marble is | Shadows come in step 15, before the real courses in step 16 |
 | Courses that nobody can finish | An automatic player in the tests has to finish each one |
@@ -476,7 +504,7 @@ Box3D also moves things with a belt by giving a surface a speed. That would be a
 
 ## Open questions
 
-1. **How does the marble feel?** Only csb can tell. Step 14 waits for the answer, because everything after it depends on the rolling.
+1. **How do the moving pieces feel?** csb liked the rolling of step 13. Only csb can tell whether the platform carries the marble well, the bumper pushes hard enough and the loose marbles have the right weight.
 2. **What is the marble game called?** It is `MarbleRun` for now, because csb had not chosen a name. Changing it is easy until step 17, when the game begins to save files for the player under its name.
 3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 4. **How does Paddle Duel play and sound?** Only csb can tell. The answer also shows whether Sonnet is the right choice for step 16.
@@ -527,8 +555,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high |
 | [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
 | [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
-| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Next | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
-| [15. Light the course](#step-15-light-the-course) | Waiting | The same course with light, shadows and standing sprites | Opus 5.6 | high |
+| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
+| [15. Light the course](#step-15-light-the-course) | Next | The same course with light, shadows and standing sprites | Opus 5.6 | high |
 | [16. Build the three courses](#step-16-build-the-three-courses) | Waiting | A game to win and lose | Sonnet 5.6 | high |
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Waiting | Menus, settings and best times | Opus 5.6 | medium |
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Waiting | The finished game, with sounds and scenery | Opus 5.6 | medium |
@@ -878,7 +906,7 @@ Done when all games run on the moved code, all tests and "check" pass, and the s
 
 **Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** later games will be built on this physics, and its mistakes are hard to see and expensive to fix.
 
-**Result:** done on 2026-12-24 for Windows. A marble rolls over a test course with a crest, a valley, a ramp, walls, a gap and open edges, pushed with the keyboard or a gamepad. [What step 13 settled](#what-step-13-settled) describes the physics and what was found out about .NET. Every test that the prompt asks for passes, among them 8,000 random runs. They found one mistake while it was built: a bouncing marble gained a little energy, because gravity was turned around in the bounce too. The course is drawn from the same triangles that the marble rolls on. csb has not played it yet, nobody has tried it with a real gamepad, and the comparison of Windows and Mac has not run, because it needs a push.
+**Result:** done on 2026-12-24 for Windows. A marble rolls over a test course with a crest, a valley, a ramp, walls, a gap and open edges, pushed with the keyboard or a gamepad. [What step 13 settled](#what-step-13-settled) describes the physics and what was found out about .NET. Every test that the prompt asks for passes, among them 8,000 random runs. They found one mistake while it was built: a bouncing marble gained a little energy, because gravity was turned around in the bounce too. The course is drawn from the same triangles that the marble rolls on. csb played it the same day and said that it looks great. The comparison of Windows and Mac has not run, because it needs a push.
 
 ```text
 Do step 13 of the SHVLCHCK game engine: make a marble that rolls well.
@@ -932,6 +960,8 @@ Done when csb can roll the marble around the test course on Windows and all of t
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it extends the physics that later games will use, but step 13 has already settled the hard part.
 
+**Result:** done on 2026-12-24 for Windows. A platform carries the marble over the gap of the test course, a bumper pushes it back, and two loose marbles can be pushed around. [What step 14 settled](#what-step-14-settled) describes how it works, what it costs and what the physics cannot do. Every test that the prompt asks for passes, and all tests of step 13 still do. The random tests found three mistakes while it was built: a rough platform got stuck on a marble that it pushed over rough ground, a marble put into another one could be pushed through the floor, and marbles that had almost stopped could lose their place altogether. A second recording uses every piece, and the workflow compares it too, but that has not run yet, because it needs a push. csb has not played with the new pieces yet.
+
 ```text
 Do step 14 of the SHVLCHCK game engine: add moving platforms, bumpers and loose marbles to the marble game.
 
@@ -969,7 +999,7 @@ Done when csb can use every piece on the test course on Windows. In your report,
 ```text
 Do step 15 of the SHVLCHCK game engine: add light, shadows and standing sprites.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md, above all "Drawing 2D and 3D together", "Rules for every step" and "The marble game". The marble game is in games/ and has a marble that rolls on one test course in plain colors.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md and docs/dev/Engine-Design.md, above all "Drawing 2D and 3D together", "Rules for every step" and "The marble game". The marble game is in games/ and has one test course in plain colors, with a moving platform, a bumper and loose marbles. Its CourseMesh class darkens the sides of everything by itself, which real light replaces.
 
 For ideas, look at stride and godot. docs/dev/Reference-Catalog.md says where they are.
 
@@ -988,7 +1018,7 @@ If this turns out to be too much, finish light and shadows first, and say what i
 
 Games that use none of this must draw exactly as before. The saved pictures in the tests must not change.
 
-Then use all of it in the marble game: a lit course, a shadow under the marble that shows how high it is, and a few test sprites standing on the course. Colors, light direction and strengths are in data files.
+Then use all of it in the marble game: a lit course, a shadow under everything that moves, which shows how high the marble is and where a platform will be, and a few test sprites standing on the course. Colors, light direction and strengths are in data files.
 
 Keep the shaders in HLSL and convert them with the "shaders" command. Update docs/man/AI-Guide.md with tested examples.
 
@@ -1002,7 +1032,7 @@ Done when csb can roll the marble around the lit course on Windows, new saved pi
 ```text
 Do step 16 of the SHVLCHCK game engine: turn the rolling marble into a game with three courses.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, the lighting, a course format with every kind of piece, and one test course.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, including "Rules for every step" and "The marble game". The marble game is in games/. It has the physics, the lighting, a course format with every kind of piece, and one test course. "What step 14 settled" says what the physics can and cannot do. Its Area class notices a marble at a checkpoint or finish, also a very fast one.
 
 Build in the game:
 - A clock that counts down, checkpoints and a finish. A marble that falls off returns to the last checkpoint while the clock keeps running. When time runs out, the course is lost.
@@ -1071,7 +1101,7 @@ Build in tools/Shvlchck.Cli:
 
 Build in the game:
 - A rolling sound that follows the marble's speed and is silent in the air and at rest.
-- Sounds for hits that depend on their strength, bumpers, falling, checkpoints, the last seconds, finishing, losing and the menus, and a short tune that repeats. Make them all yourself with the new command. If the tune needs more than the command can do, make it with code that you keep in the repository.
+- Sounds for hits that depend on their strength, which each Contact of a ball says together with what it touched, bumpers, falling, checkpoints, the last seconds, finishing, losing and the menus, and a short tune that repeats. Make them all yourself with the new command. If the tune needs more than the command can do, make it with code that you keep in the repository.
 - 2D sprites for scenery and for small effects, such as dust or sparks. Make the art yourself, and keep any code that makes it in the repository. Scenery must never hide the marble or the way.
 
 Texts, volumes, places, colors and timings are in data files. Update docs/man/AI-Guide.md for the new sounds and the command.

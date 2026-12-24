@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
@@ -8,60 +9,61 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;
 
-/// <summary>Plays a recorded run around the test course, and writes down exactly how it went.</summary>
+/// <summary>Plays recorded runs, and writes down exactly how they went.</summary>
 /// <remarks>
-/// The recording has its own copy of the data files that change a run, in <c>Recordings/data</c>, so new numbers for the real
+/// The recordings have their own copies of the data files that change a run, in <c>Recordings</c>, so new numbers for the real
 /// game do not break these tests. Changing the physics does. When the change is right, correct the expected end.
 /// </remarks>
-public sealed class RecordedRunTests : IDisposable
+public sealed class RecordedRunTests
 {
+    private const string AroundTheCourse = "around-the-test-course.txt";
+    private const string OverAllPieces = "over-all-pieces.txt";
+
     private const int StepsPerLine = 60;
 
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Recordings");
-
-    private readonly GameData data = GameData.OpenFolder(Path.Combine(Folder, "data"));
-
-    public void Dispose()
-    {
-        data.Dispose();
-    }
 
     /// <summary>
     /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit. The GitHub
     /// workflow compares all digits.
     /// </summary>
-    [Fact]
-    public void TheRecordedRunEndsTheWayItDidWhenItWasRecorded()
+    [Theory]
+    [InlineData(AroundTheCourse, 3, 3f, 0.5f, 24.5835f)]
+    [InlineData(OverAllPieces, 1, 5.2058f, 0.3044f, 9.1559f)]
+    public void ARecordedRunEndsTheWayItDidWhenItWasRecorded(string script, int fallCount, float x, float y, float z)
     {
-        using HeadlessGame<MarbleRunGame> game = Start();
+        using RecordedGame game = new(script);
 
-        Play(game);
+        game.Play();
 
-        Assert.Equal(3, game.Game.Run.FallCount);
-        Assert.True(
-            Vector3.Distance(new Vector3(3f, 0.5f, 24.5835f), game.Game.Run.Marble.Position) < 0.01f,
-            $"The marble is at {game.Game.Run.Marble.Position}.");
+        Assert.Equal(fallCount, game.Run.FallCount);
+        Assert.True(Vector3.Distance(new Vector3(x, y, z), game.Run.Marble.Position) < 0.01f, $"The marble is at {game.Run.Marble.Position}.");
     }
 
-    [Fact]
-    public void EveryStepIsExactlyTheSameEachTime()
+    [Theory]
+    [InlineData(AroundTheCourse)]
+    [InlineData(OverAllPieces)]
+    public void EveryStepIsExactlyTheSameEachTime(string script)
     {
-        using HeadlessGame<MarbleRunGame> firstGame = Start();
-        using HeadlessGame<MarbleRunGame> secondGame = Start();
+        using RecordedGame firstGame = new(script);
+        using RecordedGame secondGame = new(script);
 
-        Assert.Equal(Play(firstGame), Play(secondGame));
-        Assert.Equal(firstGame.GetState().ToJson(), secondGame.GetState().ToJson());
+        Assert.Equal(firstGame.Play(), secondGame.Play());
+        Assert.Equal(firstGame.GetState(), secondGame.GetState());
     }
 
     /// <summary>
-    /// Saves every digit of the run, so that two computers can be compared. The GitHub workflow does that with Windows and macOS.
+    /// Saves every digit of the run in <c>artifacts</c>. The GitHub workflow compares the file from Windows with the one from
+    /// macOS, to find out whether the physics is the same on both.
     /// </summary>
-    [Fact]
-    public void TheExactRunIsSavedForComparingComputers()
+    [Theory]
+    [InlineData(AroundTheCourse, "MarbleRun.txt")]
+    [InlineData(OverAllPieces, "MarbleRun-pieces.txt")]
+    public void TheExactRunIsSavedForComparingComputers(string script, string fileName)
     {
-        using HeadlessGame<MarbleRunGame> game = Start();
-        List<string> steps = Play(game);
-        string path = Path.Combine(SavedSchema.FindRepository(), "artifacts", "recorded-runs", "MarbleRun.txt");
+        using RecordedGame game = new(script);
+        List<string> steps = game.Play();
+        string path = Path.Combine(SavedSchema.FindRepository(), "artifacts", "recorded-runs", fileName);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         // The last line is the end, and the ones before it help to find where two computers begin to differ.
@@ -71,27 +73,88 @@ public sealed class RecordedRunTests : IDisposable
         Assert.StartsWith($"step {steps.Count} ", File.ReadLines(path).Last());
     }
 
-    private HeadlessGame<MarbleRunGame> Start()
+    /// <summary>A recording that misses a piece says nothing about it.</summary>
+    [Fact]
+    public void TheSecondRunUsesEveryPiece()
     {
-        return HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+        using RecordedGame game = new(OverAllPieces);
+        HashSet<string> usedPieces = [];
+
+        game.Play(afterStep: run =>
+        {
+            foreach (Contact contact in run.Marble.Contacts)
+            {
+                bool isBumper = contact.Surface?.Kick > 0f;
+                usedPieces.Add(isBumper ? "bumper" : contact.MovingSurface is not null ? "platform" : contact.OtherBall is not null ? "loose marble" : "ground");
+            }
+        });
+
+        Assert.Equal(["bumper", "ground", "loose marble", "platform"], usedPieces.Order());
     }
 
-    /// <returns>Everything about the marble after each step, with all digits.</returns>
-    private static List<string> Play(HeadlessGame<MarbleRunGame> game)
+    /// <summary>The game with one of the recordings, without a window.</summary>
+    private sealed class RecordedGame : IDisposable
     {
-        List<string> steps = [];
-        game.Play(
-            File.ReadAllText(Path.Combine(Folder, "around-the-test-course.txt")),
-            afterStep: () => steps.Add(Describe(steps.Count + 1, game.Game.Run)));
-        return steps;
+        private readonly string script;
+        private readonly GameData data;
+        private readonly HeadlessGame<MarbleRunGame> game;
+
+        public RecordedGame(string script)
+        {
+            this.script = script;
+            data = GameData.OpenFolder(Path.Combine(Folder, script == OverAllPieces ? "data-with-pieces" : "data"));
+            game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+        }
+
+        public CourseRun Run => game.Game.Run;
+
+        public void Dispose()
+        {
+            game.Dispose();
+            data.Dispose();
+        }
+
+        /// <returns>Everything that moves after each step, with all digits.</returns>
+        public List<string> Play(Action<CourseRun>? afterStep = null)
+        {
+            List<string> steps = [];
+            game.Play(File.ReadAllText(Path.Combine(Folder, script)), afterStep: () =>
+            {
+                steps.Add(Describe(steps.Count + 1, Run));
+                afterStep?.Invoke(Run);
+            });
+            return steps;
+        }
+
+        public string GetState()
+        {
+            return game.GetState().ToJson();
+        }
     }
 
     private static string Describe(int step, CourseRun run)
     {
-        Ball marble = run.Marble;
+        StringBuilder text = new();
+        text.Append(CultureInfo.InvariantCulture, $"step {step} falls {run.FallCount} {Describe(run.Marble)}");
+
+        foreach (MovingSurface platform in run.Platforms)
+        {
+            text.Append(CultureInfo.InvariantCulture, $" platform {Describe(platform.ExactPosition)}");
+        }
+
+        foreach (Ball marble in run.LooseMarbles)
+        {
+            text.Append(CultureInfo.InvariantCulture, $" loose marble {Describe(marble)}");
+        }
+
+        return text.ToString();
+    }
+
+    private static string Describe(Ball marble)
+    {
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"step {step} falls {run.FallCount} position {Describe(marble.ExactPosition)} velocity {Describe(marble.ExactVelocity)} spin {Describe(marble.ExactSpin)} rotation {Describe(marble.ExactRotation)}");
+            $"position {Describe(marble.ExactPosition)} velocity {Describe(marble.ExactVelocity)} spin {Describe(marble.ExactSpin)} rotation {Describe(marble.ExactRotation)}");
     }
 
     /// <summary>.NET writes as many digits as are needed to get exactly the same number back.</summary>

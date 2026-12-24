@@ -518,6 +518,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course, with physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. It is not finished.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

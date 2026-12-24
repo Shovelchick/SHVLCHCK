@@ -9,6 +9,8 @@ internal enum CoursePart
     DarkTile,
     GroundSide,
     Wall,
+    Platform,
+    Bumper,
 }
 
 /// <summary>A triangle of a course. Seen from its front, the corners run counterclockwise.</summary>

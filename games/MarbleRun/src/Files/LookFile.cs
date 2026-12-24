@@ -8,7 +8,7 @@ internal sealed record LookFile
     public const string FileName = "look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 1, "The colors of everything.", MarbleRunJson.Default.LookFile);
+        "look", version: 2, "The colors of everything.", MarbleRunJson.Default.LookFile);
 
     [DataValue("The color behind everything.")]
     public required Color Background { get; init; }
@@ -25,11 +25,20 @@ internal sealed record LookFile
     [DataValue("The color of the walls.")]
     public required Color Walls { get; init; }
 
+    [DataValue("The color of the moving platforms.")]
+    public required Color Platforms { get; init; }
+
+    [DataValue("The color of the bumpers.")]
+    public required Color Bumpers { get; init; }
+
     [DataValue("Where the light comes from. It makes slopes and sides lighter or darker.")]
     public required LightLook Light { get; init; }
 
     [DataValue("The pattern of the marble. It makes the rolling visible.")]
     public required MarbleLook Marble { get; init; }
+
+    [DataValue("The pattern of the marbles that nobody steers.")]
+    public required MarbleLook LooseMarbles { get; init; }
 }
 
 /// <summary>A simple light without shadows. A later step replaces it with a real one.</summary>

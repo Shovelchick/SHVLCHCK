@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/feel.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "gravity": 20,
   "marbleRadius": 0.5,
   "push": 14,
@@ -10,5 +10,9 @@
   "slowestBounce": 2,
   "fallDepth": 8,
   "ground": { "friction": 1, "rollingResistance": 0.05, "bounciness": 0.25 },
-  "walls": { "friction": 0.3, "rollingResistance": 0.05, "bounciness": 0.5 }
+  "walls": { "friction": 0.3, "rollingResistance": 0.05, "bounciness": 0.5 },
+  "platforms": { "friction": 1, "rollingResistance": 0.05, "bounciness": 0.25 },
+  "bumpers": { "friction": 0.3, "rollingResistance": 0.05, "bounciness": 0.5 },
+  "marbleBounciness": 0.7,
+  "marbleFriction": 0.2
 }

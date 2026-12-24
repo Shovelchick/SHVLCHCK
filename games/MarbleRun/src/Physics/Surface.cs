@@ -1,13 +1,13 @@
 namespace Shvlchck.Games.MarbleRun.Physics;
 
 /// <summary>
-/// A fixed surface made of triangles, such as the whole ground of a course with its walls. Make it with a
-/// <see cref="SurfaceBuilder"/>. It never changes, so several worlds can use it.
+/// A surface made of triangles, such as the whole ground of a course with its walls. Make it with a
+/// <see cref="SurfaceBuilder"/>. It never changes, so several worlds and several <see cref="MovingSurface"/> can use it.
 /// </summary>
 /// <remarks>
 /// It knows which edges and corners stick out and which are only seams between triangles that go on in the same direction. A
-/// ball is never pushed by a seam. This works only inside one surface, so everything that a ball rolls across belongs in the
-/// same one.
+/// ball is never pushed by a seam. Between two surfaces that works only where they meet at exactly the same height without a
+/// gap, so everything fixed that a ball rolls across belongs in the same one.
 /// </remarks>
 internal sealed class Surface
 {
@@ -16,13 +16,19 @@ internal sealed class Surface
     private readonly SurfaceCorner[] corners;
     private readonly BoundsTree tree;
 
-    public Surface(SurfaceTriangle[] triangles, SurfaceEdge[] edges, SurfaceCorner[] corners)
+    public Surface(SurfaceTriangle[] triangles, SurfaceEdge[] edges, SurfaceCorner[] corners, float kick)
     {
+        Kick = kick;
         this.triangles = triangles;
         this.edges = edges;
         this.corners = corners;
         tree = new BoundsTree([.. triangles.Select(triangle => triangle.Bounds)]);
     }
+
+    /// <summary>
+    /// Gets the speed, in units per second, with which the surface pushes away every ball that hits it. 0 for an ordinary one.
+    /// </summary>
+    public float Kick { get; }
 
     public ReadOnlySpan<SurfaceTriangle> Triangles => triangles;
 

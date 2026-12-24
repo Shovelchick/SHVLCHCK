@@ -230,7 +230,7 @@ The files in `artifacts/publish/` are for finding the cause of a crash. Players 
 
 After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows and on an Apple Silicon Mac. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
-A last job checks whether the marble's physics gives the same result on both systems. A test plays a recorded run and saves every digit in `artifacts/recorded-runs/MarbleRun.txt`, and the job compares the files from Windows and the Mac. A difference is only a warning. The summary of the run shows the lines that differ.
+A last job checks whether the marble's physics gives the same result on both systems. A test plays two recorded runs and saves every digit in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. The job compares the files from Windows and the Mac. A difference is only a warning. The summary of the run shows the lines that differ.
 
 ## Contributing
 

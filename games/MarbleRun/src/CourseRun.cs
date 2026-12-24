@@ -5,7 +5,9 @@ using Shvlchck.Games.MarbleRun.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
-/// <summary>The marble on its way through a course. It knows nothing about keys, cameras or pictures.</summary>
+/// <summary>
+/// The marble on its way through a course, with everything that moves there. It knows nothing about keys, cameras or pictures.
+/// </summary>
 internal sealed class CourseRun
 {
     /// <summary>A wall pushes the marble sideways. Only something that also pushes it up a little counts as ground.</summary>
@@ -15,36 +17,89 @@ internal sealed class CourseRun
     private readonly PhysicsWorld world;
     private readonly Vector3 start;
     private readonly float lowestPlace;
+    private readonly RunningPlatform[] platforms;
+    private readonly Vector3[] loosePlaces;
+    private readonly Ball[] looseMarbles;
+
+    /// <summary>How the ground under the marble moves. It is 0 unless the marble is on a platform.</summary>
+    private Vector3 groundVelocity;
 
     public CourseRun(Course course, FeelFile feel)
     {
         this.feel = feel;
         start = course.Start + new Vector3(0f, feel.MarbleRadius, 0f);
         lowestPlace = course.LowestHeight - feel.FallDepth;
-        world = new PhysicsWorld { Gravity = new Vector3(0f, -feel.Gravity, 0f), SlowestBounce = feel.SlowestBounce };
-        world.Add(CreateSurface(course, feel));
+        world = new PhysicsWorld
+        {
+            Gravity = new Vector3(0f, -feel.Gravity, 0f),
+            SlowestBounce = feel.SlowestBounce,
+            BallBounciness = feel.MarbleBounciness,
+            BallFriction = feel.MarbleFriction,
+        };
+        world.Add(CreateSurface(course.Faces, feel));
+
+        foreach (Bumper bumper in course.Bumpers)
+        {
+            world.Add(CreateSurface(bumper.Faces, feel, bumper.Kick));
+        }
+
+        platforms = [.. course.Platforms.Select(platform => new RunningPlatform(platform.Path, CreateSurface(platform.Faces, feel)))];
+        Platforms = [.. platforms.Select(platform => platform.Surface)];
+
+        foreach (MovingSurface platform in Platforms)
+        {
+            world.Add(platform);
+        }
+
         Marble = new Ball(feel.MarbleRadius, feel.HighestSpeed);
         world.Add(Marble);
-        ReturnToStart();
+        loosePlaces = [.. course.LooseMarbles.Select(marble => marble.Place)];
+        looseMarbles = [.. course.LooseMarbles.Select(marble => new Ball(marble.Radius, feel.HighestSpeed))];
+
+        foreach (Ball marble in looseMarbles)
+        {
+            world.Add(marble);
+        }
+
+        Restart();
     }
 
+    /// <summary>Gets the marble that the player steers.</summary>
     public Ball Marble { get; }
+
+    /// <summary>Gets the marbles that nobody steers, in the order of the course's file.</summary>
+    public IReadOnlyList<Ball> LooseMarbles => looseMarbles;
+
+    /// <summary>Gets the platforms in the order of the course's file. The middle of the top is their position.</summary>
+    public IReadOnlyList<MovingSurface> Platforms { get; }
 
     /// <summary>Gets how often the marble has fallen off the course.</summary>
     public int FallCount { get; private set; }
 
-    /// <summary>Gets whether the marble was on the ground in the last step.</summary>
+    /// <summary>Gets whether the marble was on the ground, or on something that lies on it, in the last step.</summary>
     public bool TouchesGround { get; private set; }
 
-    /// <summary>Lets the marble roll on for one step.</summary>
+    /// <summary>Lets everything move on for one step.</summary>
     /// <param name="direction">Where the player pushes on the ground. Its length is from 0 to 1.</param>
     /// <param name="seconds">How long the step is.</param>
     /// <returns>Whether the marble fell off the course, and is back at the start.</returns>
     public bool Step(Vector3 direction, float seconds)
     {
-        Marble.Push = MarblePush.Create(direction, Marble.Velocity, TouchesGround, feel);
+        foreach (RunningPlatform platform in platforms)
+        {
+            platform.BeginStep(seconds);
+        }
+
+        Marble.Push = MarblePush.Create(direction, Marble.Velocity - groundVelocity, TouchesGround, feel);
         world.Step(seconds);
-        TouchesGround = IsOnGround();
+
+        foreach (RunningPlatform platform in platforms)
+        {
+            platform.FinishStep(seconds);
+        }
+
+        LookAtGround();
+        ReturnFallenLooseMarbles();
 
         if (Marble.Position.Y >= lowestPlace)
         {
@@ -56,35 +111,106 @@ internal sealed class CourseRun
         return true;
     }
 
-    /// <summary>Puts the marble back where it began. It lies still there.</summary>
-    public void ReturnToStart()
+    /// <summary>Puts everything back to where it began: the marble, the loose marbles and the platforms.</summary>
+    public void Restart()
     {
-        Marble.Place(start);
-        TouchesGround = false;
+        foreach (RunningPlatform platform in platforms)
+        {
+            platform.Restart();
+        }
+
+        for (int index = 0; index < looseMarbles.Length; index++)
+        {
+            looseMarbles[index].Place(loosePlaces[index]);
+        }
+
+        ReturnToStart();
     }
 
-    private bool IsOnGround()
+    /// <summary>Puts only the marble back. It lies still there, and everything else goes on.</summary>
+    private void ReturnToStart()
     {
-        for (int index = 0; index < Marble.Contacts.Count; index++)
+        for (int index = 0; index < looseMarbles.Length; index++)
         {
-            if (Marble.Contacts[index].Normal.Y >= LeastUpwardPush)
+            // One that was pushed onto the start would be in the way.
+            if (Overlaps(looseMarbles[index], start, Marble.Radius))
             {
-                return true;
+                looseMarbles[index].Place(loosePlaces[index]);
             }
         }
 
-        return false;
+        Marble.Place(start);
+        TouchesGround = false;
+        groundVelocity = Vector3.Zero;
     }
 
-    private static Surface CreateSurface(Course course, FeelFile feel)
+    /// <summary>A loose marble that fell off the course falls on until its place is free.</summary>
+    private void ReturnFallenLooseMarbles()
+    {
+        for (int index = 0; index < looseMarbles.Length; index++)
+        {
+            if (looseMarbles[index].Position.Y < lowestPlace && IsFree(loosePlaces[index], looseMarbles[index].Radius))
+            {
+                looseMarbles[index].Place(loosePlaces[index]);
+            }
+        }
+    }
+
+    private bool IsFree(Vector3 place, float radius)
+    {
+        for (int index = 0; index < world.Balls.Count; index++)
+        {
+            if (Overlaps(world.Balls[index], place, radius))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool Overlaps(Ball ball, Vector3 place, float radius)
+    {
+        return Vector3.Distance(ball.Position, place) < ball.Radius + radius;
+    }
+
+    private void LookAtGround()
+    {
+        TouchesGround = false;
+        groundVelocity = Vector3.Zero;
+
+        for (int index = 0; index < Marble.Contacts.Count; index++)
+        {
+            Contact contact = Marble.Contacts[index];
+
+            if (contact.Normal.Y >= LeastUpwardPush)
+            {
+                TouchesGround = true;
+                groundVelocity = contact.MovingSurface?.Velocity ?? Vector3.Zero;
+            }
+        }
+    }
+
+    private static Surface CreateSurface(IReadOnlyList<CourseFace> faces, FeelFile feel, float kick = 0f)
     {
         SurfaceBuilder builder = new();
 
-        foreach (CourseFace face in course.Faces)
+        foreach (CourseFace face in faces)
         {
-            builder.AddTriangle(face.First, face.Second, face.Third, face.Part == CoursePart.Wall ? feel.Walls : feel.Ground);
+            builder.AddTriangle(face.First, face.Second, face.Third, GetMaterial(face.Part, feel));
         }
 
-        return builder.Build();
+        return builder.Build(kick);
+    }
+
+    private static SurfaceMaterial GetMaterial(CoursePart part, FeelFile feel)
+    {
+        return part switch
+        {
+            CoursePart.Wall => feel.Walls,
+            CoursePart.Platform => feel.Platforms,
+            CoursePart.Bumper => feel.Bumpers,
+            _ => feel.Ground,
+        };
     }
 }

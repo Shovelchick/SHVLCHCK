@@ -10,21 +10,24 @@ namespace Shvlchck.Games.MarbleRun.Courses;
 /// </remarks>
 internal sealed class Course
 {
-    private Course(CourseFace[] faces, Vector3 start, float lowestHeight)
+    private Course()
     {
-        Faces = faces;
-        Start = start;
-        LowestHeight = lowestHeight;
     }
 
-    /// <summary>Gets all triangles. The marble rolls on the same ones that are drawn.</summary>
-    public IReadOnlyList<CourseFace> Faces { get; }
+    /// <summary>Gets all triangles of the ground and the walls. The marble rolls on the same ones that are drawn.</summary>
+    public required IReadOnlyList<CourseFace> Faces { get; init; }
+
+    public required IReadOnlyList<Bumper> Bumpers { get; init; }
+
+    public required IReadOnlyList<MovingPlatform> Platforms { get; init; }
+
+    public required IReadOnlyList<LooseMarble> LooseMarbles { get; init; }
 
     /// <summary>Gets the place on the ground where the marble starts.</summary>
-    public Vector3 Start { get; }
+    public required Vector3 Start { get; init; }
 
-    /// <summary>Gets the height of the lowest ground.</summary>
-    public float LowestHeight { get; }
+    /// <summary>Gets the height of the lowest ground, or of the lowest place of a platform when that is lower.</summary>
+    public required float LowestHeight { get; init; }
 
     /// <summary>Reads a course from the game's data.</summary>
     /// <param name="data">The game's data.</param>
@@ -40,25 +43,22 @@ internal sealed class Course
     public static Course Create(CourseFile file, string fileName)
     {
         TileGrid tiles = TileGrid.Read(file, fileName);
-        Vector3 start = FindStart(file, tiles, fileName);
+        PieceReader pieces = new(file, tiles, fileName);
+        Vector3 start = pieces.ReadStart();
         WallGrid walls = WallGrid.Read(file, tiles, fileName);
 
         // The start is on a tile, so there is at least one.
-        float lowestHeight = tiles.FindLowestHeight() ?? 0f;
-        CellGrid cells = new(tiles, walls, file.TileSize, file.WallThickness, lowestHeight - file.GroundDepth);
-        return new Course(CourseShapeBuilder.Build(cells), start, lowestHeight);
-    }
-
-    private static Vector3 FindStart(CourseFile file, TileGrid tiles, string fileName)
-    {
-        if (tiles.GetTile(file.Start.Column, file.Start.Row) is not { IsLevel: true } tile)
+        float lowestGround = tiles.FindLowestHeight() ?? 0f;
+        CellGrid cells = new(tiles, walls, file.TileSize, file.WallThickness, lowestGround - file.GroundDepth);
+        MovingPlatform[] platforms = pieces.ReadPlatforms();
+        return new Course
         {
-            throw DataMistake.In(
-                fileName,
-                $"The start is in column {file.Start.Column} of row {file.Start.Row}, where the ground is not flat. "
-                    + "Choose a tile that is only a number in 'ground'. Columns and rows are counted from 0.");
-        }
-
-        return new Vector3((file.Start.Column + 0.5f) * file.TileSize, tile.FarLeft, (file.Start.Row + 0.5f) * file.TileSize);
+            Faces = CourseShapeBuilder.Build(cells),
+            Bumpers = pieces.ReadBumpers(),
+            Platforms = platforms,
+            LooseMarbles = pieces.ReadLooseMarbles(),
+            Start = start,
+            LowestHeight = platforms.Aggregate(lowestGround, (lowest, platform) => Math.Min(lowest, platform.Path.LowestHeight)),
+        };
     }
 }

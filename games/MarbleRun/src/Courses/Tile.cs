@@ -5,6 +5,10 @@ internal readonly record struct Tile(float FarLeft, float FarRight, float NearLe
 {
     public bool IsLevel => FarLeft == FarRight && FarLeft == NearLeft && FarLeft == NearRight;
 
+    public float HighestCorner => Math.Max(Math.Max(FarLeft, FarRight), Math.Max(NearLeft, NearRight));
+
+    public float LowestCorner => Math.Min(Math.Min(FarLeft, FarRight), Math.Min(NearLeft, NearRight));
+
     /// <summary>Finds the height of a place on the tile.</summary>
     /// <param name="across">Where it is between the left side, which is 0, and the right side, which is 1.</param>
     /// <param name="along">Where it is between the far side, which is 0, and the near side, which is 1.</param>

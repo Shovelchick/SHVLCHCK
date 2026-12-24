@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "course",
-  "description": "One course: its ground, its walls and its start.",
+  "description": "One course: its ground, its walls, its start and its pieces.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -131,6 +131,187 @@
           "from",
           "to",
           "height"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bumpers": {
+      "description": "Round posts that push every marble away that hits them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it stands, in the middle. It must be flat, and nothing else can stand there.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "The distance from its middle to its side. It must fit on its tile, also beside a wall.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10
+          },
+          "height": {
+            "description": "How high it is. One that is lower than the middle of a marble throws the marble up over it.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100
+          },
+          "kick": {
+            "description": "The speed, in units per second, with which it pushes a marble away, however slowly the marble came. Compare it with 'fastestPushedSpeed' in feel.json.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "on",
+          "radius",
+          "height",
+          "kick"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "platforms": {
+      "description": "Flat pieces of ground that move from point to point and carry what lies on them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "description": "How many tiles wide it is, from left to right.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "rows": {
+            "description": "How many tiles deep it is, from the far side to the near side.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "thickness": {
+            "description": "How thick it is.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "path": {
+            "description": "The points that it moves to, one after the other. After the last one it goes back to the first one. At least two of them must be different.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "description": "The column of tiles where the left side of the platform is, counted from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "row": {
+                  "description": "The row of tiles where the far side of the platform is, counted from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "height": {
+                  "description": "How high its top is, counted like the numbers in 'ground'. With the same number, a marble rolls onto it without a step.",
+                  "type": "integer",
+                  "minimum": -99,
+                  "maximum": 99
+                },
+                "waitSeconds": {
+                  "description": "How long it waits here.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "secondsToNext": {
+                  "description": "How long it then takes to the next point. It starts and stops gently, but a marble on it still slides when it has to hurry. Take at least about 1 second for 2 tiles, and 2 seconds for 6 tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "column",
+                "row",
+                "height",
+                "waitSeconds",
+                "secondsToNext"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "thickness",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "looseMarbles": {
+      "description": "Marbles that nobody steers. The player's marble can push them around.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "description": "The tile on which it lies, in the middle. It must be flat, and nothing else can stand there. The marble returns here when it falls off the course.",
+            "type": "object",
+            "properties": {
+              "column": {
+                "description": "Counted from the left, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "row": {
+                "description": "Counted from the far end, beginning with 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "column",
+              "row"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "Its radius. One that is twice as large as the player's marble is eight times as heavy.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "on",
+          "radius"
         ],
         "additionalProperties": false
       }

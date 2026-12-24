@@ -11,7 +11,7 @@ internal static class MarblePush
 
     /// <summary>Works out the push for the next step.</summary>
     /// <param name="direction">Where the player pushes on the ground. Its length is from 0 to 1.</param>
-    /// <param name="velocity">How the marble moves now.</param>
+    /// <param name="velocity">How the marble moves now, as seen from the ground under it.</param>
     /// <param name="touchesGround">Whether the marble is on the ground.</param>
     /// <param name="feel">The numbers from the data file.</param>
     public static Vector3 Create(Vector3 direction, Vector3 velocity, bool touchesGround, FeelFile feel)

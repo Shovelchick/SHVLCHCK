@@ -33,6 +33,33 @@ internal static class CourseFiles
         return course with { Walls = [.. course.Walls, wall] };
     }
 
+    public static CourseFile WithBumper(this CourseFile course, int column, int row, float radius = 0.5f, float kick = 10f)
+    {
+        BumperEntry bumper = new() { On = CreatePlace(column, row), Radius = radius, Height = 1f, Kick = kick };
+        return course with { Bumpers = [.. course.Bumpers ?? [], bumper] };
+    }
+
+    public static CourseFile WithLooseMarble(this CourseFile course, int column, int row, float radius = 0.5f)
+    {
+        LooseMarbleEntry marble = new() { On = CreatePlace(column, row), Radius = radius };
+        return course with { LooseMarbles = [.. course.LooseMarbles ?? [], marble] };
+    }
+
+    /// <summary>Adds a platform that covers one tile and is 0.5 units thick.</summary>
+    public static CourseFile WithPlatform(this CourseFile course, params PathPoint[] path)
+    {
+        PlatformEntry platform = new() { Columns = 1, Rows = 1, Thickness = 0.5f, Path = path };
+        return course with { Platforms = [.. course.Platforms ?? [], platform] };
+    }
+
+    public static PathPoint CreatePoint(int column, int row, int height, float waitSeconds = 1f, float secondsToNext = 2f)
+    {
+        return new PathPoint
+        {
+            Column = column, Row = row, Height = height, WaitSeconds = waitSeconds, SecondsToNext = secondsToNext,
+        };
+    }
+
     public static Course Build(this CourseFile course)
     {
         return Course.Create(course, FileName);

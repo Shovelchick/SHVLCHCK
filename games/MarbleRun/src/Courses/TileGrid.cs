@@ -71,9 +71,7 @@ internal sealed partial class TileGrid
         {
             if (tile is Tile ground)
             {
-                float lowestCorner = Math.Min(
-                    Math.Min(ground.FarLeft, ground.FarRight), Math.Min(ground.NearLeft, ground.NearRight));
-                lowest = Math.Min(lowest ?? lowestCorner, lowestCorner);
+                lowest = Math.Min(lowest ?? ground.LowestCorner, ground.LowestCorner);
             }
         }
 

@@ -22,8 +22,11 @@ internal sealed class MarbleRunGame : Game
     private GameWindow? window;
     private Texture? white;
     private Texture? marblePattern;
+    private Texture? loosePattern;
     private Mesh? courseMesh;
     private Mesh? marbleMesh;
+    private Mesh[] platformMeshes = [];
+    private Mesh[] looseMeshes = [];
 
     public MarbleRunGame(GameStart start)
     {
@@ -42,8 +45,17 @@ internal sealed class MarbleRunGame : Game
         whitePixel.SetPixel(0, 0, Color.White);
         white = devices.Graphics.CreateTexture(whitePixel);
         marblePattern = devices.Graphics.CreateTexture(MarblePattern.Create(look.Marble));
-        courseMesh = devices.Graphics.CreateMesh(CourseMesh.Create(course.Faces, look));
+        loosePattern = devices.Graphics.CreateTexture(MarblePattern.Create(look.LooseMarbles));
+        courseMesh = devices.Graphics.CreateMesh(
+            CourseMesh.Create([.. course.Faces, .. course.Bumpers.SelectMany(bumper => bumper.Faces)], look));
         marbleMesh = devices.Graphics.CreateMesh(MeshData.CreateBall(Run.Marble.Radius, look.Marble.Sides));
+        platformMeshes =
+            [.. course.Platforms.Select(platform => devices.Graphics.CreateMesh(CourseMesh.Create(platform.Faces, look)))];
+        looseMeshes =
+        [
+            .. Run.LooseMarbles.Select(
+                marble => devices.Graphics.CreateMesh(MeshData.CreateBall(marble.Radius, look.LooseMarbles.Sides))),
+        ];
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -56,7 +68,7 @@ internal sealed class MarbleRunGame : Game
 
         if (input.WasPressed("restart"))
         {
-            Run.ReturnToStart();
+            Run.Restart();
             camera.JumpTo(Run.Marble.Position);
         }
 
@@ -74,20 +86,30 @@ internal sealed class MarbleRunGame : Game
 
     protected override void Draw(Frame frame)
     {
-        if (white is null || marblePattern is null || courseMesh is null || marbleMesh is null)
+        if (white is null || marblePattern is null || loosePattern is null || courseMesh is null || marbleMesh is null)
         {
             throw new InvalidOperationException("The engine draws only after loading.");
         }
 
-        Ball marble = Run.Marble;
         frame.Clear(look.Background);
         frame.UseCamera(camera.GetCamera(frame.Blend));
         frame.Draw(new MeshInstance(courseMesh, white));
-        frame.Draw(new MeshInstance(marbleMesh, marblePattern)
+
+        for (int index = 0; index < platformMeshes.Length; index++)
         {
-            Position = Vector3.Lerp(marble.PreviousPosition, marble.Position, frame.Blend),
-            Rotation = Quaternion.Slerp(marble.PreviousRotation, marble.Rotation, frame.Blend),
-        });
+            MovingSurface platform = Run.Platforms[index];
+            frame.Draw(new MeshInstance(platformMeshes[index], white)
+            {
+                Position = Vector3.Lerp(platform.PreviousPosition, platform.Position, frame.Blend),
+            });
+        }
+
+        DrawBall(frame, Run.Marble, marbleMesh, marblePattern);
+
+        for (int index = 0; index < looseMeshes.Length; index++)
+        {
+            DrawBall(frame, Run.LooseMarbles[index], looseMeshes[index], loosePattern);
+        }
     }
 
     protected override void ReportState(GameState state)
@@ -98,6 +120,26 @@ internal sealed class MarbleRunGame : Game
         marble.Add("speed", Run.Marble.Velocity.Length());
         marble.Add("touchesGround", Run.TouchesGround);
         state.Add("falls", Run.FallCount);
+        state.AddList("platforms", Run.Platforms, (group, platform) =>
+        {
+            group.Add("position", platform.Position);
+            group.Add("velocity", platform.Velocity);
+            group.Add("waitsForMarble", platform.MovedShare < 1f);
+        });
+        state.AddList("looseMarbles", Run.LooseMarbles, (group, looseMarble) =>
+        {
+            group.Add("position", looseMarble.Position);
+            group.Add("speed", looseMarble.Velocity.Length());
+        });
+    }
+
+    private static void DrawBall(Frame frame, Ball ball, Mesh mesh, Texture pattern)
+    {
+        frame.Draw(new MeshInstance(mesh, pattern)
+        {
+            Position = Vector3.Lerp(ball.PreviousPosition, ball.Position, frame.Blend),
+            Rotation = Quaternion.Slerp(ball.PreviousRotation, ball.Rotation, frame.Blend),
+        });
     }
 
     /// <summary>Up on the stick is up on the screen, however the camera is turned.</summary>

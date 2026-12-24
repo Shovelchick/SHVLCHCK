@@ -6,8 +6,12 @@ namespace Shvlchck.Games.MarbleRun.Physics;
 internal sealed class Ball
 {
     private readonly List<Contact> contacts = [];
+    private readonly List<Touch> touches = [];
 
-    /// <summary>Creates a ball that lies still at the middle of the world.</summary>
+    /// <summary>
+    /// Creates a ball that lies still at the middle of the world. All balls are made of the same stuff, so one with twice the
+    /// radius is eight times as heavy.
+    /// </summary>
     /// <param name="radius">The distance from the center to the surface.</param>
     /// <param name="highestSpeed">
     /// The ball never gets faster than this, in units per second. A higher limit does no harm, but a very fast ball takes more
@@ -15,8 +19,8 @@ internal sealed class Ball
     /// </param>
     public Ball(float radius, float highestSpeed)
     {
-        ThrowIfNotAboveZero(radius, nameof(radius));
-        ThrowIfNotAboveZero(highestSpeed, nameof(highestSpeed));
+        NumberCheck.ThrowIfNotAboveZero(radius, nameof(radius));
+        NumberCheck.ThrowIfNotAboveZero(highestSpeed, nameof(highestSpeed));
         Radius = radius;
         HighestSpeed = highestSpeed;
     }
@@ -41,7 +45,7 @@ internal sealed class Ball
     public Vector3 Velocity
     {
         get => ExactVelocity.ToVector3();
-        set => ExactVelocity = ToExact(value, nameof(Velocity));
+        set => ExactVelocity = NumberCheck.ToExact(value, nameof(Velocity));
     }
 
     /// <summary>
@@ -51,7 +55,7 @@ internal sealed class Ball
     public Vector3 Spin
     {
         get => ExactSpin.ToVector3();
-        set => ExactSpin = ToExact(value, nameof(Spin));
+        set => ExactSpin = NumberCheck.ToExact(value, nameof(Spin));
     }
 
     /// <summary>
@@ -61,10 +65,10 @@ internal sealed class Ball
     public Vector3 Push
     {
         get => ExactPush.ToVector3();
-        set => ExactPush = ToExact(value, nameof(Push));
+        set => ExactPush = NumberCheck.ToExact(value, nameof(Push));
     }
 
-    /// <summary>Gets every push that surfaces gave the ball in the last step, in order.</summary>
+    /// <summary>Gets every push that surfaces and other balls gave the ball in the last step, in order.</summary>
     /// <remarks>
     /// A step consists of several small moves, so a floor that the ball rolls on is in the list more than once. The list is
     /// empty while the ball flies.
@@ -81,15 +85,22 @@ internal sealed class Ball
 
     internal PreciseVector ExactPush { get; private set; }
 
+    /// <summary>What lies on what is decided by the last small move alone, so these are only the surfaces of that one.</summary>
+    internal List<Touch> Touches => touches;
+
+    /// <summary>One divided by the mass. Only the relation between two balls matters, so the unit does not.</summary>
+    internal double InverseMass => 1.0 / ((double)Radius * Radius * Radius);
+
     /// <summary>Puts the ball somewhere else, where it lies still. It is drawn there right away, and does not fly there.</summary>
     /// <param name="position">Where the center is. Leave some space to every surface.</param>
     public void Place(Vector3 position)
     {
-        ExactPosition = ToExact(position, nameof(position));
+        ExactPosition = NumberCheck.ToExact(position, nameof(position));
         ExactVelocity = PreciseVector.Zero;
         ExactSpin = PreciseVector.Zero;
         ExactRotation = PreciseRotation.None;
         contacts.Clear();
+        touches.Clear();
         RememberPlace();
     }
 
@@ -110,22 +121,11 @@ internal sealed class Ball
         PreviousPosition = Position;
         PreviousRotation = Rotation;
     }
-
-    private static PreciseVector ToExact(Vector3 value, string name)
-    {
-        if (!(float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z)))
-        {
-            throw new ArgumentException($"{name} is {value}, but every part must be an ordinary number.", name);
-        }
-
-        return PreciseVector.From(value);
-    }
-
-    private static void ThrowIfNotAboveZero(float value, string name)
-    {
-        if (!(value > 0f && float.IsFinite(value)))
-        {
-            throw new ArgumentOutOfRangeException(name, value, $"{name} must be an ordinary number above 0.");
-        }
-    }
 }
+
+/// <summary>A surface that pressed against a ball in one small move.</summary>
+/// <param name="Normal">The direction from the surface to the ball.</param>
+/// <param name="Strength">How much it changed the speed of the ball in this direction.</param>
+/// <param name="Friction">How well the ball grips it.</param>
+/// <param name="MovingSurface">What moves the surface, or null when it is a fixed one.</param>
+internal readonly record struct Touch(PreciseVector Normal, double Strength, double Friction, MovingSurface? MovingSurface);

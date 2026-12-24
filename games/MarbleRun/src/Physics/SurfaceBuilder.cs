@@ -49,8 +49,13 @@ internal sealed class SurfaceBuilder
     }
 
     /// <summary>Connects all triangles, and works out which edges stick out and which are only seams.</summary>
-    public Surface Build()
+    /// <param name="kick">
+    /// For a bumper: the speed, in units per second, with which every ball that hits the surface is pushed straight away from it.
+    /// A ball that only lies beside it is left alone. With 0, the ball just bounces as the material says.
+    /// </param>
+    public Surface Build(float kick = 0f)
     {
+        NumberCheck.ThrowIfBelowZero(kick, nameof(kick));
         Dictionary<(int Lower, int Higher), int> edgeNumbers = [];
         List<EdgeParts> edgeParts = [];
         SurfaceTriangle[] finishedTriangles = new SurfaceTriangle[triangles.Count];
@@ -67,7 +72,7 @@ internal sealed class SurfaceBuilder
         }
 
         SurfaceEdge[] edges = [.. edgeParts.Select(CreateEdge)];
-        return new Surface(finishedTriangles, edges, CreateCorners(edgeParts, edges));
+        return new Surface(finishedTriangles, edges, CreateCorners(edgeParts, edges), kick);
     }
 
     private int GetCornerNumber(Vector3 place)

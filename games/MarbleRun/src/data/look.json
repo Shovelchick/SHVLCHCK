@@ -1,15 +1,24 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "background": "#1b2436",
   "lightTiles": "#e9dfc6",
   "darkTiles": "#cdbd98",
   "groundSides": "#a98a63",
   "walls": "#5f8fb0",
+  "platforms": "#8fbf6a",
+  "bumpers": "#e8a02e",
   "light": { "right": -0.5, "up": 0.9, "near": -0.8, "darkest": 0.2 },
   "marble": {
     "firstColor": "#d8432f",
     "secondColor": "#fbeedd",
+    "fieldsAround": 6,
+    "fieldsDown": 4,
+    "sides": 48
+  },
+  "looseMarbles": {
+    "firstColor": "#3d6fc4",
+    "secondColor": "#dfe8f5",
     "fieldsAround": 6,
     "fieldsDown": 4,
     "sides": 48

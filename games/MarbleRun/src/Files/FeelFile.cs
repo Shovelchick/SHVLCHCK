@@ -9,7 +9,7 @@ internal sealed record FeelFile
     public const string FileName = "feel.json";
 
     public static DataFormat<FeelFile> Format { get; } = new(
-        "feel", version: 1, "Everything that changes how it feels to roll the marble.", MarbleRunJson.Default.FeelFile);
+        "feel", version: 2, "Everything that changes how it feels to roll the marble.", MarbleRunJson.Default.FeelFile);
 
     [DataValue(
         "How strongly everything falls, in units per second and second. More makes the marble heavier: it jumps less far and "
@@ -54,4 +54,24 @@ internal sealed record FeelFile
 
     [DataValue("What the walls are made of.")]
     public required SurfaceMaterial Walls { get; init; }
+
+    [DataValue(
+        "What the moving platforms are made of. The friction also decides how quickly a platform can start and stop before a "
+            + "marble slides on it.")]
+    public required SurfaceMaterial Platforms { get; init; }
+
+    [DataValue("What the bumpers are made of. How strongly each one pushes is in its course.")]
+    public required SurfaceMaterial Bumpers { get; init; }
+
+    [DataValue(
+        "How much of their speed two marbles keep when they hit each other. 0 does not bounce, and with 1 nothing is lost.",
+        Minimum = 0,
+        Maximum = 1)]
+    public required float MarbleBounciness { get; init; }
+
+    [DataValue(
+        "How well marbles grip each other. More makes a marble that is hit spin and climb more. With 0 they are perfectly smooth.",
+        Minimum = 0,
+        Maximum = 10)]
+    public required float MarbleFriction { get; init; }
 }

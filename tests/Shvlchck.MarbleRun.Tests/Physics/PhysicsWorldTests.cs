@@ -39,6 +39,50 @@ public sealed partial class PhysicsWorldTests
     }
 
     [Fact]
+    public void ARunWithAllPiecesAlwaysEndsExactlyTheSameWay()
+    {
+        Assert.Equal(Run(), Run());
+
+        static List<Vector3> Run()
+        {
+            Playground playground = new();
+            List<Vector3> places = [];
+
+            for (int step = 0; step < 900; step++)
+            {
+                playground.Step();
+                places.AddRange(playground.World.Balls.Select(ball => ball.Position));
+                places.Add(playground.Platform.Position);
+                places.AddRange(playground.World.AreaEvents.Select(areaEvent => areaEvent.Ball.Velocity));
+            }
+
+            return places;
+        }
+    }
+
+    [Fact]
+    public void AStepWithAllPiecesMakesNoGarbage()
+    {
+        // The first run makes every list as long as it ever has to be, and the second one is exactly the same.
+        Playground playground = new();
+        Run(playground);
+        playground.Restart();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+
+        Run(playground);
+
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+
+        static void Run(Playground playground)
+        {
+            for (int step = 0; step < 900; step++)
+            {
+                playground.Step();
+            }
+        }
+    }
+
+    [Fact]
     public void SeveralBallsAndSurfacesWorkInOneWorld()
     {
         PhysicsWorld world = new() { Gravity = new Vector3(0f, -Lab.Gravity, 0f) };
@@ -137,6 +181,65 @@ public sealed partial class PhysicsWorldTests
             Assert.All(UsingLine().Matches(code), match => Assert.Contains(match.Groups["Name"].Value, allowed));
             Assert.Contains("namespace Shvlchck.Games.MarbleRun.Physics;", code);
             Assert.DoesNotMatch(UnsafeMath(), code);
+        }
+    }
+
+    /// <summary>A bowl with a platform that goes to and fro, a bumper, an area and four balls that are pushed to the middle.</summary>
+    private sealed class Playground
+    {
+        private static readonly Vector3[] Starts = [new(-3f, 3f, 0f), new(3f, 3f, 1f), new(0f, 4f, 3f), new(1f, 6f, -3f)];
+
+        private int stepCount;
+
+        public Playground()
+        {
+            float[] lines = Ground.CreateLines(-12f, 12f, 12);
+            World.Add(Ground.CreateGrid(
+                lines, lines, (column, row) => ((lines[column] * lines[column]) + (lines[row] * lines[row])) * 0.05f, Material));
+            SurfaceBuilder bumper = new();
+            Ground.AddBox(bumper, new Vector3(3f, 0.5f, -3f), new Vector3(1f, 3f, 1f), 1, Material);
+            World.Add(bumper.Build(kick: 8f));
+            World.Add(Platform);
+            World.Add(new Area(new Vector3(-2f, -1f, -2f), new Vector3(2f, 5f, 2f)));
+
+            foreach (float radius in new[] { 0.5f, 0.4f, 0.7f, 0.3f })
+            {
+                World.Add(new Ball(radius, Lab.HighestSpeed));
+            }
+
+            Restart();
+        }
+
+        public PhysicsWorld World { get; } = new()
+        {
+            Gravity = new Vector3(0f, -Lab.Gravity, 0f), BallBounciness = 0.7f, BallFriction = 0.2f,
+        };
+
+        public MovingSurface Platform { get; } = new(Ground.CreateBox(new Vector3(2f, 0.5f, 2f), 1, Material), Vector3.Zero);
+
+        public void Restart()
+        {
+            stepCount = 0;
+            Platform.Place(new Vector3(-4f, 1.5f, 0f));
+
+            for (int index = 0; index < Starts.Length; index++)
+            {
+                World.Balls[index].Place(Starts[index]);
+            }
+        }
+
+        public void Step()
+        {
+            stepCount++;
+            float share = Math.Abs(1f - (stepCount % 240 / 120f));
+            Platform.MoveTo(new Vector3((share * 8f) - 4f, 1.5f, 0f));
+
+            for (int index = 0; index < Starts.Length; index++)
+            {
+                World.Balls[index].Push = new Vector3(-World.Balls[index].Position.X, 0f, -World.Balls[index].Position.Z) * 3f;
+            }
+
+            World.Step(Lab.StepSeconds);
         }
     }
 

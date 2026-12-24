@@ -11,6 +11,24 @@ internal sealed class NearPointFinder
 {
     private readonly List<int> triangleNumbers = [];
 
+    /// <summary>Adds the places of a moving surface that are near a ball. Their order is always the same.</summary>
+    /// <param name="moving">The surface.</param>
+    /// <param name="center">The center of the ball.</param>
+    /// <param name="radius">The radius of the ball.</param>
+    /// <param name="reach">How far from the ball to look.</param>
+    /// <param name="found">The list to add to.</param>
+    public void Find(MovingSurface moving, PreciseVector center, double radius, double reach, List<NearPoint> found)
+    {
+        int first = found.Count;
+        Find(moving.Shape, center - moving.ExactPosition, radius, reach, found);
+
+        for (int index = first; index < found.Count; index++)
+        {
+            NearPoint point = found[index];
+            found[index] = point with { Place = point.Place + moving.ExactPosition, MovingSurface = moving };
+        }
+    }
+
     /// <summary>Adds the places of a surface that are near a ball. Their order is always the same.</summary>
     /// <param name="surface">The surface.</param>
     /// <param name="center">The center of the ball.</param>
@@ -26,7 +44,7 @@ internal sealed class NearPointFinder
         foreach (int number in triangleNumbers)
         {
             ref readonly SurfaceTriangle triangle = ref surface.Triangles[number];
-            AddInside(triangle, center, radius, farthest, found);
+            AddInside(surface, triangle, center, radius, farthest, found);
             AddSide(surface, triangle.First, number, center, radius, farthest, found);
             AddSide(surface, triangle.Second, number, center, radius, farthest, found);
             AddSide(surface, triangle.Third, number, center, radius, farthest, found);
@@ -34,13 +52,20 @@ internal sealed class NearPointFinder
     }
 
     private static void AddInside(
-        in SurfaceTriangle triangle, PreciseVector center, double radius, double farthest, List<NearPoint> found)
+        Surface surface, in SurfaceTriangle triangle, PreciseVector center, double radius, double farthest, List<NearPoint> found)
     {
         double height = PreciseVector.Dot(center - triangle.First.Start, triangle.Normal);
 
         if (height > 0.0 && height <= farthest && triangle.IsAcrossFrom(center, GetTolerance(farthest)))
         {
-            found.Add(new NearPoint(center - (triangle.Normal * height), triangle.Normal, height - radius, triangle.Material));
+            found.Add(new NearPoint(
+                center - (triangle.Normal * height),
+                triangle.Normal,
+                height - radius,
+                triangle.Material,
+                IsOnEdge: false,
+                surface,
+                MovingSurface: null));
         }
     }
 
@@ -59,12 +84,12 @@ internal sealed class NearPointFinder
 
         if (edge.IsReal && edge.Owner == triangleNumber && FindOnEdge(edge, center, farthest) is PreciseVector placeOnEdge)
         {
-            Add(placeOnEdge, center, radius, surface.Triangles[triangleNumber].Material, found);
+            AddOnEdge(surface, placeOnEdge, center, radius, surface.Triangles[triangleNumber].Material, found);
         }
 
         if (corner.IsReal && corner.Owner == triangleNumber && IsNearest(corner, center, farthest))
         {
-            Add(corner.Place, center, radius, surface.Triangles[triangleNumber].Material, found);
+            AddOnEdge(surface, corner.Place, center, radius, surface.Triangles[triangleNumber].Material, found);
         }
     }
 
@@ -92,11 +117,18 @@ internal sealed class NearPointFinder
             && IsInFrontOfAny(corner.Normals, toCenter);
     }
 
-    private static void Add(PreciseVector place, PreciseVector center, double radius, SurfaceMaterial material, List<NearPoint> found)
+    private static void AddOnEdge(
+        Surface surface,
+        PreciseVector place,
+        PreciseVector center,
+        double radius,
+        SurfaceMaterial material,
+        List<NearPoint> found)
     {
         PreciseVector toCenter = center - place;
         double distance = toCenter.Length;
-        found.Add(new NearPoint(place, toCenter / distance, distance - radius, material));
+        found.Add(new NearPoint(
+            place, toCenter / distance, distance - radius, material, IsOnEdge: true, surface, MovingSurface: null));
     }
 
     /// <summary>A center exactly on the edge or corner has no direction to be pushed in, so it does not count.</summary>

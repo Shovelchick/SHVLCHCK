@@ -2,8 +2,8 @@ namespace Shvlchck.Games.MarbleRun.Physics;
 
 /// <summary>How a solid ball moves and spins.</summary>
 /// <remarks>
-/// The mass of a ball plays no role while it touches only things that never move, so every force is given as the change of speed
-/// that it causes.
+/// The mass of a ball plays no role while it touches only surfaces, because no ball can move them. So every force is given as
+/// the change of speed that it causes. Only <see cref="BallPair"/> has to know how heavy the two balls are.
 /// </remarks>
 internal readonly record struct Motion(PreciseVector Velocity, PreciseVector Spin)
 {
@@ -17,7 +17,7 @@ internal readonly record struct Motion(PreciseVector Velocity, PreciseVector Spi
     /// How much a push at the surface has to change the velocity to stop the ball from slipping there. The rest of the slip goes
     /// away because the push also spins the ball.
     /// </summary>
-    private const double SlipShare = Inertia / RollingInertia;
+    public const double SlipShare = Inertia / RollingInertia;
 
     /// <summary>The energy of moving and spinning, for a mass of 1.</summary>
     public double GetEnergy(double radius)
@@ -42,9 +42,12 @@ internal readonly record struct Motion(PreciseVector Velocity, PreciseVector Spi
     }
 
     /// <summary>Finds the push along the surface that would stop the ball from slipping.</summary>
-    public PreciseVector FindPushAgainstSlip(PreciseVector normal, double radius)
+    /// <param name="normal">The direction from the surface to the center.</param>
+    /// <param name="radius">The radius of the ball.</param>
+    /// <param name="surfaceVelocity">How the surface itself moves.</param>
+    public PreciseVector FindPushAgainstSlip(PreciseVector normal, double radius, PreciseVector surfaceVelocity)
     {
-        PreciseVector slip = (Velocity - (PreciseVector.Cross(Spin, normal) * radius)).RemoveAlong(normal);
+        PreciseVector slip = (Velocity - surfaceVelocity - (PreciseVector.Cross(Spin, normal) * radius)).RemoveAlong(normal);
         return slip * -SlipShare;
     }
 

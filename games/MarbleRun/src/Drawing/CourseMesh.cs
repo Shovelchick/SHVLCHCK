@@ -6,7 +6,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.MarbleRun.Drawing;
 
-/// <summary>Makes the picture of a course: its triangles in plain colors, darker where they face away from the light.</summary>
+/// <summary>Makes the picture of a course or of one of its pieces: its triangles in plain colors, darker where they face away from the light.</summary>
 internal static class CourseMesh
 {
     public static MeshData Create(IReadOnlyList<CourseFace> faces, LookFile look)
@@ -33,6 +33,8 @@ internal static class CourseMesh
             CoursePart.LightTile => look.LightTiles,
             CoursePart.DarkTile => look.DarkTiles,
             CoursePart.Wall => look.Walls,
+            CoursePart.Platform => look.Platforms,
+            CoursePart.Bumper => look.Bumpers,
             _ => look.GroundSides,
         };
     }

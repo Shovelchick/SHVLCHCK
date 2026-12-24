@@ -17,8 +17,11 @@ public sealed class CourseMeshTests
         DarkTiles = new Color(0f, 1f, 0f),
         GroundSides = new Color(0f, 0f, 1f),
         Walls = new Color(1f, 1f, 0f),
+        Platforms = new Color(0f, 1f, 1f),
+        Bumpers = new Color(1f, 0f, 1f),
         Light = new LightLook { Right = 0f, Up = 1f, Near = 0f, Darkest = 0.5f },
         Marble = new MarbleLook { FirstColor = Color.White, SecondColor = Color.Black, FieldsAround = 6, FieldsDown = 4, Sides = 8 },
+        LooseMarbles = new MarbleLook { FirstColor = Color.Black, SecondColor = Color.White, FieldsAround = 2, FieldsDown = 1, Sides = 8 },
     };
 
     [Fact]
