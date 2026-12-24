@@ -8,6 +8,7 @@
 
 ## End of interation cycle
 
+
 Update:
 
 - Repository root:
@@ -30,19 +31,36 @@ Update:
 - `docs/dev/*`
 
 
+
+## When `games/*` are built for downloading, build MacOS versions too
+
+
+
 - Manual
 
   - Instructions on how to change things
   - If you make a mistake in a file, this lists every problem with its line: <- in manual
 
 - Can we move `shvkchck.slnx` to `src/`?
-- What is `artifacts/*`, and can we move it?
+
+- What is `artifacts/*`, and can we move it?  
+The artifacts/ folder is SHVLCHCK's local working directory for generated files, downloaded dependencies, development tools and diagnostic output.
+
 - What is `build/*`, and can we move it?
+The build/ folder contains shared MSBuild configuration for games created with SHVLCHCK.
+
+Unlike artifacts/, it contains permanent, source-controlled files that define how games are compiled, configured and exported. \
+
 - What is `schemas/*`, and can we move it?
+
 - What is `samples/*`, and can we move it?
+
 - What is `tests/*`, and can we move it?
+
 - What is `TestResults/*`, and can we move it? And why is it cased differently?
+
 - What is `tools/*`, and can we move it?
+
 - Can we organize `games/*` like this:
   - `games/breakout/src/*`
   - `games/breakout/release/*`
@@ -51,8 +69,11 @@ Update:
 - What is `./global.json`, and can we move it?
 - What is `./.editorconfig`, and can we move it?
 
-- What are `Directory.Build.props` and `Directory.Build.targets`?
 
+
+- What is `Directory.Build.props`?
+
+- What is `Directory.Build.targets`?
 
 Downloading https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.dmg
 hdiutil: WARNING: 'hdiutil attach -nobrowse -readonly -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --readOnly --mountPoint ...' instead.
