@@ -13,12 +13,12 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 If the build says that SDL3 is missing, run this once: `dotnet run --project tools/Shvlchck.Cli -- setup`
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
-dotnet run --project games/SpaceRocks/src
-dotnet run --project tools/Shvlchck.Cli -- check games/SpaceRocks
-dotnet run --project tools/Shvlchck.Cli -- run games/SpaceRocks --steps 120 --screenshots end
-dotnet test --project tests/Shvlchck.SpaceRocks.Tests
-dotnet run --project tools/Shvlchck.Cli -- export games/SpaceRocks
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch
+dotnet run --project games/StarCatch/src
+dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
+dotnet test --project tests/Shvlchck.StarCatch.Tests
+dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 ```
 
 1. **new** makes a small game that works: a basket catches falling stars. Change it into your game step by step. Remove what your game does not need, such as `BestScore.cs`, its test and the star's sounds.
@@ -26,7 +26,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/SpaceRocks
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
 5. **dotnet test** runs the game's tests. Plain `dotnet test` runs those of the whole repository.
-6. **export** makes the game for players, as a zip in `games/SpaceRocks/release/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
+6. **export** makes the game for players, as a zip in `games/StarCatch/release/`. It takes a minute or more. On Windows it needs Visual Studio with "Desktop development with C++". [Exporting a game](Exporting.md) has the details.
 
 ## Work in small steps
 
@@ -40,7 +40,7 @@ A run without a window cannot tell you how the game sounds or feels. Say in your
 ## Play without a window
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/SpaceRocks --input play.txt --steps 600 --seed 7 --screenshots 0,60,end
+dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt --steps 600 --seed 7 --screenshots 0,60,end
 ```
 
 | Option | Meaning |
@@ -79,26 +79,26 @@ wait 1 step
 - `at 0.5` is a stick that is pushed halfway.
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
 
-A person can also record a game with `dotnet run --project games/SpaceRocks/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
+A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
 
 ## The files of a game
 
 ```sh
-games/SpaceRocks/
+games/StarCatch/
   docs/manual.md        explains the game and its controls to players
   release/              the exported game, made by the export command
   src/
     Program.cs          starts the game
-    SpaceRocksGame.cs   connects the rules to the input, picture and sound
+    StarCatchGame.cs    connects the rules to the input, picture and sound
     Match.cs            the rules, without any drawing
     DataFiles.cs        the C# types of the data files
     BestScore.cs        what is kept for the player
     data/               game.json, input.json and everything a person may want to tune
     schemas/            made from DataFiles.cs, see "Data files"
-tests/Shvlchck.SpaceRocks.Tests/
+tests/Shvlchck.StarCatch.Tests/
 ```
 
-Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. It is in `tests/Shvlchck.Samples.Tests`, so the game's own tests do not run it. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/SpaceRocks`, but `dotnet run` needs `games/SpaceRocks/src`.
+Keep everything that is needed to work on the game in `src/`. Change the manual when the game or its controls change. Add every new game to `games/README.md`, with one line about it and links to its manual, source and download. A test fails until it is there. It is in `tests/Shvlchck.Samples.Tests`, so the game's own tests do not run it. This guide names a game's files from there, such as `data/input.json`. The commands of `tools/Shvlchck.Cli` take `games/StarCatch`, but `dotnet run` needs `games/StarCatch/src`.
 
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
@@ -494,4 +494,4 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
-- Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/SpaceRocks/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.
+- Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

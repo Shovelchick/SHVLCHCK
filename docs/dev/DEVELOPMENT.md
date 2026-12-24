@@ -1,4 +1,4 @@
-❰ [Back to repository main page](../README.md)
+❰ [Back to repository main page](../../README.md)
 
 <div align="center">
 
@@ -22,10 +22,10 @@ Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. 
 dotnet run --project games/Breakout/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/SpaceRocks/src`:
+Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- new SpaceRocks
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
 [The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
@@ -62,7 +62,7 @@ Build everything and run all the tests. They open no windows, and the ones that 
 dotnet test
 ```
 
-Windows is the only system this has been run on. The code for macOS on Apple Silicon has never been run.
+Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, but nobody has started a program on a real Mac yet.
 
 ## Game data
 
@@ -257,4 +257,4 @@ Please follow these steps:
 
 ***
 
-❰ [Back to repository main page](../README.md)
+❰ [Back to repository main page](../../README.md)

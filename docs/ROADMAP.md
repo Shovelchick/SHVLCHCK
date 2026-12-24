@@ -24,6 +24,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 8 | Breakout exported as a game that players can start |
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
+| 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
 
 All of it was made and tried on Windows.
 
@@ -31,7 +32,6 @@ All of it was made and tried on Windows.
 
 | Step | What you will see |
 |---|---|
-| 11. Learn from the first two games | A corrected plan |
 | 12. Move shared code into the engine | Both games play as before with less code of their own, and the worst problems of [the feedback](dev/Engine-Feedback.md) are fixed |
 
 ## Later: a marble game
@@ -41,10 +41,12 @@ The next game is a marble that you roll to the finish of a 3D course before time
 | Step | What you will see |
 |---|---|
 | 13. Roll a marble | A marble on a plain test course |
-| 14. Light the course | Light, shadows and standing sprites |
-| 15. Build the three courses | A game to win and lose |
-| 16. Finish the game | Menus, sounds, scenery and best times |
-| 17. Move the physics into the engine | A download, and physics that any game can use |
+| 14. Add the moving pieces | Moving platforms, bumpers and loose marbles |
+| 15. Light the course | Light, shadows and standing sprites |
+| 16. Build the three courses | A game to win and lose |
+| 17. Give the game its menus | Menus, settings and best times, with menus that any game can use |
+| 18. Add sounds and scenery | The finished game |
+| 19. Move the physics into the engine | A download, and physics that any game can use |
 
 ## Not planned for now
 

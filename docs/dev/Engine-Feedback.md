@@ -6,7 +6,7 @@
 
 </div>
 
-What a model that knew only [the guide for AI models](../man/AI-Guide.md) ran into while building [Paddle Duel](../../games/Pong/docs/manual.md), a game of the Pong kind, in step 9. The worst problem comes first. Fixes to the guide are made. Changes to the engine, the `new` command and its template are left for step 12.
+What a model that knew only [the guide for AI models](../man/AI-Guide.md) ran into while building [Paddle Duel](../../games/Pong/docs/manual.md), a game of the Pong kind, in step 9. The worst problem comes first. Fixes to the guide are made. Changes to the engine, the `new` command and its template are left for later steps. Step 11 decided [which ones are fixed, when and why](Engine-Design.md#problems-found-while-building-paddle-duel).
 
 ## What worked
 
