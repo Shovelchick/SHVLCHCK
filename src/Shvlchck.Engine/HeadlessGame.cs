@@ -68,6 +68,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly Frame frame;
     private readonly List<PlayedSound> playedSounds = [];
 
+    /// <summary>Where the loops and the music that still play are in the list, by the number that the mixer gave them.</summary>
+    private readonly Dictionary<long, int> soundsThatGoOn = [];
+
     /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
     private long currentStep;
 
@@ -95,7 +98,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             frame = new Frame(graphics);
-            Game.Load(new GameDevices(graphics, new SoundMixer { SoundStarted = RememberSound }, window));
+            Game.Load(new GameDevices(graphics, CreateMixer(), window));
         }
         catch
         {
@@ -116,7 +119,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Gets every effect and all music that the game has started so far, in order.</summary>
     /// <remarks>
     /// Nothing is heard, but a test can check that the right sound plays at the right moment. Music that the game asks for in
-    /// every step is here only once, until other music starts or it is stopped and starts again.
+    /// every step is here only once, until other music starts or it is stopped and starts again.<br/>
+    /// When music or a loop is stopped, its entry gets a <see cref="PlayedSound.StoppedStep"/>.
     /// </remarks>
     public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
 
@@ -218,9 +222,30 @@ public sealed class HeadlessGame<TGame> : IDisposable
         frame.ThrowIfSomethingWasFreed();
     }
 
+    private SoundMixer CreateMixer()
+    {
+        return new SoundMixer { SoundStarted = RememberSound, SoundStopped = RememberStop };
+    }
+
     private void RememberSound(StartedSound sound)
     {
-        playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch));
+        if (sound.Number != 0)
+        {
+            soundsThatGoOn.Add(sound.Number, playedSounds.Count);
+        }
+
+        playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch)
+        {
+            IsLoop = sound.IsLoop,
+        });
+    }
+
+    private void RememberStop(long soundNumber)
+    {
+        if (soundsThatGoOn.Remove(soundNumber, out int index))
+        {
+            playedSounds[index] = playedSounds[index] with { StoppedStep = currentStep };
+        }
     }
 
     /// <summary>Some can still be missing when the start failed.</summary>

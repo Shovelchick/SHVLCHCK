@@ -15,10 +15,18 @@ internal static class ScreenText
         return $"{series.Index + 1}/{series.Count}  {series.Attempt.Course.Name}";
     }
 
+    /// <summary>
+    /// Counts the seconds that the clock on the screen shows. One that has begun counts as a whole one.
+    /// </summary>
+    public static int CountSecondsLeft(double secondsLeft)
+    {
+        return (int)Math.Ceiling(secondsLeft - Rest);
+    }
+
     /// <summary>Writes the time that is left in minutes and seconds. A second that has begun counts as a whole one.</summary>
     public static string FormatTimeLeft(double secondsLeft)
     {
-        int seconds = (int)Math.Ceiling(secondsLeft - Rest);
+        int seconds = CountSecondsLeft(secondsLeft);
         return string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}");
     }
 

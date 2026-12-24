@@ -2,7 +2,8 @@ namespace Shvlchck.Audio;
 
 /// <summary>Plays sounds, many at once. A game gets it when it loads.</summary>
 /// <remarks>
-/// There are two groups with a volume each: effects, which play once, and music, which repeats until it is stopped.<br/>
+/// There are two groups with a volume each: effects and music. Most effects play once, and <see cref="PlayLoop"/> starts one that
+/// goes on until it is stopped. Music always does.<br/>
 /// On a computer without a sound device everything works the same, but nothing is heard.<br/>
 /// It can be used from several threads at once.
 /// </remarks>
@@ -10,6 +11,11 @@ public sealed class SoundMixer
 {
     /// <summary>The most effects that play at once. One more takes the place of the one that started first.</summary>
     public const int MostEffects = 64;
+
+    /// <summary>
+    /// The most loops from <see cref="PlayLoop"/> at once. They have their own places, so that other effects never end them.
+    /// </summary>
+    public const int MostLoops = 32;
 
     /// <summary>The slowest and lowest that a sound can be played, compared to its normal pitch.</summary>
     public const float LowestPitch = 0.125f;
@@ -31,6 +37,8 @@ public sealed class SoundMixer
 
     private readonly Voice[] effects = CreateVoices(MostEffects);
 
+    private readonly Voice[] loops = CreateVoices(MostLoops);
+
     /// <summary>One for the music, and one for older music that is still fading out.</summary>
     private readonly Voice[] music = CreateVoices(2);
 
@@ -38,6 +46,11 @@ public sealed class SoundMixer
     private readonly long[] startNumbers = new long[MostEffects];
 
     private long nextStartNumber = 1;
+
+    /// <summary>The number of the last loop or music, which <see cref="SoundStopped"/> tells again.</summary>
+    private long lastSoundNumber;
+
+    private long currentMusicNumber;
     private int currentMusic;
     private float effectsVolume = 1f;
     private float musicVolume = 1f;
@@ -95,6 +108,9 @@ public sealed class SoundMixer
     /// <summary>Called for each effect, and for music that was not playing yet. It is null while a person plays.</summary>
     internal Action<StartedSound>? SoundStarted { get; init; }
 
+    /// <summary>Called with the number of a loop or of music when it is stopped. It is null while a person plays.</summary>
+    internal Action<long>? SoundStopped { get; init; }
+
     /// <summary>How many effects are being played. Tests use this.</summary>
     internal int PlayingEffects
     {
@@ -136,6 +152,46 @@ public sealed class SoundMixer
         SoundStarted?.Invoke(new StartedSound(sound.Name, IsMusic: false, volume, pan, pitch));
     }
 
+    /// <summary>Plays an effect again and again until it is stopped, such as a motor or a rolling ball.</summary>
+    /// <remarks>
+    /// Keep what this returns, because only that can change or stop it. It fades in within a hundredth of a second.<br/>
+    /// Start it once, not in every step.
+    /// </remarks>
+    /// <param name="sound">The sound. Its end should fit to its beginning.</param>
+    /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as in the file.</param>
+    /// <param name="pan">Where it is, from -1 for only left to 1 for only right.</param>
+    /// <param name="pitch">
+    /// How fast it is played, from <see cref="LowestPitch"/> to <see cref="HighestPitch"/>. 1 is as in the file.
+    /// </param>
+    /// <returns>The playing sound.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when one of the numbers is outside its limits.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <see cref="MostLoops"/> are playing already.
+    /// </exception>
+    public SoundLoop PlayLoop(Sound sound, float volume = 1f, float pan = 0f, float pitch = 1f)
+    {
+        ArgumentNullException.ThrowIfNull(sound);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(pan, -1f, 1f, nameof(pan));
+        ThrowIfOutside(pitch, LowestPitch, HighestPitch, nameof(pitch));
+        Voice voice;
+        StartedSound started;
+
+        lock (access)
+        {
+            voice = FindVoiceForLoop();
+            voice.Start(sound, volume, pan, pitch, loops: true, effectsVolume);
+            voice.FadeIn();
+            lastSoundNumber++;
+            started = new StartedSound(sound.Name, IsMusic: false, volume, pan, pitch) { IsLoop = true, Number = lastSoundNumber };
+        }
+
+        SoundStarted?.Invoke(started);
+        return new SoundLoop(voice, started, access, SoundStopped);
+    }
+
     /// <summary>Plays music, again and again, until <see cref="StopMusic"/> is called or other music starts.</summary>
     /// <remarks>If the same music is already playing, it goes on, and only its volume changes.</remarks>
     /// <param name="sound">The music. Its end should fit to its beginning.</param>
@@ -148,6 +204,9 @@ public sealed class SoundMixer
         ArgumentNullException.ThrowIfNull(sound);
         ThrowIfOutside(volume, 0f, 1f, nameof(volume));
 
+        long numberOfOldMusic;
+        long numberOfNewMusic;
+
         lock (access)
         {
             if (music[currentMusic].Plays(sound))
@@ -156,21 +215,30 @@ public sealed class SoundMixer
                 return;
             }
 
-            music[currentMusic].Stop();
+            numberOfOldMusic = StopCurrentMusic();
             currentMusic = 1 - currentMusic;
-            music[currentMusic].Start(sound, volume, newPan: 0f, pitch: 1f, loops: true, musicVolume);
+            music[currentMusic].Start(sound, volume, newPan: 0f, newPitch: 1f, loops: true, musicVolume);
+            lastSoundNumber++;
+            currentMusicNumber = lastSoundNumber;
+            numberOfNewMusic = lastSoundNumber;
         }
 
-        SoundStarted?.Invoke(new StartedSound(sound.Name, IsMusic: true, volume, Pan: 0f, Pitch: 1f));
+        TellThatMusicStopped(numberOfOldMusic);
+        SoundStarted?.Invoke(
+            new StartedSound(sound.Name, IsMusic: true, volume, Pan: 0f, Pitch: 1f) { Number = numberOfNewMusic });
     }
 
     /// <summary>Stops the music. Without music, this does nothing.</summary>
     public void StopMusic()
     {
+        long number;
+
         lock (access)
         {
-            music[currentMusic].Stop();
+            number = StopCurrentMusic();
         }
+
+        TellThatMusicStopped(number);
     }
 
     /// <summary>Makes the next part of what is heard. The sound device calls this on its own thread.</summary>
@@ -182,12 +250,22 @@ public sealed class SoundMixer
         lock (access)
         {
             AddVoices(effects, effectsVolume, output);
+            AddVoices(loops, effectsVolume, output);
             AddVoices(music, musicVolume, output);
         }
 
         foreach (ref float sample in output)
         {
             sample = Limit(sample);
+        }
+    }
+
+    /// <summary>Also refuses a value that is not a number.</summary>
+    internal static void ThrowIfOutside(float value, float lowest, float highest, string name)
+    {
+        if (!(value >= lowest && value <= highest))
+        {
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be from {lowest} to {highest}.");
         }
     }
 
@@ -218,13 +296,34 @@ public sealed class SoundMixer
         return MathF.CopySign(LoudestUnchanged + (Room * MathF.Tanh((size - LoudestUnchanged) / Room)), sample);
     }
 
-    /// <summary>Also refuses a value that is not a number.</summary>
-    private static void ThrowIfOutside(float value, float lowest, float highest, string name)
+    /// <summary>Returns the number of the music that this stops, or 0 when no music was playing.</summary>
+    private long StopCurrentMusic()
     {
-        if (!(value >= lowest && value <= highest))
+        music[currentMusic].Stop();
+        long number = currentMusicNumber;
+        currentMusicNumber = 0;
+        return number;
+    }
+
+    private void TellThatMusicStopped(long number)
+    {
+        if (number != 0)
         {
-            throw new ArgumentOutOfRangeException(name, value, $"{name} must be from {lowest} to {highest}.");
+            SoundStopped?.Invoke(number);
         }
+    }
+
+    /// <summary>
+    /// Finds a voice that is free, or else one that only fades out. Without a sound device nothing ever fades to its end, so
+    /// games without a window use those all the time.
+    /// </summary>
+    private Voice FindVoiceForLoop()
+    {
+        return Array.Find(loops, voice => !voice.IsPlaying)
+            ?? Array.Find(loops, voice => voice.IsStopping)
+            ?? throw new InvalidOperationException(
+                $"{MostLoops} loops are playing, and more are not possible. Keep the SoundLoop that PlayLoop returns, change that in "
+                    + "every step instead of starting a new one, and call its Stop method at the end.");
     }
 
     /// <summary>Finds a voice that is free, or else the one that has been playing for the longest time.</summary>

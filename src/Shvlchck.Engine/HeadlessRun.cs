@@ -185,9 +185,15 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
             group.Add("step", sound.Step);
             group.Add("file", sound.File);
             group.Add("isMusic", sound.IsMusic);
+            group.Add("isLoop", sound.IsLoop);
             group.Add("volume", sound.Volume);
             group.Add("pan", sound.Pan);
             group.Add("pitch", sound.Pitch);
+
+            if (sound.StoppedStep is long stoppedStep)
+            {
+                group.Add("stoppedStep", stoppedStep);
+            }
         });
         report.AddList("screenshots", screenshots, (group, screenshot) =>
         {
@@ -239,7 +245,9 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         IEnumerable<string> counts = sounds
             .GroupBy(sound => sound.File)
             .Select(group => string.Create(CultureInfo.InvariantCulture, $"{group.Key} ({group.Count()})"));
-        return $"Sounds started: {string.Join(", ", counts)}. The state file lists the step of each one.";
+        int stillPlaying = sounds.Count(sound => (sound.IsLoop || sound.IsMusic) && sound.StoppedStep is null);
+        string stops = stillPlaying == 0 ? "" : $" {stillPlaying} of them still played at the end.";
+        return $"Sounds started: {string.Join(", ", counts)}.{stops} The state file lists the step of each one, and when it stopped.";
     }
 
     private static string Describe(string path)

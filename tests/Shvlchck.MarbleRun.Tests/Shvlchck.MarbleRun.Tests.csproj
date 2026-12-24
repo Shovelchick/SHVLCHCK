@@ -4,7 +4,7 @@
     <!-- Recorded runs, and copies of the data files that they were made with. The second one has its own course. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The copy has only the files that change a run. These belong to the real game, which cannot start without them. -->
-    <None Include="../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
+    <None Include="../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/effects.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/MarbleRun/src/data/art/*.png"
@@ -19,14 +19,14 @@
     <None Include="../../games/MarbleRun/src/data/art/*.png"
           Link="Recordings/data-with-pieces/art/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Recordings/data/*.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
+    <None Include="Recordings/data/*.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/effects.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
           Link="Recordings/data-with-pieces/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- A third recording has small courses of its own, and takes the other numbers from the first one. -->
-    <None Include="Recordings/data/feel.json;Recordings/data/camera.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
+    <None Include="Recordings/data/feel.json;Recordings/data/camera.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/effects.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
           Link="Recordings/series/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/MarbleRun/src/data/art/*.png"
@@ -43,7 +43,7 @@
       controls, colors and text.
     -->
     <None Include="TestData/**" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Recordings/data/*.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
+    <None Include="Recordings/data/*.json;../../games/MarbleRun/src/data/game.json;../../games/MarbleRun/src/data/input.json;../../games/MarbleRun/src/data/look.json;../../games/MarbleRun/src/data/effects.json;../../games/MarbleRun/src/data/hud.json;../../games/MarbleRun/src/data/menus.json;../../games/MarbleRun/src/data/settings.json"
           Link="TestData/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/MarbleRun/src/data/art/*.png"
@@ -55,10 +55,27 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Every copy of the data needs the sounds of the real game, which cannot start without them. They never change a run. -->
+    <None Include="../../games/MarbleRun/src/data/sounds/*"
+          Link="Recordings/data/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/MarbleRun/src/data/sounds/*"
+          Link="Recordings/data-with-pieces/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/MarbleRun/src/data/sounds/*"
+          Link="Recordings/series/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/MarbleRun/src/data/sounds/*"
+          Link="TestData/sounds/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../games/MarbleRun/art/MarbleRun.Art.csproj" />
     <ProjectReference Include="../../games/MarbleRun/src/MarbleRun.csproj" />
   </ItemGroup>
 

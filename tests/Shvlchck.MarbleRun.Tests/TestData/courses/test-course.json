@@ -55,7 +55,7 @@
     { "on": { "column": 5, "row": 10 }, "kind": "tree" },
     { "on": { "column": 2, "row": 5 }, "kind": "tree" },
     { "on": { "column": 7, "row": 1 }, "kind": "tree" },
-    { "on": { "column": 4, "row": 11 }, "kind": "star" },
-    { "on": { "column": 7, "row": 7 }, "kind": "star" }
+    { "on": { "column": 4, "row": 11 }, "kind": "flowers" },
+    { "on": { "column": 7, "row": 7 }, "kind": "flowers" }
   ]
 }

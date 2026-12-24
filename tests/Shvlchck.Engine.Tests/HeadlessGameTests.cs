@@ -104,6 +104,20 @@ public sealed class HeadlessGameTests : IDisposable
     }
 
     [Fact]
+    public void ALoopIsListedWithTheStepInWhichItStops()
+    {
+        using HeadlessGame<NoisyGame> game = HeadlessGame.Start(_ => new NoisyGame(), data: files.Data);
+        PlayedSound motor = new(Step: 2, "motor.wav", IsMusic: false, Volume: 0.25f, Pan: 0f, Pitch: 1f) { IsLoop = true };
+
+        game.Play("wait 1 step\nhold duck for 5 steps");
+        Assert.Equal(motor, game.PlayedSounds[^1]);
+
+        game.Play("wait 3 steps");
+        Assert.Equal(motor with { StoppedStep = 7 }, game.PlayedSounds[^1]);
+        Assert.Null(game.PlayedSounds[0].StoppedStep);
+    }
+
+    [Fact]
     public void AScreenshotWithoutTheGraphicsCardIsExplained()
     {
         using HeadlessGame<RecordingGame> game = Start();

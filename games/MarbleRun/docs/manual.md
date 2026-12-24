@@ -2,7 +2,7 @@
 
 Roll a marble to the finish of a course that hangs in the air, before the time runs out. There are three courses.
 
-**This game is not finished.** It has no sounds yet, so the two volumes in the settings change nothing. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+The game is complete, but it has no download yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
 
 ## Controls
 
@@ -23,7 +23,7 @@ Up always pushes the marble up on the screen. The farther you push the stick, th
 - The clock at the top starts with your first push.
 - Reach the checkered floor between the two flags before the time is up. Then go on to the next course, or try to be faster.
 - A yellow floor with a flag is a checkpoint. It turns green when you reach it.
-- If your marble falls off or into the dark red pit, it returns to the last checkpoint, or to the start. The clock keeps running.
+- If your marble falls off or into the green pit, it returns to the last checkpoint, or to the start. The clock keeps running.
 - Any course can be chosen from the start. The list shows your best time for each one, and the game keeps it.
 - R starts the course again with all the time and no checkpoints.
 
@@ -42,7 +42,7 @@ The settings have the volume of the music and the sounds, full screen, and the l
 | Green platform | Carries the marble over a pit, up or down. It waits for a moment on each side |
 | Orange post | A bumper. It pushes back whatever hits it |
 | Blue marbles | They lie around until you push them. A large one is much heavier than yours |
-| Trees and stars | Only to look at. Marbles roll through them |
+| Trees, rocks and flowers | Only to look at. They stand in the pit and on small islands beside the way |
 
 The shadow of a marble shows how high it is and where it will land.
 
@@ -68,6 +68,9 @@ Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a
 | [`feel.json`](../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
 | [`camera.json`](../src/data/camera.json) | The angle, distance and speed of the camera |
 | [`look.json`](../src/data/look.json) | The colors, the light, the flags, the patterns of the marbles and the kinds of scenery |
+| [`effects.json`](../src/data/effects.json) | The dust and sparks: their colors, sizes, number and speed, and how fast the marble has to be for them |
+| [`sounds/sounds.json`](../src/data/sounds/sounds.json) | Which sound belongs to what, how loud each one is, and how the rolling follows the speed |
+| [`src/sounds`](../src/sounds) | How each sound is made. See [Change a sound](#change-a-sound) |
 
 A course file has a `name`, the `seconds` that the player has, and the ground, which is a drawing made of text, seen from above:
 
@@ -112,4 +115,22 @@ dotnet run --project tools/Shvlchck.Cli -- check games/MarbleRun
 dotnet run --project tools/Shvlchck.Cli -- run games/MarbleRun --steps 60
 ```
 
-The tests have an [automatic player](../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails.
+## Change a sound
+
+Each sound has a description with the same name in `src/sounds`, such as `bumper.json`. It says which tones it is made of, how high they are, how long they last and how they fade. After changing one, make the sounds again:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+```
+
+When only the loudness is wrong, change the `volume` in `sounds.json` instead, which needs no command. In the same file, `rolling` says from which speed on the rolling is heard and how much higher it gets, and `hits` how hard a hit has to be to make a sound.
+
+The scenery and the effects are drawn by a program in [`art`](../art). After changing it, run this:
+
+```sh
+dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+```
+
+## Test a course
+
+The tests have an [automatic player](../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails. Another test looks at every course through the camera and fails when a piece of scenery hides the way.

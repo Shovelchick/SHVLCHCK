@@ -90,6 +90,12 @@ internal sealed class CourseRun
     /// <summary>Gets whether the marble was on the ground, or on something that lies on it, in the last step.</summary>
     public bool TouchesGround { get; private set; }
 
+    /// <summary>
+    /// Gets how fast the marble rolled on what is under it in the last step, or 0 when it was in the air. A marble that rides on a
+    /// platform does not roll.
+    /// </summary>
+    public float RollingSpeed => TouchesGround ? (Marble.Velocity - groundVelocity).Length() : 0f;
+
     /// <summary>Adds a box that notices the marbles.</summary>
     public void Add(Area area)
     {

@@ -31,6 +31,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 15 | Light, shadows and standing sprites on the course |
 | 16 | Three courses with a clock, checkpoints and a finish: the first [marble game](../games/MarbleRun/docs/manual.md) that can be won and lost |
 | 17 | Menus, settings and best times in the [marble game](../games/MarbleRun/docs/manual.md), with menus that any game can use |
+| 18 | Sounds, a tune, scenery and small effects in the [marble game](../games/MarbleRun/docs/manual.md), and a command that makes simple sounds from descriptions |
 
 All of it was made and tried on Windows.
 
@@ -38,7 +39,7 @@ All of it was made and tried on Windows.
 
 | Step | What you will see |
 |---|---|
-| 18. Add sounds and scenery | The finished marble game, with sounds and scenery |
+| 18b. Smooth the edges | The walls of the marble game without steps along their edges |
 
 ## Later: a marble game
 
@@ -48,9 +49,14 @@ The next game is a marble that you roll to the finish of a 3D course before time
 |---|---|
 | 19. Move the physics into the engine | A download, and physics that any game can use |
 
+## After that: a jukebox
+
+The third game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It comes after Marble Run, and after the editor's file format has been changed and checked. It is not a numbered step yet.
+
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the marble's physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine first needs what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
 
 ## Not planned for now
 

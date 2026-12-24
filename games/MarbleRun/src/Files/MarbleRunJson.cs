@@ -7,10 +7,12 @@ namespace Shvlchck.Games.MarbleRun.Files;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(BestTimesFile))]
 [JsonSerializable(typeof(CourseFile))]
+[JsonSerializable(typeof(EffectsFile))]
 [JsonSerializable(typeof(FeelFile))]
 [JsonSerializable(typeof(FollowCameraSettings))]
 [JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(RulesFile))]
+[JsonSerializable(typeof(SoundsFile))]
 internal sealed partial class MarbleRunJson : JsonSerializerContext;

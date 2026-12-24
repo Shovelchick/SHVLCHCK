@@ -4,6 +4,7 @@ using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
+using Shvlchck.Cli.Sounds;
 
 namespace Shvlchck.Cli;
 
@@ -16,6 +17,7 @@ internal sealed class CommandLine(
     PackCommand pack,
     ExportCommand export,
     ShadersCommand shaders,
+    SoundsCommand sounds,
     TextWriter output,
     TextWriter errors)
 {
@@ -45,6 +47,8 @@ internal sealed class CommandLine(
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
                              games/Breakout/release. Windows programs are exported on Windows, and Mac programs on a
                              Mac.
+          sounds <program>   Make a game's simple sounds from the descriptions in its src/sounds folder. They become WAV
+                             files in src/data/sounds. Run it again after changing a description.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
@@ -70,6 +74,9 @@ internal sealed class CommandLine(
 
             case ["export", string programPath]:
                 return await export.RunAsync(AppContext.BaseDirectory, programPath);
+
+            case ["sounds", string programPath]:
+                return sounds.Run(programPath);
 
             case ["shaders"]:
                 return await shaders.RunAsync(AppContext.BaseDirectory);
@@ -97,6 +104,7 @@ internal sealed class CommandLine(
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
+            ["sounds", ..] => "The sounds command takes one argument, the program's folder.",
             ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };

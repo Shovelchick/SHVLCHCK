@@ -52,7 +52,7 @@ dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt 
 | `--size <size>` | The size of the pictures, such as `640x360`. Without it, the size of the window |
 | `--output <folder>` | Where to save. Without it, `artifacts/runs/<Name>`, which is emptied first |
 
-Give `--steps`, `--input` or both. The command prints the final state as JSON, and saves it in `state.json` together with the state at each screenshot. The pictures are next to it, such as `step-60.png`. The command also prints how often each sound file started. The list `sounds` in `state.json` has every effect and all music that started, with the step, file, volume, pan and pitch. Its steps are counted like the screenshots, so a sound of step 60 belongs to what `step-60.png` shows, and 0 is while the game loads. The same program, data, seed and input give the same `state.json` every time on the same computer.
+Give `--steps`, `--input` or both. The command prints the final state as JSON, and saves it in `state.json` together with the state at each screenshot. The pictures are next to it, such as `step-60.png`. The command also prints how often each sound file started. The list `sounds` in `state.json` has every effect and all music that started, with the step, file, volume, pan and pitch. A sound that goes on has `isLoop`, and `stoppedStep` once it was stopped. Its volume, pan and pitch are those at its start. The steps are counted like the screenshots, so a sound of step 60 belongs to what `step-60.png` shows, and 0 is while the game loads. The same program, data, seed and input give the same `state.json` every time on the same computer.
 
 | Exit code | Meaning |
 |---|---|
@@ -652,7 +652,32 @@ The engine has two records for parts of your own files. Use them as the type of 
 `start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`:
 
 <!-- from games/Starter/src/BestScore.cs -->
-()=>'```csharp\n'+best+'\n```\n\n`Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.'
+```csharp
+private readonly SafePlayerFiles files;
+
+public BestScore(PlayerFiles files)
+{
+    // A damaged file or a full disk must not keep the player from playing.
+    this.files = new SafePlayerFiles(files);
+    Points = this.files.Read(BestScoreFile.FileName, BestScoreFile.Format)?.Points ?? 0;
+}
+
+public int Points { get; private set; }
+
+/// <summary>Keeps the score if it is the best one.</summary>
+public void Offer(int points)
+{
+    if (points <= Points)
+    {
+        return;
+    }
+
+    Points = points;
+    files.Write(BestScoreFile.FileName, new BestScoreFile { Points = points }, BestScoreFile.Format);
+}
+```
+
+`Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.
 
 ## Random numbers
 
@@ -672,6 +697,26 @@ if (Match.HasCaughtStar)
 
 `PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
 
+For a sound that goes on, such as an engine or a rolling ball, use `PlayLoop`. It repeats the file until you stop it, and gives a `SoundLoop` whose `Volume`, `Pan` and `Pitch` you can set in every step without clicks. Keep it in a field, and call `Stop` when the sound should end:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WheelGame.cs -->
+```csharp
+if (speed > 0f)
+{
+    float share = speed / FastestSpeed;
+    spinLoop ??= mixer!.PlayLoop(spinSound!, volume: 0f);
+    spinLoop.Volume = share;
+    spinLoop.Pitch = 0.5f + share;
+}
+else
+{
+    spinLoop?.Stop();
+    spinLoop = null;
+}
+```
+
+After `Stop`, the object does nothing any more, so start a new loop for the next time. At most 32 loops play at once, and one more is an error, because it nearly always means that a game forgot to stop them. The end of the file has to fit its beginning, or each repeat clicks. The **sounds** command takes care of that with `"repeats": true`.
+
 To check in a test that a sound plays, look at `PlayedSounds` of `HeadlessGame`. It has the same list that **run** writes:
 
 <!-- from tests/Shvlchck.Pong.Tests/PongGameTests.cs -->
@@ -680,9 +725,35 @@ Assert.Contains(
     game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
 ```
 
-`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`.
+`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
 
-The engine does not make sounds or pictures. The new game brings two sounds and one picture. Make others with a tool or a script of your own, and say in your report that a person has to listen to the sounds.
+### Make sounds
+
+You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
+
+<!-- from games/MarbleRun/src/sounds/bumper.json -->
+```json
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 0.45,
+  "loudness": 0.7,
+  "tones": [
+    { "kind": "triangle", "volume": 1, "seconds": 0.45, "pitch": 260, "endPitch": 720, "fadeOut": 0.4 },
+    { "kind": "square", "volume": 0.25, "seconds": 0.18, "pitch": 520, "endPitch": 1040, "fadeOut": 0.18 }
+  ]
+}
+```
+
+Then run this, which writes `src/data/sounds/bumper.wav`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
+```
+
+A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
+
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does.
 
 ## Report the state
 
@@ -774,7 +845,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - Collisions, physics, scenes, entities, components, animations, particles and tile maps.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
-- MP3 and OGG files, stopping one effect early, and choosing which sound belongs to what happens.
+- MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
@@ -783,6 +854,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. It has no sounds yet.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

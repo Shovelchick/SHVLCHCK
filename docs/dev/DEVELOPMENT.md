@@ -134,7 +134,19 @@ protected override void Load(GameDevices devices)
 }
 ```
 
-In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
+In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.PlayLoop` starts a sound that goes on, and gives a `SoundLoop` to change and stop it. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
+
+The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of Marble Run do not match:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+```
+
+The pictures of Marble Run are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
+
+```sh
+dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+```
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -157,7 +169,7 @@ The result is in `artifacts/runs/Breakout/`. The same program, data, input and `
 
 A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
-The list `sounds` in `state.json` says which effects and music started, in which step, and how loud. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
+The list `sounds` in `state.json` says which effects and music started, in which step, and how loud, and when a sound that goes on stopped. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
 ## Record a game and play it back
 

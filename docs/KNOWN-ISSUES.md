@@ -38,7 +38,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field. Those mistakes are only found by the game's own tests.
 - A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen or menu.
-- There is no help with making sounds or pictures.
+- The `sounds` command makes only simple sounds from tones and noise. There is no help with making pictures.
 
 ## Drawing
 
@@ -55,7 +55,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
-- A sound effect cannot be stopped early, and music cannot fade into other music.
+- A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
+- The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
 
 ## Input
 
@@ -70,7 +71,6 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - A menu is one list of lines. There are no columns, pages, scrolling or text fields, so a long list does not fit.
 - The only settings that a menu changes by itself are the two volumes and full screen.
-- Marble Run has no sounds yet, so its two volumes change nothing that you can hear.
 - When a game is paused, moving things can tremble slightly on a fast screen. Breakout does this. Marble Run does not.
 
 ## Exported games

@@ -76,6 +76,12 @@ internal sealed class GameFlow
 
     public bool IsQuitRequested { get; private set; }
 
+    /// <summary>Gets whether another line of a menu was selected, or a setting changed, in the last step.</summary>
+    public bool HasMovedInMenu { get; private set; }
+
+    /// <summary>Gets whether a line of a menu was chosen in the last step, or the player went back or paused.</summary>
+    public bool HasChosenInMenu { get; private set; }
+
     /// <summary>Plays one step. A button that leads to another screen does nothing else there.</summary>
     /// <param name="direction">Where the player pushes on the ground. Its length is from 0 to 1.</param>
     /// <param name="isRestartPressed">Whether the player wants to begin the course again. It counts only while playing.</param>
@@ -87,6 +93,8 @@ internal sealed class GameFlow
         HasJumped = false;
         HasNewCourse = false;
         AreLicensesRequested = false;
+        HasMovedInMenu = false;
+        HasChosenInMenu = false;
         secondsOnScreen += seconds;
 
         if (Menu is null)
@@ -134,6 +142,7 @@ internal sealed class GameFlow
     {
         if (input.IsPausePressed)
         {
+            HasChosenInMenu = true;
             Open(GameScreen.Paused);
             return;
         }
@@ -167,9 +176,17 @@ internal sealed class GameFlow
     {
         if (input.IsBackPressed || (input.IsPausePressed && Screen == GameScreen.Paused))
         {
+            // The title screen is the first one, so there is nothing to go back to.
+            HasChosenInMenu = Screen != GameScreen.Title;
             GoBack();
+            return;
         }
-        else if (menu.Step(input).Chosen is MenuAction action)
+
+        MenuResponse<MenuAction> response = menu.Step(input);
+        HasMovedInMenu = response.HasMoved;
+        HasChosenInMenu = response.HasChosen;
+
+        if (response.Chosen is MenuAction action)
         {
             Do(action, menu.SelectedIndex);
         }

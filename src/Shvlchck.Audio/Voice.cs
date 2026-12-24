@@ -12,13 +12,14 @@ internal sealed class Voice
     private Sound? sound;
     private bool isLooping;
     private bool isStopping;
-    private float volume;
-    private float pan;
+    private GlidingValue volume;
+    private GlidingValue pan;
+    private GlidingValue pitch;
 
     /// <summary>The place in the sound. It is between two samples most of the time.</summary>
     private double position;
 
-    /// <summary>How far to move in the sound for each sample that goes to the speakers.</summary>
+    /// <summary>How far to move in the sound at normal pitch, for each sample that goes to the speakers.</summary>
     private double samplesPerOutput;
 
     private float leftLoudness;
@@ -26,17 +27,31 @@ internal sealed class Voice
 
     public bool IsPlaying => sound is not null;
 
+    /// <summary>Gets whether the sound was told to stop. It still plays for a moment, to fade out.</summary>
+    public bool IsStopping => isStopping;
+
     /// <summary>Starts a sound from its beginning, whatever this voice did before.</summary>
-    public void Start(Sound newSound, float newVolume, float newPan, float pitch, bool loops, float groupVolume)
+    public void Start(Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume)
     {
         sound = newSound;
-        volume = newVolume;
-        pan = newPan;
+        volume = new GlidingValue(newVolume);
+        pan = new GlidingValue(newPan);
+        pitch = new GlidingValue(newPitch);
         isLooping = loops;
         isStopping = false;
         position = 0d;
-        samplesPerOutput = (double)pitch * newSound.SamplesPerSecond / SoundMixer.SamplesPerSecond;
+        samplesPerOutput = (double)newSound.SamplesPerSecond / SoundMixer.SamplesPerSecond;
         (leftLoudness, rightLoudness) = GetWantedLoudness(groupVolume);
+    }
+
+    /// <summary>
+    /// Makes a sound that just started rise from silence. A sound that repeats can begin in the middle of a wave, which would
+    /// click.
+    /// </summary>
+    public void FadeIn()
+    {
+        leftLoudness = 0f;
+        rightLoudness = 0f;
     }
 
     /// <summary>Says whether this voice plays the sound and was not told to stop.</summary>
@@ -47,7 +62,17 @@ internal sealed class Voice
 
     public void ChangeVolume(float newVolume)
     {
-        volume = newVolume;
+        volume.GlideTo(newVolume);
+    }
+
+    public void ChangePan(float newPan)
+    {
+        pan.GlideTo(newPan);
+    }
+
+    public void ChangePitch(float newPitch)
+    {
+        pitch.GlideTo(newPitch);
     }
 
     /// <summary>Lets the sound fade out quickly.</summary>
@@ -61,10 +86,12 @@ internal sealed class Voice
     /// <param name="groupVolume">The volume of all music or all effects.</param>
     public void AddTo(Span<float> output, float groupVolume)
     {
-        (float wantedLeft, float wantedRight) = GetWantedLoudness(groupVolume);
-
         for (int index = 0; index < output.Length && sound is not null; index += SoundMixer.ChannelCount)
         {
+            volume.MoveOn();
+            pan.MoveOn();
+            pitch.MoveOn();
+            (float wantedLeft, float wantedRight) = GetWantedLoudness(groupVolume);
             leftLoudness = MoveToward(leftLoudness, wantedLeft);
             rightLoudness = MoveToward(rightLoudness, wantedRight);
             output[index] += ReadSample(sound, side: 0) * leftLoudness;
@@ -76,8 +103,8 @@ internal sealed class Voice
     /// <summary>At the middle both sides are as loud as in the file. Toward one side, only the other one gets quieter.</summary>
     private (float Left, float Right) GetWantedLoudness(float groupVolume)
     {
-        float loudness = isStopping ? 0f : volume * groupVolume;
-        return (loudness * MathF.Min(1f, 1f - pan), loudness * MathF.Min(1f, 1f + pan));
+        float loudness = isStopping ? 0f : volume.Current * groupVolume;
+        return (loudness * MathF.Min(1f, 1f - pan.Current), loudness * MathF.Min(1f, 1f + pan.Current));
     }
 
     /// <summary>Mixes the two samples around the position.</summary>
@@ -101,7 +128,7 @@ internal sealed class Voice
 
     private void MoveOn(Sound playedSound)
     {
-        position += samplesPerOutput;
+        position += samplesPerOutput * pitch.Current;
 
         if (isStopping && leftLoudness == 0f && rightLoudness == 0f)
         {

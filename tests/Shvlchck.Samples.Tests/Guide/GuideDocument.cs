@@ -36,10 +36,19 @@ internal static partial class GuideDocument
         return command.Groups["name"].Value;
     }
 
+    /// <summary>Counts the comments that name the file of an example, also those without an example.</summary>
+    public static int CountSourceComments()
+    {
+        return SourceComments().Count(ReadGuide());
+    }
+
     private static string ReadGuide()
     {
         return File.ReadAllText(Path.Combine(SavedSchema.FindRepository(), GuidePath)).ReplaceLineEndings("\n");
     }
+
+    [GeneratedRegex("^<!-- from ", RegexOptions.Multiline)]
+    private static partial Regex SourceComments();
 
     [GeneratedRegex(@"tools/Shvlchck\.Cli -- new (?<name>\w+)")]
     private static partial Regex NewCommand();

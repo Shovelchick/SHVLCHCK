@@ -31,6 +31,15 @@ public sealed class GuideTests
         });
     }
 
+    /// <summary>A comment without an example below it means that the example was lost.</summary>
+    [Fact]
+    public void EveryCommentThatNamesAFileHasAnExample()
+    {
+        int examples = GuideDocument.ReadExamples().Count(example => example.SourcePath is not null);
+
+        Assert.Equal(examples, GuideDocument.CountSourceComments());
+    }
+
     /// <summary>A reader who follows the guide makes a game with this name first, which fails when there already is one.</summary>
     [Fact]
     public void NoGameHasTheNameThatTheGuideUses()
@@ -68,6 +77,19 @@ public sealed class GuideTests
         game.Play("hold move-right for 60 steps");
 
         Assert.Equal(before + 6f, GetNumber(game.GetState(), "x"), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void TheWheelIsHeardWhileItTurns()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<WheelGame> game = HeadlessGame.Start(start => new WheelGame(start), data: data);
+
+        game.Play("hold move-right for 60 steps");
+        AssertWheelIsHeard(game);
+
+        game.Play("wait 90 steps");
+        AssertWheelHasStopped(game);
     }
 
     [Fact]
@@ -176,6 +198,17 @@ public sealed class GuideTests
     private static float GetNumber(GameState state, string name)
     {
         return (float)JsonNode.Parse(state.ToJson())![name]!;
+    }
+
+    private static void AssertWheelIsHeard(HeadlessGame<WheelGame> game)
+    {
+        Assert.Contains(game.PlayedSounds, sound => sound is { IsLoop: true, StoppedStep: null });
+    }
+
+    private static void AssertWheelHasStopped(HeadlessGame<WheelGame> game)
+    {
+        Assert.DoesNotContain(game.PlayedSounds, sound => sound is { IsLoop: true, StoppedStep: null });
+        Assert.Single(game.PlayedSounds);
     }
 
     private static void AssertAim(Vector2 expected, GameState state)

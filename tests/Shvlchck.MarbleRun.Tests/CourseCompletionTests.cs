@@ -74,8 +74,20 @@ public sealed class CourseCompletionTests(ITestOutputHelper output)
             }
         }
 
+        WriteSounds(game.PlayedSounds);
         Assert.Equal(GameScreen.Finished, game.Game.Flow.Screen);
         Assert.True(game.Game.Series.IsLast);
         Assert.All(Enumerable.Range(0, routes.Length), index => Assert.NotNull(game.Game.Flow.GetBestTime(index)));
+    }
+
+    /// <summary>Helps to tune how hard a hit must be until it is heard.</summary>
+    private void WriteSounds(IReadOnlyList<PlayedSound> sounds)
+    {
+        foreach (IGrouping<string, PlayedSound> group in sounds.GroupBy(sound => sound.File))
+        {
+            output.WriteLine(
+                $"{group.Key}: {group.Count()} times, volume {group.Min(sound => sound.Volume):0.00} to "
+                    + $"{group.Max(sound => sound.Volume):0.00}");
+        }
     }
 }

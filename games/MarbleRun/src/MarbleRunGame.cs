@@ -6,6 +6,7 @@ using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Drawing;
 using Shvlchck.Games.MarbleRun.Files;
 using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Games.MarbleRun.Playback;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 
@@ -19,8 +20,11 @@ internal sealed class MarbleRunGame : Game
     private readonly LookFile look;
     private readonly HudFile hudFile;
     private readonly MenusFile menus;
+    private readonly SoundsFile soundsFile;
     private readonly SafePlayerFiles playerFiles;
     private readonly Image sceneryImage;
+    private readonly Image effectsImage;
+    private readonly CourseEffects effects;
     private readonly Light light;
 
     private GameDevices? devices;
@@ -28,9 +32,11 @@ internal sealed class MarbleRunGame : Game
     private Texture? marblePattern;
     private Texture? loosePattern;
     private Texture? sceneryPicture;
+    private SpriteSheet? effectsSheet;
     private Mesh? marbleMesh;
     private Hud? hud;
     private MenuPainter? menuPainter;
+    private SoundPlayer? sounds;
 
     public MarbleRunGame(GameStart start)
     {
@@ -39,9 +45,14 @@ internal sealed class MarbleRunGame : Game
         look = data.Read(LookFile.FileName, LookFile.Format);
         hudFile = data.Read(HudFile.FileName, HudFile.Format);
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
+        soundsFile = data.Read(SoundsFile.FileName, SoundsFile.Format);
+        soundsFile.ThrowIfWrong();
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         light = CourseLight.Create(look.Light);
         sceneryImage = Image.Load(data, look.Scenery.Picture);
+        EffectsFile effectsFile = data.Read(EffectsFile.FileName, EffectsFile.Format);
+        effectsImage = Image.Load(data, effectsFile.Picture);
+        effects = new CourseEffects(effectsFile);
         CourseSeries series = new(LoadCourses(), data.Read(FeelFile.FileName, FeelFile.Format), rules);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(series, menus, rules, settings, new BestTimes(playerFiles));
@@ -72,12 +83,16 @@ internal sealed class MarbleRunGame : Game
         marblePattern = graphics.CreateTexture(MarblePattern.Create(look.Marble));
         loosePattern = graphics.CreateTexture(MarblePattern.Create(look.LooseMarbles));
         sceneryPicture = graphics.CreateTexture(sceneryImage);
+
+        // The size of each little picture comes from the effects file, so the scale of the sheet does not count.
+        effectsSheet = new SpriteSheet(graphics.CreateTexture(effectsImage), pixelsPerUnit: 1f);
         marbleMesh = graphics.CreateMesh(MeshData.CreateBall(Run.Marble.Radius, look.Marble.Sides));
         Font font = Font.Load(data, hudFile.Font, graphics);
         Font menuFont = Font.Load(data, menus.Style.Font, graphics);
         CheckText(font, menuFont);
         hud = new Hud(hudFile, font);
         menuPainter = new MenuPainter(menus.Style, menuFont, graphics);
+        sounds = new SoundPlayer(data, soundsFile, devices.Mixer, hudFile.WarningSeconds);
         devices.Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
         ShowCourse();
     }
@@ -87,6 +102,8 @@ internal sealed class MarbleRunGame : Game
         PlayerSettings settingsBefore = Flow.Settings.Current;
         Flow.Step(ReadDirection(input), input.WasPressed("restart"), MenuInput.Read(input), time.StepSeconds);
         ApplySettings(settingsBefore);
+        sounds!.Step(Flow, Camera.Right, time.StepSeconds);
+        effects.Step(Flow, time.StepSeconds);
 
         if (Flow.HasNewCourse)
         {
@@ -116,7 +133,7 @@ internal sealed class MarbleRunGame : Game
     protected override void Draw(Frame frame)
     {
         if (white is null || marblePattern is null || loosePattern is null || marbleMesh is null || Picture is null || hud is null
-            || menuPainter is null)
+            || menuPainter is null || effectsSheet is null)
         {
             throw new InvalidOperationException("The engine draws only after loading.");
         }
@@ -128,6 +145,7 @@ internal sealed class MarbleRunGame : Game
         frame.UseLight(light);
         Picture.Draw(frame, Series.Attempt, white, loosePattern, blend);
         CoursePicture.DrawBall(frame, Run.Marble, marbleMesh, marblePattern, blend);
+        effects.Draw(frame, effectsSheet, blend);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -160,6 +178,11 @@ internal sealed class MarbleRunGame : Game
         state.Add("falls", Run.FallCount);
         state.Add("checkpointsReached", attempt.CheckpointsReached);
         state.Add("returnPlace", attempt.ReturnPlace);
+        GameState rollingSound = state.AddGroup("rollingSound");
+        rollingSound.Add("isPlaying", sounds?.Rolling.IsPlaying ?? false);
+        rollingSound.Add("volume", sounds?.Rolling.Volume ?? 0f);
+        rollingSound.Add("pitch", sounds?.Rolling.Pitch ?? 0f);
+        state.Add("effects", effects.Count);
         ReportZone(state.AddGroup("finish"), attempt.Course.Finish);
         state.AddList("checkpoints", attempt.Course.Checkpoints, ReportZone);
         state.Add("pitHeight", attempt.Course.PitHeight ?? float.MinValue);

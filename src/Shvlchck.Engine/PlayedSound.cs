@@ -13,4 +13,15 @@ namespace Shvlchck.Engine;
 /// </param>
 /// <param name="Pan">Where it is, from -1 for only left to 1 for only right. Music is always at 0.</param>
 /// <param name="Pitch">How fast and high it is played, where 1 is as in the file. Music always has 1.</param>
-public sealed record PlayedSound(long Step, string File, bool IsMusic, float Volume, float Pan, float Pitch);
+public sealed record PlayedSound(long Step, string File, bool IsMusic, float Volume, float Pan, float Pitch)
+{
+    /// <summary>
+    /// Gets whether it is an effect that goes on until it is stopped. Its volume, side and pitch here are the ones at the start.
+    /// </summary>
+    public bool IsLoop { get; init; }
+
+    /// <summary>
+    /// Gets the step in which the game stopped it, or null when it still plays. An effect that plays once always has null.
+    /// </summary>
+    public long? StoppedStep { get; init; }
+}

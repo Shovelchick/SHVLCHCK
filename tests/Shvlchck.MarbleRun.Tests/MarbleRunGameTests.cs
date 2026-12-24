@@ -136,6 +136,7 @@ public sealed class MarbleRunGameTests : IDisposable
             "number", "count", "name", "state", "secondsLeft", "message",
             "position", "velocity", "speed", "touchesGround", "falls", "checkpointsReached", "returnPlace", "finish",
             "checkpoints", "pitHeight", "bumpers", "platforms", "waitsForMarble", "looseMarbles",
+            "rollingSound", "isPlaying", "volume", "pitch", "effects",
         ];
 
         foreach (string name in names)
@@ -150,12 +151,14 @@ public sealed class MarbleRunGameTests : IDisposable
     {
         SavedSchema.AssertAreCurrent(
             (CourseFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/course.schema.json"),
+            (EffectsFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/effects.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/feel.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/camera.schema.json"),
             (HudFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/menus.schema.json"),
-            (RulesFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/rules.schema.json"));
+            (RulesFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/rules.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/sounds.schema.json"));
     }
 
     private float PlayAndGetSpeed(string script)

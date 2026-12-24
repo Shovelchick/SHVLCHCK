@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 17 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows. It uses the same menus as Breakout, which are now in the engine.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 18 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, sounds and scenery. It uses the same menus as Breakout, which are now in the engine.
 
 | CONTENTS |
 |---|
@@ -87,7 +87,7 @@ src/
   Shvlchck.Menus/       menus and the player's settings, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
-  Shvlchck.Cli/         setup, new, check, run, pack, export and shaders commands
+  Shvlchck.Cli/         setup, new, check, run, sounds, pack, export and shaders commands
 build/                  build settings shared by every program made with the engine
 games/                  games, and small test programs that each show one feature
   README.md             a list of all of them, with links to their manuals, sources and downloads
@@ -345,7 +345,14 @@ Step 6 built both. What it settled for sound:
 - **Loud moments** are squeezed instead of cut off, so many sounds at once do not crackle.
 - **WAV files** can be mono or stereo with 8, 16, 24 or 32 bits, at any common speed. The mixer works at 48,000 samples a second.
 - **No sound device** is not an error. The game writes one warning to the console and goes on in silence. Tests and screenshots use the mixer without a device.
-- **Not there yet:** compressed files, fading from one piece of music to another, and stopping one effect early.
+- **Not there yet:** compressed files, fading from one piece of music to another, and stopping one effect early that does not repeat.
+
+Step 18 added sounds that go on:
+
+- **`SoundMixer.PlayLoop`** repeats a sound until the game stops it, and gives a `SoundLoop`. Its volume, place and pitch can be set in every step. Each glides to its new value within a sixtieth of a second, and stopping fades out, so nothing clicks. After its end the object does nothing, so a late call is harmless.
+- **Loops have their own 32 places,** so many short effects never push out a rolling sound. One loop too many is an error, because a game that starts so many has forgotten to stop them.
+- **Tests and `state.json` say when a loop stopped,** as `StoppedStep` and `stoppedStep`. The volume, place and pitch listed are those at its start. A game reports later values itself, as Marble Run does with `rollingSound`.
+- **The `sounds` command** makes WAV files from descriptions in the game's `src/sounds`. A sound is a few tones or noise, each with a start, a length, fades and a pitch that can move, or notes. That was enough for a short tune too, so no other code makes sounds. It is no music program.
 
 And for text:
 
@@ -425,7 +432,7 @@ The steps after 13 have new numbers. The old steps 14, 15, 16 and 17 are now 15,
 
 ## The marble game
 
-csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. The project is called `MarbleRun` and the game Marble Run. That was a working name at first, and csb kept it on 2026-12-24.
+csb chose this game on 2026-12-23. It comes after Breakout and Pong, and steps 13 to 19 build it, with a small step 18b that csb asked for on 2026-12-24. Its main technology is physics, which counts as proven when csb says that the rolling feels good, and the tests of steps 13 and 14 pass. The project is called `MarbleRun` and the game Marble Run. That was a working name at first, and csb kept it on 2026-12-24.
 
 The player rolls a marble to the finish before time runs out.
 
@@ -453,8 +460,9 @@ The player rolls a marble to the finish before time runs out.
 | Sprites that face the camera | In the engine | 15, done |
 | Freeing textures and meshes before the game ends | In the engine | 15, done |
 | A camera that follows something smoothly | In the game first, then the engine | 13, 19 |
-| Sounds that go on, change while they play, and stop | In the engine's mixer | 18 |
-| Making simple sounds from a description in JSON | In the engine's tools | 18 |
+| Sounds that go on, change while they play, and stop | In the engine's mixer | 18, done |
+| Making simple sounds from a description in JSON | In the engine's tools | 18, done |
+| Smooth edges of 3D shapes | In the engine | 18b |
 
 The course format and the code that turns a course into a 3D shape stay in the game until a second game needs them.
 
@@ -576,6 +584,19 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 - The licenses are a line in the settings, and no longer a key.
 - The two recorded runs of the physics are the same in every digit as before. The recorded game through three small courses has new presses for the menus, and ends in the same place with the same time left.
 
+### What step 18 settled
+
+[Sound and text](#sound-and-text) describes the engine's part. In the game:
+
+- **The rolling sound** follows the speed of the marble compared with what it touches, so it is silent on a platform that carries the marble. It gets louder and higher with speed, and stops in the air, at rest, in menus and during a pause.
+- **Hits** are as loud as they are strong, and come from the side where they happened. What was touched decides the sound: ground, wall, platform, marble or bumper. Light touches make none.
+- **`CourseAttempt.Events`** lists what happened in the last step, such as a fall or a checkpoint. Sounds and effects both read it, so neither has to guess from the state of the game.
+- **All sounds are described in `src/sounds`,** and `data/sounds/sounds.json` says which one belongs to what and how loud it is. Tests make them again and compare.
+- **Scenery** stands in the pit and on small islands, and no longer on the way or in the finish. A test looks at every tile of the way through the camera, from every place where the marble can be near it, and fails when something hides it. The pit is now a dark green forest floor instead of dark red.
+- **Dust and sparks** are sprites that face the camera, with random numbers of their own. A test plays the same input with and without them, and the marble ends in exactly the same place. They stay in the game until a second game needs particles.
+- **The art is drawn by code** in `games/MarbleRun/art`, which the game does not need, and a test compares the pictures with it.
+- The recorded game through three small courses still ends in the same place with the same time left.
+
 ### Risks of this game
 
 | Risk | What we do about it |
@@ -608,10 +629,11 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 ## Open questions
 
-1. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
-2. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-3. **How does Paddle Duel play and sound?** Only csb can tell.
-4. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
+2. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
+3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+4. **How does Paddle Duel play and sound?** Only csb can tell.
+5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -662,7 +684,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
 | [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium |
-| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Next | The finished game, with sounds and scenery | Opus 5.6 | medium |
+| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
+| [18b. Smooth the edges](#step-18b-smooth-the-edges) | Next | Walls without steps along their edges | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -1216,6 +1239,33 @@ Build in the game:
 Texts, volumes, places, colors and timings are in data files. Update docs/man/AI-Guide.md for the new sounds and the command.
 
 Done when the finished game runs on Windows, tests cover the new mixer features and the command, and tests show that the rolling sound starts, changes and stops when it should. The recorded game must still end the same way. You cannot hear the result, so tell csb exactly which sounds to listen for and which file to change when one is wrong.
+```
+
+### Step 18b: Smooth the edges
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is a small change, but it touches every pipeline and render pass, and the pictures of all other games must stay the same.
+
+```text
+Do step 18b of the SHVLCHCK game engine: smooth the edges of 3D shapes, so that the walls of the marble game show no steps along their edges.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Drawing 2D and 3D together", "Light and shadows" and "Rules for every step". csb saw slight jaggies on some walls of Marble Run and asked for this.
+
+Build in Shvlchck.Graphics:
+- 4x multisampling (MSAA), where the graphics card keeps four samples for each pixel and mixes them at the end. It is off unless a game turns it on, and then everything is drawn exactly as today. The saved pictures of all other games must not change.
+- Today SceneRenderer draws straight into the target, which is the window's next picture or the picture that ImageRenderer saves. With smoothing it needs a color texture and a depth buffer with four samples, both as large as the target and made again when the window changes its size, and the result has to be resolved into the target. Everything drawn in the same pass needs pipelines with the same number of samples: those in ScenePipelines and the ones for lit meshes in LightRenderer. SdlGpuMultisampleState, ResolveTexture and the store operations Resolve and ResolveAndStore are in the bindings already. SDL_GPUTextureSupportsSampleCount is not.
+- Layers: each new draw layer, and what is drawn on the screen, starts a new render pass on the same picture with an empty depth buffer. The samples must therefore be kept from pass to pass, and resolved only in the last one. Decide whether texts and menus are drawn before or after that, and say why. They must stay as sharp as today.
+- Shadows: the shadow picture keeps one sample, because it is read as a texture. Look for wrong colors along the edges of lit meshes, because with four samples a shader can be asked about a point just outside a triangle.
+- Standing sprites: they are tested against the depth of each sample, so the line where a wall covers a tree gets smooth. The cut-out edges inside their pictures do not, because those come from the picture. Neither they nor the edges of shadows are part of this step.
+- Screenshots from "run" and HeadlessGame use the same code as the window, so they must show the smooth edges too.
+- Graphics cards: ask whether the card can do four samples for both the color format and the depth format. The window and a saved picture can have different color formats. If it cannot, draw as today and write one warning with an error code, listed in docs/TROUBLESHOOTING.md. The game must never stop because of it.
+
+Let a game turn it on with an optional value in game.json, such as "smoothEdges": true, so that both the window and screenshots know it before anything is drawn. Without the value it is off, so existing files stay valid. Turn it on in Marble Run only.
+
+Tests: the edge of a slanted shape has mixed colors with smoothing and none without, a sprite and a mesh in different layers still cover each other correctly, texts on the screen are the same with and without smoothing, a changed picture size works, a card that cannot do it draws as before with one warning, and all saved pictures are unchanged. The layouts of any new SDL structures are tested as the others are.
+
+Measure what it costs in the marble game at 1280 by 720 and 2560 by 1440, and in MixedScene with it off, in the same way as the table in "Light and shadows". Add the result there, and correct "Not there yet" in that document and the line about model edges in docs/KNOWN-ISSUES.md.
+
+Done when the walls of Marble Run have smooth edges in the window and in screenshots, all tests pass, and no picture of another game has changed. In your report, show csb the same place of a course before and after, enlarged, with a wall, the edge of a shadow and a tree in it, so that csb can see how the last two look next to the smooth walls and decide whether they need a step of their own. Say what it costs in pictures a second.
 ```
 
 ### Step 19: Move the physics into the engine

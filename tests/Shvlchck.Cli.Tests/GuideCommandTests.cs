@@ -17,7 +17,7 @@ public sealed partial class GuideCommandTests
         string[] commands = [.. Commands().Matches(Guide).Select(match => match.Groups["command"].Value).Distinct()];
         string[] options = [.. Options().Matches(Guide).Select(match => match.Value).Distinct()];
 
-        Assert.Equal(["check", "export", "new", "run", "setup"], commands.Order());
+        Assert.Equal(["check", "export", "new", "run", "setup", "sounds"], commands.Order());
         Assert.All(commands, command => Assert.Matches($@"(?m)^  {command}\b", help));
         Assert.Contains("--steps", options);
         Assert.All(options, option => Assert.Contains($"{option} <", help));
