@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 19 are done, which is every step so far. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Steps 20 to 24 plan [a jukebox](#the-jukebox) and are not built.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 20 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. Steps 21 to 24 plan [a jukebox](#the-jukebox) and are not built.
 
 | CONTENTS |
 |---|
@@ -399,6 +399,14 @@ Step 18 added sounds that go on:
 - **Tests and `state.json` say when a loop stopped,** as `StoppedStep` and `stoppedStep`. The volume, place and pitch listed are those at its start. A game reports later values itself, as Marble Run does with `rollingSound`.
 - **The `sounds` command** makes WAV files from descriptions in the game's `src/sounds`. A sound is a few tones or noise, each with a start, a length, fades and a pitch that can move, or notes. That was enough for a short tune too, so no other code makes sounds. It is no music program.
 
+Step 20 added loop points:
+
+- **The file says what repeats,** in its `smpl` chunk, which many music programs write. `PlayMusic` plays from the start of the file, and repeats only the loop. `PlayLoop` does the same, because both use the same code. `PlayEffect` plays the whole file once. Without loop points, everything repeats as before.
+- **The end in the file belongs to the loop.** The Soundtrack Editor writes it that way, and the engine reads it that way. Between two samples, the last one of the loop blends into its first one, so a file with another speed has no gap either.
+- **Only the first loop counts.** The number of repeats in the file is ignored, because the game decides when music ends.
+- **Impossible loop points are an error,** which the `check` command also finds: outside the file, an end before the start, a damaged description, or a loop that is also played backward.
+- **Games, tests and `state.json` got nothing new.** Music starts and stops as before, and no game needs to know where it repeats.
+
 And for text:
 
 - **`Text`** has a font, words, a position, a line height and a color, and can be wrapped and aligned. The same type is drawn on the screen or in the world, and `Measure` says how large it is.
@@ -733,12 +741,10 @@ csb said on 2026-12-25 that a song played with SHVLCHCK must sound exactly as it
 |---|---|
 | Notes, synth voices, drums, layers, states, stingers and the equalizer | csb's own code, brought over |
 | Reverb, echo and chorus | The editor's own, which csb wrote in place of those of the package `NAudio.Core`. The engine brings them over, and uses no outside package |
-| The low-pass filter | The engine writes its own from the public Audio EQ Cookbook, with the same order of calculation. See below |
+| The low-pass filter | csb's own code, brought over like the rest. It is written from a public formula, the Audio EQ Cookbook by Robert Bristow-Johnson, and names him |
 | The engine's mixer | It bends loud peaks of everything that it mixes, and the editor has already done that to its music. Music that a library makes must pass the mixer unchanged |
 
 **The proof** is a test that compares samples with what the editor's own code made from the same project, with the same changes at the same moments and in blocks of the same size. The samples must be equal on Windows. It is not tried on a Mac. When the editor changes how it sounds, the references are made again.
-
-**The editor's low-pass filter is not copied.** A review found that it closely follows NAudio's, and the rules forbid copying that. **This is an assumption:** it was suggested to csb, who has not answered. The formula is published and the order of calculation is written in step 21, so the samples can still be equal.
 
 **The last step to the speakers differs.** The editor turns each sample into 16 bits and cuts off the rest. The engine hands its samples to SDL as they are. The difference is far too small to hear, and tests compare before that step.
 
@@ -779,7 +785,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## Open questions
 
-1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on). Still open: whether the engine writes the low-pass filter anew, which the plan assumes.
+1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Nothing about the plan is open.
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
 3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
@@ -839,8 +845,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
-| [20. Give music loop points](#step-20-give-music-loop-points) | Waiting | A song whose intro plays once | Opus 5.6 | medium |
-| [21. Make a song's sound](#step-21-make-a-songs-sound) | Waiting | A WAV file that sounds like the editor's | Opus 5.6 | high |
+| [20. Give music loop points](#step-20-give-music-loop-points) | Done | A song whose intro plays once | Opus 5.6 | medium |
+| [21. Make a song's sound](#step-21-make-a-songs-sound) | Next | A WAV file that sounds like the editor's | Opus 5.6 | high |
 | [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Waiting | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
 | [23. Add states and stingers](#step-23-add-states-and-stingers) | Waiting | Buttons that change the music while it plays | Opus 5.6 | high |
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Waiting | A download that plays any project dragged onto it | Opus 5.6 | medium |
@@ -1457,6 +1463,8 @@ Done when the exported game runs on Windows from an empty folder, all tests pass
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is a small change, but it is in the mixer that every game uses.
 
+**Result:** done on 2026-12-25. Music and loops play what comes before their loop points once, and then repeat only the loop. [Sound and text](#sound-and-text) has the decisions. A song that csb had exported from the editor was played through the mixer for two more passes, and every sample was equal to the file. All 33 sounds of the games give the same samples as before. csb has not listened to it yet.
+
 ```text
 Do step 20 of the SHVLCHCK game engine: let music have loop points, so that its intro plays only once.
 
@@ -1490,7 +1498,7 @@ The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch develop
 
 The editor is csb's own work, and csb said that the engine may take over its playing code. That permission does not cover other people's code. Bring over what a saved project needs in order to sound, in the engine's style and with tests, and record it in docs/dev/Inspiration.md. Leave out SoundFonts, the Ogg reader, composing, history and locks. Replace the Midi types with something smaller if that changes no sample.
 
-One exception: do not read or copy Dsp/LowPassFilter.cs, which is very close to NAudio's code. Write the filter from Robert Bristow-Johnson's public Audio EQ Cookbook: work out the coefficients in double precision, divide by a0, then store them as float, and compute b0*x + b1*x1 + b2*x2 - a1*y1 - a2*y2 in that order in float. Keep its memory when the cutoff changes. If other code looks copied from someone, stop and tell csb.
+This includes Dsp/LowPassFilter.cs, which is csb's own code and is written from Robert Bristow-Johnson's public Audio EQ Cookbook. Name him where the engine uses it, as the editor does. If any code looks copied from someone, stop and tell csb.
 
 csb wants a song to sound exactly as in the editor. "Sounding exactly like the editor" in the design document says how. So change nothing that changes a sample: keep the order of the calculations, their number types and the sizes of the blocks that are rendered.
 

@@ -118,12 +118,18 @@ internal sealed class Voice
 
     private float GetSampleAfter(Sound playedSound, int index, int side)
     {
-        if (index + 1 < playedSound.Length)
+        if (index + 1 < GetEnd(playedSound))
         {
             return playedSound.GetSample(index + 1, side);
         }
 
-        return isLooping ? playedSound.GetSample(0, side) : 0f;
+        return isLooping ? playedSound.GetSample(playedSound.Loop.Start, side) : 0f;
+    }
+
+    /// <summary>The place where a sound that repeats goes back, and where any other one is over.</summary>
+    private int GetEnd(Sound playedSound)
+    {
+        return isLooping ? playedSound.Loop.End : playedSound.Length;
     }
 
     private void MoveOn(Sound playedSound)
@@ -134,10 +140,21 @@ internal sealed class Voice
         {
             sound = null;
         }
-        else if (position >= playedSound.Length)
+        else if (position >= GetEnd(playedSound))
         {
-            position %= playedSound.Length;
-            sound = isLooping ? playedSound : null;
+            GoBackOrEnd(playedSound.Loop);
+        }
+    }
+
+    private void GoBackOrEnd(LoopRange loop)
+    {
+        if (isLooping)
+        {
+            position = loop.Start + ((position - loop.Start) % loop.Length);
+        }
+        else
+        {
+            sound = null;
         }
     }
 

@@ -904,7 +904,9 @@ if (Match.HasCaughtStar)
 
 `PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
 
-For a sound that goes on, such as an engine or a rolling ball, use `PlayLoop`. It repeats the file until you stop it, and gives a `SoundLoop` whose `Volume`, `Pan` and `Pitch` you can set in every step without clicks. Keep it in a field, and call `Stop` when the sound should end:
+Music can have an intro that plays only once. The WAV file itself says which part repeats, with loop points that a music program writes in its `smpl` chunk. The code stays the same: `PlayMusic` plays from the start of the file, then repeats only that part. Without loop points, the whole file repeats. Loop points that cannot be right are an error, which **check** finds too.
+
+For a sound that goes on, such as an engine or a rolling ball, use `PlayLoop`. It repeats the file, or the part between its loop points, until you stop it, and gives a `SoundLoop` whose `Volume`, `Pan` and `Pitch` you can set in every step without clicks. Keep it in a field, and call `Stop` when the sound should end:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WheelGame.cs -->
 ```csharp
@@ -922,7 +924,7 @@ else
 }
 ```
 
-After `Stop`, the object does nothing any more, so start a new loop for the next time. At most 32 loops play at once, and one more is an error, because it nearly always means that a game forgot to stop them. The end of the file has to fit its beginning, or each repeat clicks. The **sounds** command takes care of that with `"repeats": true`.
+After `Stop`, the object does nothing any more, so start a new loop for the next time. At most 32 loops play at once, and one more is an error, because it nearly always means that a game forgot to stop them. The end of what repeats has to fit its beginning, or each repeat clicks. The **sounds** command takes care of that with `"repeats": true`.
 
 To check in a test that a sound plays, look at `PlayedSounds` of `HeadlessGame`. It has the same list that **run** writes:
 

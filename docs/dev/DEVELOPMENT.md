@@ -140,7 +140,7 @@ protected override void Load(GameDevices devices)
 }
 ```
 
-In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.PlayLoop` starts a sound that goes on, and gives a `SoundLoop` to change and stop it. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
+In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune, or only the part between the loop points of its file. `mixer.PlayLoop` starts a sound that goes on, and gives a `SoundLoop` to change and stop it. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
 
 The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of Marble Run do not match:
 

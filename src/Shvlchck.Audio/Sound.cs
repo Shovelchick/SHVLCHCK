@@ -11,12 +11,14 @@ public sealed class Sound
     /// <param name="samples">The samples from -1 to 1. A sound with two channels has left and right in turns.</param>
     /// <param name="channelCount">1 or 2.</param>
     /// <param name="samplesPerSecond">How many samples each channel has for one second.</param>
-    internal Sound(string name, float[] samples, int channelCount, int samplesPerSecond)
+    /// <param name="loop">The part that repeats. Without one, the whole sound does.</param>
+    internal Sound(string name, float[] samples, int channelCount, int samplesPerSecond, LoopRange? loop = null)
     {
         Name = name;
         this.samples = samples;
         ChannelCount = channelCount;
         SamplesPerSecond = samplesPerSecond;
+        Loop = loop ?? new LoopRange(Start: 0, End: Length);
     }
 
     /// <summary>Gets how long the sound is at its normal pitch, in seconds.</summary>
@@ -32,10 +34,14 @@ public sealed class Sound
     /// <summary>How many samples each channel has.</summary>
     internal int Length => samples.Length / ChannelCount;
 
+    /// <summary>The part that music and loops repeat after they have played everything before it.</summary>
+    internal LoopRange Loop { get; }
+
     /// <summary>Reads a WAV file from the game's data.</summary>
     /// <remarks>
     /// The file can have one or two channels. The samples can be whole numbers of 8, 16, 24 or 32 bits, or floating-point
-    /// numbers of 32 bits. Compressed WAV files do not work.
+    /// numbers of 32 bits. Compressed WAV files do not work.<br/>
+    /// A file can have loop points, which music programs write. Music and loops then play what comes before them only once.
     /// </remarks>
     /// <param name="data">The game's data.</param>
     /// <param name="name">The name of the WAV file, such as "sounds/hit.wav".</param>

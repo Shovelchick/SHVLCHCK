@@ -58,6 +58,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - Only uncompressed WAV files work, not MP3 or OGG.
 - A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
+- Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
+- The `sounds` command cannot write loop points, so its tunes repeat as a whole.
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
 
 ## Input

@@ -13,6 +13,15 @@ internal static class WavReader
     /// <summary>In an extended format, the real kind of samples is at this place in the chunk.</summary>
     private const int ExtendedKindPlace = 24;
 
+    /// <summary>The chunk for samplers has the number of its loops at this place, and then the loops.</summary>
+    private const int LoopCountPlace = 28;
+
+    private const int FirstLoopPlace = 36;
+    private const int LoopDescriptionLength = 24;
+
+    /// <summary>The kind of a loop that goes back to its start at its end. Others are played backward.</summary>
+    private const uint ForwardLoop = 0;
+
     private const int LowestSamplesPerSecond = 1_000;
     private const int HighestSamplesPerSecond = 384_000;
 
@@ -40,11 +49,72 @@ internal static class WavReader
             throw CreateError(name, "Some of its samples are not ordinary numbers.");
         }
 
-        return new Sound(name, samples, format.ChannelCount, format.SamplesPerSecond);
+        LoopRange? loop = ReadLoop(wav, samples.Length / format.ChannelCount, name);
+        return new Sound(name, samples, format.ChannelCount, format.SamplesPerSecond, loop);
+    }
+
+    /// <summary>Reads the first loop. Returns null for a file without loop points, as most are.</summary>
+    private static LoopRange? ReadLoop(ReadOnlySpan<byte> wav, int soundLength, string name)
+    {
+        if (!TryFindChunk(wav, "smpl"u8, name, out ReadOnlySpan<byte> chunk))
+        {
+            return null;
+        }
+
+        if (chunk.Length < FirstLoopPlace)
+        {
+            throw CreateLoopError(name, "The description of its loop points is damaged.");
+        }
+
+        if (BinaryPrimitives.ReadUInt32LittleEndian(chunk[LoopCountPlace..]) == 0)
+        {
+            return null;
+        }
+
+        if (chunk.Length < FirstLoopPlace + LoopDescriptionLength)
+        {
+            throw CreateLoopError(name, "The description of its loop points is damaged.");
+        }
+
+        ReadOnlySpan<byte> loop = chunk[FirstLoopPlace..];
+        uint kind = BinaryPrimitives.ReadUInt32LittleEndian(loop[4..]);
+        uint first = BinaryPrimitives.ReadUInt32LittleEndian(loop[8..]);
+        uint last = BinaryPrimitives.ReadUInt32LittleEndian(loop[12..]);
+
+        if (kind != ForwardLoop)
+        {
+            throw CreateLoopError(name, "Its loop is also played backward, but only loops that play forward are possible.");
+        }
+
+        if (last < first)
+        {
+            throw CreateLoopError(name, $"Its loop ends at sample {last}, before it starts at sample {first}.");
+        }
+
+        if (last >= soundLength)
+        {
+            throw CreateLoopError(
+                name, $"Its loop goes from sample {first} to {last}, but the last sample of the file is {soundLength - 1}.");
+        }
+
+        // The file names the last sample that belongs to the loop.
+        return new LoopRange((int)first, (int)last + 1);
     }
 
     private static ReadOnlySpan<byte> FindChunk(ReadOnlySpan<byte> wav, ReadOnlySpan<byte> chunkName, string name)
     {
+        return TryFindChunk(wav, chunkName, name, out ReadOnlySpan<byte> contents)
+            ? contents
+            : throw CreateError(name, "A part that every WAV file needs is missing.");
+    }
+
+    /// <summary>
+    /// Looks for a chunk. Some programs leave useless bytes after the last one, so only the wanted chunk has to be complete.
+    /// </summary>
+    private static bool TryFindChunk(
+        ReadOnlySpan<byte> wav, ReadOnlySpan<byte> chunkName, string name, out ReadOnlySpan<byte> contents)
+    {
+        contents = default;
         ReadOnlySpan<byte> rest = wav[FileHeaderLength..];
 
         while (rest.Length >= ChunkHeaderLength)
@@ -55,12 +125,18 @@ internal static class WavReader
 
             if (length > rest.Length)
             {
-                throw CreateError(name, "It ends too early, so a part of it is missing.");
+                if (isWanted)
+                {
+                    throw CreateError(name, "It ends too early, so a part of it is missing.");
+                }
+
+                return false;
             }
 
             if (isWanted)
             {
-                return rest[..(int)length];
+                contents = rest[..(int)length];
+                return true;
             }
 
             // A chunk with an odd length is followed by one unused byte.
@@ -68,7 +144,7 @@ internal static class WavReader
             rest = rest[nextChunk..];
         }
 
-        throw CreateError(name, "A part that every WAV file needs is missing.");
+        return false;
     }
 
     private static WavFormat ReadFormat(ReadOnlySpan<byte> chunk, string name)
@@ -142,10 +218,20 @@ internal static class WavReader
 
     private static ShvlchckException CreateError(string name, string problem)
     {
+        return CreateError(
+            name, problem, "Open it in a sound editor and save it as a WAV file with 16 bits (PCM) and one or two channels.");
+    }
+
+    private static ShvlchckException CreateLoopError(string name, string problem)
+    {
+        return CreateError(
+            name, problem, "Correct the loop points in a sound editor, or remove them to repeat the whole file.");
+    }
+
+    private static ShvlchckException CreateError(string name, string problem, string advice)
+    {
         return new ShvlchckException(
-            AudioErrorCodes.UnreadableWav,
-            $"Could not read the sound '{name}'. {problem} Open it in a sound editor and save it as a WAV file with 16 bits "
-                + "(PCM) and one or two channels.");
+            AudioErrorCodes.UnreadableWav, $"Could not read the sound '{name}'. {problem} {advice}");
     }
 
     private readonly record struct WavFormat(WavSampleKind Kind, int ChannelCount, int SamplesPerSecond, int BytesPerSample);

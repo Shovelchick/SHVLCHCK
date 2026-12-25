@@ -34,16 +34,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 18 | Sounds, a tune, scenery and small effects in the [marble game](../games/MarbleRun/docs/manual.md), and a command that makes simple sounds from descriptions |
 | 18b | Smooth edges on the walls of the [marble game](../games/MarbleRun/docs/manual.md), which any game can turn on |
 | 19 | [Physics](man/README.md#physics) and a following camera that any game can use, and the [marble game](../games/MarbleRun/docs/manual.md) as a download |
+| 20 | [Music](man/README.md#sound) whose intro plays only once |
 
 All of it was made and tried on Windows.
 
 ## Next: a jukebox
 
-The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It is planned in steps that are not started.
+The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It is planned in steps that are not started. Step 20 prepared for it.
 
 | Step | What it will give |
 |---|---|
-| 20 | Music whose intro plays only once |
 | 21 | A new library that makes a song sound exactly as in the editor |
 | 22 | A jukebox that plays it, with a bar for each layer |
 | 23 | Game states and stingers while the music plays |

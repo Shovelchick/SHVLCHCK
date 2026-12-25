@@ -154,7 +154,7 @@ Texts, places, sizes and colors are in a data file, so you can change the look w
 
 ## Sound
 
-Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
+Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 

@@ -155,9 +155,10 @@ public sealed class SoundMixer
     /// <summary>Plays an effect again and again until it is stopped, such as a motor or a rolling ball.</summary>
     /// <remarks>
     /// Keep what this returns, because only that can change or stop it. It fades in within a hundredth of a second.<br/>
-    /// Start it once, not in every step.
+    /// Start it once, not in every step.<br/>
+    /// When the file has loop points, only the part between them repeats, after everything before it was played once.
     /// </remarks>
-    /// <param name="sound">The sound. Its end should fit to its beginning.</param>
+    /// <param name="sound">The sound. The end of what repeats should fit to its beginning.</param>
     /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as in the file.</param>
     /// <param name="pan">Where it is, from -1 for only left to 1 for only right.</param>
     /// <param name="pitch">
@@ -193,8 +194,11 @@ public sealed class SoundMixer
     }
 
     /// <summary>Plays music, again and again, until <see cref="StopMusic"/> is called or other music starts.</summary>
-    /// <remarks>If the same music is already playing, it goes on, and only its volume changes.</remarks>
-    /// <param name="sound">The music. Its end should fit to its beginning.</param>
+    /// <remarks>
+    /// If the same music is already playing, it goes on, and only its volume changes.<br/>
+    /// When the file has loop points, only the part between them repeats. An intro before it is played once.
+    /// </remarks>
+    /// <param name="sound">The music. The end of what repeats should fit to its beginning.</param>
     /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as in the file.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the volume is not from 0 to 1.
