@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Shvlchck.Games.MarbleRun.Cameras;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.MarbleRun.Files;
 

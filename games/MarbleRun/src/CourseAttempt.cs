@@ -1,7 +1,7 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 

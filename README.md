@@ -56,10 +56,11 @@ These tools help an AI assistant implement, inspect and test changes. A person s
 | Area | Current capabilities |
 |---|---|
 | Game loop | Fixed-step simulation, interpolated drawing and seeded random numbers |
-| 2D and 3D graphics | PNG textures, sprites, sprite sheets, basic meshes, orthographic and perspective cameras, mixed 2D/3D scenes |
+| 2D and 3D graphics | PNG textures, sprites, sprite sheets, basic meshes, orthographic and perspective cameras, a camera that follows something, mixed 2D/3D scenes |
 | Lighting | Directional lighting, shadows, smooth edges for 3D shapes, and upright or camera-facing sprites |
 | Text | Bitmap fonts, world and screen text, wrapping and alignment |
 | Input | Named keyboard, mouse and gamepad actions; input recording and playback |
+| Physics | Balls that roll, slide, bounce and push each other on 3D ground of any shape, with moving platforms, bumpers and areas that notice them; an optional library |
 | Menus | Title, pause and settings screens for keyboard, mouse and gamepad, with volume and full-screen settings; an optional library |
 | Audio | Uncompressed WAV sound effects, sounds that go on and change while they play, and one looping music track, with separate volume controls; simple sounds made from JSON descriptions |
 | Game data | JSON configuration, schema generation and validation, external assets and packaged data |
@@ -67,7 +68,7 @@ These tools help an AI assistant implement, inspect and test changes. A person s
 | Testing | Headless games, scripted input, screenshots, JSON state reports and sound-event checks |
 | Tools and export | Game scaffolding, data validation, game execution without a window, data packing and standalone game exports |
 
-The engine does not yet provide general-purpose physics, model loading, scene and entity systems, animations, particles or tile maps. Marble Run has its own physics code; making that code reusable by other games is a planned engine feature.
+The engine does not yet provide physics for anything but balls, model loading, scene and entity systems, animations, particles or tile maps.
 
 See [Known issues](docs/KNOWN-ISSUES.md) for limitations and [Roadmap](docs/ROADMAP.md) for planned work.
 
@@ -98,7 +99,7 @@ Move the paddle with the arrow keys, A and D, the mouse or a gamepad. Press Spac
 | Breakout | Brick-breaking game with three levels | [Manual](games/Breakout/docs/manual.md) · [Download](games/Breakout/release/Breakout.zip) |
 | Paddle Duel | Table tennis against the computer | [Manual](games/Pong/docs/manual.md) · [Download](games/Pong/release/Pong.zip) |
 | Space Rocks | A small star-catching game created with the game scaffolding tool | [Manual](games/SpaceRocks/docs/manual.md) · [Download](games/SpaceRocks/release/SpaceRocks.zip) |
-| Marble Run | A playable 3D prototype with three timed courses, checkpoints, moving platforms, bumpers, menus, best times, sounds and scenery | [Manual](games/MarbleRun/docs/manual.md) · [Source](games/MarbleRun/src) |
+| Marble Run | Roll a marble through three timed 3D courses with checkpoints, moving platforms and bumpers | [Manual](games/MarbleRun/docs/manual.md) · [Download](games/MarbleRun/release/MarbleRun.zip) |
 | Starter | The starter game copied when a new game is created | [Source](games/Starter/src) |
 
 The [full games and samples list](games/README.md) also includes Window, MixedScene and ManySprites, which demonstrate individual engine capabilities.
@@ -181,6 +182,7 @@ Follow the [manual](docs/man/README.md) for a complete walkthrough, the [AI guid
 | [src/Shvlchck.Platform](src/Shvlchck.Platform) | Native SDL3 integration and platform services |
 | [src/Shvlchck.Graphics](src/Shvlchck.Graphics) | Rendering, cameras, sprites, meshes, lighting, textures and fonts |
 | [src/Shvlchck.Audio](src/Shvlchck.Audio) | Sound loading and mixing |
+| [src/Shvlchck.Physics](src/Shvlchck.Physics) | Balls and everything they touch, for games that want them |
 | [src/Shvlchck.Menus](src/Shvlchck.Menus) | Menus and player settings, for games that want them |
 | [src/Shvlchck.Engine](src/Shvlchck.Engine) | Game lifecycle, game loop and headless execution |
 | [tools/Shvlchck.Cli](tools/Shvlchck.Cli) | Setup, scaffolding, validation, execution and export commands |

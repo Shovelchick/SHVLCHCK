@@ -9,5 +9,6 @@ if (args is not [string folder])
 
 SceneryArt.Draw().SavePng(Path.Combine(folder, "scenery.png"));
 EffectArt.Draw().SavePng(Path.Combine(folder, "effects.png"));
-Console.WriteLine($"Saved scenery.png and effects.png in {folder}");
+IconArt.Draw().SavePng(Path.Combine(folder, "icon.png"));
+Console.WriteLine($"Saved scenery.png, effects.png and icon.png in {folder}");
 return 0;

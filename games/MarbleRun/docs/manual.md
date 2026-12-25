@@ -2,7 +2,20 @@
 
 Roll a marble to the finish of a course that hangs in the air, before the time runs out. There are three courses.
 
-The game is complete, but it has no download yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+## Start the game
+
+1. Download [MarbleRun.zip](../release/MarbleRun.zip). It is for 64-bit Windows 10 or newer.
+2. Unpack it, and start `Marble Run.exe`. Nothing needs to be installed.
+
+Windows may warn you, because the game is not signed. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+
+```sh
+dotnet run --project games/MarbleRun/src
+```
+
+Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a file there to start fresh. A new version of the game keeps them.
 
 ## Controls
 
@@ -46,17 +59,9 @@ The settings have the volume of the music and the sounds, full screen, and the l
 
 The shadow of a marble shows how high it is and where it will land.
 
-## Start the game
-
-There is no download yet. To start it from the source, run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
-
-```sh
-dotnet run --project games/MarbleRun/src
-```
-
-Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a file there to start fresh. A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `best-times.json`.
-
 ## Change the game
+
+You need the source for this, because the data is packed inside the downloaded game.
 
 | File | What it changes |
 |---|---|
@@ -115,6 +120,8 @@ dotnet run --project tools/Shvlchck.Cli -- check games/MarbleRun
 dotnet run --project tools/Shvlchck.Cli -- run games/MarbleRun --steps 60
 ```
 
+A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `best-times.json` in the folder of your settings.
+
 ## Change a sound
 
 Each sound has a description with the same name in `src/sounds`, such as `bumper.json`. It says which tones it is made of, how high they are, how long they last and how they fade. After changing one, make the sounds again:
@@ -125,7 +132,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 
 When only the loudness is wrong, change the `volume` in `sounds.json` instead, which needs no command. In the same file, `rolling` says from which speed on the rolling is heard and how much higher it gets, and `hits` how hard a hit has to be to make a sound.
 
-The scenery and the effects are drawn by a program in [`art`](../art). After changing it, run this:
+The scenery, the effects and the icon are drawn by a program in [`art`](../art). After changing it, run this:
 
 ```sh
 dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art

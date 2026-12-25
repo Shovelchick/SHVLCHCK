@@ -17,6 +17,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [How a game works](#how-a-game-works) |
 | [Drawing](#drawing) |
 | [Input](#input) |
+| [Physics](#physics) |
 | [Menus](#menus) |
 | [Sound](#sound) |
 | [Text](#text) |
@@ -115,7 +116,7 @@ Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
-One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them.
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player.
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
@@ -138,6 +139,12 @@ dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
 ```sh
 dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 ```
+
+## Physics
+
+The engine can move balls: they roll, slide, bounce, spin and push each other. The ground can have any shape made of triangles, with slopes, walls and gaps. Platforms carry balls, bumpers push them away, and areas notice them, for example at a finish. How a surface feels is a few numbers, which belong in a data file.
+
+Only balls move freely. There are no boxes that fall over, no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
 
 ## Menus
 

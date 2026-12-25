@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 18b are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 19 are done, which is every step so far. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics.
 
 | CONTENTS |
 |---|
@@ -70,7 +70,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | Exported games are committed as zips in `games/<Name>/release/` | Decided | Visitors can download the sample games next to their source. Git keeps every committed version, so a zip is replaced only when it is worth it |
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
 | The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
-| The marble game's physics moves into the engine when the game is finished | Decided | Racing and other 3D games will need it |
+| The marble game's physics moves into the engine when the game is finished | Done, step 19 | Racing and other 3D games will need it |
 
 ***
 
@@ -84,6 +84,7 @@ src/
   Shvlchck.Platform/    SDL3 calls, windows, input devices, sound device
   Shvlchck.Graphics/    textures, sprites, meshes, cameras, text
   Shvlchck.Audio/       sounds, music, mixing
+  Shvlchck.Physics/     balls and what they touch, only for games that ask for it
   Shvlchck.Menus/       menus and the player's settings, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
@@ -102,7 +103,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. A library is split only when a game would really want one half without the other. Physics and voice libraries will be added when a game needs them.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -113,7 +114,7 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 ### SDL3
 
 - Use the stable 3.4 series, pinned to 3.4.22, which was the newest stable release on 2026-12-24.
-- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own between two steps, best before step 19, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
+- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own, before the work on the next game starts, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
 - No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
 - During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
@@ -137,7 +138,7 @@ During development, the options after the program's name decide how it runs. Wit
 
 While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
 
-Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ. The marble game's physics tries for it, and [What step 13 settled](#what-step-13-settled) says what we know about .NET.
+Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ. The [physics](#physics) tries for it, and [What step 13 settled](#what-step-13-settled) says what we know about .NET.
 
 ### Input
 
@@ -187,6 +188,7 @@ SDL looks for gamepads on Windows in three ways: HIDAPI, XInput and DirectInput.
 
 - **One world.** X points right, Y points up and Z points toward the viewer. Models in the common glTF format use the same directions. Sprites are flat shapes placed in this world, and each sprite sheet says how many pixels make one unit.
 - **Screen space** is separate and is for text and menus. It starts at the top left with Y pointing down, and is measured in pixels. `Frame.DrawOnScreen` draws there, always on top of the whole world. The mouse and `Camera.WorldToScreen` use the same places.
+- **Following** something with a camera is `FollowCamera` in `Graphics`, which step 19 moved out of the marble game. It keeps its angle, stays a little behind and says which way is up on the screen.
 - **One camera type** with a flat (orthographic) or perspective view. A 2D game uses the flat view and never has to think about Z. `ViewHeight` says how much of the world is visible from bottom to top. `MinimumViewWidth`, which a game can leave out, is a width that is always visible: in a narrow window the camera then shows more height. Drawing and the mouse follow the same rule.
 - **One depth buffer.** In each draw layer, the solid models are drawn first. The sprites and see-through models follow from back to front, and the depth buffer hides the parts that are behind a solid model. All sprites count as see-through, because their edges usually are.
 - **Draw layers.** A higher layer always covers a lower one, whatever the positions are, so a 2D game can force the order. Sprites in the same layer with the same Z cover the ones drawn before them.
@@ -417,6 +419,22 @@ Step 17 moved the menus from Breakout into the engine, when Marble Run needed th
 - **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
 - **Not there yet:** columns, pages, scrolling, text fields and settings of a game's own.
 
+### Physics
+
+Step 19 moved the physics of the marble game into the engine, as the library `Shvlchck.Physics`. [What step 13 settled](#what-step-13-settled) and [What step 14 settled](#what-step-14-settled) say how it works and what it cannot do, and [What step 19 settled](#what-step-19-settled) what changed with the move. [The guide](../man/AI-Guide.md#physics) has examples, and [a specialist file](../../.github/agents/SHVLCHCK-Physics.agent.md) has the rules for changing it.
+
+| Type | What it is for |
+|---|---|
+| `PhysicsWorld` | Holds everything, and moves it by one step |
+| `Ball` | A ball: where it is, how it moves, what pushes it and what it touches |
+| `Surface` | Triangles that balls touch. A bumper is a surface with a `KickSpeed` |
+| `SurfaceBuilder` | Makes a `Surface` from triangles, and finds out which edges are only seams |
+| `SurfaceMaterial` | Friction, rolling resistance and bounciness, which can be read from a data file |
+| `MovingSurface` | A surface that the game moves, such as a platform |
+| `Area` | A box that notices balls and pushes nothing |
+| `AreaEvent` | A ball that entered or left an area in the last step |
+| `Contact` | A push that a ball got in the last step: where, how strong and from what |
+
 ***
 
 ## What the first two games taught us
@@ -433,12 +451,12 @@ Step 11 compared Breakout and Paddle Duel, which is in `games/Pong`. The rule fo
 | Breakout's menus: choosing, mouse, sliders, places and drawing | Step 17 | Paddle Duel has only fixed screens with one key for each action. The marble game is the second game that needs real menus |
 | Settings for volume and full screen, and turning a volume into loudness | Step 17 | Only Breakout has them. They belong to the menus |
 | Reading and writing the player's files without ever stopping the game | Step 17 | Breakout and Starter have it in different forms, and the marble game will show which one fits |
-| Following something with the camera, and 3D physics | Step 19 | They do not exist yet. The marble game has to prove them first |
+| Following something with the camera, and 3D physics | Step 19 | They did not exist yet, and the marble game had to prove them first |
 | Collisions of a ball in 2D | Stays | The two are different: Breakout checks a moving point against boxes, and Paddle Duel only checks when the ball passes a paddle. The marble game needs neither. A third 2D game would decide it |
 | Choosing which sound to play, and drawing one part of a picture | Stays | A few lines, and each game wants something else |
 | High scores, levels, rules, the computer player and the order of the screens | Stays | They are the game itself |
 
-Step 17 moved the next three on 2026-12-24, and [Menus](#menus) says how. Starter now uses the shared way to read and write files, and Space Rocks keeps its copy as an example of a game that was made earlier. Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
+Step 19 moved the camera and the physics on 2026-12-24, and [Physics](#physics) says how. Step 17 moved the three before them on the same day, and [Menus](#menus) says how. Starter now uses the shared way to read and write files, and Space Rocks keeps its copy as an example of a game that was made earlier. Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
 
 ### Problems found while building Paddle Duel
 
@@ -497,14 +515,14 @@ The player rolls a marble to the finish before time runs out.
 |---|---|---|
 | Menus with keyboard, mouse and gamepad, and settings | Moved from Breakout into the engine | 17, done |
 | A ready-made ball shape, `MeshData.CreateBall` | In the engine | 13, done |
-| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13 and 14 done, 19 |
+| Physics: rolling, slopes, walls, bouncing, moving platforms, marbles hitting each other, and areas that notice what enters them | In the game first, then its own library, `Shvlchck.Physics` | 13, 14 and 19, done |
 | Light from one direction, with shadows | In the engine, because games cannot add shaders | 15, done |
 | Sprites that face the camera | In the engine | 15, done |
 | Freeing textures and meshes before the game ends | In the engine | 15, done |
-| A camera that follows something smoothly | In the game first, then the engine | 13, 19 |
+| A camera that follows something smoothly | In the game first, then the engine | 13 and 19, done |
 | Sounds that go on, change while they play, and stop | In the engine's mixer | 18, done |
 | Making simple sounds from a description in JSON | In the engine's tools | 18, done |
-| Smooth edges of 3D shapes | In the engine | 18b |
+| Smooth edges of 3D shapes | In the engine | 18b, done |
 
 The course format and the code that turns a course into a 3D shape stay in the game until a second game needs them.
 
@@ -643,6 +661,28 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 [Smooth edges](#smooth-edges) describes the engine's part. In the game only `game.json` changed. Trees and the edges of shadows are as before, and csb decides from enlarged pictures whether they need a step of their own.
 
+### What step 19 settled
+
+**The library**
+
+- `Shvlchck.Physics` depends on `Core` only, and a game names it in its project, like the menus. Nine types are public. A game that does not name it does not carry it.
+- **Names changed** for a reader who knows only the guide. `MoveTo` sounded as if a platform would travel to its goal by itself, so it is now `NextPosition`, which a game sets in every step. `Place` is now `PlaceAt`, a `Contact` has a `Position` like everything else, and a bumper has a `KickSpeed`.
+- `Gravity` has to be given. A world without it would look broken, and no value fits every game.
+- Wrong values are refused where they come in: numbers that are not finite, a bounciness above 1, and adding the same thing twice.
+- **The camera** went to `Shvlchck.Graphics` as `FollowCamera`, because it knew nothing about the game. Its settings can be read from a data file. `UpOnScreen` and `RightOnScreen` turn the player's input into a direction in the world.
+- The course format, the code that builds courses and the timetable of platforms stay in the game.
+
+**Proof that nothing changed**
+
+- Both recorded runs have the same digits as before, and the pictures and reports of Marble Run, Breakout and Paddle Duel are the same byte for byte.
+
+**What a game has to know,** found while writing the examples of the guide:
+
+- A platform that starts with a jerk slides away under its ball. The example starts and stops gently.
+- `MovedShare` is easy to forget. Without it, a platform hurries after it has waited.
+
+**The download:** `Marble Run.exe` has 13.5 MB, and its zip 7.2 MB. Its icon comes from the same art program as the scenery.
+
 ### Risks of this game
 
 | Risk | What we do about it |
@@ -675,12 +715,13 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 ## Open questions
 
-1. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
-2. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
-3. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
-4. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-5. **How does Paddle Duel play and sound?** Only csb can tell.
-6. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **What comes after step 19?** All steps are done. The jukebox is agreed to in outline, and waits for the editor's file format. [Not in a step yet](#not-in-a-step-yet) has other work that could come first.
+2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
+3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
+4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
+5. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+6. **How does Paddle Duel play and sound?** Only csb can tell.
+7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -733,7 +774,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium |
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
-| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Next | A finished download, and physics any game can use | Opus 5.6 | high |
+| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -1319,6 +1360,8 @@ Done when the walls of Marble Run have smooth edges in the window and in screens
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the names and shape of this library will be hard to change once other games use it.
 
+**Result:** done on 2026-12-24 for Windows. Any game can use the physics and the following camera, and Marble Run is a download with an icon. [Physics](#physics) lists the public types, and [What step 19 settled](#what-step-19-settled) has the names that changed and the proof that the game plays as before. The guide has tested examples of a ball on a floor with a slope, a moving platform and an area. The exported game started from an empty folder, used no library from outside Windows, and closed without an error. Nobody has compared the physics with a Mac or started the game on one yet.
+
 ```text
 Do step 19 of the SHVLCHCK game engine: move the marble game's physics into the engine, and release the game.
 
@@ -1343,7 +1386,8 @@ Done when the exported game runs on Windows from an empty folder, all tests pass
 
 | Work | When |
 |---|---|
-| Move to SDL 3.6 | On its own, after its first bug-fix release and best before step 19. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
+| Move to SDL 3.6 | On its own, after its first bug-fix release and best before the next game. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
+| Build the jukebox, a small third game that plays the project files of the Soundtrack Editor live, with buttons for the game states and stingers, and bars for the layers | After csb has changed the editor's file format and had that checked. Marble Run, the other thing it waited for, is finished. csb agreed to it in outline |
 | Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus, and before the next new game |
 
 ***

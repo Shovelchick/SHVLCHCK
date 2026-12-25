@@ -279,6 +279,43 @@ frame.Draw(new MeshInstance(crate!, picture!) { Rotation = Quaternion.CreateFrom
 
 The picture is on every side of a box, and goes around a ball once, like a map of the world on a globe. `new MeshData(vertices, indices)` makes any other shape.
 
+### A camera that follows
+
+`FollowCamera` looks at something from above and follows it smoothly. The numbers can be a data file, because `FollowCameraSettings` can be the type of a property:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallGame.cs -->
+```csharp
+private readonly FollowCamera camera = new(
+    new FollowCameraSettings
+    {
+        DegreesDown = 35f,
+        DegreesAround = 0f,
+        Distance = 20f,
+        DegreesOfView = 40f,
+        SecondsBehind = 0.15f,
+        SecondsBehindInHeight = 0.4f,
+    },
+    target: Vector3.Zero);
+```
+
+In `Update`, follow after everything has moved. `RightOnScreen` and `UpOnScreen` are directions on the ground. They turn what the player presses into a push, so that right is right on the screen however the camera is turned:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallGame.cs -->
+```csharp
+float right = input.GetStrength("move-right") - input.GetStrength("move-left");
+World.Step(camera.RightOnScreen * right, time.StepSeconds);
+camera.Follow(World.Ball.Position, time.StepSeconds);
+```
+
+In `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallGame.cs -->
+```csharp
+frame.UseCamera(camera.GetCamera(frame.Blend));
+```
+
+`JumpTo` looks at another place right away, such as after a fall.
+
 ### Light and shadows
 
 Without a light, everything has exactly its own colors. `UseLight` lights the models of the whole picture, and they throw shadows:
@@ -545,7 +582,7 @@ internal sealed class MenuGame : Game
 
     protected override void Draw(Frame frame)
     {
-        frame.Clear(new Color(0x2E, 0x7D, 0x5B));
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
 
         if (menu is not null)
         {
@@ -580,6 +617,167 @@ internal sealed class MenuGame : Game
 - To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
+
+## Physics
+
+The library `Shvlchck.Physics` moves balls. They roll, slide, bounce, spin and push each other on a ground of any shape. Only balls move freely: there are no falling boxes, no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
+
+<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+```
+
+| Type | What it is |
+|---|---|
+| `PhysicsWorld` | Holds everything. Call `Step` once in each `Update` |
+| `Ball` | A ball. Read where it is, and push it |
+| `Surface` | Triangles that balls touch. Make it with a `SurfaceBuilder`. It never moves |
+| `SurfaceMaterial` | How a surface feels: `Friction`, `RollingResistance` and `Bounciness`. It can be a property of your data files |
+| `MovingSurface` | A surface that your game moves, such as a platform |
+| `Area` | An upright box that notices balls and pushes nothing, such as a finish |
+| `Contact` | A push that a ball got from something, for sounds and sparks |
+
+The next examples are parts of one small class. In a real game its numbers belong in a data file.
+
+### A ball on a floor with a slope
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+private static readonly SurfaceMaterial Wood = new() { Friction = 0.7f, RollingResistance = 0.02f, Bounciness = 0.3f };
+```
+
+A surface is made of triangles whose corners run counterclockwise, seen from the side that balls touch. This is the same as for a mesh, so use one `MeshData` for both:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+// Two triangles for the floor and two for the slope. They share the corners 1 and 2, so they are connected.
+public static MeshData GroundShape { get; } = new(
+    [
+        CreateCorner(-10f, 0f, 5f), CreateCorner(4f, 0f, 5f), CreateCorner(4f, 0f, -5f), CreateCorner(-10f, 0f, -5f),
+        CreateCorner(10f, 2f, 5f), CreateCorner(10f, 2f, -5f),
+    ],
+    [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2]);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+// The same shape is drawn and touched, so the two always fit together.
+private static Surface CreateSurface(MeshData shape)
+{
+    SurfaceBuilder builder = new();
+
+    for (int index = 0; index < shape.Indices.Length; index += 3)
+    {
+        builder.AddTriangle(
+            shape.Vertices[shape.Indices[index]].Position,
+            shape.Vertices[shape.Indices[index + 1]].Position,
+            shape.Vertices[shape.Indices[index + 2]].Position,
+            Wood);
+    }
+
+    return builder.Build();
+}
+```
+
+Add everything to the world once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+private readonly PhysicsWorld world = new() { Gravity = new Vector3(0f, -20f, 0f) };
+private readonly Area goal = new(new Vector3(9f, 2f, -5f), new Vector3(10f, 5f, 5f));
+private float platformTime;
+
+public BallWorld()
+{
+    world.Add(CreateSurface(GroundShape));
+    world.Add(Platform);
+    world.Add(Ball);
+    world.Add(goal);
+    Ball.PlaceAt(Start);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+public Ball Ball { get; } = new(radius: 0.5f, highestSpeed: 30f);
+
+public MovingSurface Platform { get; } = new(CreateSurface(PlatformShape), PlatformNearEnd);
+```
+
+- Put everything fixed that a ball rolls across into **one** surface, with triangles that share whole edges and exactly equal corners. Then a ball never bumps into the seams. In this example the floor and the slope are one shape.
+- Balls fall through the back of a triangle. If one falls through the floor, the corners run the wrong way around.
+- `PlaceAt` puts a ball somewhere else, where it lies still. Never do this in every step. The position is the **center**, so add the radius to stand it on the ground.
+- `Build(kickSpeed: 9f)` makes a bumper, which pushes away every ball that hits it.
+- `BallBounciness` and `BallFriction` of the world are for balls that hit each other.
+
+### Pushes, a moving platform and an area
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+public void Step(Vector3 direction, float seconds)
+{
+    Ball.Push = direction * PushStrength;
+    Platform.NextPosition = GetPlatformPlace(platformTime + seconds);
+
+    world.Step(seconds);
+
+    // The platform waits while it would crush the ball. Its timetable has to wait too.
+    platformTime += seconds * Platform.MovedShare;
+
+    foreach (AreaEvent areaEvent in world.AreaEvents)
+    {
+        if (areaEvent.Area == goal && areaEvent.IsEntry)
+        {
+            GoalCount++;
+        }
+    }
+
+    if (Ball.Position.Y < LowestPlace)
+    {
+        Ball.PlaceAt(Start);
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallWorld.cs -->
+```csharp
+// It goes to and fro, and starts and stops gently. The ball slides on a platform that starts with a jerk.
+private static Vector3 GetPlatformPlace(float time)
+{
+    float evenShare = MathF.Abs((time / SecondsPerWay % 2f) - 1f);
+    float gentleShare = evenShare * evenShare * (3f - (2f * evenShare));
+    return Vector3.Lerp(PlatformFarEnd, PlatformNearEnd, gentleShare);
+}
+```
+
+- `Push` works like gravity: it makes the ball that much faster in each second, until you change it. For one shove, such as a jump, add to `Velocity` once.
+- `NextPosition` is where the platform is after the **next** step, not where it goes in the end. Set it in every step. A platform cannot turn or tilt.
+- `MovedShare` is below 1 when the platform had to wait for a ball. Without the line above, it would hurry afterwards.
+- To let balls roll onto a platform, make its top exactly as high as the ground and leave no gap.
+- An area notices the **center** of a ball. `AreaEvents` has only what happened in the last step, and `BallsInside` of the area has who is in it now.
+- `Contacts` of a ball lists the pushes of the last step, with `Position`, `Normal` and `Strength`. `Strength` is large for a hard hit and small for rolling. The same floor can be in the list several times. `OtherBall` and `MovingSurface` say what it was.
+
+Draw between the last two steps, like everything that moves:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BallGame.cs -->
+```csharp
+frame.Draw(new MeshInstance(platform!, white!)
+{
+    Position = Vector3.Lerp(World.Platform.PreviousPosition, World.Platform.Position, frame.Blend),
+});
+frame.Draw(new MeshInstance(ball!, stripes!)
+{
+    Position = Vector3.Lerp(World.Ball.PreviousPosition, World.Ball.Position, frame.Blend),
+    Rotation = Quaternion.Slerp(World.Ball.PreviousRotation, World.Ball.Rotation, frame.Blend),
+});
+```
+
+### What the physics cannot do
+
+- Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
+- Platforms go through the ground and through each other, and balls never push them.
+- It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
+- It cannot tell what is at a place or along a line.
 
 ## Data files
 
@@ -838,6 +1036,9 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
+| A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
+| A ball flies away when the player pushes | `Push` and `Velocity` were mixed up. `Push` goes on in every step, and `Velocity` is changed once |
+| A platform jumps to the end of its way | `NextPosition` is the place after one step. Give it a place a little farther along in each step |
 | `protected internal override` does not build | Write `protected override` |
 | "There is no action named ..." | Add the action to `data/input.json`. The names must match exactly |
 | A new record does not build, because the JSON class has no property for it | Add `[JsonSerializable(typeof(YourFile))]` |
@@ -849,7 +1050,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Collisions, physics, scenes, entities, components, animations, particles and tile maps.
+- Physics for anything but [balls](#physics), collisions in 2D, scenes, entities, components, animations, particles and tile maps.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields.
@@ -860,6 +1061,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It has physics of its own in `src/Physics`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

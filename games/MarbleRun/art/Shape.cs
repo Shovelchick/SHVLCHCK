@@ -22,6 +22,18 @@ internal static class Shapes
         return point => (((point - new Vector2(x, y)) / radius).Length() - 1f) * MathF.Min(radiusX, radiusY);
     }
 
+    /// <summary>A square with round corners.</summary>
+    public static Shape RoundedSquare(float left, float top, float size, float cornerRadius)
+    {
+        float straightPart = (size / 2f) - cornerRadius;
+        Vector2 center = new(left + (size / 2f), top + (size / 2f));
+        return point =>
+        {
+            Vector2 beyond = Vector2.Abs(point - center) - new Vector2(straightPart);
+            return Vector2.Max(beyond, Vector2.Zero).Length() + MathF.Min(MathF.Max(beyond.X, beyond.Y), 0f) - cornerRadius;
+        };
+    }
+
     /// <summary>A thick line with round ends.</summary>
     public static Shape Line(float fromX, float fromY, float toX, float toY, float thickness)
     {

@@ -1,9 +1,9 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.MarbleRun;
-using Shvlchck.Games.MarbleRun.Cameras;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.MarbleRun.Tests.Drawing;
 

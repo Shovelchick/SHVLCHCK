@@ -1,14 +1,13 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
-using Shvlchck.Games.MarbleRun.Cameras;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Drawing;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
 using Shvlchck.Games.MarbleRun.Playback;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -102,7 +101,7 @@ internal sealed class MarbleRunGame : Game
         PlayerSettings settingsBefore = Flow.Settings.Current;
         Flow.Step(ReadDirection(input), input.WasPressed("restart"), MenuInput.Read(input), time.StepSeconds);
         ApplySettings(settingsBefore);
-        sounds!.Step(Flow, Camera.Right, time.StepSeconds);
+        sounds!.Step(Flow, Camera.RightOnScreen, time.StepSeconds);
         effects.Step(Flow, time.StepSeconds);
 
         if (Flow.HasNewCourse)
@@ -321,6 +320,6 @@ internal sealed class MarbleRunGame : Game
         // Two keys at once would push harder than one.
         float length = direction.Length();
         direction = length > 1f ? direction / length : direction;
-        return (Camera.Right * direction.X) + (Camera.Up * direction.Y);
+        return (Camera.RightOnScreen * direction.X) + (Camera.UpOnScreen * direction.Y);
     }
 }

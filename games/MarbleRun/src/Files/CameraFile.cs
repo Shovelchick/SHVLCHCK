@@ -1,5 +1,5 @@
 using Shvlchck.Core;
-using Shvlchck.Games.MarbleRun.Cameras;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.MarbleRun.Files;
 

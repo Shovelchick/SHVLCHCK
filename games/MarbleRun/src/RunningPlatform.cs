@@ -1,5 +1,5 @@
 using Shvlchck.Games.MarbleRun.Courses;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -21,13 +21,13 @@ internal sealed class RunningPlatform
     public void Restart()
     {
         time = 0f;
-        Surface.Place(path.Start);
+        Surface.PlaceAt(path.Start);
     }
 
     /// <summary>Tells the physics where the platform goes in the next step.</summary>
     public void BeginStep(float seconds)
     {
-        Surface.MoveTo(path.GetPlace(path.Advance(time, seconds)));
+        Surface.NextPosition = path.GetPlace(path.Advance(time, seconds));
     }
 
     /// <summary>When the platform had to wait for a marble, its timetable waits too. Otherwise it would hurry afterwards.</summary>

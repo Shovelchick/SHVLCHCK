@@ -33,24 +33,19 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 17 | Menus, settings and best times in the [marble game](../games/MarbleRun/docs/manual.md), with menus that any game can use |
 | 18 | Sounds, a tune, scenery and small effects in the [marble game](../games/MarbleRun/docs/manual.md), and a command that makes simple sounds from descriptions |
 | 18b | Smooth edges on the walls of the [marble game](../games/MarbleRun/docs/manual.md), which any game can turn on |
+| 19 | [Physics](man/README.md#physics) and a following camera that any game can use, and the [marble game](../games/MarbleRun/docs/manual.md) as a download |
 
 All of it was made and tried on Windows.
 
-## Next: finish the marble game
+## Next: a jukebox
 
-Marble Run is a marble that you roll to the finish of a 3D course before time runs out. It brought light to the engine, and physics will follow.
+The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. Marble Run is finished, so it now waits only until the editor's file format has been changed and checked. It is not a numbered step yet.
 
-| Step | What you will see |
-|---|---|
-| 19. Move the physics into the engine | A download, and physics that any game can use |
-
-## After that: a jukebox
-
-The third game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It comes after Marble Run, and after the editor's file format has been changed and checked. It is not a numbered step yet.
+[The engine design](dev/Engine-Design.md#not-in-a-step-yet) lists other work that has no step yet.
 
 ## To revisit
 
-- **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the marble's physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
+- **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine first needs what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
 
 ## Not planned for now

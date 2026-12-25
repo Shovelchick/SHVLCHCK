@@ -8,6 +8,8 @@
 
 ## End of interation cycle
 
+- What are "schemas" in the .json files, and do we need them (and are they hard to keep up.)
+
 
 Update:
 

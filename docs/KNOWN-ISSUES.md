@@ -19,6 +19,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
 | [Menus](#menus) |
+| [Physics](#physics) |
 | [Exported games](#exported-games) |
 | [Missing altogether](#missing-altogether) |
 
@@ -75,6 +76,16 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The only settings that a menu changes by itself are the two volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Breakout does this. Marble Run does not.
 
+## Physics
+
+- Only balls move freely. There are no boxes that fall over, people that walk, joints, vehicles or 2D physics.
+- Platforms cannot turn, tilt or swing. They pass through the ground and through each other, and a ball never pushes them.
+- Nothing can be removed from a world. A new level needs a new one.
+- Areas are upright boxes that notice the center of a ball, not its edge.
+- A game cannot ask what is at a place or along a line.
+- A big heap of balls takes much time and never lies completely still.
+- Nobody has compared the results of Windows and a Mac yet.
+
 ## Exported games
 
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
@@ -84,7 +95,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Collisions and physics, scenes and entities, animations, particles, tile maps, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls](#physics), scenes and entities, animations, particles, tile maps, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 

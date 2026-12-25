@@ -3,7 +3,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;

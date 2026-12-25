@@ -1,5 +1,5 @@
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.MarbleRun.Tests.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 
@@ -16,11 +16,16 @@ internal static class FeelFiles
         HighestSpeed = 30f,
         SlowestBounce = 1f,
         FallDepth = 5f,
-        Ground = Ground.CreateMaterial(rollingResistance: 0.05f),
-        Walls = Ground.CreateMaterial(friction: 0.3f, rollingResistance: 0.05f, bounciness: 0.5f),
-        Platforms = Ground.CreateMaterial(rollingResistance: 0.05f),
-        Bumpers = Ground.CreateMaterial(friction: 0.3f, rollingResistance: 0.05f, bounciness: 0.5f),
+        Ground = CreateMaterial(rollingResistance: 0.05f),
+        Walls = CreateMaterial(friction: 0.3f, rollingResistance: 0.05f, bounciness: 0.5f),
+        Platforms = CreateMaterial(rollingResistance: 0.05f),
+        Bumpers = CreateMaterial(friction: 0.3f, rollingResistance: 0.05f, bounciness: 0.5f),
         MarbleBounciness = 0.7f,
         MarbleFriction = 0.2f,
     };
+
+    private static SurfaceMaterial CreateMaterial(float friction = 1f, float rollingResistance = 0f, float bounciness = 0f)
+    {
+        return new SurfaceMaterial { Friction = friction, RollingResistance = rollingResistance, Bounciness = bounciness };
+    }
 }

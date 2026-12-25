@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Physics.Tests" />
+    <!-- The marble game's recorded runs are kept with every digit, and games see only rounded numbers. -->
+    <InternalsVisibleTo Include="Shvlchck.MarbleRun.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,5 @@
 using Shvlchck.Core;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun.Files;
 

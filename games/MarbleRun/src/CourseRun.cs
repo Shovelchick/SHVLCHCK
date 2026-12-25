@@ -1,7 +1,7 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -151,7 +151,7 @@ internal sealed class CourseRun
 
         for (int index = 0; index < looseMarbles.Length; index++)
         {
-            looseMarbles[index].Place(loosePlaces[index]);
+            looseMarbles[index].PlaceAt(loosePlaces[index]);
         }
 
         FallCount = 0;
@@ -167,11 +167,11 @@ internal sealed class CourseRun
             // One that was pushed onto the start would be in the way.
             if (Overlaps(looseMarbles[index], returnPlace, Marble.Radius))
             {
-                looseMarbles[index].Place(loosePlaces[index]);
+                looseMarbles[index].PlaceAt(loosePlaces[index]);
             }
         }
 
-        Marble.Place(returnPlace);
+        Marble.PlaceAt(returnPlace);
         TouchesGround = false;
         groundVelocity = Vector3.Zero;
     }
@@ -183,7 +183,7 @@ internal sealed class CourseRun
         {
             if (HasFallen(looseMarbles[index]) && IsFree(loosePlaces[index], looseMarbles[index].Radius))
             {
-                looseMarbles[index].Place(loosePlaces[index]);
+                looseMarbles[index].PlaceAt(loosePlaces[index]);
             }
         }
     }

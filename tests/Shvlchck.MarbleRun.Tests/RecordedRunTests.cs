@@ -4,7 +4,7 @@ using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;
@@ -83,7 +83,7 @@ public sealed class RecordedRunTests
         {
             foreach (Contact contact in run.Marble.Contacts)
             {
-                bool isBumper = contact.Surface?.Kick > 0f;
+                bool isBumper = contact.Surface?.KickSpeed > 0f;
                 usedPieces.Add(isBumper ? "bumper" : contact.MovingSurface is not null ? "platform" : contact.OtherBall is not null ? "loose marble" : "ground");
             }
         });

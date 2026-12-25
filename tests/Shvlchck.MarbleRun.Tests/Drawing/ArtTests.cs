@@ -23,6 +23,12 @@ public sealed class ArtTests
         AssertMatches(EffectArt.Draw(), "art/effects.png");
     }
 
+    [Fact]
+    public void TheIconMatchesTheCodeThatDrawsIt()
+    {
+        AssertMatches(IconArt.Draw(), "art/icon.png");
+    }
+
     private static void AssertMatches(Image drawn, string name)
     {
         using GameData data = GameData.Open(typeof(MarbleRunGame).Assembly);

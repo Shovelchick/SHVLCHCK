@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 
@@ -158,8 +158,8 @@ internal sealed class AutomaticPlayer(HeadlessGame<MarbleRunGame> game)
     /// <summary>Writes one line of a script, with a strength for each direction on the screen.</summary>
     private string CreateInstruction(Vector3 push)
     {
-        float right = Vector3.Dot(push, game.Game.Camera.Right);
-        float up = Vector3.Dot(push, game.Game.Camera.Up);
+        float right = Vector3.Dot(push, game.Game.Camera.RightOnScreen);
+        float up = Vector3.Dot(push, game.Game.Camera.UpOnScreen);
         List<string> actions = [];
         Add(actions, right > 0f ? "push-right" : "push-left", MathF.Abs(right));
         Add(actions, up > 0f ? "push-up" : "push-down", MathF.Abs(up));

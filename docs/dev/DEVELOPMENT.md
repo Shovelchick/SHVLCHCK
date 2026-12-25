@@ -142,7 +142,7 @@ The `sounds` command makes simple WAV files from the descriptions in a game's `s
 dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 ```
 
-The pictures of Marble Run are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
+The pictures of Marble Run, with its icon, are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
 
 ```sh
 dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
@@ -188,6 +188,16 @@ A recording starts like a new player and does not change the settings or high sc
 ## Change the guide for AI models
 
 Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that the tests build. The comment above an example names that file. Change the file first, then copy the new lines into the guide. `GuideTests.cs` in `tests/Shvlchck.Samples.Tests/Guide/` fails when the two differ, plays the examples and tries every script. `GuideCommandTests.cs` looks for commands and options that do not exist.
+
+## Change the physics
+
+`src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Physics.Tests
+```
+
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same.
 
 ## Change a shader
 
@@ -246,7 +256,7 @@ After a push to `development` or `main`, GitHub builds, tests and exports Breako
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 
-The tests save every digit of two recorded marble runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. To see whether Windows and a Mac give the same physics, compare the files from both.
+The tests save every digit of two recorded marble runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. To see whether Windows and a Mac give the same physics, run the tests on both and compare the files.
 
 ## Contributing
 

@@ -64,7 +64,7 @@ internal sealed class MenuGame : Game
 
     protected override void Draw(Frame frame)
     {
-        frame.Clear(new Color(0x2E, 0x7D, 0x5B));
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
 
         if (menu is not null)
         {

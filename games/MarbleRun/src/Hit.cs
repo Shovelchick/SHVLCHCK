@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -25,7 +25,7 @@ internal readonly record struct Hit(HitKind Kind, Vector3 Place, Vector3 Normal,
 
     public static Hit From(in Contact contact)
     {
-        return new Hit(GetKind(contact), contact.Place, contact.Normal, contact.Strength);
+        return new Hit(GetKind(contact), contact.Position, contact.Normal, contact.Strength);
     }
 
     /// <summary>Finds the hardest hit of one kind in a step, because the physics can touch the same wall several times.</summary>
@@ -59,7 +59,7 @@ internal readonly record struct Hit(HitKind Kind, Vector3 Place, Vector3 Normal,
             return HitKind.Platform;
         }
 
-        if (contact.Surface?.Kick > 0f)
+        if (contact.Surface?.KickSpeed > 0f)
         {
             return HitKind.Bumper;
         }

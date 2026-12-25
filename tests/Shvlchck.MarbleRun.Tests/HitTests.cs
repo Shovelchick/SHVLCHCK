@@ -1,6 +1,6 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 

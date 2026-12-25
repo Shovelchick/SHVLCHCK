@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+  </ItemGroup>
+
+</Project>

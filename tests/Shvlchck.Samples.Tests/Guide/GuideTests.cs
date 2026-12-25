@@ -93,6 +93,17 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void ThePlayerRollsTheBallToTheGoalAndTheCameraFollows()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<BallGame> game = HeadlessGame.Start(_ => new BallGame(), data: data);
+
+        game.Play("hold move-right for 150 steps");
+
+        Assert.Equal(1f, GetNumber(game.GetState(), "goalCount"));
+    }
+
+    [Fact]
     public void TheMouseAimsAtThePlaceInTheWorld()
     {
         using GameData data = OpenStarterData();
@@ -128,6 +139,7 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(start => new SquareGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
+            AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
             using MenuGameData folder = new();
             AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }

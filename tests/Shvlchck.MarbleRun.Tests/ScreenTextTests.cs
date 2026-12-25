@@ -87,7 +87,7 @@ public sealed class ScreenTextTests
 
     private static void Place(CourseSeries series, int column)
     {
-        series.Attempt.Run.Marble.Place(new Vector3((column * 2f) + 1f, 0.5f, 1f));
+        series.Attempt.Run.Marble.PlaceAt(new Vector3((column * 2f) + 1f, 0.5f, 1f));
         Step(series, 1, Vector3.Zero);
     }
 

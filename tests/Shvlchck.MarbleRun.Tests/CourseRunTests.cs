@@ -1,8 +1,8 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
 using Shvlchck.MarbleRun.Tests.Courses;
+using Shvlchck.Physics;
 
 namespace Shvlchck.MarbleRun.Tests;
 
@@ -36,7 +36,7 @@ public sealed class CourseRunTests
     public void ThePushOnAPlatformIsAsStrongAsOnTheGround()
     {
         CourseRun run = CreateRunWithPlatform(FeelFiles.Normal with { FastestPushedSpeed = 1f });
-        run.Marble.Place(new Vector3(3f, 0.5f, 1f));
+        run.Marble.PlaceAt(new Vector3(3f, 0.5f, 1f));
 
         // In the middle of its way, the platform is faster than the player could ever push the marble.
         Run(run, 105, Vector3.Zero);
@@ -103,13 +103,13 @@ public sealed class CourseRunTests
         Vector3 place = loose.Position;
         loose.Velocity = new Vector3(8f, 0f, 0f);
         Run(run, 30, Vector3.Zero);
-        run.Marble.Place(place);
+        run.Marble.PlaceAt(place);
 
         Run(run, 200, Vector3.Zero);
         Assert.Equal(place, run.Marble.Position);
         Assert.True(loose.Position.Y < -5f, $"The loose marble is at {loose.Position}.");
 
-        run.Marble.Place(place - new Vector3(3f, 0f, 0f));
+        run.Marble.PlaceAt(place - new Vector3(3f, 0f, 0f));
         Run(run, 1, Vector3.Zero);
         Assert.Equal(place, loose.Position);
     }
@@ -124,9 +124,9 @@ public sealed class CourseRunTests
         Vector3 start = run.Marble.Position;
         Vector3 firstPlace = run.LooseMarbles[0].Position;
         Vector3 movedPlace = new(6.5f, 0.5f, 1f);
-        run.LooseMarbles[0].Place(start + new Vector3(0.6f, 0f, 0f));
-        run.LooseMarbles[1].Place(movedPlace);
-        run.Marble.Place(new Vector3(1f, -3f, 5f));
+        run.LooseMarbles[0].PlaceAt(start + new Vector3(0.6f, 0f, 0f));
+        run.LooseMarbles[1].PlaceAt(movedPlace);
+        run.Marble.PlaceAt(new Vector3(1f, -3f, 5f));
 
         while (!run.Step(Vector3.Zero, StepSeconds))
         {
@@ -174,7 +174,7 @@ public sealed class CourseRunTests
         Assert.Equal(0f, platform.MovedShare);
 
         float before = platform.Position.Y;
-        run.Marble.Place(new Vector3(3f, 0.5f, 3f));
+        run.Marble.PlaceAt(new Vector3(3f, 0.5f, 3f));
 
         for (int step = 0; step < 240; step++)
         {

@@ -58,7 +58,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 
 | Part | Windows | Apple Silicon Mac |
 | --- | --- | --- |
-| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 10.3 MB with its data, icon and licenses | The Window sample was built on GitHub's Mac, 2026-12-23. Breakout has not been tried yet |
+| Native AOT build of a game | Works for the Window sample, 2026-12-23: .NET SDK 11.0.101, Visual Studio 2026 (18.13), one 3.9 MB `.exe`. The MixedScene sample works too: 4.3 MB with its shaders and art inside, and it draws the same pictures as the normal build. Breakout works too: 10.3 MB with its data, icon and licenses. Marble Run, the first with light, shadows and physics, works too, 2026-12-24: 13.5 MB, and 7.2 MB as a zip | The Window sample was built on GitHub's Mac, 2026-12-23. Breakout has not been tried yet |
 | SDL3 linked in statically | Works, 2026-12-23: SDL 3.4.22. The program ran alone in an empty folder on Windows 11 and loaded no library from outside Windows. The same is true for Breakout | Linked for the Window sample on GitHub's Mac, 2026-12-23. Not looked at on a real one |
 | Ad-hoc signed `.app` | Does not apply | Signed and verified for the Window sample on GitHub's Mac, 2026-12-23. Its program also ran there for 5 seconds. Nobody has opened it on a real one |
 | Name, publisher, version and icon from `game.json` | Works for Breakout, 2026-12-23. The file's properties and the icon in it are right | Not tested. Only the contents of the `.app` are, on Windows |
