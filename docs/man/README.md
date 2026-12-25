@@ -130,6 +130,8 @@ Code asks for actions, such as `move-left`, and never for keys. `data/input.json
 
 A few old or uncommon gamepads are [not found on Windows](../TROUBLESHOOTING.md#a-gamepad-does-not-work). The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
 
+A player can also drag files onto the window, which is the only way for a game to read a file from somewhere else. [The jukebox](../../games/Jukebox/docs/manual.md) plays songs that way, and [the guide](AI-Guide.md#files-that-the-player-drags-onto-the-window) has an example.
+
 You can record a game in the window and play it back. A recording starts like a new player and does not touch your own settings or high scores:
 
 ```sh
@@ -158,7 +160,7 @@ Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
-A song that was made with the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
+A song that was made with the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
 
 ## Text
 

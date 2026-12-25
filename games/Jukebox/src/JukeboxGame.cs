@@ -1,39 +1,54 @@
-using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 using Shvlchck.Music;
 
 namespace Shvlchck.Games.Jukebox;
 
 /// <summary>
-/// Plays a song of the Soundtrack Editor and lets the player change it. It shows where the song is, how loud each layer is and
-/// which changes wait.
+/// Plays songs of the Soundtrack Editor, also those that the player drags onto the window, and lets the player change them. It shows
+/// where the song is, how loud each layer is and which changes wait.
 /// </summary>
 internal sealed class JukeboxGame : Game
 {
     private readonly GameData data;
-    private readonly MusicFile music;
+    private readonly RandomNumbers random;
     private readonly LookFile look;
-    private readonly SongPlayer player;
-    private readonly LayerBar[] bars;
     private readonly ButtonsFile buttonsFile;
-    private readonly ButtonPanel buttons;
+    private readonly MenusFile menusFile;
+    private readonly SafePlayerFiles playerFiles;
+    private readonly SettingsKeeper settings;
+    private readonly DrawableText drawable;
+    private readonly LayerBar[] bars;
     private readonly Camera camera;
+    private JukeboxButtons songButtons;
     private Devices? devices;
 
     public JukeboxGame(GameStart start)
     {
         data = start.Data;
-        music = data.Read(MusicFile.FileName, MusicFile.Format);
+        random = start.Random;
         look = data.Read(LookFile.FileName, LookFile.Format);
-        player = new SongPlayer(Song.Load(data, music.Song), music.State);
-        bars = [.. Enum.GetValues<SongLayer>().Select(layer => new LayerBar(layer, look.Bars))];
         buttonsFile = data.Read(ButtonsFile.FileName, ButtonsFile.Format);
+        menusFile = data.Read(MenusFile.FileName, MenusFile.Format);
+        MusicFile music = data.Read(MusicFile.FileName, MusicFile.Format);
+        playerFiles = new SafePlayerFiles(start.PlayerFiles);
+        settings = new SettingsKeeper(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        drawable = new DrawableText(Font.Load(data, look.Font, graphics: null));
+        Deck = new SongDeck(data, music, look, drawable);
+        Menu = new JukeboxMenu(menusFile, music, settings);
+        bars = [.. Enum.GetValues<SongLayer>().Select(layer => new LayerBar(layer, look.Bars))];
         camera = new Camera { MinimumViewWidth = look.Width };
-        buttons = new ButtonPanel(JukeboxButtons.Create(buttonsFile, player, start.Random), buttonsFile.Look, camera);
-        Position = player.Position;
+        songButtons = CreateSongButtons();
+        Buttons = new ButtonPanel(songButtons, buttonsFile.Look, camera);
+        Position = Deck.Player.Position;
     }
+
+    /// <summary>The song that plays.</summary>
+    public SongDeck Deck { get; }
+
+    public JukeboxMenu Menu { get; }
 
     /// <summary>Where the song was in the last step.</summary>
     public SongPosition Position { get; private set; }
@@ -43,53 +58,65 @@ internal sealed class JukeboxGame : Game
 
     public IReadOnlyList<LayerBar> Bars => bars;
 
-    public ButtonPanel Buttons => buttons;
+    /// <summary>The buttons of the song that plays.</summary>
+    public ButtonPanel Buttons { get; private set; }
 
     protected override void Load(GameDevices gameDevices)
     {
         SpriteSheet plainSquare = CreatePlainSquare(gameDevices.Graphics);
         Font font = Font.Load(data, look.Font, gameDevices.Graphics);
-        devices = new Devices(gameDevices.Window, plainSquare, font, new ButtonPainter(buttonsFile, plainSquare, font));
-        gameDevices.Mixer.PlayMusic(player, music.Volume);
+        Font menuFont = Font.Load(data, menusFile.Style.Font, gameDevices.Graphics);
+        devices = new Devices(
+            gameDevices,
+            new SongPainter(look, plainSquare, font),
+            new ButtonPainter(buttonsFile, plainSquare, font),
+            new MenuPainter(menusFile.Style, menuFont, gameDevices.Graphics));
+        ApplySettings();
+        gameDevices.Mixer.PlayMusic(Deck.Player);
     }
 
     protected override void Update(StepTime time, InputState input)
     {
-        // Every exported game must let the player read these.
-        if (input.WasPressed("show-licenses"))
+        SongPlayer playerBefore = Deck.Player;
+        Deck.Step(time.StepSeconds);
+        UseButtonsOrMenu(input);
+        PlayDroppedFile(input);
+
+        if (Deck.Player != playerBefore)
         {
-            GetDevices().Window.ShowLicenses();
+            ShowNewSong();
         }
 
-        buttons.Step(input);
-        Position = player.Position;
-        Waiting = look.WaitingWords.Describe(buttons.Buttons);
+        Position = Deck.Player.Position;
+        Waiting = look.WaitingWords.Describe(songButtons.Changes);
 
         foreach (LayerBar bar in bars)
         {
-            bar.Step(player.GetLoudness(bar.Layer), time.StepSeconds);
+            bar.Step(Deck.Player.GetLoudness(bar.Layer), time.StepSeconds);
         }
     }
 
     protected override void Draw(Frame frame)
     {
+        Devices loaded = GetDevices();
         frame.Clear(look.Background);
         frame.UseCamera(camera);
-        DrawLine(frame, music.Title, look.Title);
-        DrawLine(frame, player.HasEnded ? look.PositionWords.Ended : look.PositionWords.Describe(Position), look.Position);
-        DrawLine(frame, Waiting, look.Waiting);
-        GetDevices().ButtonPainter.Draw(frame, buttons);
+        string position = Deck.Player.HasEnded ? look.PositionWords.Ended : look.PositionWords.Describe(Position);
+        loaded.SongPainter.Draw(frame, Deck, position, Waiting, bars);
+        loaded.ButtonPainter.Draw(frame, Buttons);
 
-        for (int index = 0; index < bars.Length; index++)
+        if (Menu.Current is Menu<MenuAction> menu)
         {
-            // The bar in the middle of the row is in the middle of the picture.
-            float x = (index - ((bars.Length - 1) / 2f)) * look.Bars.Spacing;
-            DrawBar(frame, bars[index], x);
+            loaded.MenuPainter.Draw(frame, menu);
+            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menusFile.PlayerFiles);
         }
     }
 
     protected override void ReportState(GameState state)
     {
+        SongPlayer player = Deck.Player;
+        state.Add("song", Deck.Title);
+        state.Add("message", Deck.Message);
         state.Add("section", Position.Section.ToString());
         state.Add("bar", Position.Bar);
         state.Add("beat", Position.Beat);
@@ -97,7 +124,10 @@ internal sealed class JukeboxGame : Game
         state.Add("state", player.State);
         state.Add("stinger", player.Stinger?.ToString());
         state.Add("waiting", Waiting);
-        state.Add("chosenButton", buttons.Chosen.Text);
+        state.Add("chosenButton", Buttons.Chosen.Text);
+        state.Add("isMenuOpen", Menu.Current is not null);
+        Menu.Current?.ReportState(state);
+        settings.Current.ReportState(state.AddGroup("settings"));
         state.AddList("layers", bars, (group, bar) =>
         {
             group.Add("name", bar.Layer.ToString());
@@ -114,43 +144,85 @@ internal sealed class JukeboxGame : Game
         return new SpriteSheet(graphics.CreateTexture(image), pixelsPerUnit: 1f);
     }
 
-    private void DrawLine(Frame frame, string text, LineLook line)
+    /// <summary>A key that opens or closes the menu does nothing else in the same step.</summary>
+    private void UseButtonsOrMenu(InputState input)
     {
-        frame.Draw(new Text(GetDevices().Font, text)
+        MenuInput menuInput = MenuInput.Read(input);
+
+        if (input.WasPressed("show-licenses"))
         {
-            LineHeight = line.Height,
-            Position = new Vector3(0f, line.Top, 0f),
-            Alignment = TextAlignment.Center,
-            Color = line.Color,
-        });
+            GetDevices().Engine.Window.ShowLicenses();
+        }
+
+        if (Menu.Current is not null)
+        {
+            Do(Menu.Step(menuInput));
+            ApplySettings();
+        }
+        else if (menuInput.IsPausePressed)
+        {
+            Menu.Open();
+        }
+        else
+        {
+            Buttons.Step(input);
+        }
     }
 
-    private void DrawBar(Frame frame, LayerBar bar, float x)
+    private void Do(MenuChoice choice)
     {
-        LayerLook layer = look.Layers[bar.Layer];
-        float level = float.Lerp(bar.PreviousLevel, bar.Level, frame.Blend);
-        DrawColumn(frame, x, look.Bars.Height, look.Bars.EmptyColor, drawingLayer: 0);
-        DrawColumn(frame, x, look.Bars.Height * level, layer.Color, drawingLayer: 1);
-
-        frame.Draw(new Text(GetDevices().Font, layer.Name)
+        switch (choice.Action)
         {
-            LineHeight = look.Bars.NameHeight,
-            Position = new Vector3(x, look.Bars.Bottom - look.Bars.NameDistance, 0f),
-            Alignment = TextAlignment.Center,
-            Color = look.Bars.NameColor,
-        });
+            case MenuAction.PlaySong:
+                Deck.Play(choice.SongIndex);
+                break;
+
+            case MenuAction.Licenses:
+                GetDevices().Engine.Window.ShowLicenses();
+                break;
+
+            case MenuAction.Quit:
+                GetDevices().Engine.Window.Close();
+                break;
+        }
     }
 
-    /// <summary>Draws a rectangle that stands on the bottom of the bars.</summary>
-    private void DrawColumn(Frame frame, float x, float height, Color color, int drawingLayer)
+    /// <summary>Only one song can play, so the first of several files counts.</summary>
+    private void PlayDroppedFile(InputState input)
     {
-        frame.Draw(new Sprite(GetDevices().PlainSquare)
+        if (input.DroppedFiles.Count > 0)
         {
-            Position = new Vector3(x, look.Bars.Bottom + (height / 2f), 0f),
-            Size = new Vector2(look.Bars.Width, height),
-            Tint = color,
-            Layer = drawingLayer,
-        });
+            Deck.Play(input.DroppedFiles[0]);
+
+            // The menu would cover the name of the song, or the message.
+            Menu.Close();
+        }
+    }
+
+    private void ShowNewSong()
+    {
+        // The mixer starts it at once, and fades the old one out so quickly that no click is heard.
+        GetDevices().Engine.Mixer.PlayMusic(Deck.Player);
+        songButtons = CreateSongButtons();
+        Buttons = new ButtonPanel(songButtons, buttonsFile.Look, camera);
+    }
+
+    private JukeboxButtons CreateSongButtons()
+    {
+        return new JukeboxButtons(buttonsFile, Deck.Player, random, drawable, Menu.Open);
+    }
+
+    /// <summary>The window changes only when the player switches it, because it may refuse.</summary>
+    private void ApplySettings()
+    {
+        PlayerSettings current = settings.Current;
+        GameDevices engine = GetDevices().Engine;
+        engine.Mixer.MusicVolume = current.MusicLoudness;
+
+        if (engine.Window.IsFullScreen != current.IsFullScreen)
+        {
+            engine.Window.IsFullScreen = current.IsFullScreen;
+        }
     }
 
     private Devices GetDevices()
@@ -159,5 +231,5 @@ internal sealed class JukeboxGame : Game
     }
 
     /// <summary>What exists only after loading.</summary>
-    private sealed record Devices(GameWindow Window, SpriteSheet PlainSquare, Font Font, ButtonPainter ButtonPainter);
+    private sealed record Devices(GameDevices Engine, SongPainter SongPainter, ButtonPainter ButtonPainter, MenuPainter MenuPainter);
 }

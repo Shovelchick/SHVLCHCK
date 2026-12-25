@@ -16,7 +16,7 @@ internal sealed record ButtonsFile
     public required ButtonLook Look { get; init; }
 
     [DataValue("Where the buttons for the states are. There is one for each state of the song, with the name that it has there.")]
-    public required ButtonGroup StateGroup { get; init; }
+    public required StateButtonGroup StateGroup { get; init; }
 
     [DataValue("Where the buttons for the stingers are.")]
     public required ButtonGroup StingerGroup { get; init; }
@@ -29,6 +29,9 @@ internal sealed record ButtonsFile
 
     [DataValue("The sections, in the order of their buttons.")]
     public required IReadOnlyList<SectionButton> Sections { get; init; }
+
+    [DataValue("The text on the button that opens the menu. It has the place after the sections.")]
+    public required string MenuText { get; init; }
 }
 
 /// <summary>What all buttons have in common.</summary>
@@ -48,6 +51,9 @@ internal sealed record ButtonLook
 
     [DataValue("The height of the texts. A text that is too long for its button gets smaller.", Minimum = 0.1, Maximum = 10)]
     public required float TextHeight { get; init; }
+
+    [DataValue("The most characters of a state's name that are shown. A longer one ends in three dots.", Minimum = 4, Maximum = 100)]
+    public required int LongestText { get; init; }
 
     [DataValue("The least space on the left and right of a text in its button.", Minimum = 0, Maximum = 10)]
     public required float TextMargin { get; init; }
@@ -78,7 +84,7 @@ internal sealed record ButtonLook
 }
 
 /// <summary>Buttons that belong together. They fill one row after the other.</summary>
-internal sealed record ButtonGroup
+internal record ButtonGroup
 {
     [DataValue("The line above the buttons.")]
     public required string Title { get; init; }
@@ -94,6 +100,21 @@ internal sealed record ButtonGroup
 
     [DataValue("How many buttons are beside each other.", Minimum = 1, Maximum = 20)]
     public required int Columns { get; init; }
+}
+
+/// <summary>The buttons for the states. A song can have more of them than there is room for.</summary>
+internal sealed record StateButtonGroup : ButtonGroup
+{
+    [DataValue(
+        "How many buttons are below each other. When a song has more states, the last place has a button that shows the next ones.",
+        Minimum = 2, Maximum = 20)]
+    public required int Rows { get; init; }
+
+    [DataValue("The text on the button that shows the next states. {page} is the number of the page, and {pages} is how many there are.")]
+    public required string NextPageText { get; init; }
+
+    [DataValue("The text for a state whose name has no character that the font can draw. {number} is its number in the song.")]
+    public required string UnnamedText { get; init; }
 }
 
 /// <summary>A button that plays a stinger.</summary>

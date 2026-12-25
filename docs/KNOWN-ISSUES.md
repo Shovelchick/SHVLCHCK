@@ -60,6 +60,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
+- A game stands still for a moment while it reads a song that was dragged onto the window. This was at most a few hundredths of a second for our songs, and longer for the first one. The music goes on.
 - Songs in a sampled style play with synth sounds, because the engine has no SoundFonts.
 - The bar and beat that a game gets are those of the sound that it has just handed to the computer. It is heard a moment later, and with wireless headphones much later.
 - That a song sounds exactly as in the editor was checked only on Windows.
@@ -69,6 +70,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Input
 
 - There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
+- A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be opened, and there is no window for choosing a file.
+- A game does not see where on the window a file was dropped, or that one is being dragged over it.
+- A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
 - The engine only tells a game that its window lost focus, and the game has to pause itself. Breakout, Paddle Duel and Marble Run do. The Starter game has no pause, so it and games made from it play on until the window is minimized.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.

@@ -7,6 +7,7 @@
     "horizontalSpacing": 2.37,
     "verticalSpacing": 0.84,
     "textHeight": 0.4,
+    "longestText": 24,
     "textMargin": 0.1,
     "textColor": "#f2efe6",
     "titleHeight": 0.4,
@@ -17,7 +18,7 @@
     "frameColor": "#f2efe6",
     "frameWidth": 0.06
   },
-  "stateGroup": { "title": "State, from the next bar", "titleTop": -0.75, "left": -8.5, "top": -1.25, "columns": 2 },
+  "stateGroup": { "title": "State, from the next bar", "titleTop": -0.75, "left": -8.5, "top": -1.25, "columns": 2, "rows": 4, "nextPageText": "More ({page} of {pages})", "unnamedText": "State {number}" },
   "stingerGroup": { "title": "Stinger, with the next beat", "titleTop": -0.75, "left": -3.47, "top": -1.25, "columns": 4 },
   "stingers": [
     { "stinger": "victory", "text": "Victory" },
@@ -41,5 +42,6 @@
     { "section": "break", "text": "Break" },
     { "section": "outro", "text": "End" },
     { "section": "intro", "text": "Start again" }
-  ]
+  ],
+  "menuText": "Menu"
 }

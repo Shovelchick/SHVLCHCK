@@ -36,6 +36,19 @@ public sealed class HeadlessRunTests : IDisposable
     }
 
     [Fact]
+    public void AScriptDropsAFileFromItsOwnFolder()
+    {
+        string dropped = files.WriteFile("castle.txt", "");
+        string script = files.WriteFile("drop.txt", "wait 2 steps\ndrop file castle.txt\nwait 1 step");
+        RecordingGame? game = null;
+
+        Assert.Equal(0, Run(start => game = new RecordingGame(start), "--input", script));
+
+        (int step, DroppedFile file) = Assert.Single(game!.DroppedFiles);
+        Assert.Equal((2, dropped), (step, file.Path));
+    }
+
+    [Fact]
     public void TwoRunsWriteExactlyTheSameFile()
     {
         Run("--steps", "50", "--seed", "3");

@@ -38,18 +38,27 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 21 | A new library that makes a song of the Soundtrack Editor sound exactly as in the editor, and a command that saves it as a WAV file |
 | 22 | Songs of the Soundtrack Editor [play in a game](man/README.md#sound), which can follow their beat and layers. A [jukebox](../games/Jukebox/docs/manual.md) shows it |
 | 23 | Songs that change with the game: states that bring layers in and out, short tunes for events, a break and an end. The [jukebox](../games/Jukebox/docs/manual.md) has a button for each |
+| 24 | The [jukebox](../games/Jukebox/docs/manual.md) as a download, which plays any project of the Soundtrack Editor that is dragged onto its window. Any game can take files that way |
 
 All of it was made and tried on Windows.
 
-## Next: a jukebox
+## Next: a platformer
 
-The next game is a small [jukebox](../games/Jukebox/docs/manual.md). It plays the project files of the Soundtrack Editor live. So far it plays one song, with buttons that change it. One more step is planned.
+The next game is Spadework, a 2D platformer with a hero who digs. Nothing of it is built yet.
 
 | Step | What it will give |
 |---|---|
-| 24 | A download that plays any project dragged onto it |
+| 25 | A box that runs and jumps well in a test room |
+| 26 | The hero, fluidly animated, in the test room |
+| 27 | A large level with a camera and crisp pixels |
+| 28 | Ground, soft earth and backgrounds |
+| 29 | Digging, enemies, hazards, seeds and checkpoints |
+| 30 | Three levels to win |
+| 31 | A complete game, with menus and sounds |
+| 32 | Music that reacts to danger |
+| 33 | A download, and 2D parts that any game can use |
 
-[The engine design](dev/Engine-Design.md#the-jukebox) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The engine design](dev/Engine-Design.md#the-platformer) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

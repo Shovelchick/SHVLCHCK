@@ -41,7 +41,7 @@ public sealed class InputRecording
             RecordingFile file = RecordingFile.Format.Read(
                 File.ReadAllBytes(path), path, otherFiles: null, InputErrorCodes.RecordingFailed);
             ThrowIfOutOfOrder(file, path);
-            return new InputRecording(file);
+            return new InputRecording(FindDroppedFiles(file, path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -117,6 +117,7 @@ public sealed class InputRecording
         for (int step = 0; step < file.StepCount; step++)
         {
             bool wasFocusLost = false;
+            DroppedFile[]? droppedFiles = null;
 
             while (nextChange < file.Changes.Count && file.Changes[nextChange].Step == step)
             {
@@ -125,10 +126,11 @@ public sealed class InputRecording
                 pointer = change.Pointer is RecordedPointer place ? new Vector2(place.X, place.Y) : pointer;
                 screen = change.Screen is WindowSize size ? new ScreenSize(size.Width, size.Height) : screen;
                 wasFocusLost = change.FocusLost ?? false;
+                droppedFiles = change.DroppedFiles is null ? null : [.. change.DroppedFiles.Select(path => new DroppedFile(path))];
                 nextChange++;
             }
 
-            input.Advance(strengths, pointer, screen, wasFocusLost);
+            input.Advance(strengths, pointer, screen, wasFocusLost, droppedFiles);
             yield return input;
         }
     }
@@ -181,6 +183,36 @@ public sealed class InputRecording
             throw new ShvlchckException(
                 InputErrorCodes.RecordingFailed, $"{path}: 'actions' has the same name twice. Remove one of them.");
         }
+    }
+
+    /// <summary>Gives every dropped file its whole path.</summary>
+    private static RecordingFile FindDroppedFiles(RecordingFile file, string path)
+    {
+        return file with { Changes = [.. file.Changes.Select((change, index) => FindDroppedFiles(change, index, path))] };
+    }
+
+    private static RecordedChange FindDroppedFiles(RecordedChange change, int index, string path)
+    {
+        if (change.DroppedFiles is null)
+        {
+            return change;
+        }
+
+        List<string> wholePaths = [];
+
+        foreach (string droppedPath in change.DroppedFiles)
+        {
+            (string wholePath, string? mistake) = DroppedPaths.Find(droppedPath, DroppedPaths.FindFolder(path));
+
+            if (mistake is not null)
+            {
+                throw new ShvlchckException(InputErrorCodes.RecordingFailed, $"{path}: 'changes[{index}].droppedFiles': {mistake}");
+            }
+
+            wholePaths.Add(wholePath);
+        }
+
+        return change with { DroppedFiles = wholePaths };
     }
 
     private static string? FindMistake(RecordingFile file, RecordedChange change, int lastStep)

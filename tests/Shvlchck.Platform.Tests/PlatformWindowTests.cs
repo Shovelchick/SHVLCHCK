@@ -82,6 +82,21 @@ public sealed unsafe class PlatformWindowTests : IDisposable
     }
 
     [Fact]
+    public void DroppedFilesAreKeptUntilTheEndOfTheStep()
+    {
+        uint id = SdlPlatform.GetWindowId(window.Handle);
+        Assert.Empty(window.Input.DroppedFiles);
+
+        SdlTestControl.DropFile("C:/My songs/Käfer 危険.txt", id, window.ProcessEvents);
+        SdlTestControl.DropFile("C:/second.txt", id, window.ProcessEvents);
+        SdlTestControl.DropFile("C:/other window.txt", id + 1, window.ProcessEvents);
+        Assert.Equal(["C:/My songs/Käfer 危険.txt", "C:/second.txt"], window.Input.DroppedFiles);
+
+        window.Input.EndStep();
+        Assert.Empty(window.Input.DroppedFiles);
+    }
+
+    [Fact]
     public void WaitingLeavesTheEventForProcessEvents()
     {
         window.ProcessEvents();

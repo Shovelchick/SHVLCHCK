@@ -148,7 +148,7 @@ The `sounds` command makes simple WAV files from the descriptions in a game's `s
 dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 ```
 
-A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The jukebox plays one, with a button for every change:
+A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The jukebox plays one, or any project that you drag onto its window, with a button for every change:
 
 ```sh
 dotnet run --project games/Jukebox/src
@@ -164,6 +164,12 @@ The pictures of Marble Run, with its icon, are drawn by a program in `games/Marb
 
 ```sh
 dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+```
+
+The icon of the jukebox has a program too, which shares the drawing code of Marble Run:
+
+```sh
+dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
 ```
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:

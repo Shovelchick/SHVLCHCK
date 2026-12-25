@@ -89,7 +89,8 @@ public sealed class JukeboxGameTests
         SavedSchema.AssertAreCurrent(
             (MusicFile.Format.CreateSchema(), "games/Jukebox/src/schemas/music.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Jukebox/src/schemas/look.schema.json"),
-            (ButtonsFile.Format.CreateSchema(), "games/Jukebox/src/schemas/buttons.schema.json"));
+            (ButtonsFile.Format.CreateSchema(), "games/Jukebox/src/schemas/buttons.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/Jukebox/src/schemas/menus.schema.json"));
     }
 
     private static HeadlessGame<JukeboxGame> Start()

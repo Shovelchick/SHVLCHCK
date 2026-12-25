@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 23 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it. Step 24 finishes it and is not built.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 24 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer). It is planned in steps 25 to 33, and nothing of it is built.
 
 | CONTENTS |
 |---|
@@ -18,6 +18,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [What the first two games taught us](#what-the-first-two-games-taught-us) |
 | [The marble game](#the-marble-game) |
 | [The jukebox](#the-jukebox) |
+| [The platformer](#the-platformer) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -72,6 +73,8 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
 | The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
 | The marble game's physics moves into the engine when the game is finished | Done, step 19 | Racing and other 3D games will need it |
+| A small platformer, Spadework, comes after the jukebox | Decided | Platformers, metroidvanias and RPGs all need tile maps, a camera that scrolls and animated sprites |
+| The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Decided, step 33 | Later 2D games will use them |
 
 ***
 
@@ -167,6 +170,8 @@ Step 5 built this. What it settled:
 - **Recordings** hold the seed and the actions of each step, not the keys. They still work after `input.json` connects other keys, but only with the same program and data. They are JSON and list only what changed.
 - **Recording and playing back** work in a window with `--record <file>` and `--play <file>`, for every game. Runs and tests without a window can use the same recordings.
 - **Scripts** are written input, such as `hold move-left for 30 steps`. They work wherever a recording does. Step 7 added them.
+- **Files that the player drags onto the window** are in `InputState.DroppedFiles` for one step. Step 24 added them. A `DroppedFile` has the path and reads the file when the game asks. Nothing else lets game code read outside its data and the player's files, and only the engine can make a `DroppedFile`.
+- **Recordings and scripts keep the path of such a file and not its contents.** Copying the contents would put the player's files into a recording and make it large. So a recording with a dropped file plays the same only while that file is there and unchanged, and one that is gone is an error before the game starts. In a script, `drop file castle.txt` drops a file. A path that is not whole starts at the folder of the recording or script, so tests can keep the files beside it. This works in a window and without one.
 - **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
 
 #### Why DirectInput is left out
@@ -733,7 +738,7 @@ It is a small program that opens the project files of the Soundtrack Editor (rep
 | Music with loop points, so that an intro plays only once | `Shvlchck.Audio` | 20 |
 | Music that a library makes while it plays | `Shvlchck.Audio` | 22, done |
 | A new library, `Shvlchck.Music`, that reads and plays the editor's projects, only for games that ask for it | In the engine, because csb agreed that the engine plays these songs | 21 to 23, done |
-| A file that is dragged onto the window | `Shvlchck.Platform` and `Shvlchck.Engine` | 24 |
+| A file that is dragged onto the window | `Shvlchck.Platform`, `Shvlchck.Core` and `Shvlchck.Engine` | 24, done |
 
 Loop points help games that play a WAV file from the editor. The jukebox itself does not need them, because it plays from the notes. They come first as csb agreed.
 
@@ -821,7 +826,7 @@ Step 23 made songs change with the game on 2026-12-25, and gave the jukebox a bu
 **The jukebox**
 
 - **It draws its buttons itself,** because the menus of the engine have one column and take over the whole screen. One class finds the button under the mouse or in the direction of a key, and another draws. If a second game wants such buttons, they can move into `Shvlchck.Menus`.
-- **The buttons for the states come from the song,** and those for stingers and sections from `buttons.json`. A text that is too long for its button gets smaller. There is room for 8 states in two columns, and more would leave the picture.
+- **The buttons for the states come from the song,** and those for stingers and sections from `buttons.json`. A text that is too long for its button gets smaller. There is room for 8 states in two columns. Since step 24, a song with more has pages.
 
 **The proof**
 
@@ -829,6 +834,30 @@ Step 23 made songs change with the game on 2026-12-25, and gave the jukebox a bu
 - The samples are equal. The only difference that was ever seen is in echoes that are far too quiet to hear: where the editor gives -0, the engine's mixer gives 0. The tool writes 0 for both.
 
 **Measured on csb's PC,** with a test program that was not exported: Test1 takes 0.10 milliseconds for each 512 samples as before, and 0.18 while stingers play all the time. The fullest reference song takes 0.26 and 0.42. The sound device gives 10.7. A song that has ended goes on being calculated in silence. After about three minutes this takes up to twice as long, because the numbers get so small that processors are slow with them. That is still little, and a game can stop the music.
+
+### What step 24 settled
+
+Step 24 let the jukebox open any project on 2026-12-25 and released it.
+
+**In the engine**
+
+- **A dragged file is input,** like a key. [Input](#input) says what a game gets, and what recordings and scripts do with it.
+- **`Song.Load` takes a dropped file with any name.** Players drag anything, so it first looks at what the file is. Something else (`SHV7004`), an older project (`SHV7005`) and a newer one (`SHV7006`) have codes of their own, so a game can show words of its own for each. Damage stays `SHV7001`, and a file that cannot be read is `SHV4004`. Songs in a game's data still end in `.song` and give the same errors as before.
+- **Damage never ends the game.** A test changes a song at random and expects either a song that plays or one of these errors. It was tried once with 5,000 damaged copies and runs with 200 each time.
+
+**In the jukebox**
+
+- **The mixer's quick change is enough.** The old song fades out within a hundredth of a second and the new one starts at once. A longer crossing would play two keys and two speeds over each other, which sounds like a mistake.
+- **Each song starts anew in "exploration",** with new buttons, whatever the last one did. The same file dragged again is read again. When several files are dragged at once, the first one plays.
+- **A message takes the place of the line about what waits** for ten seconds, while the song goes on. A dragged file closes the menu, which would cover the message or the name of the song.
+- **States have pages.** With more than 8, the last place has a button for the next page. It is colored when a state on another page plays or waits. The arrow keys, the mouse and a gamepad reach it like any other.
+- **Names from the player are changed to what the font can draw.** Accents are left out, other characters become a question mark, and a name with nothing to draw is called "State 9" or "Your file". Long names are cut, and long lines get smaller.
+- **The menu is that of the engine.** It has the songs that ship with the jukebox, the volume, full screen and the licenses, and the music goes on behind it. The volume starts at 100, where a song is exactly as in the editor.
+- **The icon is drawn by a program,** like the one of Marble Run, with the same two files of drawing code. If a third game wants them, they need a place of their own.
+
+**Measured on csb's PC,** with a program that was not exported: reading Test1 and making its player takes about 20 milliseconds, and Test2 about 36. The first song after the start takes up to 280, because .NET compiles the code then. An exported program is compiled already. The game stands still for that time, and the music goes on.
+
+**The exported program** is one `Jukebox.exe` of 10.6 MB in a zip of 4.1 MB. On csb's PC it ran alone in an empty folder and left nothing there. A test program sent its window the message that Windows sends for a dragged file, with a song of 13 states and a name in German and Chinese, a text file and csb's Test2. The two songs played, and the text file showed its message while the song went on. Nobody has dragged a file with the mouse yet, and nothing was tried on a Mac.
 
 ### What it depends on
 
@@ -842,6 +871,106 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 | A music clock | The player says its bar and beat, which is what the screen needs. A clock for any music waits for a game that needs it |
 | Reload a game's data while it runs | Dragging a project onto the window again loads it anew, which is enough to try a change from the editor |
 | SoundFonts | A sampler is a large piece of its own. It can follow when the small version works |
+
+***
+
+## The platformer
+
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it, and nothing of it exists yet.
+
+The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
+
+A woman with a shovel works her way through a few short levels, collecting seeds on the way to the exit of each.
+
+| Part | Plan |
+|---|---|
+| Levels | Three, each two to four minutes for a new player: one to learn, one with moving pieces and enemies, one hard. A small test room for tuning |
+| Moves | Run, jump (a longer press jumps higher) and dig |
+| Digging | Some blocks are loose earth and look different. The shovel breaks only those, in front of her or below, to open a way or find a secret. They come back when the level restarts. Hard ground and rock never break |
+| Ground | Flat ground, walls, slopes, ledges you can jump up through, and moving platforms |
+| Danger | Spikes, pits and two or three kinds of simple enemy. Jumping on an enemy removes it. A few hits or one fall sends her back to the last checkpoint |
+| To collect | Seeds, and one hidden golden egg in each level |
+| Look | Pixel art with a background that scrolls more slowly. A view of 640 by 360 pixels, tiles of 32 by 32, and a hero two tiles (64 pixels) tall |
+| Animation | Very fluid, which csb asked for |
+| Controls | Keyboard or gamepad. The mouse works in menus |
+| Kept for the player | Finished levels, most seeds and eggs found, and settings |
+| Music | A song by csb from the Soundtrack Editor, which changes when an enemy is near and when she is nearly beaten |
+| Data | Each level is one JSON file with a map in rows of characters. Every speed, size, color and time is in data files |
+
+**Not in this game:** a level editor, several players, attacks other than stomping, unlockable abilities, conversations, an inventory, a map screen, bosses, water, ladders and wall jumps. Unlockable abilities and a connected world are what would turn it into a metroidvania, later.
+
+### The hero
+
+csb's picture is the reference: [hero-reference.png](platformer/hero-reference.png). She has dark hair in a loose ponytail, a grey-brown work shirt with rolled-up sleeves, grey-blue cargo trousers, a wide belt with a square buckle, heavy laced boots, and a long shovel with a D-shaped grip over her shoulder.
+
+**Original work.** The hero is from csb's picture, and the levels and the art are ours. Shovel Knight is a well-known platformer with a shovel, so digging here only changes the level. The shovel is not a weapon and not a pogo stick, and nothing of that game is looked at for art, levels or music.
+
+### How she is animated
+
+Pixel pictures typed by hand, one character for each pixel, would give only a few frames, and they would not match each other well. So she is built as a **puppet**:
+
+- She is made of parts: head, ponytail, body, upper and lower arms and legs, boots and shovel.
+- A pose says where the joints are. An animation is a few key poses with times, in a text file.
+- A program draws every frame in between as pixel art and saves them as ordinary sprite sheets. The game only plays pictures.
+- Running can have 24 frames instead of 6 or 8. The legs follow the distance she covers, so her feet do not slide. The ponytail and the shovel swing a little behind.
+- Turning, taking off and landing have short animations of their own, and no animation ever delays the controls.
+
+So csb changes her colors, shapes and poses, and not single pixels of one frame. She is 64 pixels tall, so that small movements show and the picture's details survive.
+
+The weakness of a puppet is that it can look stiff, like a paper doll. Step 26 exists so that csb judges this early. If it is not good enough, the fallback is frames drawn by an artist, which the same game code can play. Only csb can choose that.
+
+### csb's answers
+
+Given on 2026-12-25.
+
+| Question | Answer |
+|---|---|
+| Who is the hero? | The woman in csb's picture |
+| What does it look like? | Pixel art drawn by code is fine for this game |
+| Is there digging? | Yes, soft blocks |
+| Do animation, tile maps, 2D collisions and the camera move into the engine at the end? | Yes |
+| How should she move? | Very fluidly |
+
+csb's part besides: a song for the game (before step 32), and playing it after steps 25, 26, 28 and 30, because only a person can tell how movement looks and feels.
+
+### What the engine gains from the platformer
+
+| Addition | Where it is built | Step |
+|---|---|---|
+| Crisp pixel art in a window of any size | In the engine at once, because games cannot do it themselves | 27 |
+| 2D collisions with a tile map: walls, floors, slopes, ledges, moving platforms | In the game first, then the engine | 25, 29, 33 |
+| Levels made of tiles, read from data | In the game first, then the engine | 25, 33 |
+| A 2D camera that scrolls, looks ahead and stops at the level's edges | In the game first, then the engine | 27, 33 |
+| Animated sprites described in data | In the game first, then the engine | 26, 33 |
+| Music that follows what happens | Already there after step 23. This is its first use in a real game | 32 |
+
+The puppet program that draws the frames stays with the game's art. Enemies, digging, seeds, checkpoints and the level rules stay in the game.
+
+**What the engine already has** and needs no change for: sprites with draw layers and mirroring, many sprites drawn fast, input with keyboard and gamepad, menus and settings, sounds and loops, saved files, tests that play without a window, and export.
+
+### Ideas from other projects
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Their source has mostly not been read yet, so these are places to look.
+
+| Source | What to look for |
+|---|---|
+| `Engine\Nez` (`Nez.Portable`) | How a character moves through a tile map with slopes and one-way ledges |
+| `Extension\Monogame-Extended` | Tile maps, 2D collision and camera bounds |
+| `SpriteAndAnimation\monogame-aseprite` | How animations are described as named sets of frames with their own times |
+| `Extension\Aether.Extras` and `Extension\three.js` | How joints are posed and blended between key poses |
+| Maddy Thorson, [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics) | Moving in whole steps, and platforms that carry and push |
+| Rodrigo Monteiro, [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/) | The kinds of platformer collision and the usual traps of slopes |
+
+### Risks of the platformer
+
+| Risk | What we do about it |
+|---|---|
+| Moving and jumping do not feel good. No test can measure that | Step 25 builds only that, and csb plays it before anything is built on it. Every value is in one data file |
+| She looks stiff, or art drawn by code looks poor | Step 26 is only her and her movement, and csb judges it before the world is drawn |
+| She catches on corners, seams and the tops of slopes | Tests walk and jump her over every kind of join, from both sides |
+| Pixel art shimmers or shows thin gaps between tiles while the camera moves | Step 27 solves it in the engine and tests it with saved pictures |
+| A level cannot be finished | An automatic player in the tests finishes each one |
+| Digging lets the player get stuck | A level can always be restarted, and tests dig every soft block and check the way back |
 
 ***
 
@@ -867,7 +996,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## Open questions
 
-1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Steps 21 to 23 are done, and csb has yet to compare a song and its changes by ear. Nothing about the plan is open.
+1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Steps 21 to 24 are done, and csb has yet to compare songs and their changes by ear. Nothing about the plan is open.
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
 3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
@@ -931,7 +1060,16 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [21. Make a song's sound](#step-21-make-a-songs-sound) | Done | A WAV file that sounds like the editor's | Opus 5.6 | high |
 | [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Done | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
 | [23. Add states and stingers](#step-23-add-states-and-stingers) | Done | Buttons that change the music while it plays | Opus 5.6 | high |
-| [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Next | A download that plays any project dragged onto it | Opus 5.6 | medium |
+| [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium |
+| [25. Run and jump](#step-25-run-and-jump) | Next | A box that moves well in a test room | Opus 5.6 | xhigh |
+| [26. Make her move](#step-26-make-her-move) | Waiting | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
+| [27. Scroll a level](#step-27-scroll-a-level) | Waiting | A large level with a camera and crisp pixels | Opus 5.6 | high |
+| [28. Draw her world](#step-28-draw-her-world) | Waiting | Ground, soft earth and backgrounds | Opus 5.6 | medium |
+| [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
+| [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
+| [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
+| [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Waiting | Music that reacts to danger | Opus 5.6 | medium |
+| [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Waiting | A download, and 2D parts any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -1668,13 +1806,203 @@ Then finish it: bring docs/man/AI-Guide.md, the manual in docs/man/, docs/KNOWN-
 Dragging needs the screen and the mouse, so tell csb before you try it. Done when the exported jukebox runs on Windows from an empty folder and plays a project dragged onto it, all tests pass and the other games are unchanged. In your report, say what csb should check on a Mac after pushing.
 ```
 
+**Result:** done on 2026-12-25 for Windows. [The jukebox](../../games/Jukebox/docs/manual.md) plays any project that is dragged onto its window, explains files that it cannot play, and is a download of 4.1 MB. All tests pass, and the other games did not change. csb has yet to drag a file with the mouse, listen, and try it on a Mac. [What step 24 settled](#what-step-24-settled) has the decisions.
+
+### Step 25: Run and jump
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** everything else in the game stands on how moving feels, and its mistakes at corners and slopes are hard to see.
+
+```text
+Do step 25 of the SHVLCHCK game engine: make a character that runs and jumps well.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step".
+
+The game, Spadework, is a small 2D platformer. A woman with a shovel runs, jumps and digs through three short levels. Tiles are 32 by 32 pixels, the view is 640 by 360, and she is two tiles tall and less than one wide. This step makes only moving, in one test room, with plain colored shapes. Create the game with the "new" command, under the name Spadework, and remove everything of the star-catching game.
+
+For ideas, study Engine\Nez and Extension\Monogame-Extended in D:\Repositories\SHVLCHCK_DEV (read-only), and Maddy Thorson's "Celeste & TowerFall Physics" and Rodrigo Monteiro's "The guide to implementing 2D platformers". Write our own, and record what you use in docs/dev/Inspiration.md.
+
+Build in the game, in folders that know nothing about this game, because they move into the engine in step 33:
+- A level as one JSON file: rows of characters, with a legend that says what each character is. A person or an AI must be able to read and draw a level in a text editor. Tiles are solid ground, slopes (a gentle one and a steep one), ledges you can jump up through and drop down from, and empty. Leave room for soft earth and hazards. A mistake in a map is an error with file, line and column.
+- A box that moves through the tiles: no passing through anything at any speed, no catching on seams or corners, walking up and down slopes without hopping or slowing oddly.
+- The character: speeding up and slowing down, a jump whose height follows how long the button is held, a short grace time to jump after leaving a ledge, a jump pressed just before landing still counting, and a small nudge past a corner that the head only just hits.
+- One data file with every value that changes how moving feels. Give jumps as height in tiles and time to the top, not as raw gravity, so that csb can tune them.
+- A test room with every kind of tile. A development key that reads the data files again and restarts the room, so that tuning needs no restart. It is not in an exported game.
+- Keyboard and gamepad.
+
+Tests must show, without a window: walking over every join between tiles and slopes in both directions without a bump; no passing through walls, floors or ledges at the highest speed; the jump heights in the data; each of the helps above; thousands of random inputs never leave the character inside solid ground; and a recording always ends the same way.
+
+Done when csb can run and jump around the test room on Windows. In your report, give the command, and the values csb should try first to change the feel. Ask csb to play it, with a gamepad if possible, before step 26 starts.
+```
+
+### Step 26: Make her move
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** drawing a person who moves fluidly, with code, is the hardest art in the game.
+
+```text
+Do step 26 of the SHVLCHCK game engine: draw the hero of the platformer and make her move very fluidly.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer, games/Spadework, runs and jumps as a plain box. games/MarbleRun/art shows how a game's art is made by a program.
+
+csb's picture of her is the reference, at docs/dev/platformer/hero-reference.png. She has dark hair in a loose ponytail, a grey-brown work shirt with rolled-up sleeves, grey-blue cargo trousers, a wide belt, heavy boots and a long shovel with a D-shaped grip, over her shoulder when she stands. csb asked for very fluid animation.
+
+Build in the game's art/ program a puppet:
+- Her parts (head, ponytail, body, upper and lower arms and legs, boots, shovel) as shapes and colors in text files, and key poses with times as animations.
+- The program draws every frame, with all the frames in between, as clean pixel art at about 64 pixels tall, and writes ordinary PNG sprite sheets. Draw the parts at their final size instead of turning small pictures, so that edges stay clean. Draw her as pixel art of your own, not as a shrunken copy of the picture. Her frames may be larger than her box, so that the shovel fits.
+- Standing and breathing, starting, running, stopping, turning, taking off, rising, falling, landing, digging in front and below, and being hit, facing both ways. The ponytail and the shovel swing a little behind.
+
+Build in the game, keeping the animation code free of anything about this game, because it moves into the engine later:
+- Animations as data: named sets of frames from a sheet, with times, repeating or not, frames that advance with the distance covered so that feet do not slide, and names for moments such as "foot down". A test can ask which frame shows at which step, and ReportState says it too.
+- A development screen that plays each animation enlarged, at full and slow speed, and frame by frame.
+
+No animation may delay the controls. The recordings of step 25 still end the same way. Look at SpriteAndAnimation\monogame-aseprite, Extension\Aether.Extras and Extension\three.js in the reference folder for ideas. The window does not need to scroll yet.
+
+Done when csb can play the test room with her in it on Windows. In your report, show enlarged pictures of each animation's frames, say how to change a color and a pose, and say honestly where she looks stiff. Ask csb to judge how she moves before step 27 starts.
+```
+
+### Step 27: Scroll a level
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it changes the renderer that all games share.
+
+```text
+Do step 27 of the SHVLCHCK game engine: a level larger than the screen, with crisp pixel art.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer", "Drawing 2D and 3D together" and "Rules for every step". The platformer, games/Spadework, has an animated hero in a test room.
+
+Build in the engine: a way for a game to be drawn as pixel art. The world is drawn with tiles of 32 by 32 pixels, about 640 by 360 pixels in view, and shown enlarged by a whole number in a window of any size and shape, with no shimmering while the camera moves and no lines between tiles. Text and menus stay sharp at the window's own size. Choose how to do it and how windows of other shapes are filled, and write the decision in the design document. It is a setting that a game turns on, like smooth edges. Games that do not use it must draw exactly the same bytes as before. Camera.ScreenToWorld and WorldToScreen must still be right.
+
+Build in the game:
+- A camera that follows the character: it waits while the character moves within a middle area, looks a little ahead, does not bob with every jump, and never shows past the edges of the level. Keep it free of anything about this game, because it moves into the engine later. Its values are in a data file.
+- Drawing only the tiles in view.
+- Two background layers that scroll more slowly.
+- A long test level, larger than the screen in both directions, with plain colored tiles.
+
+Look at docs/dev/Reference-Catalog.md for camera ideas. Update docs/man/AI-Guide.md with a tested example of pixel art.
+
+Done when csb can run through the long level on Windows, saved pictures cover the new drawing at several window sizes, and you have looked at them yourself. Report the frame rate, and whether drawing makes garbage.
+```
+
+### Step 28: Draw her world
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the look is set by the hero, and the collisions do not change.
+
+```text
+Do step 28 of the SHVLCHCK game engine: draw the world of the platformer.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer, games/Spadework, has an animated hero and a scrolling test level in plain colors.
+
+Draw, with the program in the game's art/ folder and in the same style as the hero: tiles of 32 by 32 pixels for ground, slopes, ledges and loose earth, with edges that fit their neighbors, decorations, and two background layers. Loose earth must be easy to tell from hard ground. The hero must stand out against everything. Colors are in text files, and a test compares the pictures with the program.
+
+The looks change, and moving must not: the recordings of earlier steps still end the same way.
+
+Done when csb can play it on Windows with the art. In your report, show enlarged pictures of the tiles and one screen of the game, and say how to change a color. csb judges the art.
+```
+
+### Step 29: Dig and dodge
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** digging and moving platforms change the collisions of step 25.
+
+```text
+Do step 29 of the SHVLCHCK game engine: give the platformer things to do.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework, with art and animations.
+
+Build in the game:
+- Digging loose earth in front of her, at her feet or chest, or below her. It takes a moment, shows in the animation and leaves the level changed until it restarts.
+- Moving platforms that carry her, and never crush her into a wall or push her into the ground.
+- Spikes and pits. A few hits or one fall return her to the last checkpoint. Getting hit gives a short time in which nothing else hurts.
+- Two or three simple kinds of enemy, such as one that walks to and fro and one that hops, animated as fluidly as the hero and drawn by the art program. Jumping on one removes it and bounces her. Touching it otherwise hurts.
+- Seeds to collect, one hidden golden egg in each level, checkpoints and an exit.
+- A clear list of what happened in each step, so that sounds and effects can follow it.
+- ReportState with everything an AI needs without seeing the picture.
+Positions, counts, speeds and times are in data files. A level file says where everything is.
+
+Keep the rules apart from drawing. Extend the test level with every new piece.
+
+Done when csb can try all of it on Windows, and tests cover each rule, among them: every soft block can be dug without her getting stuck in a block, and no platform ever leaves her inside solid ground.
+```
+
+### Step 30: Build the levels
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** the pieces work by now, so this is level design and tests.
+
+```text
+Do step 30 of the SHVLCHCK game engine: build the platformer's three levels.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a test level.
+
+Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. Show the seeds and hits left on the screen.
+
+Tests need an automatic player that follows a route through each level and reaches the exit, to prove that each can be won, and one that collects the egg. Also find a level without a start or an exit.
+
+Done when csb can play all three on Windows and "check" passes. In your report, give the command, the times of the automatic player, and one small change in a level file that csb could try. Ask csb to play them.
+```
+
+### Step 31: Add menus and sounds
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** it follows the example of Marble Run.
+
+```text
+Do step 31 of the SHVLCHCK game engine: give the platformer menus, sounds and finishing touches.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The platformer" and "Rules for every step". games/MarbleRun shows how a finished game does menus, saving, sounds and small effects. The platformer is games/Spadework.
+
+Build in the game:
+- Title, choice of level, pause, results, settings and licenses, with Shvlchck.Menus. A level opens when the one before it is finished.
+- Finished levels, most seeds and eggs found, kept for the player.
+- Sounds for steps, jumping, landing, digging, seeds, the egg, hits, enemies, checkpoints and the exit, made with the "sounds" command.
+- Small effects such as dust and flying earth.
+Texts, volumes, colors and timings are in data files.
+
+Done when csb can start the game, choose a level, play, pause, finish and still see the progress after restarting. You cannot hear the result, so tell csb which sounds to listen for.
+```
+
+### Step 32: Let the music follow the game
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the first real use of the music library, where its names may need correcting.
+
+```text
+Do step 32 of the SHVLCHCK game engine: make the platformer's music follow what happens.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The platformer" and "Rules for every step". Step 23 gave Shvlchck.Music states and stingers. The platformer is games/Spadework.
+
+csb's song for the game is a Soundtrack Editor project in D:\Repositories\SHVLCHCK_DEV\Other\Project or wherever csb says. Ask if you cannot tell which one, and ask before it goes into the public repository. It goes into data/songs as a .song file.
+
+- A data file says which state of the song belongs to what: calm, an enemy near, nearly beaten, and a finished level. It also says which stinger plays for the egg, a checkpoint and a hit.
+- The game asks for a state only when it changes, and waits a short time before going back to calm, so the music does not flap when an enemy is at the edge.
+- The rules never depend on the music. A run without sound plays the same.
+- Sound effects must stay easy to hear over the music. Choose the starting volumes and say where to change them.
+
+Done when tests show which state and stingers a recorded game asks for, and csb can hear it on Windows. In your report, say what csb should listen for, and what was awkward in the public types of Shvlchck.Music.
+```
+
+### Step 33: Move shared code into the engine and release
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the names and shape of these parts will be hard to change once other games use them.
+
+```text
+Do step 33 of the SHVLCHCK game engine: move the platformer's reusable parts into the engine, and release the game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer", "Exporting a game" and "Rules for every step". The finished platformer is games/Spadework.
+
+csb has agreed that later games, such as a metroidvania or an RPG, will use these, so they move now: animated sprites, the tile map with its data format, moving a box through it, and the 2D camera.
+
+- Decide which libraries they go in, keep dependencies one way, and make sure a game that does not use them does not carry them. A top-down game must be able to use the maps and collisions without gravity.
+- Review every public name for someone who knows only docs/man/AI-Guide.md. Errors say how to fix the problem.
+- Leave the puppet art program, enemies, digging, collecting and level rules in the game. A game must still be able to change a tile while it plays.
+- Change the game to use the engine. It plays exactly as before, and its recordings end the same way.
+- Add short tested examples to the guide: a level, a character that walks on it, an animation and the camera. Bring the manual, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/README.md and the game's docs/manual.md up to date, and write a specialist file if the collisions need rules of their own.
+- Give the game an icon, export it for Windows into its release folder, and add the note about the Mac version.
+
+Done when the exported game runs on Windows from an empty folder, all tests pass and the other games are unchanged. In your report, list the new public types and what each is for, say what they cannot do, and say what csb should check on a Mac after pushing.
+```
+
 ### Not in a step yet
 
 | Work | When |
 |---|---|
-| Move to SDL 3.6 | On its own, after its first bug-fix release. The jukebox does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
+| Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When the engine has what such a program uses. [The roadmap](../ROADMAP.md#to-revisit) says what that is |
-| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The jukebox does not wait for it, because it has little in common with a game made this way |
+| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The platformer does not wait for it. Step 25 takes the star-catching game out by hand |
 
 ***
 
@@ -1694,6 +2022,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
 - Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
 - [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
+- For the platformer, to be read in step 25: [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics) and [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/)
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
 - [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)

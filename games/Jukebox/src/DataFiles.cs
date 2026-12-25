@@ -12,18 +12,24 @@ internal sealed record MusicFile
     public static DataFormat<MusicFile> Format { get; } = new(
         "music", version: 1, "What the jukebox plays.", JukeboxJson.Default.MusicFile);
 
+    [DataValue("The songs that come with the jukebox, in the order of the menu. The first one plays at the start.")]
+    public required IReadOnlyList<ShippedSong> Songs { get; init; }
+
+    [DataValue(
+        "The state of the game in which every song starts, also one that the player drags onto the window.",
+        Pattern = "^(exploration|combat|low health|safe|stealth|chase|boss|paused)$",
+        PatternMeaning = "a state that every song has: exploration, combat, low health, safe, stealth, chase, boss or paused")]
+    public required string State { get; init; }
+}
+
+/// <summary>A song that comes with the jukebox.</summary>
+internal sealed record ShippedSong
+{
     [DataValue("The song.", FileExtension = ".song")]
-    public required string Song { get; init; }
+    public required string File { get; init; }
 
     [DataValue("The name of the song that the player sees.")]
     public required string Title { get; init; }
-
-    [DataValue("The state of the game in which the song starts. It must be one of the song's own states, such as \"combat\".")]
-    public required string State { get; init; }
-
-    [DataValue(
-        "The volume, from 0 for silent to 1. At 1 the song sounds exactly as in the Soundtrack Editor.", Minimum = 0, Maximum = 1)]
-    public required float Volume { get; init; }
 }
 
 /// <summary>The contents of <c>look.json</c>. The unit is the engine's unit, and the picture is 10 units high.</summary>
@@ -59,6 +65,27 @@ internal sealed record LookFile
 
     [DataValue("The words in the line with the changes that wait.")]
     public required WaitingWords WaitingWords { get; init; }
+
+    [DataValue("The line that says why a file cannot be played. It takes the place of the changes that wait.")]
+    public required LineLook Message { get; init; }
+
+    [DataValue("The seconds until that line goes away.", Minimum = 0.1, Maximum = 600)]
+    public required float MessageSeconds { get; init; }
+
+    [DataValue("The words that say why a file cannot be played.")]
+    public required DropWords DropWords { get; init; }
+
+    [DataValue("The line that is there when there is no message and no change waits.")]
+    public required LineLook Hint { get; init; }
+
+    [DataValue("The text of that line.")]
+    public required string HintText { get; init; }
+
+    [DataValue("The most characters of a file's name that are shown. A longer one ends in three dots.", Minimum = 4, Maximum = 200)]
+    public required int LongestFileName { get; init; }
+
+    [DataValue("The name of a file when the font can draw none of its characters.")]
+    public required string UnnamedSong { get; init; }
 
     [DataValue("What all bars have in common. Each one shows how loud a layer is.")]
     public required BarsLook Bars { get; init; }
@@ -160,6 +187,40 @@ internal sealed record WaitingWords
     }
 }
 
+/// <summary>What the player reads when a file that was dragged onto the window cannot be played. {file} is its name.</summary>
+internal sealed record DropWords
+{
+    [DataValue("For a file that is not a project of the Soundtrack Editor. {file} is the name of the file.")]
+    public required string NotASong { get; init; }
+
+    [DataValue("For a project from an older version of the Soundtrack Editor. {file} is the name of the file.")]
+    public required string Older { get; init; }
+
+    [DataValue("For a project from a newer version of the Soundtrack Editor. {file} is the name of the file.")]
+    public required string Newer { get; init; }
+
+    [DataValue("For a project with mistakes. {file} is the name of the file.")]
+    public required string Damaged { get; init; }
+
+    [DataValue("For a folder, or a file that is too large or cannot be opened. {file} is the name of the file.")]
+    public required string Unreadable { get; init; }
+
+    /// <param name="errorCode">The code of the engine's error. docs/TROUBLESHOOTING.md has all of them.</param>
+    /// <param name="fileName">The name of the file, which the font can draw.</param>
+    public string Describe(string errorCode, string fileName)
+    {
+        string words = errorCode switch
+        {
+            "SHV4004" => Unreadable,
+            "SHV7004" => NotASong,
+            "SHV7005" => Older,
+            "SHV7006" => Newer,
+            _ => Damaged,
+        };
+        return words.Replace("{file}", fileName, StringComparison.Ordinal);
+    }
+}
+
 /// <summary>What all bars have in common.</summary>
 internal sealed record BarsLook
 {
@@ -248,4 +309,5 @@ internal sealed record LayerLook
 [JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(ButtonsFile))]
+[JsonSerializable(typeof(MenusFile))]
 internal sealed partial class JukeboxJson : JsonSerializerContext;

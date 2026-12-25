@@ -51,6 +51,16 @@ public sealed class InputState
     /// </remarks>
     public bool WasFocusLost { get; private set; }
 
+    /// <summary>
+    /// Gets the files that the player dragged onto the window since the step before, in the order that the system gave them. It is
+    /// nearly always empty.
+    /// </summary>
+    /// <remarks>
+    /// Each file is here in only one step. A folder counts as a file, but cannot be read.<br/>
+    /// A recording keeps only the paths, so it gives the same game again as long as the files are still there and unchanged.
+    /// </remarks>
+    public IReadOnlyList<DroppedFile> DroppedFiles { get; private set; } = [];
+
     internal IReadOnlyList<string> ActionNames => actionNames;
 
     internal ReadOnlySpan<float> Strengths => strengths;
@@ -94,8 +104,15 @@ public sealed class InputState
     /// <param name="mousePosition">Where the mouse is.</param>
     /// <param name="screenSize">The size of the picture.</param>
     /// <param name="wasFocusLost">Whether the window lost the focus since the step before.</param>
-    internal void Advance(ReadOnlySpan<float> newStrengths, Vector2? mousePosition, ScreenSize screenSize, bool wasFocusLost = false)
+    /// <param name="droppedFiles">The files that were dragged onto the window since the step before, or null for none.</param>
+    internal void Advance(
+        ReadOnlySpan<float> newStrengths,
+        Vector2? mousePosition,
+        ScreenSize screenSize,
+        bool wasFocusLost = false,
+        IReadOnlyList<DroppedFile>? droppedFiles = null)
     {
+        DroppedFiles = droppedFiles ?? [];
         WasFocusLost = wasFocusLost;
         (previousStrengths, strengths) = (strengths, previousStrengths);
         newStrengths.CopyTo(strengths);

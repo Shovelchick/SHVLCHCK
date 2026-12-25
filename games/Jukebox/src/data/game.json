@@ -5,6 +5,7 @@
   "title": "Jukebox",
   "publisher": "Shovelchick",
   "version": "0.1.0",
+  "icon": "art/icon.png",
   "window": { "width": 1280, "height": 720 },
   "stepsPerSecond": 60
 }

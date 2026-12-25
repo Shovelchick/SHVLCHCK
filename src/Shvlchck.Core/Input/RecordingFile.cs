@@ -39,6 +39,11 @@ internal sealed record RecordedChange
 
     [DataValue("True when the window lost the focus just before this step. It counts for this step only.")]
     public bool? FocusLost { get; init; }
+
+    [DataValue(
+        "The paths of the files that were dragged onto the window just before this step. They count for this step only. A path can "
+            + "begin at the folder of the recording. The recording does not hold what is in the files.")]
+    public IReadOnlyList<string>? DroppedFiles { get; init; }
 }
 
 /// <summary>A place in the picture.</summary>

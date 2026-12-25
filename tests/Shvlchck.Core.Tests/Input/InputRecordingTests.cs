@@ -120,6 +120,49 @@ public sealed class InputRecordingTests : IDisposable
     }
 
     [Fact]
+    public void ASavedRecordingKeepsThePathsOfDroppedFiles()
+    {
+        string first = WriteDroppedFile("first.txt");
+        string second = WriteDroppedFile("second file.txt");
+        InputState input = new(["jump"]);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
+
+        foreach (string[] paths in new string[][] { [], [first, second], [], [first] })
+        {
+            input.Advance([0f], null, new ScreenSize(640, 480), droppedFiles: [.. paths.Select(path => new DroppedFile(path))]);
+            recorder.Add(input);
+        }
+
+        recorder.Finish().Save(RecordingPath);
+
+        Assert.Equal<string[]>(
+            [[], [first, second], [], [first]],
+            InputRecording.Load(RecordingPath).Play().Select(step => step.DroppedFiles.Select(file => file.Path).ToArray()));
+    }
+
+    [Fact]
+    public void ADroppedFileIsFoundFromTheFolderOfTheRecording()
+    {
+        string path = WriteDroppedFile("castle.txt");
+
+        InputRecording recording = Load(Good.Replace("\"step\": 3,", "\"step\": 3, \"droppedFiles\": [\"castle.txt\"],"));
+
+        DroppedFile dropped = Assert.Single(recording.Play().SelectMany(step => step.DroppedFiles.ToArray()));
+        Assert.Equal(path, dropped.Path);
+    }
+
+    [Fact]
+    public void AMissingDroppedFileIsNoticedBeforeTheGameStarts()
+    {
+        ShvlchckException error = Assert.Throws<ShvlchckException>(
+            () => Load(Good.Replace("\"step\": 3,", "\"step\": 3, \"droppedFiles\": [\"castle.txt\"],")));
+
+        Assert.Equal("SHV4002", error.Code);
+        Assert.Contains("'changes[1].droppedFiles': There is no file", error.Message);
+        Assert.Contains(folder.PathTo("castle.txt"), error.Message);
+    }
+
+    [Fact]
     public void StepsWithoutChangesTakeNoSpace()
     {
         InputState input = new(["jump"]);
@@ -161,6 +204,13 @@ public sealed class InputRecordingTests : IDisposable
 
         Assert.Equal("SHV4002", error.Code);
         Assert.Contains(RecordingPath, error.Message);
+    }
+
+    private string WriteDroppedFile(string name)
+    {
+        string path = folder.PathTo(name);
+        File.WriteAllText(path, "");
+        return path;
     }
 
     private InputRecording Load(string json)

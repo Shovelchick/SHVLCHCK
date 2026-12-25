@@ -21,6 +21,7 @@
     <Project Path="games/Pong/src/Pong.csproj" />
     <Project Path="games/MarbleRun/art/MarbleRun.Art.csproj" />
     <Project Path="games/MarbleRun/src/MarbleRun.csproj" />
+    <Project Path="games/Jukebox/art/Jukebox.Art.csproj" />
     <Project Path="games/Jukebox/src/Jukebox.csproj" />
   </Folder>
   <Folder Name="/tests/">

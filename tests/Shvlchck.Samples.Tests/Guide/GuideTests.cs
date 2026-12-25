@@ -128,6 +128,22 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void ADroppedSongPlaysAndAnotherFileDoesNot()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<DropGame> game = HeadlessGame.Start(_ => new DropGame(), data: data);
+        string songs = Path.Combine(Repository, "games/Jukebox/src/data");
+
+        game.Play($"drop file {songs}/songs/test1.song\nwait 1 step");
+        Assert.Equal("Playing", GetText(game.GetState(), "message"));
+        Assert.Equal("test1.song", Assert.Single(game.PlayedSounds).File);
+
+        game.Play($"drop file {songs}/game.json\nwait 1 step");
+        Assert.Equal("This file cannot be played", GetText(game.GetState(), "message"));
+        Assert.Single(game.PlayedSounds);
+    }
+
+    [Fact]
     public void ThePlayerRollsTheBallToTheGoalAndTheCameraFollows()
     {
         using GameData data = OpenStarterData();

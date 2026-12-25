@@ -133,8 +133,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Runs steps with written input.</summary>
     /// <remarks>
     /// Each line is one instruction: <c>wait 30 steps</c>, <c>press launch</c>, <c>hold move-left and launch for 30 steps</c>,
-    /// <c>hold move-left at 0.5 for 30 steps</c>, <c>move mouse to 640 360</c> or <c>lose focus</c>. A press takes two steps: one
-    /// with the key down and one with it up. A mouse move and losing the focus take none.
+    /// <c>hold move-left at 0.5 for 30 steps</c>, <c>move mouse to 640 360</c>, <c>lose focus</c> or
+    /// <c>drop file songs/castle.txt</c>. A press takes two steps: one with the key down and one with it up. A mouse move, losing the
+    /// focus and dropping a file take none. The path of a file can be a whole one, or begin at the current folder.
     /// </remarks>
     /// <param name="script">The instructions.</param>
     /// <param name="afterStep">Called after every step, for example to check something that must always be true.</param>

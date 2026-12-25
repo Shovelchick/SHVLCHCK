@@ -52,6 +52,10 @@ internal struct SdlEvent
     /// <summary>The y of SDL_MouseMotionEvent, in units of the window.</summary>
     [FieldOffset(32)]
     public float MouseY;
+
+    /// <summary>The data of SDL_DropEvent, which is the path of a dropped file as UTF-8 text.</summary>
+    [FieldOffset(40)]
+    public nint DropData;
 }
 
 /// <summary>The SDL_EventType values that the engine handles.</summary>
@@ -70,6 +74,7 @@ internal enum SdlEventType : uint
     GamepadButtonUp = 0x652,
     GamepadAdded = 0x653,
     GamepadRemoved = 0x654,
+    DropFile = 0x1000,
 }
 
 /// <summary>The SDL_Scancode values that start or end a row of keys. They stand for places on the keyboard, not for letters.</summary>

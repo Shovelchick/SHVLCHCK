@@ -196,6 +196,122 @@
       ],
       "additionalProperties": false
     },
+    "message": {
+      "description": "The line that says why a file cannot be played. It takes the place of the changes that wait.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "messageSeconds": {
+      "description": "The seconds until that line goes away.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 600
+    },
+    "dropWords": {
+      "description": "The words that say why a file cannot be played.",
+      "type": "object",
+      "properties": {
+        "notASong": {
+          "description": "For a file that is not a project of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "older": {
+          "description": "For a project from an older version of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "newer": {
+          "description": "For a project from a newer version of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "damaged": {
+          "description": "For a project with mistakes. {file} is the name of the file.",
+          "type": "string"
+        },
+        "unreadable": {
+          "description": "For a folder, or a file that is too large or cannot be opened. {file} is the name of the file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "notASong",
+        "older",
+        "newer",
+        "damaged",
+        "unreadable"
+      ],
+      "additionalProperties": false
+    },
+    "hint": {
+      "description": "The line that is there when there is no message and no change waits.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "hintText": {
+      "description": "The text of that line.",
+      "type": "string"
+    },
+    "longestFileName": {
+      "description": "The most characters of a file's name that are shown. A longer one ends in three dots.",
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 200
+    },
+    "unnamedSong": {
+      "description": "The name of a file when the font can draw none of its characters.",
+      "type": "string"
+    },
     "bars": {
       "description": "What all bars have in common. Each one shows how loud a layer is.",
       "type": "object",
@@ -458,6 +574,13 @@
     "positionWords",
     "waiting",
     "waitingWords",
+    "message",
+    "messageSeconds",
+    "dropWords",
+    "hint",
+    "hintText",
+    "longestFileName",
+    "unnamedSong",
     "bars",
     "layers"
   ],

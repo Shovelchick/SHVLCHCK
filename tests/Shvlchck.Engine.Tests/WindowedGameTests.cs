@@ -95,6 +95,30 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     [Fact]
+    public void ADroppedFileReachesTheGameInOneStep()
+    {
+        string path = typeof(WindowedGameTests).Assembly.Location;
+        InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        RunStep(windowedGame);
+        SdlTestControl.DropFile(path, WindowId, window.ProcessEvents);
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+        Assert.Equal([1], game.DroppedFiles.Select(dropped => dropped.Step));
+        Assert.Equal(path, game.DroppedFiles[0].File.Path);
+
+        game.DroppedFiles.Clear();
+        windowedGame = Create(new RecordedInput(recorder.Finish(), new InputState(Input.Actions.Keys)));
+
+        for (int step = 0; step < 3; step++)
+        {
+            RunStep(windowedGame);
+        }
+
+        Assert.Equal(path, Assert.Single(game.DroppedFiles).File.Path);
+    }
+
+    [Fact]
     public void ARecordedGameGetsTheSameInputAgain()
     {
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);

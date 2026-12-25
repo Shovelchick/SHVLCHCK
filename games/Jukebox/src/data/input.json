@@ -8,6 +8,14 @@
     "choose-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
     "press-button": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth"],
     "click": ["mouseLeft"],
+    "pause": ["keyEscape", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"],
     "show-licenses": ["keyF1", "gamepadBack"]
   }
 }

@@ -80,6 +80,7 @@ wait 1 step
 - `press` takes two steps: one with the key down and one with it up. All other keys are up during both.
 - `at 0.5` is a stick that is pushed halfway.
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
+- `drop file songs/castle.txt` is the player dragging a file onto the window. The path starts at the folder of the script, or is a whole one, and can have spaces. It takes no step either. [Files that the player drags onto the window](#files-that-the-player-drags-onto-the-window) says what a game does with it.
 - `lose focus` is the player switching to another window. It takes no step either. In the next step, `input.WasFocusLost` is true, and a game that can be paused should pause then. It must not go on by itself when the player comes back.
 
 A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
@@ -417,6 +418,30 @@ The code asks for actions, never for keys. `data/input.json` connects the two:
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+### Files that the player drags onto the window
+
+A game reads only its own data and the player's settings and saves. The one exception is a file that the player drags onto the window. `DroppedFiles` has it for one step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DropGame.cs -->
+```csharp
+foreach (DroppedFile file in input.DroppedFiles)
+{
+    try
+    {
+        devices!.Mixer.PlayMusic(new SongPlayer(Song.Load(file)));
+        message = "Playing";
+    }
+    catch (ShvlchckException)
+    {
+        message = "This file cannot be played";
+    }
+}
+```
+
+Players drag anything, so always catch `ShvlchckException` and tell them. `Song.Load` takes a project of the Soundtrack Editor with any file name. Its error codes say why one cannot be played, and [Troubleshooting](../TROUBLESHOOTING.md) lists them. For other kinds of files, `file.ReadBytes()` gives the contents, up to 64 MB. `Name` and `Path` can have characters that the font does not have. `src/DrawableText.cs` in `games/Jukebox` changes them so that they can be drawn.
+
+The file is read when you ask, so one that is dragged again is read again. Keep the `DroppedFile` if you want to read it later. A recording holds only the path.
 
 ## Menus
 
@@ -953,6 +978,8 @@ player = new SongPlayer(Song.Load(start.Data, "songs/test1.song"));
 devices.Mixer.PlayMusic(player);
 ```
 
+A player can also drag a project onto the window. [Files that the player drags onto the window](#files-that-the-player-drags-onto-the-window) shows how to play it.
+
 The song plays its intro once, and then sections A, B, A and C again and again. `StopMusic()` stops it, and playing the same `SongPlayer` again goes on from there. For a new start, make a new one. To show something with the music, ask the player in `Update`:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/SongGame.cs -->
@@ -1123,6 +1150,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
-- `games/Jukebox` plays a song of the Soundtrack Editor. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
+- `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

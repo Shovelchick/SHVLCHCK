@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -31,6 +32,11 @@ internal sealed class InputDevices : IDisposable
     /// <summary>Gets whether the window lost the focus since the last <see cref="EndStep"/>.</summary>
     public bool HasLostFocus { get; private set; }
 
+    /// <summary>
+    /// Gets the paths of the files that were dragged onto the window since the last <see cref="EndStep"/>. Each list stays as it is.
+    /// </summary>
+    public IReadOnlyList<string> DroppedFiles { get; private set; } = [];
+
     /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
     public float GetStrength(InputControl control)
     {
@@ -48,6 +54,7 @@ internal sealed class InputDevices : IDisposable
     public void EndStep()
     {
         HasLostFocus = false;
+        DroppedFiles = [];
         keyboardAndMouse.EndStep();
 
         foreach (Gamepad gamepad in gamepads.Values)
@@ -72,6 +79,9 @@ internal sealed class InputDevices : IDisposable
                 break;
             case SdlEventType.GamepadAxisMotion:
                 gamepads.GetValueOrDefault(sdlEvent.GamepadId)?.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+                break;
+            case SdlEventType.DropFile when sdlEvent.WindowId == windowId:
+                AddDroppedFile(sdlEvent.DropData);
                 break;
             default:
                 HandleKeyboardAndMouse(sdlEvent);
@@ -126,6 +136,15 @@ internal sealed class InputDevices : IDisposable
                 keyboardAndMouse.ReleaseAll();
                 HasLostFocus = true;
                 break;
+        }
+    }
+
+    /// <param name="path">The path as UTF-8 text. SDL frees it soon after the event, so this copies it at once.</param>
+    private void AddDroppedFile(nint path)
+    {
+        if (Marshal.PtrToStringUTF8(path) is { Length: > 0 } text)
+        {
+            DroppedFiles = [.. DroppedFiles, text];
         }
     }
 

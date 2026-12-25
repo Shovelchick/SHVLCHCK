@@ -32,14 +32,19 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV4001` | The game's code asked for an action that its `data/input.json` does not have | The message lists the actions that exist. Add the action to the file, or correct its name in the code |
 | `SHV4002` | A recording of a game could not be read, written or played | The message names the file and the reason. A recording works only with the simulation speed it was made at |
 | `SHV4003` | A script with written input has a mistake | The message names the line and what is allowed there. [The guide for AI models](man/AI-Guide.md#play-without-a-window) shows every instruction |
+| `SHV4004` | A file that was dragged onto the window could not be read. It is gone, a folder or larger than 64 MB, or another program locks it | The message names the file and the reason. A game should catch this error and tell the player |
 | `SHV5001` | A sound could not be read, because it is damaged, is not an uncompressed WAV file or has impossible loop points | The message names the sound and the problem. Open it in a sound program, then save it as WAV with 16 bits, or correct or remove its loop points |
 | `SHV5002` | The computer has no sound device that works | This is only a warning, and the game goes on in silence. Connect speakers or headphones, then start the game again |
 | `SHV6001` | A menu has a mistake, such as no lines, or a line with both an `action` and a `setting` | The message names the menu by its heading and says what to do. Correct it in the data file with the menus |
 | `SHV7001` | A song of the Soundtrack Editor could not be read | The message lists each mistake with its line. If the file was saved by an older version of the editor, open it in the current one and save it again. If it is newer than the engine knows, update the engine |
 | `SHV7002` | A game loads a song whose file name does not end in `.song` | Rename the file, for example to `songs/castle.song`, and correct the name where the game uses it. The `check` command finds mistakes in songs only by this ending |
 | `SHV7003` | A game asks for a state that the song does not have | The message lists the states of the song. Correct the name in the game, or add the state in the Soundtrack Editor and copy the project file again |
+| `SHV7004` | A file that was dragged onto the window is not a project of the Soundtrack Editor | Use the project file that the editor saves. Its name ends in `.SHVLCHCK_SNDTRK_project` |
+| `SHV7005` | A project that was dragged onto the window is from an older version of the Soundtrack Editor | Open it in the current editor and save it again |
+| `SHV7006` | A project that was dragged onto the window is from a newer version of the Soundtrack Editor than the engine knows | Get a newer version of the game. If you make the game, update the engine and export the game again |
 | `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `JUKEBOX1` | A data file of the jukebox has a mistake that the check command cannot find, such as a `music.json` without songs | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 
 ## A gamepad does not work
 

@@ -30,11 +30,19 @@ internal sealed class LiveInput : IStepInput
         }
 
         bool wasFocusLost = window.Input.HasLostFocus;
+        IReadOnlyList<string> droppedPaths = window.Input.DroppedFiles;
         window.Input.EndStep();
         (int width, int height) = window.GetSizeInPixels();
         Vector2? pointer = window.GetPointerInPixels();
-        state.Advance(strengths, pointer, new ScreenSize(Math.Max(1, width), Math.Max(1, height)), wasFocusLost);
+        ScreenSize screenSize = new(Math.Max(1, width), Math.Max(1, height));
+        state.Advance(strengths, pointer, screenSize, wasFocusLost, CreateDroppedFiles(droppedPaths));
         return state;
+    }
+
+    /// <summary>Nearly always there are none, and then this makes no garbage.</summary>
+    private static DroppedFile[]? CreateDroppedFiles(IReadOnlyList<string> paths)
+    {
+        return paths.Count == 0 ? null : [.. paths.Select(path => new DroppedFile(path))];
     }
 
     private float GetStrongest(InputControl[] controls)

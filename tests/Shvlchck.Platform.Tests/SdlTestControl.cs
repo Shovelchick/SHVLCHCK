@@ -64,6 +64,26 @@ internal static unsafe partial class SdlTestControl
         Assert.True(PushEvent(&sdlEvent));
     }
 
+    /// <summary>Drags a file onto a window. The window has to handle the event before this gives the path back to the system.</summary>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="windowId">The window.</param>
+    /// <param name="handleEvents">Makes the window handle its events.</param>
+    public static void DropFile(string path, uint windowId, Action handleEvents)
+    {
+        nint text = Marshal.StringToCoTaskMemUTF8(path);
+
+        try
+        {
+            SdlEvent sdlEvent = new() { Type = SdlEventType.DropFile, WindowId = windowId, DropData = text };
+            Assert.True(PushEvent(&sdlEvent));
+            handleEvents();
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+        }
+    }
+
     /// <summary>Makes SDL see only pretend gamepads. Takes effect when the next window is opened.</summary>
     /// <remarks>
     /// A real gamepad can be connected to the PC, and someone can be playing with it while the tests run. All gamepads work

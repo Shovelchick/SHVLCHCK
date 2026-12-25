@@ -46,6 +46,12 @@
           "minimum": 0.1,
           "maximum": 10
         },
+        "longestText": {
+          "description": "The most characters of a state's name that are shown. A longer one ends in three dots.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 100
+        },
         "textMargin": {
           "description": "The least space on the left and right of a text in its button.",
           "type": "number",
@@ -113,6 +119,7 @@
         "horizontalSpacing",
         "verticalSpacing",
         "textHeight",
+        "longestText",
         "textMargin",
         "textColor",
         "titleHeight",
@@ -129,6 +136,20 @@
       "description": "Where the buttons for the states are. There is one for each state of the song, with the name that it has there.",
       "type": "object",
       "properties": {
+        "rows": {
+          "description": "How many buttons are below each other. When a song has more states, the last place has a button that shows the next ones.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 20
+        },
+        "nextPageText": {
+          "description": "The text on the button that shows the next states. {page} is the number of the page, and {pages} is how many there are.",
+          "type": "string"
+        },
+        "unnamedText": {
+          "description": "The text for a state whose name has no character that the font can draw. {number} is its number in the song.",
+          "type": "string"
+        },
         "title": {
           "description": "The line above the buttons.",
           "type": "string"
@@ -159,6 +180,9 @@
         }
       },
       "required": [
+        "rows",
+        "nextPageText",
+        "unnamedText",
         "title",
         "titleTop",
         "left",
@@ -317,6 +341,10 @@
         ],
         "additionalProperties": false
       }
+    },
+    "menuText": {
+      "description": "The text on the button that opens the menu. It has the place after the sections.",
+      "type": "string"
     }
   },
   "required": [
@@ -326,7 +354,8 @@
     "stingerGroup",
     "stingers",
     "sectionGroup",
-    "sections"
+    "sections",
+    "menuText"
   ],
   "additionalProperties": false
 }

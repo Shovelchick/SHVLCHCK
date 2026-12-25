@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Cli.Tests;
 using Shvlchck.Core.Input;
 
 namespace Shvlchck.Core.Tests.Input;
@@ -61,7 +62,39 @@ public sealed class InputScriptTests
         Assert.Equal([false, true, false, true], recording.Play().Select(input => input.WasFocusLost));
     }
 
+    [Fact]
+    public void FilesAreDroppedInTheNextStepOnly()
+    {
+        using TemporaryFolder folder = new();
+        string first = folder.PathTo("first.txt");
+        string second = folder.PathTo("second  file.txt");
+        File.WriteAllText(first, "");
+        File.WriteAllText(second, "");
+
+        InputRecording recording = InputScript.Read(
+            $"wait 1 step\ndrop file first.txt\ndrop  file   {second}   # with two spaces in its name\nwait 2 steps",
+            "test.txt",
+            Actions,
+            stepsPerSecond: 60,
+            seed: 9,
+            folder.FullPath);
+
+        Assert.Equal<string[]>(
+            [[], [first, second], []],
+            recording.Play().Select(step => step.DroppedFiles.Select(file => file.Path).ToArray()));
+    }
+
+    [Fact]
+    public void AFolderCanBeDroppedAndMustBeFollowedByAStep()
+    {
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Read("wait 1 step\ndrop file ."));
+
+        Assert.Contains("A file is dropped after the last step", error.Message);
+    }
+
     [Theory]
+    [InlineData("drop file missing.txt\nwait 1 step", "There is no file")]
+    [InlineData("drop file", "'drop file' is not an instruction.")]
     [InlineData("jump", "'jump' is not an instruction.")]
     [InlineData("wait 1 step\nlose focus", "The focus is lost after the last step")]
     [InlineData("wait 5", "'wait 5' is not an instruction.")]

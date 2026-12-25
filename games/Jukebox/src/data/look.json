@@ -19,6 +19,19 @@
     "ended": "The song has ended"
   },
   "waitingWords": { "nextBeat": "Next beat:", "nextBar": "Next bar:" },
+  "message": { "top": 3.25, "height": 0.5, "color": "#ff9b8a" },
+  "messageSeconds": 10,
+  "dropWords": {
+    "notASong": "{file} is not a project of the Soundtrack Editor",
+    "older": "{file} is from an older Soundtrack Editor. Open and save it in the current one",
+    "newer": "{file} is from a newer Soundtrack Editor. Get a newer jukebox to play it",
+    "damaged": "{file} is damaged and cannot be played",
+    "unreadable": "{file} cannot be opened. It must be a single file of at most 64 MB"
+  },
+  "hint": { "top": 3.25, "height": 0.45, "color": "#7d8296" },
+  "hintText": "Drag a project of the Soundtrack Editor onto this window to play it",
+  "longestFileName": 40,
+  "unnamedSong": "Your file",
   "bars": {
     "spacing": 2.3,
     "width": 1.5,

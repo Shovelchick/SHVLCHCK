@@ -5,15 +5,15 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.Jukebox;
 
 /// <summary>Lets the player choose and press buttons with the mouse, the keyboard or a gamepad.</summary>
-/// <param name="buttons">The buttons. The first one is chosen at the start.</param>
+/// <param name="source">The buttons. The first one is chosen at the start. A button can change which ones there are.</param>
 /// <param name="look">The size of the buttons.</param>
 /// <param name="camera">The camera that shows them, to find the one under the mouse.</param>
-internal sealed class ButtonPanel(IReadOnlyList<JukeboxButton> buttons, ButtonLook look, Camera camera)
+internal sealed class ButtonPanel(JukeboxButtons source, ButtonLook look, Camera camera)
 {
-    public IReadOnlyList<JukeboxButton> Buttons { get; } = buttons;
+    public IReadOnlyList<JukeboxButton> Buttons => source.Visible;
 
     /// <summary>The button that the keyboard and the gamepad press.</summary>
-    public JukeboxButton Chosen { get; private set; } = buttons[0];
+    public JukeboxButton Chosen { get; private set; } = source.Visible[0];
 
     public void Step(InputState input)
     {
@@ -28,13 +28,20 @@ internal sealed class ButtonPanel(IReadOnlyList<JukeboxButton> buttons, ButtonLo
         if (input.WasPressed("click") && underMouse is not null)
         {
             Chosen = underMouse;
-            Chosen.Press();
+            PressChosen();
         }
 
         if (input.WasPressed("press-button"))
         {
-            Chosen.Press();
+            PressChosen();
         }
+    }
+
+    /// <summary>After the button for the next page, the one in the same place is chosen, so that it can be pressed again.</summary>
+    private void PressChosen()
+    {
+        Chosen.Press();
+        Chosen = Buttons.First(button => button.Center == Chosen.Center);
     }
 
     private void MoveWithKeys(InputState input)

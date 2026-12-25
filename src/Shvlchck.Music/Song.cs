@@ -41,7 +41,7 @@ public sealed class Song
     /// </summary>
     public IReadOnlyList<string> StateNames { get; }
 
-    /// <summary>Gets the name of the song's file, as it was given to <see cref="Load"/>.</summary>
+    /// <summary>Gets the name of the song's file, as it was given to <see cref="Load(GameData, string)"/>, or that of a dropped file.</summary>
     public string Name { get; }
 
     /// <summary>Reads a project file of the Soundtrack Editor from the game's data.</summary>
@@ -67,6 +67,27 @@ public sealed class Song
         }
 
         return Read(data.ReadBytes(name), name, data.Describe(name));
+    }
+
+    /// <summary>Reads a project file of the Soundtrack Editor that the player dragged onto the window.</summary>
+    /// <remarks>
+    /// Its name can have any ending. The file is read anew each time, so a change that was saved in the editor is heard when the
+    /// player drags it onto the window again.<br/>
+    /// Reading takes a moment, in which the game does not go on. The music does.
+    /// </remarks>
+    /// <param name="file">The file, from <see cref="InputState.DroppedFiles"/>.</param>
+    /// <returns>The song.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the file cannot be played. Catch it and tell the player, because anything can be dragged onto a window. The
+    /// <see cref="ShvlchckException.Code"/> says why: SHV4004 when it cannot be read, SHV7004 when it is no project of the editor,
+    /// SHV7005 and SHV7006 when it is from an older or newer version of the editor, and SHV7001 when it is damaged.
+    /// </exception>
+    public static Song Load(DroppedFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        byte[] contents = file.ReadBytes();
+        SongFileKind.ThrowIfNotCurrent(contents, file.Path);
+        return Read(contents, file.Name, file.Path);
     }
 
     /// <summary>Reads the contents of a project file.</summary>

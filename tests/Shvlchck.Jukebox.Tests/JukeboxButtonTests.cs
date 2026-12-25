@@ -27,14 +27,14 @@ public sealed class JukeboxButtonTests : IDisposable
     }
 
     [Fact]
-    public void ThereIsAButtonForEveryStateAndStingerAndForTheSong()
+    public void ThereIsAButtonForEveryStateAndStingerAndForTheSongAndTheMenu()
     {
         Assert.Equal(
             [
                 "Exploration", "Combat", "Low health", "Safe", "Stealth", "Chase", "Boss", "Paused",
                 "Victory", "Level up", "Item get", "Quest complete", "Danger", "Boss appears", "Reinforcements", "Low time",
                 "Discovery", "Puzzle solved", "Area entered", "Checkpoint", "Failure", "Life lost", "Game over",
-                "Break", "End", "Start again",
+                "Break", "End", "Start again", "Menu",
             ],
             game.Game.Buttons.Buttons.Select(button => button.Text));
         Assert.Equal(["Exploration", "Start again"], ListPlaying());
@@ -47,7 +47,7 @@ public sealed class JukeboxButtonTests : IDisposable
         Click(FindButton("Combat"));
         game.Play($"wait {StepsPerBar} steps");
 
-        foreach (JukeboxButton button in game.Game.Buttons.Buttons)
+        foreach (JukeboxButton button in game.Game.Buttons.Buttons.Where(button => button.Timing != ButtonTiming.AtOnce))
         {
             Click(button);
             Assert.True(button.IsWaiting(), $"{button.Text} does not wait.");
@@ -171,7 +171,7 @@ public sealed class JukeboxButtonTests : IDisposable
         string path = Path.Combine(SavedSchema.FindRepository(), "games/Jukebox/src/data/input.json");
         JsonObject actions = JsonNode.Parse(File.ReadAllText(path))!["actions"]!.AsObject();
 
-        foreach ((string action, JsonNode? controls) in actions.Where(pair => pair.Key != "click"))
+        foreach ((string action, JsonNode? controls) in actions.Where(pair => pair.Key is not ("click" or "menu-click")))
         {
             string[] names = [.. controls!.AsArray().Select(control => (string)control!)];
             Assert.True(names.Any(name => name.StartsWith("key", StringComparison.Ordinal)), $"{action} has no key.");
