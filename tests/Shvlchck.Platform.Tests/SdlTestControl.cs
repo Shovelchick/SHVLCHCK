@@ -21,13 +21,13 @@ internal static unsafe partial class SdlTestControl
     /// <summary>Takes effect when the next session starts.</summary>
     public static void UseDisplayDriver(string driverName)
     {
-        Assert.True(SetHint("SDL_VIDEO_DRIVER", driverName));
+        Assert.True(SdlPlatform.SetHint("SDL_VIDEO_DRIVER", driverName));
     }
 
     /// <summary>Takes effect when the next sound device is opened and no other one is open.</summary>
     public static void UseSoundDriver(string driverName)
     {
-        Assert.True(SetHint("SDL_AUDIO_DRIVER", driverName));
+        Assert.True(SdlPlatform.SetHint("SDL_AUDIO_DRIVER", driverName));
     }
 
     public static void SendWindowEvent(SdlEventType type, uint windowId)
@@ -72,15 +72,11 @@ internal static unsafe partial class SdlTestControl
     public static void UseOnlyPretendGamepads()
     {
         // SDL never ignores the pretend ones, so nothing else is left.
-        Assert.True(SetHint("SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT", NoRealGamepad));
+        Assert.True(SdlPlatform.SetHint("SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT", NoRealGamepad));
 
         // The fake display never gives a window the focus.
-        Assert.True(SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
+        Assert.True(SdlPlatform.SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
     }
-
-    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_SetHint", StringMarshalling = StringMarshalling.Utf8)]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static partial bool SetHint(string name, string value);
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_PushEvent")]
     [return: MarshalAs(UnmanagedType.U1)]

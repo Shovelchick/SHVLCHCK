@@ -16,6 +16,7 @@ internal sealed class InputDevices : IDisposable
     public InputDevices(uint windowId)
     {
         this.windowId = windowId;
+        LeaveOutDirectInput();
 
         // SDL then sends an event for each gamepad that is already connected.
         if (!SdlPlatform.InitSubSystem(SdlInitFlags.Gamepad))
@@ -90,6 +91,17 @@ internal sealed class InputDevices : IDisposable
 
         gamepads.Clear();
         SdlPlatform.QuitSubSystem(SdlInitFlags.Gamepad);
+    }
+
+    /// <summary>Keeps SDL from looking for gamepads in the one way that can hang.</summary>
+    /// <remarks>
+    /// Windows can take 40 seconds to answer DirectInput, even without a gamepad, and SDL waits for it on the thread of the window.
+    /// SDL allows no other thread for this. Xbox, PlayStation, Nintendo and similar gamepads are found in other ways. A player whose
+    /// old gamepad needs DirectInput can set the environment variable of the same name to 1, which SDL prefers to this value.
+    /// </remarks>
+    private static void LeaveOutDirectInput()
+    {
+        SdlPlatform.SetHint(SdlPlatform.DirectInputHint, "0");
     }
 
     private void HandleKeyboardAndMouse(in SdlEvent sdlEvent)

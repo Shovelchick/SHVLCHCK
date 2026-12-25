@@ -39,12 +39,22 @@ internal static unsafe partial class SdlPlatform
 {
     public const string LibraryName = "SDL3";
 
+    /// <summary>SDL_HINT_JOYSTICK_DIRECTINPUT: whether SDL also looks for gamepads with DirectInput, an old part of Windows.</summary>
+    public const string DirectInputHint = "SDL_JOYSTICK_DIRECTINPUT";
+
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetVersion")]
     public static partial int GetVersion();
 
     /// <summary>Returns UTF-8 text that SDL owns. Read it with <see cref="SdlError"/>.</summary>
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetError")]
     public static partial byte* GetError();
+
+    /// <summary>
+    /// Changes one of SDL's settings. Returns false when an environment variable with the same name exists, which SDL prefers.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_SetHint", StringMarshalling = StringMarshalling.Utf8)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool SetHint(string name, string value);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_InitSubSystem")]
     [return: MarshalAs(UnmanagedType.U1)]

@@ -63,6 +63,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
 - All gamepads control the same player.
+- On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
 

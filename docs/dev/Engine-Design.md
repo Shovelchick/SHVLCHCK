@@ -113,7 +113,7 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 ### SDL3
 
 - Use the stable 3.4 series, pinned to 3.4.22, which was the newest stable release on 2026-12-24.
-- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own between two steps, best before step 19, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
+- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own between two steps, best before step 19, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
 - No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
 - During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
@@ -164,6 +164,24 @@ Step 5 built this. What it settled:
 - **Recording and playing back** work in a window with `--record <file>` and `--play <file>`, for every game. Runs and tests without a window can use the same recordings.
 - **Scripts** are written input, such as `hold move-left for 30 steps`. They work wherever a recording does. Step 7 added them.
 - **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
+
+#### Why DirectInput is left out
+
+SDL looks for gamepads on Windows in three ways: HIDAPI, XInput and DirectInput. On csb's PC, DirectInput hung again and again on 2026-12-24, and every game window then waited about 40 seconds. `InputDevices` now tells SDL to leave out DirectInput and nothing else.
+
+| One window test while DirectInput really hung | Time |
+|---|---|
+| Everything on | 42 s |
+| HIDAPI off | 42 s |
+| DirectInput off | 2 s |
+
+- **Why not in the background?** SDL 3.4 allows its gamepad part to be started only on the main thread. SDL also holds a lock during the whole search, and reading events needs the same lock. On another thread the window would open and then freeze just as long.
+- **It helps during the game too.** SDL searches again when a device is plugged in or unplugged, also on the main thread. Without DirectInput, that search cannot hang there either.
+- **What is lost:** gamepads that neither XInput nor HIDAPI knows. These are mostly old or uncommon ones. SDL's HIDAPI knows PlayStation, Nintendo Switch, Stadia, Steam and some 8BitDo gamepads, among others, and XInput finds Xbox gamepads and all that act like one.
+- **A way back.** SDL prefers an environment variable to what a program sets, so `SDL_JOYSTICK_DIRECTINPUT=1` turns it on again.
+- **Tests** put a DirectInput of their own in its place, inside the test program only, which is slow on purpose. They show that SDL would wait for it, that a window never asks it, and that a gamepad plugged in later works.
+- **Measured:** with this slow DirectInput set to 40 seconds, Marble Run opened its window, ran for half a second and closed in 42.3 seconds before the change and in 2.3 after it. When nothing hangs, it takes just under 3 seconds before and after. The PC had restarted by then, so the change has not been tried while the real DirectInput hangs.
+
 
 ### Drawing 2D and 3D together
 
@@ -1325,7 +1343,7 @@ Done when the exported game runs on Windows from an empty folder, all tests pass
 
 | Work | When |
 |---|---|
-| Move to SDL 3.6 | On its own, after its first bug-fix release and best before step 19. [SDL3](#sdl3) has the reasons |
+| Move to SDL 3.6 | On its own, after its first bug-fix release and best before step 19. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
 | Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus, and before the next new game |
 
 ***
@@ -1341,6 +1359,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - [GitHub's build computers](https://github.com/actions/runner-images) and [their prices](https://docs.github.com/billing/reference/actions-runner-pricing)
 - [Native AOT: building for another system](https://learn.microsoft.com/dotnet/core/deploying/native-aot/cross-compile)
 - [SDL releases](https://github.com/libsdl-org/SDL/releases)
+- SDL and gamepads: [starting its parts](https://wiki.libsdl.org/SDL3/SDL_InitSubSystem), [the source of 3.4.22](https://github.com/libsdl-org/SDL/tree/release-3.4.22/src/joystick) and [the report about slow DirectInput](https://github.com/libsdl-org/SDL/issues/15403)
 - [SDL3 GPU interface: requirements, coordinates and drawing without a window](https://wiki.libsdl.org/SDL3/CategoryGPU)
 - [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
 - Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)

@@ -38,6 +38,20 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 
+## A gamepad does not work
+
+On Windows, a game does not look for gamepads with DirectInput. This old part of Windows can hang for 40 seconds, and the game would have to wait for it. A few old or uncommon gamepads can be found only that way.
+
+1. If the gamepad has a switch or a button combination for its mode, choose the one for Xbox, which is often called X or XInput.
+2. If it has none, turn DirectInput on for one start of the game. Open PowerShell in the folder of the game and enter these two lines, with the name of your game:
+
+```powershell
+$env:SDL_JOYSTICK_DIRECTINPUT = "1"
+.\Breakout.exe
+```
+
+If the window then takes very long to react, DirectInput hangs on that computer. Restarting the computer has helped before. The cause is usually the driver of a connected device, and it does not have to be a gamepad. Unplug USB devices one at a time to find it.
+
 ## Exit codes
 
 The run command, and every game that is started without a window, end with one of these numbers:
