@@ -42,15 +42,7 @@ Let's also start a new thread to update the following documentation (if it needs
   - Instructions on how to change things
   - If you make a mistake in a file, this lists every problem with its line: <- in manual
 
-- Can we move `shvkchck.slnx` to `src/`?
 
-- What is `./global.json`, and can we move it?
-- What is `./.editorconfig`, and can we move it?
-
-What are `/Directory.Build.props` and `/Directory.Packages.props`
-/
-
-- What is `Directory.Build.props`?
 
 - What is `Directory.Build.targets`?
 
