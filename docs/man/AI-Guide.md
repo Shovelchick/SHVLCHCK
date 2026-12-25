@@ -309,6 +309,12 @@ frame.UseLight(sun);
 - Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
 - Sprites and texts are never lit, and see-through models throw no shadow.
 
+### Smooth edges
+
+The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
+
+It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. A graphics card that cannot do it gives a warning, and the game goes on without it.
+
 ### Sprites that stand in a 3D world
 
 A sprite faces the positive Z direction and looks squashed from above. `Facing` changes that. This tree stands upright and turns only around the vertical axis:

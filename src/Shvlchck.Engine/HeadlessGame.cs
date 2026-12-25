@@ -90,7 +90,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
             {
                 platform = new PlatformSession();
                 graphics = new GraphicsDevice(debugMode: false);
-                renderer = new ImageRenderer(graphics, this.screenSize);
+                renderer = new ImageRenderer(
+                    graphics, this.screenSize, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
             }
             else
             {

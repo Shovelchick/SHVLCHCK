@@ -32,6 +32,14 @@ public sealed class MarbleRunGameTests : IDisposable
     }
 
     [Fact]
+    public void TheWallsHaveSmoothEdges()
+    {
+        using GameData ownData = GameData.Open(typeof(MarbleRunGame).Assembly);
+
+        Assert.True(ownData.ReadGameFile().SmoothEdges);
+    }
+
+    [Fact]
     public void AMarbleThatNobodyPushesStaysAtTheStart()
     {
         Vector3 start = Marble.Position;

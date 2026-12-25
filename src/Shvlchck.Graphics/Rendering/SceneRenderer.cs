@@ -8,24 +8,33 @@ internal sealed unsafe class SceneRenderer : IDisposable
 {
     private readonly GraphicsDevice device;
     private readonly SdlGpuTextureFormat targetFormat;
-    private readonly ScenePipelines pipelines;
     private readonly SpriteBuffer worldSprites;
     private readonly SpriteBuffer screenSprites;
-    private readonly DepthBuffer depthBuffer;
+    private readonly Canvas worldCanvas;
+
+    /// <summary>The same one as for the world, unless that one smooths its edges.</summary>
+    private readonly Canvas screenCanvas;
+
     private readonly DrawPlan worldPlan = new();
     private readonly DrawPlan screenPlan = new();
     private LightRenderer? lightRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
-    public SceneRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat)
+    /// <param name="sampleCount">How many samples to keep for each pixel of the world. Four make the edges of shapes smooth.</param>
+    public SceneRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         this.device = device;
         this.targetFormat = targetFormat;
-        pipelines = new ScenePipelines(device, targetFormat);
         worldSprites = new SpriteBuffer(device);
         screenSprites = new SpriteBuffer(device);
-        depthBuffer = new DepthBuffer(device);
+        worldCanvas = new Canvas(device, targetFormat, sampleCount);
+
+        // Texts and menus are flat pictures without edges to smooth. They are drawn after the samples of the world are mixed, so
+        // they look exactly the same with and without smoothing, and see-through ones cover the finished picture.
+        screenCanvas = sampleCount == SdlGpuSampleCount.One
+            ? worldCanvas
+            : new Canvas(device, targetFormat, SdlGpuSampleCount.One);
     }
 
     /// <summary>Adds the commands that draw the frame. The caller submits them.</summary>
@@ -33,7 +42,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         worldPlan.Build(frame.DrawList, frame.CameraPose);
         screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
-        depthBuffer.Resize(targetSize);
+        worldCanvas.Prepare(target, targetSize);
         worldSprites.Upload(commandBuffer, frame.DrawList.Sprites, worldPlan.SpriteOrder);
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList.Sprites, screenPlan.SpriteOrder);
 
@@ -41,29 +50,35 @@ internal sealed unsafe class SceneRenderer : IDisposable
         LightRenderer? worldLight = PrepareLight(commandBuffer, frame, world);
 
         PushCamera(commandBuffer, frame.CameraPose, targetSize);
-        SdlGpuRenderPass* renderPass = BeginFirstPass(commandBuffer, target, frame);
-        renderPass = DrawBatches(commandBuffer, renderPass, target, world, worldLight);
+        SdlGpuRenderPass* worldPass = worldCanvas.BeginFirstPass(
+            commandBuffer, frame.BackgroundColor, isLast: worldPlan.DepthClearCount == 0);
+        DrawBatches(commandBuffer, worldPass, worldCanvas, world, worldLight);
 
         if (!screenPlan.Batches.IsEmpty)
         {
-            // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
-            SdlGpu.EndRenderPass(renderPass);
+            screenCanvas.Prepare(target, targetSize);
             PushCamera(commandBuffer, frame.ScreenPose, targetSize);
-            renderPass = BeginNextPass(commandBuffer, target);
-            Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
-            renderPass = DrawBatches(commandBuffer, renderPass, target, screen, light: null);
-        }
 
-        SdlGpu.EndRenderPass(renderPass);
+            // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
+            SdlGpuRenderPass* screenPass = screenCanvas.BeginNextPass(
+                commandBuffer, isLast: screenPlan.DepthClearCount == 0);
+            Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
+            DrawBatches(commandBuffer, screenPass, screenCanvas, screen, light: null);
+        }
     }
 
     public void Dispose()
     {
         lightRenderer?.Dispose();
-        depthBuffer.Dispose();
+
+        if (screenCanvas != worldCanvas)
+        {
+            screenCanvas.Dispose();
+        }
+
+        worldCanvas.Dispose();
         screenSprites.Dispose();
         worldSprites.Dispose();
-        pipelines.Dispose();
     }
 
     private static void PushCamera(SdlGpuCommandBuffer* commandBuffer, in CameraPose pose, ScreenSize targetSize)
@@ -79,20 +94,21 @@ internal sealed unsafe class SceneRenderer : IDisposable
             return null;
         }
 
-        lightRenderer ??= new LightRenderer(device, targetFormat);
+        lightRenderer ??= new LightRenderer(device, targetFormat, worldCanvas.SampleCount);
         lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, world);
         return lightRenderer;
     }
 
-    /// <summary>Draws the world or the screen. Returns the pass that is open at the end, which can be a new one.</summary>
-    private SdlGpuRenderPass* DrawBatches(
+    /// <summary>Draws the world or the screen. It ends the pass, and all others that it needs.</summary>
+    private static void DrawBatches(
         SdlGpuCommandBuffer* commandBuffer,
         SdlGpuRenderPass* renderPass,
-        SdlGpuTexture* target,
+        Canvas canvas,
         in Scene scene,
         LightRenderer? light)
     {
         SdlGpuPipeline* boundPipeline = null;
+        int depthClearsLeft = scene.Plan.DepthClearCount;
         light?.BindShadowMap(renderPass);
 
         foreach (DrawBatch batch in scene.Plan.Batches)
@@ -100,12 +116,13 @@ internal sealed unsafe class SceneRenderer : IDisposable
             if (batch.ClearsDepth)
             {
                 SdlGpu.EndRenderPass(renderPass);
-                renderPass = BeginNextPass(commandBuffer, target);
+                depthClearsLeft--;
+                renderPass = canvas.BeginNextPass(commandBuffer, isLast: depthClearsLeft == 0);
                 boundPipeline = null;
                 light?.BindShadowMap(renderPass);
             }
 
-            SdlGpuPipeline* pipeline = GetPipeline(batch, scene.List, light);
+            SdlGpuPipeline* pipeline = GetPipeline(batch, scene.List, canvas.Pipelines, light);
 
             if (pipeline != boundPipeline)
             {
@@ -125,10 +142,11 @@ internal sealed unsafe class SceneRenderer : IDisposable
             }
         }
 
-        return renderPass;
+        SdlGpu.EndRenderPass(renderPass);
     }
 
-    private SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list, LightRenderer? light)
+    private static SdlGpuPipeline* GetPipeline(
+        in DrawBatch batch, DrawList list, ScenePipelines pipelines, LightRenderer? light)
     {
         if (batch.Kind == DrawKind.Sprite)
         {
@@ -143,55 +161,5 @@ internal sealed unsafe class SceneRenderer : IDisposable
         }
 
         return isSolid ? pipelines.SolidMeshes : pipelines.SeeThroughMeshes;
-    }
-
-    /// <summary>Starts with nothing but the background.</summary>
-    private SdlGpuRenderPass* BeginFirstPass(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, Frame frame)
-    {
-        SdlGpuColorTargetInfo colorTarget = new()
-        {
-            Texture = target,
-            ClearColor = SdlFColor.FromPremultiplied(frame.BackgroundColor),
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.Store,
-        };
-
-        // Cycling gives other memory while the graphics card is still busy with the depth of an earlier frame.
-        return BeginPass(commandBuffer, colorTarget, cycleDepth: true);
-    }
-
-    /// <summary>Continues on the same picture, but forgets how near everything is.</summary>
-    private SdlGpuRenderPass* BeginNextPass(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target)
-    {
-        SdlGpuColorTargetInfo colorTarget = new()
-        {
-            Texture = target,
-            LoadOperation = SdlGpuLoadOperation.Load,
-            StoreOperation = SdlGpuStoreOperation.Store,
-        };
-
-        return BeginPass(commandBuffer, colorTarget, cycleDepth: false);
-    }
-
-    private SdlGpuRenderPass* BeginPass(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuColorTargetInfo colorTarget, bool cycleDepth)
-    {
-        SdlGpuDepthStencilTargetInfo depthTarget = new()
-        {
-            Texture = depthBuffer.Handle,
-
-            // The farthest possible depth. CameraPose explains why it is 0.
-            ClearDepth = 0f,
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.DoNotCare,
-            StencilLoadOperation = SdlGpuLoadOperation.DoNotCare,
-            StencilStoreOperation = SdlGpuStoreOperation.DoNotCare,
-            Cycle = (byte)(cycleDepth ? 1 : 0),
-        };
-
-        SdlGpuRenderPass* renderPass =
-            SdlGpu.BeginRenderPass(commandBuffer, in colorTarget, colorTargetCount: 1, in depthTarget);
-        SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing a frame.");
-        return renderPass;
     }
 }

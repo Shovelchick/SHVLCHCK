@@ -14,7 +14,7 @@ internal sealed unsafe class WindowRenderer : IDisposable
     private readonly SceneRenderer scene;
     private bool isDisposed;
 
-    public WindowRenderer(GraphicsDevice device, PlatformWindow window)
+    public WindowRenderer(GraphicsDevice device, PlatformWindow window, EdgeSmoothing smoothing)
     {
         this.device = device;
         this.window = window;
@@ -24,7 +24,8 @@ internal sealed unsafe class WindowRenderer : IDisposable
             throw SdlGpuError.Create("Could not connect the window to the graphics card.");
         }
 
-        scene = new SceneRenderer(device, SdlGpu.GetSwapchainTextureFormat(device.Handle, window.Handle));
+        SdlGpuTextureFormat format = SdlGpu.GetSwapchainTextureFormat(device.Handle, window.Handle);
+        scene = new SceneRenderer(device, format, smoothing.ChooseSampleCount(device, format));
     }
 
     /// <summary>Draws the frame and shows it, waiting for the display when it is not ready for another picture.</summary>

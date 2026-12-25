@@ -47,10 +47,10 @@ struct main0_out
 
 struct main0_in
 {
-    float2 in_var_TEXCOORD0 [[user(locn0)]];
-    float4 in_var_TEXCOORD1 [[user(locn1)]];
-    float3 in_var_TEXCOORD2 [[user(locn2)]];
-    float3 in_var_TEXCOORD3 [[user(locn3)]];
+    float2 in_var_TEXCOORD0 [[user(locn0), centroid_perspective]];
+    float4 in_var_TEXCOORD1 [[user(locn1), centroid_perspective]];
+    float3 in_var_TEXCOORD2 [[user(locn2), centroid_perspective]];
+    float3 in_var_TEXCOORD3 [[user(locn3), centroid_perspective]];
 };
 
 fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Lighting [[buffer(0)]], texture2d<float> MeshTexture [[texture(0)]], texture2d<float> ShadowMap [[texture(1)]], sampler MeshSampler [[sampler(0)]], sampler ShadowSampler [[sampler(1)]])

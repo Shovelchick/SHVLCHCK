@@ -126,7 +126,7 @@ public static class GameRunner
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
         using GraphicsDevice graphics = new(debugMode: false);
-        using WindowRenderer renderer = new(graphics, window);
+        using WindowRenderer renderer = new(graphics, window, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
 
         SoundMixer mixer = new();
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);

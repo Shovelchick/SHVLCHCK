@@ -62,6 +62,9 @@ internal sealed record GameSettings
         }
     } = 60;
 
+    /// <summary>Gets whether the edges of 3D shapes are smoothed, if the graphics card can do it.</summary>
+    public bool SmoothsEdges { get; init; }
+
     /// <summary>Gets the game's actions with their keys and buttons, or null when the player controls nothing.</summary>
     public InputFile? Input { get; init; }
 
@@ -87,6 +90,7 @@ internal sealed record GameSettings
             WindowWidth = game.Window.Width,
             WindowHeight = game.Window.Height,
             StepsPerSecond = game.StepsPerSecond,
+            SmoothsEdges = game.SmoothEdges ?? false,
             Input = data.ReadInputFile(),
         };
     }

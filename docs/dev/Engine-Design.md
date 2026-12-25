@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 18 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, sounds and scenery. It uses the same menus as Breakout, which are now in the engine.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 18b are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine.
 
 | CONTENTS |
 |---|
@@ -185,7 +185,7 @@ Step 3 proved this on Windows with the MixedScene sample. What it settled:
 - **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
 - **Colors** are mixed in the same values that image files store, as most 2D programs do. Only the light itself is calculated in another way, as [Light and shadows](#light-and-shadows) explains.
 - **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
-- **Not there yet:** model files, smaller copies of textures for things that are far away, and smoothed model edges.
+- **Not there yet:** model files, and smaller copies of textures for things that are far away. [Smooth edges](#smooth-edges) came with step 18b.
 
 ### Light and shadows
 
@@ -236,6 +236,30 @@ Step 15 built this, and the marble game uses all of it.
 One picture of the lit marble game takes about 0.07 milliseconds, and a screen with 60 pictures a second leaves 16.7 for it. Drawing still makes no garbage. The sprites are a little slower because each one now also says how it faces.
 
 **What it cannot do:** lamps, more than one light, shiny surfaces, lit sprites and shadows of see-through things. Shadows far from the target of the camera are missing. The shaders are converted for Metal, but they have never drawn anything on a Mac.
+
+### Smooth edges
+
+Step 18b built this. A game turns it on with `"smoothEdges": true` in its `game.json`, and Marble Run does. The engine knows it before anything is drawn, so the window, the `run` command and `HeadlessGame` all show the same.
+
+- **Four samples.** The graphics card keeps four samples for each pixel of the world and mixes them at the end, which is called 4x MSAA. Only the edges of triangles get more exact. The color of a surface is still calculated once for each pixel.
+- **Off, nothing changes.** Everything is drawn straight on the picture as before, and all saved pictures are the same byte for byte.
+- **Layers.** Each layer above a solid model starts a new pass. The samples are kept from pass to pass and mixed only in the last pass of the world.
+- **Texts and menus on the screen are drawn after that**, straight on the finished picture with one sample. They are flat pictures without edges of shapes, so they stay exactly as sharp as without smoothing, cost nothing extra, and see-through ones cover the finished picture. A test compares every byte.
+- **Colors at the edges.** With four samples, the middle of a pixel can be outside the triangle, and the shader then read the other side of the texture. A test showed it. The shaders for meshes now ask for a point that is always inside (`centroid`). With one sample that is the middle, as before.
+- **The shadow picture** keeps one sample, because it is read as a texture.
+- **What it does not smooth:** the outlines inside the pictures of sprites, and the edges of shadows. Where a wall covers a sprite, the line is smooth.
+- **Graphics cards.** The engine asks whether the card can keep four samples for the kind of color and the kind of depth it needs. If not, the game goes on without smooth edges and writes one warning, `SHV2006`.
+- **In the code,** `Canvas` starts the passes and knows about the samples, and `EdgeSmoothing` decides.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window), measured in the first course after step 18:
+
+| | Before this step | Now, turned off | Now, turned on |
+|---|---|---|---|
+| Marble game at 1280 by 720 | About 12,500 pictures a second | About 12,400 | About 10,600 |
+| Marble game at 2560 by 1440 | About 8,100 | About 8,100 | About 4,900 |
+| MixedScene at 1280 by 720 | About 18,200 | About 18,000 | Not measured |
+
+At 2560 by 1440 one picture takes about 0.2 milliseconds instead of 0.12. The numbers cannot be compared with the table in [Light and shadows](#light-and-shadows), because the game has much more scenery now and the measurement was written anew. Smoothing makes no garbage. It needs about 32 more bytes of the card's memory for each pixel of the picture, and more while several pictures are being drawn at once. It has not been tried on a weak graphics card, or on a Mac.
 
 ### Data outside the engine
 
@@ -597,6 +621,10 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 - **The art is drawn by code** in `games/MarbleRun/art`, which the game does not need, and a test compares the pictures with it.
 - The recorded game through three small courses still ends in the same place with the same time left.
 
+### What step 18b settled
+
+[Smooth edges](#smooth-edges) describes the engine's part. In the game only `game.json` changed. Trees and the edges of shadows are as before, and csb decides from enlarged pictures whether they need a step of their own.
+
 ### Risks of this game
 
 | Risk | What we do about it |
@@ -629,11 +657,12 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 ## Open questions
 
-1. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
-2. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
-3. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
-4. **How does Paddle Duel play and sound?** Only csb can tell.
-5. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+1. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
+2. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
+3. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
+4. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
+5. **How does Paddle Duel play and sound?** Only csb can tell.
+6. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -685,8 +714,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
 | [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium |
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
-| [18b. Smooth the edges](#step-18b-smooth-the-edges) | Next | Walls without steps along their edges | Opus 5.6 | medium |
-| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Waiting | A finished download, and physics any game can use | Opus 5.6 | high |
+| [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
+| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Next | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 

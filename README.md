@@ -57,7 +57,7 @@ These tools help an AI assistant implement, inspect and test changes. A person s
 |---|---|
 | Game loop | Fixed-step simulation, interpolated drawing and seeded random numbers |
 | 2D and 3D graphics | PNG textures, sprites, sprite sheets, basic meshes, orthographic and perspective cameras, mixed 2D/3D scenes |
-| Lighting | Directional lighting, shadows, and upright or camera-facing sprites |
+| Lighting | Directional lighting, shadows, smooth edges for 3D shapes, and upright or camera-facing sprites |
 | Text | Bitmap fonts, world and screen text, wrapping and alignment |
 | Input | Named keyboard, mouse and gamepad actions; input recording and playback |
 | Menus | Title, pause and settings screens for keyboard, mouse and gamepad, with volume and full-screen settings; an optional library |

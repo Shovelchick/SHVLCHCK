@@ -147,7 +147,7 @@ internal struct SdlGpuRasterizerState
 [StructLayout(LayoutKind.Sequential)]
 internal struct SdlGpuMultisampleState
 {
-    public int SampleCount;
+    public SdlGpuSampleCount SampleCount;
     public uint SampleMask;
     public byte EnableMask;
     public byte EnableAlphaToCoverage;

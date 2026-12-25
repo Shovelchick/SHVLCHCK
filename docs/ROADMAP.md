@@ -32,18 +32,13 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 16 | Three courses with a clock, checkpoints and a finish: the first [marble game](../games/MarbleRun/docs/manual.md) that can be won and lost |
 | 17 | Menus, settings and best times in the [marble game](../games/MarbleRun/docs/manual.md), with menus that any game can use |
 | 18 | Sounds, a tune, scenery and small effects in the [marble game](../games/MarbleRun/docs/manual.md), and a command that makes simple sounds from descriptions |
+| 18b | Smooth edges on the walls of the [marble game](../games/MarbleRun/docs/manual.md), which any game can turn on |
 
 All of it was made and tried on Windows.
 
-## Next
+## Next: finish the marble game
 
-| Step | What you will see |
-|---|---|
-| 18b. Smooth the edges | The walls of the marble game without steps along their edges |
-
-## Later: a marble game
-
-The next game is a marble that you roll to the finish of a 3D course before time runs out. It is called Marble Run. It brought light to the engine, and physics will follow.
+Marble Run is a marble that you roll to the finish of a 3D course before time runs out. It brought light to the engine, and physics will follow.
 
 | Step | What you will see |
 |---|---|

@@ -49,7 +49,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
-- Smaller copies of textures for faraway things and smoothing of model edges are missing.
+- Smaller copies of textures for faraway things are missing.
+- Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - Pictures can differ slightly between graphics cards.
 
 ## Sound

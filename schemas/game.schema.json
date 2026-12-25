@@ -69,6 +69,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1000
+    },
+    "smoothEdges": {
+      "description": "Whether the edges of 3D shapes are smooth instead of having small steps. The graphics card then works harder. Pictures, texts and menus look the same. false if it is left out.",
+      "type": "boolean"
     }
   },
   "required": [

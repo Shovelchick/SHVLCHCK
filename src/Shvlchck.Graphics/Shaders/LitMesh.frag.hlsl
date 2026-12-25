@@ -20,10 +20,12 @@ cbuffer Lighting : register(b0, space3)
 
 struct LitCorner
 {
-    float2 TextureCoordinates : TEXCOORD0;
-    float4 Color : TEXCOORD1;
-    float3 Normal : TEXCOORD2;
-    float3 WorldPosition : TEXCOORD3;
+    // With smooth edges, the middle of a pixel can be outside the triangle. A centroid is always inside, so that the edge
+    // does not show the other side of the texture. With one sample for each pixel, it is the middle.
+    centroid float2 TextureCoordinates : TEXCOORD0;
+    centroid float4 Color : TEXCOORD1;
+    centroid float3 Normal : TEXCOORD2;
+    centroid float3 WorldPosition : TEXCOORD3;
 };
 
 // Shadows start to fade at this part of their distance.

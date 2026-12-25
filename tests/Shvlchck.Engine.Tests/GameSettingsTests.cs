@@ -25,6 +25,7 @@ public sealed class GameSettingsTests
         Assert.Equal(1280, settings.WindowWidth);
         Assert.Equal(720, settings.WindowHeight);
         Assert.Equal(60, settings.StepsPerSecond);
+        Assert.False(settings.SmoothsEdges);
     }
 
     [Theory]

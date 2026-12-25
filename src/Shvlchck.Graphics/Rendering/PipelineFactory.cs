@@ -100,6 +100,7 @@ internal static unsafe class PipelineFactory
                         CullMode = settings.HidesBacks ? SdlGpuCullMode.Back : SdlGpuCullMode.None,
                         EnableDepthClip = (byte)(settings.KeepsWhatIsOutOfReach ? 0 : 1),
                     },
+                    MultisampleState = new SdlGpuMultisampleState { SampleCount = settings.SampleCount },
                     DepthStencilState = CreateDepthState(settings.IsSeeThrough),
                     TargetInfo = new SdlGpuPipelineTargetInfo
                     {

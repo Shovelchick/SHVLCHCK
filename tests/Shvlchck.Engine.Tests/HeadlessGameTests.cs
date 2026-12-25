@@ -1,3 +1,4 @@
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Graphics;
@@ -127,6 +128,26 @@ public sealed class HeadlessGameTests : IDisposable
         Assert.Contains("canTakeScreenshots: true", error.Message);
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(", \"smoothEdges\": false", false)]
+    [InlineData(", \"smoothEdges\": true", true)]
+    public void TheGameFileDecidesWhetherScreenshotsHaveSmoothEdges(string setting, bool areSmooth)
+    {
+        files.WriteFile("game.json", File.ReadAllText(files.Folder.PathTo("game.json"))
+            .Replace("\"stepsPerSecond\": 30", "\"stepsPerSecond\": 30" + setting));
+        using HeadlessGame<SlantedGame> game = StartWithScreenshots(_ => new SlantedGame());
+
+        Image picture = game.TakeScreenshot();
+
+        // A mixed pixel is neither the black of the background nor the white of the box.
+        Color[] pixels = [.. from y in Enumerable.Range(0, picture.Height)
+                             from x in Enumerable.Range(0, picture.Width)
+                             select picture.GetPixel(x, y)];
+        Assert.Contains(Color.White, pixels);
+        Assert.Equal(areSmooth, pixels.Any(pixel => pixel.Red is > 0f and < 1f));
+    }
+
     [Fact]
     public void AScreenshotShowsTheLastStep()
     {
@@ -198,17 +219,49 @@ public sealed class HeadlessGameTests : IDisposable
 
     private HeadlessGame<RecordingGame> StartWithScreenshots(ScreenSize? size = null)
     {
+        return StartWithScreenshots(_ => new RecordingGame(), size);
+    }
+
+    private HeadlessGame<TGame> StartWithScreenshots<TGame>(Func<GameStart, TGame> createGame, ScreenSize? size = null)
+        where TGame : Game
+    {
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
         SdlTestControl.UseDisplayDriver(SdlTestControl.FakeDisplay);
 
         try
         {
-            return HeadlessGame.Start(_ => new RecordingGame(), canTakeScreenshots: true, screenSize: size, data: files.Data);
+            return HeadlessGame.Start(createGame, canTakeScreenshots: true, screenSize: size, data: files.Data);
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
             Assert.Skip(exception.Message);
             throw;
+        }
+    }
+
+    /// <summary>Draws a turned white box on black.</summary>
+    private sealed class SlantedGame : Game
+    {
+        private MeshInstance box;
+
+        protected internal override void Load(GameDevices devices)
+        {
+            Image white = new(1, 1);
+            white.SetPixel(0, 0, Color.White);
+            box = new MeshInstance(
+                devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(4f))), devices.Graphics.CreateTexture(white))
+            {
+                Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 0.3f),
+            };
+        }
+
+        protected internal override void Update(StepTime time, InputState input)
+        {
+        }
+
+        protected internal override void Draw(Frame frame)
+        {
+            frame.Draw(box);
         }
     }
 
