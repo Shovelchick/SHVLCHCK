@@ -37,7 +37,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - **Nobody but a person can judge a sound.** `run` and tests list which sounds started, but not how they sound.
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
-- A game cannot add its own rules to `check`, such as a paddle that must fit the field. Those mistakes are only found by the game's own tests.
+- A game cannot add its own rules to `check`, such as a paddle that must fit the field or a map whose rows need the same length. Those mistakes are only found by the game's own tests, or when the game starts.
 - A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen or menu.
 - The `sounds` command makes only simple sounds from tones and noise. There is no help with making pictures.
 

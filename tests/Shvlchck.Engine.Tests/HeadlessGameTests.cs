@@ -52,6 +52,40 @@ public sealed class HeadlessGameTests : IDisposable
         Assert.NotEqual(Roll(seed: 4), Roll(seed: 5));
     }
 
+    /// <summary>So a test can look at the game that players have, without exporting it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheGameKnowsWhetherItIsExported(bool isExported)
+    {
+        bool? whatTheGameHeard = null;
+
+        using HeadlessGame<RecordingGame> game = HeadlessGame.Start(
+            start =>
+            {
+                whatTheGameHeard = start.IsExported;
+                return new RecordingGame(start);
+            },
+            data: files.Data,
+            isExported: isExported);
+
+        Assert.Equal(isExported, whatTheGameHeard);
+    }
+
+    [Fact]
+    public void AGameIsNotExportedUnlessTheTestSaysSo()
+    {
+        bool? whatTheGameHeard = null;
+
+        using HeadlessGame<RecordingGame> game = Start(start =>
+        {
+            whatTheGameHeard = start.IsExported;
+            return new RecordingGame(start);
+        });
+
+        Assert.False(whatTheGameHeard);
+    }
+
     [Fact]
     public void AGameThatClosesItselfStops()
     {

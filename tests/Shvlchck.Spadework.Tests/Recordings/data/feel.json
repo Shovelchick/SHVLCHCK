@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "size": { "tilesWide": 0.625, "tilesHigh": 1.875 },
+  "run": {
+    "tilesPerSecond": 7,
+    "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },
+    "inAir": { "secondsToFullSpeed": 0.18, "secondsToStop": 0.2, "secondsToTurn": 0.1 }
+  },
+  "jump": {
+    "tilesHigh": 3.25,
+    "shortestTilesHigh": 1,
+    "secondsToTop": 0.38,
+    "secondsToFall": 0.32,
+    "fastestFallTilesPerSecond": 20,
+    "downToDrop": 0.6
+  },
+  "helps": {
+    "secondsToJumpAfterEdge": 0.1,
+    "secondsToJumpBeforeLanding": 0.12,
+    "cornerNudgeTiles": 0.2
+  }
+}

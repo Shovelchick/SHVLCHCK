@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/level.schema.json",
+  "formatVersion": 1,
+  "name": "Test room",
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "S": { "shape": "empty", "mark": "start" },
+      "#": { "shape": "solid" },
+      "=": { "shape": "ledge" },
+      "d": { "shape": "steepUpRight" },
+      "b": { "shape": "steepUpLeft" },
+      "r": { "shape": "gentleUpRightLow" },
+      "R": { "shape": "gentleUpRightHigh" },
+      "L": { "shape": "gentleUpLeftHigh" },
+      "l": { "shape": "gentleUpLeftLow" }
+    },
+    "rows": [
+      "....................",
+      "....................",
+      "....................",
+      "...............rR###",
+      "..===..........#####",
+      "...........###......",
+      "....................",
+      ".....===........d===",
+      "...............d#...",
+      ".S.rR#Ll.d#b..d##...",
+      "####################"
+    ]
+  }
+}

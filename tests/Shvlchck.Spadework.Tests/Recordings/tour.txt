@@ -1,0 +1,40 @@
+# A tour through the test room. It uses every kind of tile and every help. Its map and its numbers are in the folder data next
+# to it, so the real room and the real numbers can change.
+
+# Over the gentle hill, up through the ledge, and with a turn to the high ledge at the left.
+wait 5 steps
+hold move-right for 38 steps
+hold jump for 25 steps
+wait 20 steps
+hold move-left for 6 steps
+hold move-left and jump for 26 steps
+wait 20 steps
+# Off the edge, a jump that is a little late, and across to the block in the middle.
+hold move-right for 32 steps
+hold move-right and jump for 26 steps
+hold move-right for 24 steps
+# Up to the highest place, over its slope and into the wall.
+hold move-right and jump for 14 steps
+hold move-right for 60 steps
+# Down to the steep stairs, and up over them to the ledge at the right.
+hold move-left for 50 steps
+wait 40 steps
+hold move-right for 58 steps
+wait 10 steps
+# Through the ledge into the hollow. The next jump is pressed shortly before landing, and only tapped.
+hold move-down and jump for 2 steps
+wait 16 steps
+press jump
+wait 40 steps
+hold jump for 30 steps
+wait 30 steps
+# Down the stairs and up the steep hill, half as fast.
+hold move-left at 0.5 for 128 steps
+wait 10 steps
+# A high jump under the end of the block, whose corner the head only just hits.
+hold jump for 30 steps
+wait 40 steps
+# Back over the gentle hill, and a hop into the wall at the left.
+hold move-left for 70 steps
+hold move-left and jump for 5 steps
+hold move-left for 60 steps

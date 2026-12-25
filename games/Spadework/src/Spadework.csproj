@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.Spadework</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
+  </ItemGroup>
+
+</Project>

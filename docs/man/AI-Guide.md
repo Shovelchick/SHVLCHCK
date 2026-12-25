@@ -161,7 +161,7 @@ internal sealed class SquareGame(GameStart start) : Game
 }
 ```
 
-In a real game the speed and the colors belong in a data file. `GameStart` gives the constructor three things: `Data`, `PlayerFiles` and `Random`.
+In a real game the speed and the colors belong in a data file. `GameStart` gives the constructor four things: `Data`, `PlayerFiles`, `Random` and `IsExported`. The last one is true in the game that players have. Use it to turn off what only helps while you make the game, such as a key that reads the data files again.
 
 ## The main ideas
 
@@ -1108,6 +1108,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 
 - `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there.
 - `GetState()` gives what `ReportState` added, and `PlayedSounds` lists the sounds that started. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
+- `HeadlessGame.Start(..., isExported: true)` plays the game as players get it, with `GameStart.IsExported` set.
 - Test the rules, not the numbers of the data files, so that tuning the game does not break its tests.
 - A script cannot react to what happens. To play like a person, loop in a test: look at `game.Game`, then `Play` a script of one step, such as `hold move-up for 1 step`.
 

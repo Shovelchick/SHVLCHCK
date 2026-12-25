@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 24 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer). It is planned in steps 25 to 33, and nothing of it is built.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 25 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, a plain box runs and jumps through a test room.
 
 | CONTENTS |
 |---|
@@ -133,7 +133,7 @@ Each frame runs in this order: read input, run zero or more simulation steps, up
 
 The simulation runs in fixed steps, 60 a second unless the game's settings say otherwise. Drawing happens as often as the display allows and blends between the last two steps. After a stall the loop runs at most five steps and drops the rest, so a slow moment never snowballs.
 
-A game is a class that inherits `Game`. Its `Program.cs` has one line, `return GameRunner.Run(args, start => new MyGame(start));`. The `GameStart` holds the game's data, the player's files and the random numbers. The engine opens the window and calls these methods:
+A game is a class that inherits `Game`. Its `Program.cs` has one line, `return GameRunner.Run(args, start => new MyGame(start));`. The `GameStart` holds the game's data, the player's files, the random numbers, and whether the game was exported. The engine opens the window and calls these methods:
 
 - `Load` makes the game's textures, meshes, fonts and sounds. It runs once, at the start, and a game can leave it out. It gets the `GameDevices`: the graphics card, the sound mixer and the window. Through the window a game can switch to full screen or end itself.
 - `Update` runs one simulation step. It gets the step's number and length, and what the player does in that step.
@@ -355,7 +355,7 @@ Step 2 proved part 3 on Windows with the Window sample. Building SDL3 in works, 
 Step 8 did the rest with Breakout. What it settled, and [Exporting.md](../man/Exporting.md) explains it for people who make games:
 
 - **`game.json` names the game.** The file, its properties and its icon come from `title`, `publisher`, `version` and `icon`, read from the pack that goes into the program. The icon is one PNG of 1024 by 1024 pixels, and the export makes the Windows and Mac formats from it.
-- **Development options are gone.** A switch that the export sets removes their code while compiling. An exported game ignores all arguments.
+- **Development options are gone.** A switch that the export sets removes their code while compiling. An exported game ignores all arguments. Since step 25, `GameStart.IsExported` tells a game the same, so that it can turn off keys that only help while making it.
 - **A problem shows a message.** It says what the player can do and has the error text for the people who made the game. It needs neither a window nor a graphics card.
 - **Licenses.** The export puts the licenses of the engine, SDL3 and .NET into the program. `GameWindow.ShowLicenses` opens them in the player's text program, because they are too long for a game's own screen. Every game has to offer this itself.
 - **Not there yet:** a warning when a game never offers its licenses, and signing with a certificate. The program also has the paths of the folders it was built in.
@@ -876,7 +876,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it, and nothing of it exists yet.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 25, a plain box runs and jumps through a test room, and [What step 25 settled](#what-step-25-settled) says how.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -950,7 +950,7 @@ The puppet program that draws the frames stays with the game's art. Enemies, dig
 
 ### Ideas from other projects
 
-Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Their source has mostly not been read yet, so these are places to look.
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Step 25 read two files of Nez and the article by Maddy Thorson. The guide by Rodrigo Monteiro could not be opened, because its page refuses programs. The others have not been read yet, so these are places to look.
 
 | Source | What to look for |
 |---|---|
@@ -971,6 +971,42 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The 
 | Pixel art shimmers or shows thin gaps between tiles while the camera moves | Step 27 solves it in the engine and tests it with saved pictures |
 | A level cannot be finished | An automatic player in the tests finishes each one |
 | Digging lets the player get stuck | A level can always be restarted, and tests dig every soft block and check the way back |
+
+### What step 25 settled
+
+Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catching game out, and built moving in one test room. [The manual](../../games/Spadework/docs/manual.md) has the controls and says what to change first.
+
+**Moving through tiles** (`src/TileMaps/` in the game)
+
+- **Whole subpixels.** Places are whole numbers, 512 for each tile, which is 16 for each pixel. The box moves one subpixel at a time and looks before each one, first to the side and then up or down. So it passes through nothing at any speed, a seam is at the same place for both tiles, and it stops exactly at a wall. The parts of a move that are smaller are saved for the next one.
+- **The middle of the box walks on slopes, and its whole width on flat ground.** So it stands on the last bit of an edge, and on a slope its middle is exactly on the line of the ground. Its lower corners reach into the slope a little.
+- **One rule for joins.** A tile beside the box is a wall, unless a slope below the middle leads onto it. This is found by comparing the heights of the two tiles at the side that they share, so no pair of tiles needs a rule of its own.
+- **Speed counts to the side.** Walking up or down a slope is as fast across the screen as on flat ground.
+- **A ledge holds only a box whose lower side is exactly at its top.** Nothing has to remember where the box came from.
+- **Beside the map is a wall, and above and below it is nothing.** Falling out of the room leads back to the start.
+- **A box is at most one tile wide,** because the rule for joins looks only at the next tile. Later enemies must fit that too.
+
+**Maps**
+
+- **A level is one JSON file** with a `legend` and `rows`. A character can also have a `mark`, which is a name that only the game understands. The start is one, and soft earth, spikes and seeds can be others, so the format has room for them.
+- **A gentle slope is two tiles,** a low half and a high half. One without the other is a mistake.
+- **Each mistake has its line and column.** The schema cannot check a drawing, so the game does when it reads the file, and the `run` command shows the mistakes. `check` does not know them.
+
+**The character** (`src/Platforming/`)
+
+- **A jump is a height and two times,** to the top and back down. The speeds and the gravity follow from them, and steps are added up exactly, so the height is right with any number of steps per second. A tap has a height of its own, and everything between follows from how long the button is held.
+- **The helps** are the ones that csb asked for: a jump shortly after an edge, a jump pressed shortly before landing, and a slip past a corner. Someone who runs slips only forward, because slipping back would lead under the corner again. A tap before landing makes a low jump.
+- **Down and jump drop through a ledge.** On anything solid they jump. A stick has to point down far enough, so that a thumb that is a little too low does not drop.
+
+**In the game**
+
+- **`feel.json` has every value of moving,** and the picture is made from the same heights as the ground, so what the player sees is what holds the box.
+- **F5 reads the data again** and starts the room anew. With a mistake, the message is on the screen and the game goes on with the old values. An exported game does not have the key. The engine had no way to tell a game that it was exported, so `GameStart.IsExported` is new, and `HeadlessGame.Start` can set it for a test.
+- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they move into the engine in step 33. A test looks for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, is then better placed in `Shvlchck.Core`.
+
+**How it was tested:** a box walks over every three pieces of ground in a row, in both directions and in three widths, and is compared with the line of the ground at every subpixel. More than 300,000 steps of random buttons in the test room and in 160 random maps never leave the character in the ground, according to a separate calculation. A recorded tour of 15 seconds uses every kind of tile and every help. The rules were then broken on purpose in 12 ways, and the tests noticed all that made a difference. One that they missed led to a stricter check, and one that changed nothing led to a simpler rule.
+
+**What only csb can say** is whether it feels good. The starting values are guesses from arithmetic. An exported Spadework has not been made yet.
 
 ***
 
@@ -1061,8 +1097,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Done | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
 | [23. Add states and stingers](#step-23-add-states-and-stingers) | Done | Buttons that change the music while it plays | Opus 5.6 | high |
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium |
-| [25. Run and jump](#step-25-run-and-jump) | Next | A box that moves well in a test room | Opus 5.6 | xhigh |
-| [26. Make her move](#step-26-make-her-move) | Waiting | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
+| [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh |
+| [26. Make her move](#step-26-make-her-move) | Next | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
 | [27. Scroll a level](#step-27-scroll-a-level) | Waiting | A large level with a camera and crisp pixels | Opus 5.6 | high |
 | [28. Draw her world](#step-28-draw-her-world) | Waiting | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
@@ -1834,6 +1870,8 @@ Tests must show, without a window: walking over every join between tiles and slo
 Done when csb can run and jump around the test room on Windows. In your report, give the command, and the values csb should try first to change the feel. Ask csb to play it, with a gamepad if possible, before step 26 starts.
 ```
 
+**Result:** done on 2026-12-25, except that csb has yet to play it. [Spadework](../../games/Spadework/docs/manual.md) has a test room with every kind of tile, in which a plain box runs, jumps, walks over slopes and drops through ledges. Its values are in one file that a key reads again. All tests pass. It ran only without a window, and nobody has tried it with a gamepad. [What step 25 settled](#what-step-25-settled) has the decisions.
+
 ### Step 26: Make her move
 
 **Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** drawing a person who moves fluidly, with code, is the hardest art in the game.
@@ -2002,7 +2040,7 @@ Done when the exported game runs on Windows from an empty folder, all tests pass
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When the engine has what such a program uses. [The roadmap](../ROADMAP.md#to-revisit) says what that is |
-| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The platformer does not wait for it. Step 25 takes the star-catching game out by hand |
+| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The platformer does not wait for it. Step 25 took the star-catching game out by hand |
 
 ***
 
@@ -2022,7 +2060,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - [SDL3 static library option](https://wiki.libsdl.org/SDL3/README-cmake)
 - Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
 - [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
-- For the platformer, to be read in step 25: [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics) and [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/)
+- For the platformer: [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics), read on 2026-12-25, and [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/), which could not be opened from here
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
 - [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)

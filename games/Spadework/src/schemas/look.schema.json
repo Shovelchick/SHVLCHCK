@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "The colors, sizes and texts of everything on the screen.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "view": {
+      "description": "How much of the room is visible. A larger room is always visible as a whole, so everything gets smaller.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "The least number of tiles from the left to the right.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "tilesHigh": {
+          "description": "The least number of tiles from the bottom to the top.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "tiles": {
+      "description": "The tiles.",
+      "type": "object",
+      "properties": {
+        "pixels": {
+          "description": "How many pixels a tile is wide and high.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 256
+        },
+        "air": {
+          "description": "The color of the air, and of everything around the room.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "solid": {
+          "description": "The color of solid ground.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "slope": {
+          "description": "The color of slopes.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ledge": {
+          "description": "The color of ledges, which hold only what comes from above.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ledgeThickness": {
+          "description": "How thick a ledge looks, in tiles. It holds only at its top.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "grid": {
+          "description": "The color of the thin lines between the tiles, which help to measure jumps.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "gridStrength": {
+          "description": "How strong the thin lines are. With 0 there are none, and with 1 nothing shines through.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "pixels",
+        "air",
+        "solid",
+        "slope",
+        "ledge",
+        "ledgeThickness",
+        "grid",
+        "gridStrength"
+      ],
+      "additionalProperties": false
+    },
+    "character": {
+      "description": "The character, which is a plain box with a face.",
+      "type": "object",
+      "properties": {
+        "body": {
+          "description": "The color of the box.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "face": {
+          "description": "The color of the face, which shows where the character looks.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "faceWidth": {
+          "description": "The width of the face, as a part of the width of the box.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "faceHeight": {
+          "description": "The height of the face, as a part of the height of the box.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "faceTop": {
+          "description": "How far the face is below the top of the box, as a part of its height.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.95
+        }
+      },
+      "required": [
+        "body",
+        "face",
+        "faceWidth",
+        "faceHeight",
+        "faceTop"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "The texts.",
+      "type": "object",
+      "properties": {
+        "font": {
+          "description": "The font.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "lineHeight": {
+          "description": "The height of a line of text, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "margin": {
+          "description": "The distance between a text and the edges of the picture or of its panel, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "helpColor": {
+          "description": "The color of the help.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "noticeColor": {
+          "description": "The color of a short notice.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "mistakeColor": {
+          "description": "The color of a mistake in a data file.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "panel": {
+          "description": "The color of the panel behind a notice or a mistake.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "help": {
+          "description": "What the player can press.",
+          "type": "string"
+        },
+        "developmentHelp": {
+          "description": "Another line of help, only while the game is being made. An exported game does not have it.",
+          "type": "string"
+        },
+        "dataWasReadAgain": {
+          "description": "The notice after the data files were read again.",
+          "type": "string"
+        },
+        "noticeSeconds": {
+          "description": "How long a notice stays, in seconds. A mistake stays until it is corrected.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "font",
+        "lineHeight",
+        "margin",
+        "helpColor",
+        "noticeColor",
+        "mistakeColor",
+        "panel",
+        "help",
+        "developmentHelp",
+        "dataWasReadAgain",
+        "noticeSeconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "view",
+    "tiles",
+    "character",
+    "texts"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,253 @@
+using System.Numerics;
+using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Games.Spadework;
+using Shvlchck.Games.Spadework.Files;
+using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.Spadework.Tests;
+
+/// <summary>Plays the whole game without a window.</summary>
+public sealed class SpadeworkGameTests : IDisposable
+{
+    private readonly TemporaryDataFolder files = new();
+
+    public void Dispose()
+    {
+        files.Dispose();
+    }
+
+    /// <summary>This is the game with its real data. All other tests here have a copy of the numbers.</summary>
+    [Fact]
+    public void TheRealGameStartsAndCanBePlayed()
+    {
+        using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
+        Vector2 start = game.Game.Room.Character.Feet;
+
+        game.Play("wait 10 steps\nhold move-right for 30 steps\nhold jump for 5 steps");
+
+        Assert.True(game.Game.Room.Character.Feet.X > start.X);
+        Assert.True(game.Game.Room.Character.Feet.Y > start.Y);
+        Assert.Null(game.Game.Notice);
+    }
+
+    /// <summary>Without a window nothing opens, but the action must exist and the game must go on.</summary>
+    [Fact]
+    public void TheLicensesCanBeOpenedDuringTheGame()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+
+        game.Play("press show-licenses\nwait 1 step");
+
+        Assert.Equal(3, game.StepCount);
+    }
+
+    [Theory]
+    [InlineData("move-left")]
+    [InlineData("move-right")]
+    [InlineData("move-down")]
+    [InlineData("jump")]
+    [InlineData("show-licenses")]
+    public void EveryActionOfThePlayerIsOnTheKeyboardAndTheGamepad(string action)
+    {
+        IReadOnlyList<string> controls = [.. files.Data.ReadInputFile()!.Actions[action].Select(control => control.ToString())];
+
+        Assert.Contains(controls, control => control.StartsWith("Key", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(controls, control => control.StartsWith("Gamepad", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void ACharacterThatFallsOutOfTheRoomStartsAgain()
+    {
+        files.Change("levels/test-room.json", "\"####################\"", "\"#######.############\"");
+        files.Change("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S..................");
+        using HeadlessGame<SpadeworkGame> game = Start();
+
+        while (game.Game.Room.FallCount == 0 && game.StepCount < 200)
+        {
+            game.Play("hold move-right for 1 step");
+        }
+
+        Assert.Equal(1, game.Game.Room.FallCount);
+        Assert.Equal(game.Game.Room.Level.Start, game.Game.Room.Character.Feet);
+        Assert.Contains("\"falls\": 1", game.GetState().ToJson());
+    }
+
+    [Fact]
+    public void AKeyReadsTheDataAgainAndRestartsTheRoom()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+        game.Play("hold move-right for 30 steps");
+
+        files.Change("feel.json", "\"tilesPerSecond\": 7", "\"tilesPerSecond\": 3");
+        files.Change("levels/test-room.json", ".S.rR#Ll.d#b..d##...", "S..rR#Ll.d#b..d##...");
+        files.Change("look.json", "\"noticeSeconds\": 1.5", "\"noticeSeconds\": 0.5");
+        game.Play("press read-data-again");
+
+        RoomRun room = game.Game.Room;
+        Assert.Equal((3f, new Vector2(0.5f, 1f)), (room.Feel.Run.TilesPerSecond, room.Character.Feet));
+        Assert.False(game.Game.Notice!.IsMistake);
+
+        // The notice goes away after half a second, and the key itself took two steps.
+        game.Play("wait 28 steps");
+        Assert.NotNull(game.Game.Notice);
+        game.Play("wait 1 step");
+        Assert.Null(game.Game.Notice);
+    }
+
+    [Theory]
+    [InlineData("feel.json", "\"tilesPerSecond\": 7", "\"tilesPerSecond\": \"fast\"", "SHV")]
+    [InlineData("feel.json", "\"secondsToTop\": 0.38", "\"secondsToTop\": 0.38,,", "SHV")]
+    [InlineData("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S.rR#Ll.d#b..d##..ü", "line 27, column 27")]
+    [InlineData("look.json", "fonts/plain.json", "fonts/none.json", "fonts/none.json")]
+    public void AMistakeIsShownAndTheGameGoesOnWithTheOldData(string fileName, string oldText, string newText, string expected)
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+        game.Play("hold move-right for 30 steps");
+        Vector2 feet = game.Game.Room.Character.Feet;
+
+        files.Change(fileName, oldText, newText);
+        game.Play("press read-data-again\nhold move-right for 100 steps");
+
+        Assert.True(game.Game.Notice!.IsMistake);
+        Assert.Contains(expected, game.Game.Notice.Text);
+        Assert.True(game.Game.Room.Character.Feet.X > feet.X);
+
+        files.Change(fileName, newText, oldText);
+        game.Play("press read-data-again");
+        Assert.False(game.Game.Notice!.IsMistake);
+    }
+
+    /// <summary>Some editors lock a file for a moment while they save it.</summary>
+    [Fact]
+    public void AFileThatCannotBeReadIsAMistakeToo()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows stops other programs from reading an open file.");
+        using HeadlessGame<SpadeworkGame> game = Start();
+
+        using (File.Open(files.GetPath("feel.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            game.Play("press read-data-again");
+        }
+
+        Assert.Contains("feel.json", game.Game.Notice!.Text);
+    }
+
+    [Fact]
+    public void AnExportedGameDoesNotReadTheDataAgain()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start(isExported: true);
+        game.Play("hold move-right for 30 steps");
+        Vector2 feet = game.Game.Room.Character.Feet;
+
+        game.Play("hold move-right and read-data-again for 5 steps");
+
+        Assert.Null(game.Game.Notice);
+        Assert.True(game.Game.Room.Character.Feet.X > feet.X);
+    }
+
+    /// <summary>
+    /// The pixels are in the middle of a tile, or a little below and above the line of a slope, so this also shows that the
+    /// picture and the ground are the same.
+    /// </summary>
+    [Fact]
+    public void ThePictureShowsTheRoomAndTheCharacter()
+    {
+        using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
+        LookFile look = files.Data.Read(LookFile.FileName, LookFile.Format);
+
+        Image picture = game.TakeScreenshot();
+
+        AssertColor(look.Tiles.Solid, 0.5f, 0.5f);
+        AssertColor(look.Tiles.Air, 0.5f, 4.5f);
+        AssertColor(look.Tiles.Ledge, 5.5f, 3.95f);
+        AssertColor(look.Tiles.Air, 5.5f, 3.5f);
+        AssertColor(look.Tiles.Slope, 4f + 0.5f, 1.7f);
+        AssertColor(look.Tiles.Air, 4f + 0.5f, 1.8f);
+        AssertColor(look.Tiles.Slope, 9.5f, 1.45f);
+        AssertColor(look.Tiles.Air, 9.5f, 1.55f);
+        AssertColor(look.Character.Body, 1.5f, 1.2f);
+        AssertColor(look.Character.Face, 1.7f, 2.6f);
+
+        void AssertColor(Color expected, float x, float y)
+        {
+            const float PixelsPerTile = 64f;
+            Color color = picture.GetPixel((int)(x * PixelsPerTile), picture.Height - 1 - (int)(y * PixelsPerTile));
+            float difference = Math.Abs(color.Red - expected.Red)
+                + Math.Abs(color.Green - expected.Green) + Math.Abs(color.Blue - expected.Blue);
+            Assert.True(difference < 0.02f, $"The picture has {color} at ({x}, {y}), and not {expected}.");
+        }
+    }
+
+    /// <summary>The key does nothing for them, so the picture must not name it.</summary>
+    [Fact]
+    public void PlayersSeeNoHelpForChangingTheData()
+    {
+        using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
+        using HeadlessGame<SpadeworkGame> exportedGame = StartWithScreenshots(isExported: true);
+        using HeadlessGame<SpadeworkGame> gameWithoutThatHelp = StartWithoutDevelopmentHelp();
+
+        byte[] exportedPicture = exportedGame.TakeScreenshot().ToPng();
+
+        Assert.NotEqual(game.TakeScreenshot().ToPng(), exportedPicture);
+        Assert.Equal(gameWithoutThatHelp.TakeScreenshot().ToPng(), exportedPicture);
+
+        HeadlessGame<SpadeworkGame> StartWithoutDevelopmentHelp()
+        {
+            files.Change("look.json", "F5 reads feel.json, look.json and the room again.", "");
+            return StartWithScreenshots();
+        }
+    }
+
+    /// <summary>The message quotes a character that the font does not have, and drawing such a character is an error.</summary>
+    [Fact]
+    public void ANoticeAndAMistakeCanBeDrawn()
+    {
+        using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
+        byte[] withoutNotice = game.TakeScreenshot().ToPng();
+
+        files.Change("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S.rR#Ll.d#b..d##..\u6f22");
+        game.Play("press read-data-again");
+        byte[] withMistake = game.TakeScreenshot().ToPng();
+        Assert.Contains("\u6f22", game.Game.Notice!.Text);
+
+        files.Change("levels/test-room.json", ".S.rR#Ll.d#b..d##..\u6f22", ".S.rR#Ll.d#b..d##...");
+        game.Play("press read-data-again");
+        byte[] withNotice = game.TakeScreenshot().ToPng();
+
+        Assert.NotEqual(withoutNotice, withMistake);
+        Assert.NotEqual(withoutNotice, withNotice);
+        Assert.NotEqual(withMistake, withNotice);
+    }
+
+    /// <summary>When a record of a data file changes, this fails and says how to save its schema again.</summary>
+    [Fact]
+    public void TheSavedSchemasAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (FeelFile.Format.CreateSchema(), "games/Spadework/src/schemas/feel.schema.json"),
+            (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"));
+    }
+
+    private HeadlessGame<SpadeworkGame> Start(bool isExported = false)
+    {
+        return HeadlessGame.Start(start => new SpadeworkGame(start), data: files.Data, isExported: isExported);
+    }
+
+    private HeadlessGame<SpadeworkGame> StartWithScreenshots(bool isExported = false)
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
+
+        try
+        {
+            return HeadlessGame.Start(start => new SpadeworkGame(start), canTakeScreenshots: true, data: files.Data, isExported: isExported);
+        }
+        catch (ShvlchckException exception) when (exception.Code == "SHV2001")
+        {
+            Assert.Skip(exception.Message);
+            throw;
+        }
+    }
+}

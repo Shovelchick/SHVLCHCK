@@ -290,7 +290,7 @@ After a push to `development` or `main`, GitHub builds, tests and exports Breako
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 
-The tests save every digit of two recorded marble runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. To see whether Windows and a Mac give the same physics, run the tests on both and compare the files.
+The tests save every digit of three recorded runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. `Spadework.txt` is a tour through the platformer's test room. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
 
 ## Contributing
 

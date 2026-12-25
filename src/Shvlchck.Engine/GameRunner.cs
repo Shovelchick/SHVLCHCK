@@ -92,7 +92,11 @@ public static class GameRunner
     /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
     private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame)
     {
-        GameStart start = new(data, PlayerFiles.ForGame(data.ReadGameFile()), new RandomNumbers(ChooseSeed()));
+        GameStart start = new(
+            data,
+            PlayerFiles.ForGame(data.ReadGameFile()),
+            new RandomNumbers(ChooseSeed()),
+            isExported: !DevelopmentOptions.AreIncluded);
         RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input));
     }
 
@@ -139,10 +143,10 @@ public static class GameRunner
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 
-    /// <summary>The player's own files could be different each time, so a game that must repeat never sees them.</summary>
+    /// <summary>The player's own files could be different each time, so a game that must repeat never sees them. Only development repeats games.</summary>
     private static GameStart CreateRepeatableStart(GameData data, int seed)
     {
-        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed));
+        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed), isExported: false);
     }
 
     /// <summary>The one place where chance enters the engine. Everything else follows from this number.</summary>

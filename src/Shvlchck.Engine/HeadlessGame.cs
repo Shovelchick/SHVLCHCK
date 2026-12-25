@@ -21,6 +21,7 @@ public static class HeadlessGame
     /// <param name="screenSize">The size of the picture, or null for the size of the window in <c>game.json</c>.</param>
     /// <param name="data">The game's data, or null for its own. The caller disposes what it gives here.</param>
     /// <param name="playerFiles">The player's files, or null for a new player whose files are forgotten at the end.</param>
+    /// <param name="isExported">What <see cref="GameStart.IsExported"/> says, to test how the game is for players.</param>
     /// <returns>The game. Dispose it at the end.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the data has mistakes, or when screenshots are wanted and the graphics card cannot be used.
@@ -31,7 +32,8 @@ public static class HeadlessGame
         bool canTakeScreenshots = false,
         ScreenSize? screenSize = null,
         GameData? data = null,
-        PlayerFiles? playerFiles = null)
+        PlayerFiles? playerFiles = null,
+        bool isExported = false)
         where TGame : Game
     {
         ArgumentNullException.ThrowIfNull(createGame);
@@ -40,7 +42,7 @@ public static class HeadlessGame
 
         try
         {
-            GameStart start = new(data ?? ownData!, playerFiles ?? PlayerFiles.InMemory(), new RandomNumbers(seed));
+            GameStart start = new(data ?? ownData!, playerFiles ?? PlayerFiles.InMemory(), new RandomNumbers(seed), isExported);
             return new HeadlessGame<TGame>(createGame, start, screenSize, canTakeScreenshots, ownData);
         }
         catch
