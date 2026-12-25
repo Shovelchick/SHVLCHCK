@@ -9,28 +9,33 @@
 ## End of interation cycle
 
 - What are "schemas" in the .json files, and do we need them (and are they hard to keep up.)
+- What prompt should I give to other AI models to create games using SHVLCHCK, with the following rules:
+  - Other AI models can only *read* `SHVLCHCK/*`, *not* make changes
+  - Other AI models must create/modify/update/export games they create in a folder/repository outside of `SHVLCHCK/*`
+  - When other AI models create games, they can only use existing SHVLCHCK functionality/features.
+  - Other AI models *can not* add functionality/features to SHVLCHCK.
 
+I will be using this project to make changes to SHVLCHCK.
 
-Update:
+### Documentation updates
 
-- Repository root:
-  - `README.md`
+Let's also start a new thread to update the following documentation (if it needs to be updated):
 
-- `docs/`
+* repo README.md
+* `docs/`
+
   - `CHANGELOG.md`
-  - `rn/rn0.0.md`
   - `FAQ.md`
   - `KNOWN-ISSUES.md`
   - `NOTICES.md`
   - `ROADMAP.md`
   - `TROUBLESHOOTING.md`
 
-- `docs/rn/`
-  - `rn0.0.md`
+* Release notes (`docs/rn/rn0.0.md`
+* docs/dev/*
+* docs/man/*`
 
-- `docs/man/*`
 
-- `docs/dev/*`
 
 
 
