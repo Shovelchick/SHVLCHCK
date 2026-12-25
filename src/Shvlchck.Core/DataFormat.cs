@@ -35,12 +35,18 @@ public sealed class DataFormat<T>
         ArgumentNullException.ThrowIfNull(typeInfo);
 
         this.typeInfo = typeInfo;
-        shape = new Lazy<DataFileShape>(() => new DataFileShape(name, version, description, DataShapeBuilder.Build(typeInfo)));
+        shape = new Lazy<DataFileShape>(() => new DataFileShape(name, version, description, DataShapeBuilder.Build(typeInfo, Origin))
+        {
+            Origin = Origin,
+        });
         SchemaFileName = name + DataFileShape.SchemaFileExtension;
     }
 
     /// <summary>Gets the name of the schema's file, such as <c>level.schema.json</c>.</summary>
     public string SchemaFileName { get; }
+
+    /// <summary>Gets which program makes the files. Files of other programs are only read, so they have no schema.</summary>
+    internal DataFileOrigin Origin { get; init; } = DataFileOrigin.Engine;
 
     internal DataFileShape Shape => shape.Value;
 

@@ -3,6 +3,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Music;
 using Shvlchck.Physics;
 
 namespace Shvlchck.Engine.Tests;
@@ -19,6 +20,7 @@ public sealed class PublicApiTests
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
     private static readonly Assembly MenusLibrary = typeof(MenuPainter).Assembly;
+    private static readonly Assembly MusicLibrary = typeof(Song).Assembly;
     private static readonly Assembly PhysicsLibrary = typeof(PhysicsWorld).Assembly;
 
     [Fact]
@@ -32,7 +34,8 @@ public sealed class PublicApiTests
     {
         Assembly[] libraries =
         [
-            CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, PhysicsLibrary,
+            CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
+            PhysicsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -55,8 +58,10 @@ public sealed class PublicApiTests
             ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"],
             GetEngineReferences(EngineLibrary));
 
-        // Only games know these two, so a game without menus or physics does not carry them.
+        // Only games know these three, so a game without menus, songs or physics does not carry them.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(MenusLibrary));
+        // It may use the Audio library too, but so far it needs only a constant of it, which the compiler copies.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(MusicLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PhysicsLibrary));
     }
 

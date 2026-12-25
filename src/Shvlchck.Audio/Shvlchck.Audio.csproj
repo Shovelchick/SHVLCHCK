@@ -9,6 +9,8 @@
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Audio.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- Songs are rendered in the same form as the mixer works in. -->
+    <InternalsVisibleTo Include="Shvlchck.Music" />
   </ItemGroup>
 
 </Project>

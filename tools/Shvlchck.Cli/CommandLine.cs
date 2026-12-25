@@ -4,6 +4,7 @@ using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
+using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
 
 namespace Shvlchck.Cli;
@@ -18,6 +19,7 @@ internal sealed class CommandLine(
     ExportCommand export,
     ShadersCommand shaders,
     SoundsCommand sounds,
+    SongCommand song,
     TextWriter output,
     TextWriter errors)
 {
@@ -49,6 +51,8 @@ internal sealed class CommandLine(
                              Mac.
           sounds <program>   Make a game's simple sounds from the descriptions in its src/sounds folder. They become WAV
                              files in src/data/sounds. Run it again after changing a description.
+          song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
+                             then the loop twice. Without <wav>, it is saved in artifacts/songs.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
@@ -78,6 +82,12 @@ internal sealed class CommandLine(
             case ["sounds", string programPath]:
                 return sounds.Run(programPath);
 
+            case ["song", string songPath]:
+                return song.Run(AppContext.BaseDirectory, songPath);
+
+            case ["song", string songPath, string wavPath]:
+                return song.Run(AppContext.BaseDirectory, songPath, wavPath);
+
             case ["shaders"]:
                 return await shaders.RunAsync(AppContext.BaseDirectory);
 
@@ -105,6 +115,7 @@ internal sealed class CommandLine(
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
             ["sounds", ..] => "The sounds command takes one argument, the program's folder.",
+            ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
             ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };

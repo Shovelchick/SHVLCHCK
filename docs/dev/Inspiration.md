@@ -34,6 +34,11 @@ Ideas we took from other projects. We take ideas and write our own code, as `AGE
 
 The game loop also uses a well-known technique: saving up real time, spending it in equal steps and blending what is left over. Glenn Fiedler's article [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/) describes it. Ours counts time in whole clock ticks, so rounding errors never build up.
 
+The library `Shvlchck.Music` is the exception to writing our own code. It takes over the code that plays a song from the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) (Apache 2.0), which is csb's own work, with csb's permission from 2026-12-25. The calculations are the same, because the sound must be. Names, structure, the reading of files and the errors are the engine's. Composing, SoundFonts, history and locks were left out, and the editor's types for MIDI were replaced by one small record. The editor credits two others for ideas, and so do the engine's files:
+
+- The low-pass filter and the equalizers use formulas from Robert Bristow-Johnson's public *Audio EQ Cookbook*.
+- The reverb works like *Freeverb*, which Jezar at Dreampoint gave to the public domain.
+
 The random numbers use SplitMix64, a published method by Guy Steele, Doug Lea and Christine Flood, described in their paper *Fast Splittable Pseudorandom Number Generators*. The code is written from the description of the method, whose constants are part of it.
 
 For the marble game's physics, the parts of Box3D and Jolt Physics about edges, contacts and equal results were read, and Box3D's tests for bumps on seams. For the moving pieces, Box3D's parts about moving bodies, areas and bounces were read as well. The code was then written from our own design. That balls lie still on a moving platform, that a platform waits, how balls are solved in groups and how a bumper kicks follow no other project. ReactPhysics3D (zlib) was only looked at briefly, and of jitterphysics2 (MIT) only the list of its files, so nothing was taken from them. The course format and the camera follow no other project.

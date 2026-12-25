@@ -59,6 +59,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Only uncompressed WAV files work, not MP3 or OGG.
 - A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
+- Songs of the Soundtrack Editor can be saved as WAV files with the `song` command, but a game cannot play them live yet. Songs in a sampled style play with synth sounds, because the engine has no SoundFonts.
+- That a song sounds exactly as in the editor was checked only on Windows.
 - The `sounds` command cannot write loop points, so its tunes repeat as a whole.
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
 

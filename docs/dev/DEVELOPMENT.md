@@ -148,6 +148,12 @@ The `sounds` command makes simple WAV files from the descriptions in a game's `s
 dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 ```
 
+The `song` command plays a project file of the Soundtrack Editor into a WAV file in `artifacts/songs`, to listen to it. It holds the intro and then the loop twice, like the editor's own export in the state "boss":
+
+```sh
+dotnet run -c Release --project tools/Shvlchck.Cli -- song "<project file>"
+```
+
 The pictures of Marble Run, with its icon, are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
 
 ```sh
@@ -194,6 +200,16 @@ A recording starts like a new player and does not change the settings or high sc
 ## Change the guide for AI models
 
 Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that the tests build. The comment above an example names that file. Change the file first, then copy the new lines into the guide. `GuideTests.cs` in `tests/Shvlchck.Samples.Tests/Guide/` fails when the two differ, plays the examples and tries every script. `GuideCommandTests.cs` looks for commands and options that do not exist.
+
+## Change how songs sound
+
+`src/Shvlchck.Music` must give the same samples as the Soundtrack Editor, so a change there may not alter the order of a calculation or its number types. [What step 21 settled](Engine-Design.md#what-step-21-settled) has the reasons. Its tests compare it with files that the editor's own code made:
+
+```sh
+dotnet test --project tests/Shvlchck.Music.Tests
+```
+
+When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
 
 ## Change the physics
 

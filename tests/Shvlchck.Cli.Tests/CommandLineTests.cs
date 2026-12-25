@@ -5,6 +5,7 @@ using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
+using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
 
 namespace Shvlchck.Cli.Tests;
@@ -39,6 +40,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("export", output.ToString());
         Assert.Contains("shaders", output.ToString());
         Assert.Contains("sounds <program>", output.ToString());
+        Assert.Contains("song <file>", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -65,6 +67,8 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
     [InlineData("The export command takes one argument", "export", "games/Window", "now")]
     [InlineData("The sounds command takes one argument", "sounds")]
+    [InlineData("The song command takes the song's project file", "song")]
+    [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);
@@ -140,6 +144,7 @@ public sealed class CommandLineTests : IDisposable
             CreateExportCommand(downloads, output, errors),
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
+            new SongCommand(output, errors),
             output,
             errors);
     }

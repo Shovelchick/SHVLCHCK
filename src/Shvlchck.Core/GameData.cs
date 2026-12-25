@@ -139,6 +139,12 @@ public sealed class GameData : IDisposable
         return source.Read(name);
     }
 
+    /// <summary>Says where a file is, for error messages.</summary>
+    internal string Describe(string name)
+    {
+        return source.Describe(name);
+    }
+
     /// <summary>Closes the pack file, if there is one.</summary>
     public void Dispose()
     {
