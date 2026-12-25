@@ -8,14 +8,8 @@
 
 ## End of interation cycle
 
-- What are "schemas" in the .json files, and do we need them (and are they hard to keep up.)
-- What prompt should I give to other AI models to create games using SHVLCHCK, with the following rules:
-  - Other AI models can only *read* `SHVLCHCK/*`, *not* make changes
-  - Other AI models must create/modify/update/export games they create in a folder/repository outside of `SHVLCHCK/*`
-  - When other AI models create games, they can only use existing SHVLCHCK functionality/features.
-  - Other AI models *can not* add functionality/features to SHVLCHCK.
 
-I will be using this project to make changes to SHVLCHCK.
+
 
 ### Documentation updates
 
@@ -31,7 +25,7 @@ Let's also start a new thread to update the following documentation (if it needs
   - `ROADMAP.md`
   - `TROUBLESHOOTING.md`
 
-* Release notes (`docs/rn/rn0.0.md`
+* Release notes (`docs/rn/rn0.0.md`)
 * docs/dev/*
 * docs/man/*`
 
@@ -84,3 +78,13 @@ Game updates:
 - Super Fighting Fight II Turbo
 - Sanctum of Ashes III
 - The Lamp of Brinewick III
+
+## Using other AI models to create games
+
+- What prompt should I give to other AI models to create games using SHVLCHCK, with the following rules:
+  - Other AI models can only *read* `SHVLCHCK/*`, *not* make changes
+  - Other AI models must create/modify/update/export games they create in a folder/repository outside of `SHVLCHCK/*`
+  - When other AI models create games, they can only use existing SHVLCHCK functionality/features.
+  - Other AI models *can not* add functionality/features to SHVLCHCK.
+
+I will be using this project to make changes to SHVLCHCK.
