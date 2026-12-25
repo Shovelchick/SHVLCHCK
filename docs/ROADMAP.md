@@ -39,9 +39,17 @@ All of it was made and tried on Windows.
 
 ## Next: a jukebox
 
-The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. Marble Run is finished, so it now waits only until the editor's file format has been changed and checked. It is agreed to only in outline, is not a numbered step yet, and will be talked over before it is planned further.
+The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It is planned in steps that are not started.
 
-[The engine design](dev/Engine-Design.md#not-in-a-step-yet) lists other work that has no step yet.
+| Step | What it will give |
+|---|---|
+| 20 | Music whose intro plays only once |
+| 21 | A jukebox that plays a song from the editor, with a bar for each layer |
+| 22 | The same song with the editor's effects |
+| 23 | Game states and stingers while the music plays |
+| 24 | A download that plays any project dragged onto it |
+
+[The engine design](dev/Engine-Design.md#the-jukebox) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

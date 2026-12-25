@@ -30,7 +30,7 @@ Let's also start a new thread to update the following documentation (if it needs
 * docs/man/*`
 
 
-
+- Modifications to the soundtrack editor is complete, and it's all "our" code now, so you can pull whatever you need into SHVLCHCK.
 
 
 ## When `games/*` are built for downloading, build MacOS versions too

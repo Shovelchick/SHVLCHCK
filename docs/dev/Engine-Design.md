@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 19 are done, which is every step so far. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 19 are done, which is every step so far. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Steps 20 to 24 plan [a jukebox](#the-jukebox) and are not built.
 
 | CONTENTS |
 |---|
@@ -17,6 +17,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [Design](#design) |
 | [What the first two games taught us](#what-the-first-two-games-taught-us) |
 | [The marble game](#the-marble-game) |
+| [The jukebox](#the-jukebox) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -114,7 +115,7 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 ### SDL3
 
 - Use the stable 3.4 series, pinned to 3.4.22, which was the newest stable release on 2026-12-24.
-- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own, before the work on the next game starts, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac.
+- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own and not within another step, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
 - No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
 - During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
@@ -696,10 +697,70 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 ***
 
+## The jukebox
+
+The third game, planned on 2026-12-25. csb agreed to it in outline, looked over steps 20 to 24 on the same day and said that the plan looks good.
+
+It is a small program that opens the project files of the Soundtrack Editor (repository `SHVLCHCK_SNDTRKEDTR`, by csb) and plays them live, with buttons for the game states and stingers, and bars for the layers. The project is called `Jukebox`. The editor stays a program of its own. Rebuilding it with SHVLCHCK is not part of this plan.
+
+| Part | Plan |
+|---|---|
+| Songs | A few that ship with it, and any project that the player drags onto the window |
+| Playing | Live, from the notes in the file: intro once, then A, B, A and C again and again, with the break and the outro on request |
+| States | A button for each state in the project. It brings layers in and out and can muffle the sound |
+| Stingers | A button for each of the 15, over the music and in its key and tempo |
+| Screen | A bar for each of the 7 layers, the state, the section, the bar and the beat |
+| Sound | **Exactly as in the editor**, for the synth styles. A project in the Realistic style plays with its synth sounds, as the editor does without a SoundFont, until SoundFonts are added |
+
+**Not in this game:** composing, moods and remixes, editing, exporting, SoundFonts and packs of recorded stems. A remix or mood that was chosen in the editor is heard, because the file holds the notes that it made.
+
+### What the engine gains from it
+
+| Addition | Where it is built | Step |
+|---|---|---|
+| Music with loop points, so that an intro plays only once | `Shvlchck.Audio` | 20 |
+| Music that a library makes while it plays | `Shvlchck.Audio` | 21 |
+| A new library, `Shvlchck.Music`, that reads and plays the editor's projects, only for games that ask for it | In the engine, because csb agreed that the engine plays these songs | 21 to 23 |
+| A file that is dragged onto the window | `Shvlchck.Platform` and `Shvlchck.Engine` | 24 |
+
+Loop points help games that play a WAV file from the editor. The jukebox itself does not need them, because it plays from the notes. They come first as csb agreed.
+
+### Sounding exactly like the editor
+
+csb said on 2026-12-25 that a song played with SHVLCHCK must sound exactly as it was made in the editor, that the engine may take over the editor's playing code, and that a new editor will be built with SHVLCHCK some day.
+
+| Part of the sound | How it matches |
+|---|---|
+| Notes, synth voices, drums, layers, states, stingers and the equalizer | csb's own code, brought over |
+| Reverb, echo, chorus and the basic filter | csb is writing the editor's own, so that it needs no outside packages. The engine brings those over, and uses no `NAudio` |
+| The engine's mixer | It bends loud peaks of everything that it mixes, and the editor has already done that to its music. Music that a library makes must pass the mixer unchanged |
+
+**The proof** is a test that compares samples with what the editor's own code made from the same project, with the same changes at the same moments and in blocks of the same size. The samples must be equal on Windows. It is not tried on a Mac. When the editor changes how it sounds, the references are made again.
+
+**The editor changes first.** When this was planned, the editor took reverb, echo, chorus and its basic filter from the package `NAudio.Core`. csb chose on 2026-12-25 to rewrite those parts of the editor, so that the editor and the engine need no outside packages and share csb's own code. The new effects have to be written fresh and not copied from NAudio, or the engine could not take them over.
+
+### What it depends on
+
+The editor was checked on 2026-12-25, in version 0.9.0.0 with format number 4. csb is changing it in two ways: rewriting the parts that need outside packages, and fixing the published schema, which rejects what the editor saves, the stinger versions 2 and 3, which are not saved in a project, and the format number, which should become 5. **Steps 21 to 24 wait until csb says that this is done and the editor has been checked again.** These steps are then corrected to match it. Step 20 does not depend on it.
+
+### Ideas that are not in it
+
+| Idea | Why not |
+|---|---|
+| Start music layers in step together | All layers are played from one place in the music, so they cannot drift apart. Recorded stems would need it |
+| A music clock | The player says its bar and beat, which is what the screen needs. A clock for any music waits for a game that needs it |
+| Reload a game's data while it runs | Dragging a project onto the window again loads it anew, which is enough to try a change from the editor |
+| SoundFonts | A sampler is a large piece of its own. It can follow when the small version works |
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
 |---|---|
+| The jukebox sounds different from the editor | Steps 21 to 23 compare samples with the editor's own output, and csb listens to the same song in both |
+| The editor's file format changes again, and the jukebox no longer reads new files | The reader names the format number that it knows, and says so when a file is newer |
+| Music made while it plays takes too long and crackles | Step 21 measures it, and makes no garbage while playing |
 | An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
 | Mac problems go unnoticed because most work happens on Windows | Run `dotnet test` and the export on a real Mac from time to time. GitHub's Mac was dropped on 2026-12-24, because it was often not free. [Revisit this](../ROADMAP.md#to-revisit) |
@@ -715,7 +776,7 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 
 ## Open questions
 
-1. **What comes after step 19?** All steps are done. The jukebox is agreed to in outline, and waits for the editor's file format. [Not in a step yet](#not-in-a-step-yet) has other work that could come first.
+1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 are looked at again when [the editor is changed](#what-it-depends-on).
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
 3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
@@ -775,6 +836,11 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
 | [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
+| [20. Give music loop points](#step-20-give-music-loop-points) | Waiting | A song whose intro plays once | Opus 5.6 | medium |
+| [21. Play a song from the editor](#step-21-play-a-song-from-the-editor) | Waiting | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | xhigh |
+| [22. Make it sound exactly like the editor](#step-22-make-it-sound-exactly-like-the-editor) | Waiting | The same song with reverb, echo, chorus and equalizers, as in the editor | Opus 5.6 | high |
+| [23. Add states and stingers](#step-23-add-states-and-stingers) | Waiting | Buttons that change the music while it plays | Opus 5.6 | high |
+| [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Waiting | A download that plays any project dragged onto it | Opus 5.6 | medium |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -1384,13 +1450,142 @@ Do this:
 Done when the exported game runs on Windows from an empty folder, all tests pass, and Breakout and Pong are unchanged. In your report, list the public types of Shvlchck.Physics and what each is for, say what the physics cannot do yet, and tell csb what to check on a Mac after pushing.
 ```
 
+### Step 20: Give music loop points
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is a small change, but it is in the mixer that every game uses.
+
+```text
+Do step 20 of the SHVLCHCK game engine: let music have loop points, so that its intro plays only once.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step".
+
+Today SoundMixer.PlayMusic in Shvlchck.Audio repeats the whole file. A WAV file can say in its "smpl" chunk where the repeating part starts and ends. csb's Soundtrack Editor writes that into the full WAV of a song, which is the intro and then two passes of the loop. Its code is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), which is read-only for you: see src/SHVLCHCK.Soundtrack.Export/WavFile.cs and WavExporter.cs, and docs/man/04-projects-and-exports.md.
+
+Build:
+- Reading the loop points of a WAV file. Music then plays from the start of the file and repeats only the loop. A file without them plays as today.
+- A clear error for loop points that are outside the file or end before they start.
+- The same for a loop from PlayLoop, if that is simpler than making the two differ. PlayEffect plays the whole file once, as today.
+- Mind that the "smpl" chunk counts its end as part of the loop. Check what the editor writes, and test the seam to the sample.
+- What a game, a test and state.json need to tell that music has loop points, only if they need anything.
+- docs/man/AI-Guide.md, docs/man/README.md and docs/KNOWN-ISSUES.md brought up to date.
+
+Every game must sound and play exactly as before. Make test files in the tests. Do not add the editor's songs to the repository.
+
+Done when a test shows that the intro is played once and the loop repeats without a sample too many or too few, and csb can hear it. In your report, give a command or a few steps that let csb hear a WAV from the editor repeat correctly.
+```
+
+### Step 21: Play a song from the editor
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** the new library and its player carry the next three steps, and it runs on the sound thread, where mistakes crackle.
+
+**Before you start it:** csb has finished rewriting and fixing the editor, it has been checked again, and this prompt matches it.
+
+```text
+Do step 21 of the SHVLCHCK game engine: play a project of csb's Soundtrack Editor live.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step".
+
+The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development). It is read-only for you. To build or run any of it, work on a copy outside both repositories. It is on .NET 11 and Apache 2.0. Read docs/ARCHITECTURE.md, docs/man/04-projects-and-exports.md and 05-game-integration.md, src/SHVLCHCK.Soundtrack.Core (Song.cs, ProjectFile.cs, Mix.cs, StateSettings.cs), src/SHVLCHCK.Soundtrack.Audio (SongRenderer.cs, CompiledSong.cs, SynthInstrument.cs, Band.cs) and src/SHVLCHCK.Soundtrack.Runtime/SoundtrackPlayer.cs.
+
+The editor is csb's own work, and csb said that the engine may take over its playing code. Bring over what this step needs, in the engine's style and with tests, and record it in docs/dev/Inspiration.md. That permission does not cover other people's code. Use no NAudio and no MonoGame. csb rewrote parts of the editor to need no outside packages, so read it as it is now, whatever the names of its files.
+
+csb wants a song to sound exactly as in the editor. "Sounding exactly like the editor" in the design document says how. So change nothing that changes a sample: keep the order of the calculations, their number types and the block sizes.
+
+Build:
+- A library src/Shvlchck.Music that depends on Core and Audio only. A game that does not name it does not carry it. Design its public names for someone who knows only the AI guide.
+- Reading a project file strictly, with .NET's source-generated reader, and with errors that name the file, the place and how to fix it. Read the format number that the editor writes now, and say what to do with an older or newer file. When the file holds an arranged snapshot, play its song, tempo and cutoff. The engine does not compose or arrange.
+- Playing the song live: the intro once, then A, B, A and C again and again, at the project's tempo and octave, with its synth patches, drum kit and each part's volume, pan, mute and solo, and the rounding of loud peaks. A project in a sampled style plays with its synth patches.
+- A way for SoundMixer to play music that a library makes while it plays, under the music volume. It makes no garbage. At full volume and with nothing else playing, the samples pass the mixer unchanged, without its rounding of loud peaks. Decide what happens when effects play over it, so that nothing crackles.
+- Without a window nothing reads the mixer. Let such a run move the music on by exactly the time of each step, so that tests and state.json give the same bar and beat every time.
+- A game games/Jukebox, made with the "new" command, with everything of the star-catching game removed. It plays one song that ships in its data and shows a bar for each of the 7 layers, with the section, bar and beat. Its places, sizes, colors and texts are in data files. File names in data must be lowercase. Add it to games/README.md as not finished, and correct its docs/manual.md.
+
+Ask csb to save two or three songs for the jukebox in the editor. Until they are there, make one with the editor's libraries in your copy.
+
+Leave out reverb, echo, chorus, equalizers, states, stingers and dragging files, which come in steps 22 to 24.
+
+Done when csb can start the jukebox and hear the song, and tests show that the samples are equal to those of the editor's own code, for projects with no reverb, echo, chorus or equalizer. Make the references with your copy of the editor, and keep them small. In your report, say how much of the sound thread's time it takes. csb has to judge the sound.
+```
+
+### Step 22: Make it sound exactly like the editor
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** one small difference anywhere in the chain is enough to miss the goal.
+
+```text
+Do step 22 of the SHVLCHCK game engine: give the music the effects of csb's Soundtrack Editor.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step". Step 21 made src/Shvlchck.Music and games/Jukebox.
+
+The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SongRenderer.cs and Band.cs in src/SHVLCHCK.Soundtrack.Audio say how the sound is put together, and Equalizer.cs has the equalizer. They are csb's own, and csb said that the engine may take them over.
+
+csb wants a song to sound exactly as in the editor. Read "Sounding exactly like the editor" in the design document.
+
+Build in Shvlchck.Music:
+- Reverb and echo with the sends, room size, echo time in beats and feedback of the project.
+- Chorus for the parts whose patch has it.
+- The five-band equalizer of each part and of the whole mix.
+- The low-pass filter over everything, and the rounding of loud peaks.
+
+The editor has reverb, echo, chorus and a basic filter of its own, which csb wrote in place of those of NAudio. Bring them over and record it in docs/dev/Inspiration.md. Use no NAudio. If any of this still comes from an outside package, or looks copied from one, stop and tell csb. Check that an exported jukebox sounds the same, because it is compiled to native code.
+
+Done when tests show that the samples are equal to those of the editor's own code on Windows, for each synth style with its effects and equalizers, the whole chain makes no garbage, and csb can compare the jukebox with the editor on the same song. In your report, give a file that csb can listen to in both, and say how much of the sound thread's time it takes now.
+```
+
+### Step 23: Add states and stingers
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** changes must land on the beat while the music plays, and these are the names that later games will use.
+
+```text
+Do step 23 of the SHVLCHCK game engine: change the music while it plays, with game states and stingers.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox" and "Rules for every step". Steps 21 and 22 made src/Shvlchck.Music and games/Jukebox.
+
+The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SoundtrackPlayer.cs, GameState.cs and StingerPicker.cs in src/SHVLCHCK.Soundtrack.Runtime and Stingers.cs in src/SHVLCHCK.Soundtrack.Core say how it behaves. They are csb's own, and csb said that the engine may take them over. A change while the music plays must sound exactly as in the editor, so read "Sounding exactly like the editor" in the design document.
+
+Build in Shvlchck.Music:
+- The states of the project: intensity, muted parts, filter, and the thresholds at which layers join and leave. A change waits for the next bar, and layers fade.
+- Going to a section on request, the break and ending with the outro.
+- The 15 stingers, on the next beat, in the key and chord that are sounding, with the music lowered under them. Each has three versions, and none plays twice in a row. A stinger that was changed in the project has only that one. Use the versions that the file holds. If the file holds only the first, stop and ask csb.
+- What a game needs to follow the music: the state, the section, the bar, the beat and how loud each layer is. In a run without a window they are the same every time.
+
+Build in games/Jukebox:
+- A button for each state, for each stinger, and for the break and the end, usable with mouse, keyboard and gamepad. The engine's menus have no columns, so decide whether to draw the buttons in the game. Keep places, sizes, colors and texts in data files.
+- The bars follow the layers, and the screen says what is waiting for the next beat or bar.
+
+Add tested examples to docs/man/AI-Guide.md: playing a project, changing its state and playing a stinger.
+
+Done when csb can use every button on Windows, and tests show that each change lands on the right beat and gives the same samples as the editor's player with the same change at the same moment. In your report, list the public types of Shvlchck.Music and what each is for, and say what csb should listen for.
+```
+
+### Step 24: Open your own songs and release
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** small and well defined, but it touches the SDL3 layer.
+
+```text
+Do step 24 of the SHVLCHCK game engine: let the jukebox open any project, and release it.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "Exporting a game" and "Rules for every step". The jukebox is in games/.
+
+Build in the engine:
+- A file that is dragged onto the window reaches the game in one step, with its path, and the game can read it. Game code still reads nothing else from outside its data and the player's files. Decide what a recording and a run without a window do with it, and write the decision in the design document.
+
+Build in games/Jukebox:
+- Dragging a project onto the window plays it, crossing over from the song that plays. The same file dragged again is read anew, so that a change saved in the editor is heard.
+- A file that is not a project, or is damaged or too new, shows a message on the screen, and the music goes on.
+- The songs that ship with it can still be chosen.
+- Settings for the volume and full screen, the licenses and an icon.
+
+Then finish it: bring docs/man/AI-Guide.md, the manual in docs/man/, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/Jukebox/docs/manual.md and games/README.md up to date, export it for Windows into its release folder, and give that folder the note about the Mac version, which csb builds by hand.
+
+Dragging needs the screen and the mouse, so tell csb before you try it. Done when the exported jukebox runs on Windows from an empty folder and plays a project dragged onto it, all tests pass and the other games are unchanged. In your report, say what csb should check on a Mac after pushing.
+```
+
 ### Not in a step yet
 
 | Work | When |
 |---|---|
-| Move to SDL 3.6 | On its own, after its first bug-fix release and best before the next game. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
-| Build the jukebox, a small third game that plays the project files of the Soundtrack Editor live, with buttons for the game states and stingers, and bars for the layers | After csb has changed the editor's file format and had that checked. Marble Run, the other thing it waited for, is finished. csb agreed to it in outline |
-| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus, and before the next new game |
+| Move to SDL 3.6 | On its own, after its first bug-fix release. The jukebox does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
+| Rebuild the Soundtrack Editor with SHVLCHCK | When the engine has what such a program uses. [The roadmap](../ROADMAP.md#to-revisit) says what that is |
+| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The jukebox does not wait for it, because it has little in common with a game made this way |
 
 ***
 
