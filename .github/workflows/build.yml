@@ -30,7 +30,7 @@ jobs:
       - name: Build and test
         run: dotnet test
 
-      # Tests write these files with every digit, so that they can be compared with the ones from a Mac.
+      # Tests write these files with every digit, so that two runs can be compared.
       - name: Keep the exact recorded runs of MarbleRun
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

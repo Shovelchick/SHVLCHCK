@@ -103,6 +103,23 @@ public sealed class InputRecordingTests : IDisposable
     }
 
     [Fact]
+    public void ASavedRecordingKeepsWhenTheFocusWasLost()
+    {
+        InputState input = new(["jump"]);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
+
+        foreach (bool wasFocusLost in new[] { false, true, false })
+        {
+            input.Advance([0f], null, new ScreenSize(640, 480), wasFocusLost);
+            recorder.Add(input);
+        }
+
+        recorder.Finish().Save(RecordingPath);
+
+        Assert.Equal([false, true, false], InputRecording.Load(RecordingPath).Play().Select(step => step.WasFocusLost));
+    }
+
+    [Fact]
     public void StepsWithoutChangesTakeNoSpace()
     {
         InputState input = new(["jump"]);

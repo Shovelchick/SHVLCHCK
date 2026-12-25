@@ -31,9 +31,10 @@ internal sealed class InputRecorder
             Strengths = TakeChangedStrengths(input.Strengths),
             Pointer = TakeChangedPointer(input.MousePosition),
             Screen = TakeChangedScreen(input.ScreenSize),
+            FocusLost = input.WasFocusLost ? true : null,
         };
 
-        if (change is not { Strengths: null, Pointer: null, Screen: null })
+        if (change is not { Strengths: null, Pointer: null, Screen: null, FocusLost: null })
         {
             changes.Add(change);
         }

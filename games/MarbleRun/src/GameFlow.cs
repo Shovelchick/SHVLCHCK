@@ -140,9 +140,10 @@ internal sealed class GameFlow
 
     private void StepCourse(Vector3 direction, bool isRestartPressed, in MenuInput input, float seconds)
     {
-        if (input.IsPausePressed)
+        if (input.IsPausePressed || input.WasFocusLost)
         {
-            HasChosenInMenu = true;
+            // Only the player's own press makes a sound.
+            HasChosenInMenu = input.IsPausePressed;
             Open(GameScreen.Paused);
             return;
         }

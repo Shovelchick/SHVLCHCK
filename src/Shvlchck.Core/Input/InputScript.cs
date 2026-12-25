@@ -15,6 +15,7 @@ internal sealed class InputScript
           hold move-left and launch for 30 steps
           hold move-left at 0.5 for 30 steps
           move mouse to 640 360
+          lose focus
         """;
 
     private readonly string name;
@@ -25,6 +26,9 @@ internal sealed class InputScript
 
     /// <summary>A mouse move takes no time. It counts from the next step on.</summary>
     private RecordedPointer? waitingPointer;
+
+    /// <summary>Losing the focus takes no time either. It counts in the next step.</summary>
+    private bool isFocusLossWaiting;
 
     private int stepCount;
 
@@ -85,6 +89,11 @@ internal sealed class InputScript
         {
             problems.Add(new DataProblem(name, lineNumber, "The mouse moves after the last step, so the game never sees it. Add 'wait 1 step'."));
         }
+
+        if (isFocusLossWaiting && problems.Count == 0)
+        {
+            problems.Add(new DataProblem(name, lineNumber, "The focus is lost after the last step, so the game never sees it. Add 'wait 1 step'."));
+        }
     }
 
     /// <summary>Follows one instruction. Returns null, or what is wrong with it.</summary>
@@ -96,8 +105,15 @@ internal sealed class InputScript
             ["press", .. string[] actions] => Press(actions),
             ["hold", .. string[] actions, "for", string count, "step" or "steps"] => Hold(actions, count),
             ["move", "mouse", "to", string x, string y] => MoveMouse(x, y),
+            ["lose", "focus"] => LoseFocus(),
             _ => $"'{string.Join(' ', words)}' is not an instruction.",
         };
+    }
+
+    private string? LoseFocus()
+    {
+        isFocusLossWaiting = true;
+        return null;
     }
 
     /// <summary>Lets go again after one step, so that the next press of the same action counts as a new one.</summary>
@@ -212,18 +228,20 @@ internal sealed class InputScript
 
         Dictionary<string, float> changedStrengths = FindChanges(strengths);
 
-        if (changedStrengths.Count > 0 || waitingPointer is not null)
+        if (changedStrengths.Count > 0 || waitingPointer is not null || isFocusLossWaiting)
         {
             changes.Add(new RecordedChange
             {
                 Step = stepCount,
                 Strengths = changedStrengths.Count > 0 ? changedStrengths : null,
                 Pointer = waitingPointer,
+                FocusLost = isFocusLossWaiting ? true : null,
             });
         }
 
         heldStrengths = strengths;
         waitingPointer = null;
+        isFocusLossWaiting = false;
         stepCount += steps;
         return null;
     }

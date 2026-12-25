@@ -1,6 +1,6 @@
 # SHVLCHCK reference catalog
 
-Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. This catalog was written before any source code was read, so "useful for" is a pointer to where to look, not a verdict on quality. [Inspiration.md](Inspiration.md) says what has been read and used since.
+Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. o3de, sbox-public, Torque2D, Torque3D and three.js were added on 2026-12-24, after reading their READMEs, licences, folder listings and a few source files. Apart from those few files the source code has not been read, so "useful for" is a pointer to where to look, not a verdict on quality.
 
 ## Licence key
 
@@ -22,16 +22,20 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | kni | XNA/MonoGame-derived framework with many platform backends and a content pipeline | `src/Xna.Framework*`, `Platforms/`, `Tools/` | C# | Ms-PL (parts MIT) |
 | Nez | 2D framework layer: scenes/entities/components, spatial hash, collisions, tweens, particles, lighting, pathfinding, AI, debug console | `Nez.Portable/` (`ECS/`, `Graphics/`, `Physics/`, `AI/`, `UI/`) | C# | MIT; UI code Apache-2.0 (`UI_LICENSE`) |
 | FlatRedBall | Mature 2D engine with an editor; entity and screen workflow | `Engines/FlatRedBallXNA/`, `Engines/Forms/`, `FRBDK/` (editor) | C# | MIT |
-| stride | Full 3D engine: rendering, assets, editor | `sources/engine/` (`Stride.Engine`, `Stride.Graphics`, `Stride.Rendering`, `Stride.Input`) | C# (some C++) | MIT (see `THIRD-PARTY-NOTICES.md`) |
+| stride | Full 3D engine: rendering, assets, editor | `sources/engine/` (`Stride.Engine`, `Stride.Graphics`, `Stride.Rendering`, `Stride.Input`) | C# (some C++) | MIT; some bundled third-party parts are GPL (ffmpeg), LGPL or MPL (see `THIRD-PARTY-NOTICES.md`) |
 | godot | Very large 2D/3D engine; design reference for almost any subsystem | `servers/` (rendering, physics, audio, text), `scene/` (2d, gui, animation) | C++ | MIT (`thirdparty/` has its own) |
+| sbox-public | The managed C# half of a shipping engine on .NET 11: hot reload of running game code, an SDL3 layer, a renderer that collects, prepares and draws each frame without allocating, scene objects and components, UI. The native Source 2 core is not included | `engine/Borealis/` (`README.md`, `Pipeline/`), `engine/Borealis.Sdl/`, `engine/Sandbox.Hotload/`, `engine/Sandbox.Engine/` (`Scene/`, `Systems/`) | C# | MIT source; native binaries in `game/bin` are under the s&box EULA; see `game/thirdpartylegalnotices` |
+| Torque2D | Complete 2D engine: sprite batching, selectable draw-order sorting, particles, asset system, in-engine asset and GUI editors. Physics is Box2D | `engine/source/2d/` (`core/BatchRender.*`, `core/SpriteBatch.*`, `scene/SceneRenderQueue.*`, `sceneobject/`, `assets/`), `editor/` | C++, TorqueScript | MIT |
+| Torque3D | Older full 3D engine: scene zones and portals, terrain, forests, vehicles, player movement, post effects | `Engine/source/` (`scene/`, `T3D/`, `terrain/`, `forest/`, `postFx/`) | C++, TorqueScript | MIT (`LICENSE.md` also carries third-party notices) |
+| o3de | Very large 3D engine built from optional modules ("Gems") over a core library: event bus, jobs, serialization, render hardware layer | `Code/Framework/AzCore/AzCore/` (`EBus/`, `Task/`, `Serialization/`), `Gems/` (`Atom/`, `PhysX/`) | C++ | Apache-2.0 or MIT, your choice; third-party parts differ |
 
-## Extenstion (MonoGame extension libraries)
+## Extension (libraries that extend a framework)
 
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
 | Monogame-Extended | Cameras, 2D collision, bitmap fonts, tilemaps, particles, screens, timers, tweening, viewport adapters | `source/MonoGame.Extended/` | C# | MIT |
-| MLEM | Input handling, text formatting, animations, cameras, pathfinding, content loading, UI | `MLEM/`, `MLEM.Ui/`, `MLEM.Data/` | C# | MIT |
 | Aether.Extras | 3D skeletal animation (GPU and CPU), sprite atlas and tilemap importers, shaders | `Animation/`, `Atlas/`, `Tilemap/`, `Shaders/` | C# | Apache-2.0 |
+| three.js | 3D library for the web: scene graph, math types, cameras, materials, animation mixing and blending, model loaders, and many small worked examples of effects | `src/` (`math/`, `animation/`, `renderers/common/`), `examples/`, `examples/jsm/` | JavaScript | MIT |
 
 ## Graphic
 
@@ -75,7 +79,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 |---|---|---|---|---|
 | FontStashSharp | Runtime font rendering: TTF and BMFont, atlas, SDF, stroke and blur, rich text, optional HarfBuzz | `src/FontStashSharp/`, `src/XNA/` | C# | zlib |
 | SpriteFontPlus | Older, small TTF and BMFont baking. Superseded by FontStashSharp | `src/` (`TtfFontBaker.cs`, `BMFontLoader.cs`) | C# | MIT |
-| GoogleFonts | Font files to ship or test with (not code) | `ofl/`, `apache/`, `ufl/` | fonts | Per font: OFL-1.1, Apache-2.0 or Ubuntu. Check each family's folder |
+| GoogleFonts | Font files to ship or test with (not code) | `ofl/`, `apache/`, `ufl/` | fonts | Per font: OFL-1.1, Apache-2.0 or Ubuntu. Check each family's folder. `cc-by-sa/` is documentation under CC BY-SA 4.0: do not copy its text |
 
 ## UserInterface
 
@@ -85,19 +89,25 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Myra | Retained-mode widgets, XML layout language, skinning, layout editor | `src/Myra/`, `src/MyraPad/` | C# | MIT (includes MIT code from MonoGame.Extended) |
 | NanoUI | Small UI and vector drawing with no dependencies; docking, theming | `source/` (`Nvg/`, `Components/`, `Layouts/`, `INvgRenderer.cs`) | C# | MIT |
 | Apos.Gui | Immediate-mode style game UI that keeps state; gamepad navigation | `Source/` | C# | MIT |
-| MLEM (second copy) | Same files as `Extenstion/MLEM` as far as sizes show; use `MLEM.Ui/` | `MLEM.Ui/` | C# | MIT |
+| MLEM | Input handling, text formatting, animations, cameras, pathfinding, content loading, UI | `MLEM.Ui/`, `MLEM/`, `MLEM.Data/` | C# | MIT |
 | ImGui.NET | Debug and tool UI: C# wrapper over native Dear ImGui | `src/` | C# | MIT |
 | Noesis.Monogame | Renderer that plugs NoesisGUI into MonoGame | `Noesis.MonoGame/` | C# | MIT wrapper; NoesisGUI itself is a commercial product |
 | Intuitive-GUI-for-Monogame | Small WPF-like grid menus, keyboard and gamepad support. Old (MonoGame 3.6) | `Intuitive GUI for Monogame/` | C# | **NONE** |
 | monobrowser | Rendering Markdown inside a game. Early development | `monobrowser-core/` | C# | **NONE** |
 
+## Other
+
+| Project | Useful for | Look in | Language | Licence |
+|---|---|---|---|---|
+| Dungine | csb's earlier MonoGame work on .NET 11 (now a game): single-file export with an `AppData.pak` beside it, game data in external files, generated voices. Reference only | `src/`, `src/AppData/`, `docs/` | C# | Apache-2.0 |
+
 ## Where to look by topic
 
 | Designing | Start with |
 |---|---|
-| Game loop, platform, windowing | FNA, kni |
-| Scenes and entities | Nez, FlatRedBall, godot, stride |
-| Sprite batching and shapes | FNA, Apos.Shapes |
+| Game loop, platform, windowing | FNA, kni, sbox-public (`Borealis.Sdl`, for SDL3 from C#) |
+| Scenes and entities | Nez, FlatRedBall, godot, stride, sbox-public |
+| Sprite batching and shapes | FNA, Apos.Shapes, Torque2D |
 | Sprite animation | monogame-aseprite, Nez, Monogame-Extended |
 | Tweening | Apos.Tweens |
 | 2D physics and collision | Aether.Physics2D, Monogame-Extended, Nez |
@@ -107,3 +117,6 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |
 | Cameras, tilemaps, particles | Monogame-Extended, Nez |
 | Shaders | Apos.Shapes, YotsubaShader |
+| 3D rendering | sbox-public (`Borealis`), stride, godot, three.js |
+| Hot reload of game code | sbox-public (`Sandbox.Hotload`) |
+| Export and data packing | Dungine |

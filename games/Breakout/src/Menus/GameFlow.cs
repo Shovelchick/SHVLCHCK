@@ -102,9 +102,10 @@ internal sealed class GameFlow
 
     private void StepMatch(PlayerMove move, in MenuInput input, float seconds)
     {
-        if (input.IsPausePressed)
+        if (input.IsPausePressed || input.WasFocusLost)
         {
-            MenuEvent = MenuEvent.Chosen;
+            // Only the player's own press makes a sound.
+            MenuEvent = input.IsPausePressed ? MenuEvent.Chosen : MenuEvent.None;
             Open(GameScreen.Paused);
             return;
         }

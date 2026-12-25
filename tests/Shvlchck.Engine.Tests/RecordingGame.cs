@@ -27,6 +27,9 @@ internal sealed class RecordingGame(GameStart? start = null) : Game
     /// <summary>How strong the action "jump" was in each step.</summary>
     public List<float> JumpStrengths { get; } = [];
 
+    /// <summary>Whether the window had lost the focus, for each step.</summary>
+    public List<bool> FocusLosses { get; } = [];
+
     public float DrawnBlend { get; private set; }
 
     public ScreenSize DrawnSize { get; private set; }
@@ -43,6 +46,7 @@ internal sealed class RecordingGame(GameStart? start = null) : Game
     protected internal override void Update(StepTime time, InputState input)
     {
         Calls.Add($"step {time.StepNumber} of {time.StepsPerSecond}");
+        FocusLosses.Add(input.WasFocusLost);
 
         // Most tests have no actions, and then asking for one is an error.
         if (input.ActionNames.Contains("jump"))

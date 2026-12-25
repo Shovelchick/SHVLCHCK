@@ -16,7 +16,7 @@ This covers versions 26.12.0.1 to 26.12.0.6.
 
 | Version | What it brought |
 |---|---|
-| 26.12.0.6 | The documents brought up to date, with release notes |
+| 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |
 | 26.12.0.5 | Menus and physics in the engine, smooth edges, and Marble Run finished with sounds, scenery and a download |
 | 26.12.0.4 | Shared game code in the engine, sound checks, light and shadows, and the three courses of Marble Run |
 | 26.12.0.3 | The first engine code, export, testing without a window, the AI guide, Breakout and Paddle Duel |
@@ -28,7 +28,7 @@ This covers versions 26.12.0.1 to 26.12.0.6.
 - Game loop with fixed simulation steps, smooth drawing between them and seeded random numbers.
 - 2D and 3D drawing in one scene, with flat and perspective cameras, a camera that follows something, one light with shadows, and smooth edges that a game can turn on.
 - Text, sound effects, sounds that go on and change while they play, and music.
-- Keyboard, mouse and gamepad input, with recording and playback.
+- Keyboard, mouse and gamepad input, with recording and playback. A game is told when its window loses focus, and the games with a pause open it.
 - Game data in JSON files with schemas and clear error messages, and settings and saves kept for each player.
 - Optional libraries for menus and for the physics of balls.
 - Running and testing games without a window, with scripted input, screenshots, state reports and sound checks.

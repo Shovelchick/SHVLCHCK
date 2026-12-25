@@ -15,7 +15,6 @@
     <Project Path="games/Breakout/src/Breakout.csproj" />
     <Project Path="games/ManySprites/src/ManySprites.csproj" />
     <Project Path="games/MixedScene/src/MixedScene.csproj" />
-    <Project Path="games/SpaceRocks/src/SpaceRocks.csproj" />
     <Project Path="games/Starter/src/Starter.csproj" />
     <Project Path="games/Window/src/Window.csproj" />
     <Project Path="games/Pong/src/Pong.csproj" />
@@ -34,7 +33,6 @@
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
     <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />
-    <Project Path="tests/Shvlchck.SpaceRocks.Tests/Shvlchck.SpaceRocks.Tests.csproj" />
     <Project Path="tests/Shvlchck.Pong.Tests/Shvlchck.Pong.Tests.csproj" />
     <Project Path="tests/Shvlchck.MarbleRun.Tests/Shvlchck.MarbleRun.Tests.csproj" />
   </Folder>

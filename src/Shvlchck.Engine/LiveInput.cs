@@ -29,10 +29,11 @@ internal sealed class LiveInput : IStepInput
             strengths[action] = GetStrongest(controlsByAction[action]);
         }
 
+        bool wasFocusLost = window.Input.HasLostFocus;
         window.Input.EndStep();
         (int width, int height) = window.GetSizeInPixels();
         Vector2? pointer = window.GetPointerInPixels();
-        state.Advance(strengths, pointer, new ScreenSize(Math.Max(1, width), Math.Max(1, height)));
+        state.Advance(strengths, pointer, new ScreenSize(Math.Max(1, width), Math.Max(1, height)), wasFocusLost);
         return state;
     }
 

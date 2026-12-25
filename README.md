@@ -98,7 +98,6 @@ Move the paddle with the arrow keys, A and D, the mouse or a gamepad. Press Spac
 |---|---|---|
 | Breakout | Brick-breaking game with three levels | [Manual](games/Breakout/docs/manual.md) · [Download](games/Breakout/release/Breakout.zip) |
 | Paddle Duel | Table tennis against the computer | [Manual](games/Pong/docs/manual.md) · [Download](games/Pong/release/Pong.zip) |
-| Space Rocks | A small star-catching game created with the game scaffolding tool | [Manual](games/SpaceRocks/docs/manual.md) · [Download](games/SpaceRocks/release/SpaceRocks.zip) |
 | Marble Run | Roll a marble through three timed 3D courses with checkpoints, moving platforms and bumpers | [Manual](games/MarbleRun/docs/manual.md) · [Download](games/MarbleRun/release/MarbleRun.zip) |
 | Starter | The starter game copied when a new game is created | [Source](games/Starter/src) |
 

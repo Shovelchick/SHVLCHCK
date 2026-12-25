@@ -36,6 +36,9 @@ internal sealed record RecordedChange
 
     [DataValue("The new size of the picture.")]
     public WindowSize? Screen { get; init; }
+
+    [DataValue("True when the window lost the focus just before this step. It counts for this step only.")]
+    public bool? FocusLost { get; init; }
 }
 
 /// <summary>A place in the picture.</summary>

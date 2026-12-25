@@ -39,8 +39,8 @@ internal sealed class MenuGame : Game
 
         if (menu is null)
         {
-            // Your game goes on here. Without a menu, only the pause button counts.
-            if (menuInput.IsPausePressed)
+            // Your game goes on here. Without a menu, only pausing counts.
+            if (menuInput.IsPausePressed || menuInput.WasFocusLost)
             {
                 menu = new Menu<MenuAction>(menus.Title, menus.Style, settings);
             }

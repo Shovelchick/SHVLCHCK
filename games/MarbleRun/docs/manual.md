@@ -29,6 +29,8 @@ Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a
 | Change a volume | Left and right | Drag the bar | Left and right |
 | Go back in a menu | Escape or Backspace | | Right button |
 
+The game also pauses when you switch to another window, and the clock stands still until you go on.
+
 Up always pushes the marble up on the screen. The farther you push the stick, the stronger the push.
 
 ## The goal

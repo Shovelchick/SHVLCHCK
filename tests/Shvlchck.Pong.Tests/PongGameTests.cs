@@ -37,6 +37,22 @@ public sealed class PongGameTests
     }
 
     [Fact]
+    public void SwitchingToAnotherWindowPausesUntilThePlayerGoesOn()
+    {
+        using HeadlessGame<PongGame> game = StartGame();
+        game.Play("lose focus\nwait 1 step");
+        Assert.Equal(Screen.Title, game.Game.Screen);
+
+        game.Play("press start\nwait 90 steps\nlose focus\nwait 1 step");
+        float ballX = game.Game.Match.Ball.X;
+        game.Play("wait 60 steps\nlose focus\nwait 60 steps");
+        Assert.Equal((Screen.Paused, ballX), (game.Game.Screen, game.Game.Match.Ball.X));
+
+        game.Play("press pause");
+        Assert.Equal(Screen.Playing, game.Game.Screen);
+    }
+
+    [Fact]
     public void ThePauseCanEndTheMatch()
     {
         using HeadlessGame<PongGame> game = StartGame();

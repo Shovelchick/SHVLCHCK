@@ -28,6 +28,9 @@ internal sealed class InputDevices : IDisposable
     /// <summary>Where the mouse last was, in units of the window, or null when it has not been over the window.</summary>
     public Vector2? MousePosition { get; private set; }
 
+    /// <summary>Gets whether the window lost the focus since the last <see cref="EndStep"/>.</summary>
+    public bool HasLostFocus { get; private set; }
+
     /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
     public float GetStrength(InputControl control)
     {
@@ -44,6 +47,7 @@ internal sealed class InputDevices : IDisposable
     /// <summary>Call this after a simulation step has seen the input.</summary>
     public void EndStep()
     {
+        HasLostFocus = false;
         keyboardAndMouse.EndStep();
 
         foreach (Gamepad gamepad in gamepads.Values)
@@ -120,6 +124,7 @@ internal sealed class InputDevices : IDisposable
             case SdlEventType.WindowFocusLost when sdlEvent.WindowId == windowId:
                 // Another window gets the news when these are let go, so they would seem to be held down forever.
                 keyboardAndMouse.ReleaseAll();
+                HasLostFocus = true;
                 break;
         }
     }

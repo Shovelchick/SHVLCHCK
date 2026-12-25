@@ -75,6 +75,32 @@ public sealed class MenuTests : IDisposable
     }
 
     [Fact]
+    public void SwitchingToAnotherWindowPausesUntilThePlayerGoesOn()
+    {
+        game.Play(TestData.StartFirstCourse);
+        game.Play("hold push-right for 20 steps\nlose focus\nwait 1 step");
+        Assert.Equal(GameScreen.Paused, Flow.Screen);
+        Assert.False(Flow.HasChosenInMenu);
+        (Vector3, double) before = (game.Game.Run.Marble.Position, Flow.Series.Attempt.SecondsLeft);
+
+        // Neither coming back nor switching away again goes on.
+        game.Play("wait 60 steps\nlose focus\nwait 60 steps");
+        Assert.Equal(GameScreen.Paused, Flow.Screen);
+        Assert.Equal(before, (game.Game.Run.Marble.Position, Flow.Series.Attempt.SecondsLeft));
+
+        game.Play("press pause");
+        Assert.Equal(GameScreen.Playing, Flow.Screen);
+    }
+
+    [Fact]
+    public void SwitchingToAnotherWindowDoesNothingInAMenu()
+    {
+        game.Play("lose focus\nwait 1 step");
+
+        Assert.Equal(GameScreen.Title, Flow.Screen);
+    }
+
+    [Fact]
     public void APausedCourseCanBeginAgainOrEnd()
     {
         game.Play(TestData.StartFirstCourse);

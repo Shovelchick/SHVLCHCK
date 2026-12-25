@@ -8,7 +8,7 @@
 
 </div>
 
-Repository-Template is an open source project, and contributions are welcome.
+SHVLCHCK is an open source project, and contributions are welcome.
 
 If you are interested in contributing, please see the following documentation:
 

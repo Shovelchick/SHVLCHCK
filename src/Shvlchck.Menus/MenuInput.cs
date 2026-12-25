@@ -27,6 +27,9 @@ public readonly record struct MenuInput
     /// <summary>Gets whether the player wants to pause the game, or to go on with it. The menu does not use this either.</summary>
     public bool IsPausePressed { get; init; }
 
+    /// <summary>Gets whether the window lost the focus. A game that is being played should pause. The menu does not use this.</summary>
+    public bool WasFocusLost { get; init; }
+
     /// <summary>Gets whether the mouse button went down in this step.</summary>
     public bool IsClickPressed { get; init; }
 
@@ -64,6 +67,7 @@ public readonly record struct MenuInput
             IsSelectPressed = input.WasPressed("menu-select"),
             IsBackPressed = input.WasPressed("menu-back"),
             IsPausePressed = input.WasPressed("pause"),
+            WasFocusLost = input.WasFocusLost,
             IsClickPressed = input.WasPressed("menu-click"),
             IsClickDown = input.IsDown("menu-click"),
             HasMouseMoved = input.HasMouseMoved,

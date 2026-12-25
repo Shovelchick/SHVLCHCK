@@ -116,16 +116,19 @@ public sealed class InputRecording
 
         for (int step = 0; step < file.StepCount; step++)
         {
+            bool wasFocusLost = false;
+
             while (nextChange < file.Changes.Count && file.Changes[nextChange].Step == step)
             {
                 RecordedChange change = file.Changes[nextChange];
                 ApplyStrengths(change, input.ActionNames, strengths);
                 pointer = change.Pointer is RecordedPointer place ? new Vector2(place.X, place.Y) : pointer;
                 screen = change.Screen is WindowSize size ? new ScreenSize(size.Width, size.Height) : screen;
+                wasFocusLost = change.FocusLost ?? false;
                 nextChange++;
             }
 
-            input.Advance(strengths, pointer, screen);
+            input.Advance(strengths, pointer, screen, wasFocusLost);
             yield return input;
         }
     }

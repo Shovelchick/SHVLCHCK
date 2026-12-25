@@ -52,8 +52,18 @@ public sealed class InputScriptTests
             recording.Play(input).Select(step => step.MousePosition).ToArray());
     }
 
+    [Fact]
+    public void LosingTheFocusCountsInTheNextStepOnly()
+    {
+        InputRecording recording = Read("wait 1 step\nlose focus\nwait 2 steps\nlose focus\nwait 1 step");
+
+        Assert.Equal(4, recording.StepCount);
+        Assert.Equal([false, true, false, true], recording.Play().Select(input => input.WasFocusLost));
+    }
+
     [Theory]
     [InlineData("jump", "'jump' is not an instruction.")]
+    [InlineData("wait 1 step\nlose focus", "The focus is lost after the last step")]
     [InlineData("wait 5", "'wait 5' is not an instruction.")]
     [InlineData("wait 0 steps", "'0' is not a number of steps.")]
     [InlineData("hold jump for many steps", "'many' is not a number of steps.")]

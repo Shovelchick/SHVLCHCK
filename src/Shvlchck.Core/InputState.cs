@@ -44,6 +44,13 @@ public sealed class InputState
     /// <remarks>Rules must use this one and not the size of the frame, so that a recording gives the same result again.</remarks>
     public ScreenSize ScreenSize { get; private set; }
 
+    /// <summary>Gets whether the window lost the focus since the step before, such as when the player switched to another window.</summary>
+    /// <remarks>
+    /// It is true in only one step. A game that can be paused should pause then, and go on only when the player asks for it.<br/>
+    /// A recording keeps it, so that the game pauses at the same step again.
+    /// </remarks>
+    public bool WasFocusLost { get; private set; }
+
     internal IReadOnlyList<string> ActionNames => actionNames;
 
     internal ReadOnlySpan<float> Strengths => strengths;
@@ -86,8 +93,10 @@ public sealed class InputState
     /// <param name="newStrengths">One strength for each action, in the order of <see cref="ActionNames"/>.</param>
     /// <param name="mousePosition">Where the mouse is.</param>
     /// <param name="screenSize">The size of the picture.</param>
-    internal void Advance(ReadOnlySpan<float> newStrengths, Vector2? mousePosition, ScreenSize screenSize)
+    /// <param name="wasFocusLost">Whether the window lost the focus since the step before.</param>
+    internal void Advance(ReadOnlySpan<float> newStrengths, Vector2? mousePosition, ScreenSize screenSize, bool wasFocusLost = false)
     {
+        WasFocusLost = wasFocusLost;
         (previousStrengths, strengths) = (strengths, previousStrengths);
         newStrengths.CopyTo(strengths);
         HasMouseMoved = MousePosition is not null && mousePosition != MousePosition;

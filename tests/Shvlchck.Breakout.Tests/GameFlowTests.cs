@@ -73,6 +73,31 @@ public sealed class GameFlowTests : IDisposable
         Assert.Same(match, Flow.Match);
     }
 
+    [Fact]
+    public void SwitchingToAnotherWindowPausesUntilThePlayerGoesOn()
+    {
+        harness.Choose(MenuAction.Play);
+
+        harness.Press(new MenuInput { WasFocusLost = true });
+        Assert.Equal(GameScreen.Paused, Flow.Screen);
+        Assert.Equal(MenuEvent.None, Flow.MenuEvent);
+
+        harness.Press(default);
+        harness.Press(new MenuInput { WasFocusLost = true });
+        Assert.Equal(GameScreen.Paused, Flow.Screen);
+
+        harness.Press(new MenuInput { IsPausePressed = true });
+        Assert.Equal(GameScreen.Playing, Flow.Screen);
+    }
+
+    [Fact]
+    public void SwitchingToAnotherWindowDoesNothingInAMenu()
+    {
+        harness.Press(new MenuInput { WasFocusLost = true });
+
+        Assert.Equal(GameScreen.Title, Flow.Screen);
+    }
+
     /// <summary>Escape means both "pause" and "back", and must not do both in one step.</summary>
     [Fact]
     public void EscapePausesAndGoesOn()

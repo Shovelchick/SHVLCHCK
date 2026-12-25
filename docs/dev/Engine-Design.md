@@ -136,7 +136,7 @@ A game is a class that inherits `Game`. Its `Program.cs` has one line, `return G
 
 During development, the options after the program's name decide how it runs. Without any, it opens a window. `--record` and `--play` are described under [Input](#input), and `--headless` under [AI first](#ai-first).
 
-While the window is minimized the game and its sound pause. It does not catch up on that time afterwards.
+While the window is minimized the game and its sound pause. It does not catch up on that time afterwards. When the window loses focus, the engine runs on and tells the game in one step, with `InputState.WasFocusLost`, so that a game with a pause opens it. It is part of the input, so a recording holds it.
 
 Game code gets the time, random numbers and input from the engine and never from the system. `RandomNumbers` always gives the same numbers for the same seed, on every system. A game in a window gets a new seed each time, and a run without a window uses 0 unless it is told another. The same build, starting number and recorded input must then give the same result on the same machine. We do not promise identical results between Windows and macOS, because floating-point math can differ. The [physics](#physics) tries for it, and [What step 13 settled](#what-step-13-settled) says what we know about .NET.
 
@@ -456,7 +456,7 @@ Step 11 compared Breakout and Paddle Duel, which is in `games/Pong`. The rule fo
 | Choosing which sound to play, and drawing one part of a picture | Stays | A few lines, and each game wants something else |
 | High scores, levels, rules, the computer player and the order of the screens | Stays | They are the game itself |
 
-Step 19 moved the camera and the physics on 2026-12-24, and [Physics](#physics) says how. Step 17 moved the three before them on the same day, and [Menus](#menus) says how. Starter now uses the shared way to read and write files, and Space Rocks keeps its copy as an example of a game that was made earlier. Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
+Step 19 moved the camera and the physics on 2026-12-24, and [Physics](#physics) says how. Step 17 moved the three before them on the same day, and [Menus](#menus) says how. Starter now uses the shared way to read and write files. Space Rocks, which kept its own copy, was removed on 2026-12-24. Step 12 moved the first three on 2026-12-24. They are now `Camera.MinimumViewWidth`, `PicturePart` in `Shvlchck.Graphics` and `SoundEntry` in `Shvlchck.Audio`.
 
 ### Problems found while building Paddle Duel
 

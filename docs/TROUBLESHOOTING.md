@@ -40,7 +40,7 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 
 ## A gamepad does not work
 
-On Windows, a game does not look for gamepads with DirectInput. This old part of Windows can hang for 40 seconds, and the game would have to wait for it. A few old or uncommon gamepads can be found only that way. [Some older downloads](KNOWN-ISSUES.md#exported-games) still look with it.
+On Windows, a game does not look for gamepads with DirectInput. This old part of Windows can hang for 40 seconds, and the game would have to wait for it. A few old or uncommon gamepads can be found only that way.
 
 1. If the gamepad has a switch or a button combination for its mode, choose the one for Xbox, which is often called X or XInput.
 2. If it has none, turn DirectInput on for one start of the game. Open PowerShell in the folder of the game and enter these two lines, with the name of your game:

@@ -73,11 +73,14 @@ hold move-right and start for 10 steps
 hold move-left at 0.5 for 20 steps
 move mouse to 640 360
 wait 1 step
+lose focus
+wait 1 step
 ```
 
 - `press` takes two steps: one with the key down and one with it up. All other keys are up during both.
 - `at 0.5` is a stick that is pushed halfway.
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
+- `lose focus` is the player switching to another window. It takes no step either. In the next step, `input.WasFocusLost` is true, and a game that can be paused should pause then. It must not go on by itself when the player comes back.
 
 A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
 
@@ -557,8 +560,8 @@ internal sealed class MenuGame : Game
 
         if (menu is null)
         {
-            // Your game goes on here. Without a menu, only the pause button counts.
-            if (menuInput.IsPausePressed)
+            // Your game goes on here. Without a menu, only pausing counts.
+            if (menuInput.IsPausePressed || menuInput.WasFocusLost)
             {
                 menu = new Menu<MenuAction>(menus.Title, menus.Style, settings);
             }
@@ -612,7 +615,7 @@ internal sealed class MenuGame : Game
 
 - Make a new `Menu` for each screen that opens. It remembers which line is selected.
 - Step a menu **or** the game in one `Update`, never both, or the button that chooses "Play" also does something in the game.
-- `MenuInput` also has `IsBackPressed` and `IsPausePressed`. The menu does not use them, because only your game knows where back leads.
+- `MenuInput` also has `IsBackPressed`, `IsPausePressed` and `WasFocusLost`. The menu does not use them, because only your game knows where back leads.
 - `Step` gives a `MenuResponse`. `HasMoved` and `HasChosen` are for sounds.
 - To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.

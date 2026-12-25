@@ -26,6 +26,8 @@ dotnet run --project games/Breakout/src
 | Choose in a menu | Enter or Space | Left button | Bottom button or Start button |
 | Go back in a menu | Escape or Backspace | | Right button |
 
+The game also pauses when you switch to another window, and stays paused until you go on.
+
 ## Bricks
 
 | Brick | Color | Hits it takes | Points |
