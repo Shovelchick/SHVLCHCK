@@ -1,6 +1,11 @@
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+
 namespace Shvlchck.Music;
 
 /// <summary>The sections of a song. It plays the intro once, and then A, B, A and C again and again.</summary>
+/// <remarks>In the data files of a game, the names start with a small letter, such as "intro".</remarks>
+[JsonConverter(typeof(DataEnumConverter<SongSection>))]
 public enum SongSection
 {
     /// <summary>Played once at the start.</summary>

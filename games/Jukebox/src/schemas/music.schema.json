@@ -21,6 +21,10 @@
       "description": "The name of the song that the player sees.",
       "type": "string"
     },
+    "state": {
+      "description": "The state of the game in which the song starts. It must be one of the song's own states, such as \"combat\".",
+      "type": "string"
+    },
     "volume": {
       "description": "The volume, from 0 for silent to 1. At 1 the song sounds exactly as in the Soundtrack Editor.",
       "type": "number",
@@ -32,6 +36,7 @@
     "formatVersion",
     "song",
     "title",
+    "state",
     "volume"
   ],
   "additionalProperties": false

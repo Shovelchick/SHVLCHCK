@@ -9,11 +9,11 @@ internal sealed class LowPassFilter
     /// <summary>With this resonance, everything below the limit stays as loud as it was.</summary>
     private const float Resonance = 0.707f;
 
-    private readonly float inputFactor;
-    private readonly float lastInputFactor;
-    private readonly float olderInputFactor;
-    private readonly float lastOutputFactor;
-    private readonly float olderOutputFactor;
+    private float inputFactor;
+    private float lastInputFactor;
+    private float olderInputFactor;
+    private float lastOutputFactor;
+    private float olderOutputFactor;
 
     private float lastInput;
     private float olderInput;
@@ -22,6 +22,13 @@ internal sealed class LowPassFilter
 
     /// <param name="cutoff">The limit, in hertz.</param>
     public LowPassFilter(float cutoff)
+    {
+        SetCutoff(cutoff);
+    }
+
+    /// <summary>Changes the limit. The sound goes on without a crackle, because the filter remembers its last samples.</summary>
+    /// <param name="cutoff">The new limit, in hertz.</param>
+    public void SetCutoff(float cutoff)
     {
         double angle = 2 * Math.PI * cutoff / SoundMixer.SamplesPerSecond;
         double cosine = Math.Cos(angle);

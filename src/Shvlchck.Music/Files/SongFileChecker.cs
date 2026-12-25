@@ -137,7 +137,7 @@ internal sealed class SongFileChecker
     private void CheckStingers(IReadOnlyDictionary<string, SongFileStinger>? stingers)
     {
         const string Path = "project.stingerDefinitions";
-        string[] names = Enum.GetNames<StingerKind>();
+        string[] names = Enum.GetNames<SongStinger>();
 
         List<string> missingNames = [.. names.Where(name => stingers is null || !stingers.ContainsKey(name))];
 

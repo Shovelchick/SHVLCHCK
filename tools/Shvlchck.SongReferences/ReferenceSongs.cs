@@ -60,6 +60,19 @@ internal static class ReferenceSongs
         }) with { Remix = Remix.Happier | Remix.Swing | Remix.HalfTime | Remix.Complex, Octave = -2 },
     };
 
+    /// <summary>Makes a fast song with the editor's own stingers, and with a state that is just below what the drums need.</summary>
+    public static Project CreateWithStingers()
+    {
+        const float DrumsThreshold = 0.6f;
+        Project project = Create(12, "Adventure", "Chiptune", tempo: 240);
+        return project with
+        {
+            StingerDefinitions = Stingers.Defaults,
+            States = [.. StateSettings.Defaults, new StateSettings("quieter", DrumsThreshold - 0.08f, 5000, [Role.Melody])],
+            Layers = new LayerThresholds(Drums: DrumsThreshold, Hysteresis: 0.1f),
+        };
+    }
+
     /// <summary>Saves a song with the editor's code, and then takes out the spaces to keep the file small.</summary>
     public static void Save(Project song, string path)
     {

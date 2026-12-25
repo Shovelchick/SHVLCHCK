@@ -63,7 +63,8 @@ internal static class SampleReferences
         return samples[..((introLength + loopLength + SongRenderer.SampleRate) * ChannelCount)];
     }
 
-    private static string Summarize(float[] samples)
+    /// <summary>Makes a line for each quarter of a second.</summary>
+    public static string Summarize(float[] samples)
     {
         return string.Concat(samples.Chunk(ValuesPerLine).Select(part => SummarizePart(part) + "\n"));
     }

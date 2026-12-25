@@ -31,6 +31,15 @@ internal abstract class Instrument
         }
     }
 
+    /// <summary>Lets every note fade out.</summary>
+    public void EndAllNotes()
+    {
+        foreach (ref Voice voice in voices.AsSpan())
+        {
+            voice.IsEnding |= voice.IsActive;
+        }
+    }
+
     /// <summary>Makes the next samples.</summary>
     /// <param name="stereo">Gets left and right samples in turns, which are the same. What was in it is replaced.</param>
     public void Render(Span<float> stereo)

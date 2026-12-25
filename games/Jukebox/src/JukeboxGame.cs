@@ -6,7 +6,10 @@ using Shvlchck.Music;
 
 namespace Shvlchck.Games.Jukebox;
 
-/// <summary>Plays a song of the Soundtrack Editor, and shows where it is and how loud each layer is.</summary>
+/// <summary>
+/// Plays a song of the Soundtrack Editor and lets the player change it. It shows where the song is, how loud each layer is and
+/// which changes wait.
+/// </summary>
 internal sealed class JukeboxGame : Game
 {
     private readonly GameData data;
@@ -14,6 +17,9 @@ internal sealed class JukeboxGame : Game
     private readonly LookFile look;
     private readonly SongPlayer player;
     private readonly LayerBar[] bars;
+    private readonly ButtonsFile buttonsFile;
+    private readonly ButtonPanel buttons;
+    private readonly Camera camera;
     private Devices? devices;
 
     public JukeboxGame(GameStart start)
@@ -21,22 +27,29 @@ internal sealed class JukeboxGame : Game
         data = start.Data;
         music = data.Read(MusicFile.FileName, MusicFile.Format);
         look = data.Read(LookFile.FileName, LookFile.Format);
-        player = new SongPlayer(Song.Load(data, music.Song));
+        player = new SongPlayer(Song.Load(data, music.Song), music.State);
         bars = [.. Enum.GetValues<SongLayer>().Select(layer => new LayerBar(layer, look.Bars))];
+        buttonsFile = data.Read(ButtonsFile.FileName, ButtonsFile.Format);
+        camera = new Camera { MinimumViewWidth = look.Width };
+        buttons = new ButtonPanel(JukeboxButtons.Create(buttonsFile, player, start.Random), buttonsFile.Look, camera);
         Position = player.Position;
     }
 
     /// <summary>Where the song was in the last step.</summary>
     public SongPosition Position { get; private set; }
 
+    /// <summary>What waits for the next beat or bar, as it is written in the picture.</summary>
+    public string Waiting { get; private set; } = "";
+
     public IReadOnlyList<LayerBar> Bars => bars;
+
+    public ButtonPanel Buttons => buttons;
 
     protected override void Load(GameDevices gameDevices)
     {
-        devices = new Devices(
-            gameDevices.Window,
-            CreatePlainSquare(gameDevices.Graphics),
-            Font.Load(data, look.Font, gameDevices.Graphics));
+        SpriteSheet plainSquare = CreatePlainSquare(gameDevices.Graphics);
+        Font font = Font.Load(data, look.Font, gameDevices.Graphics);
+        devices = new Devices(gameDevices.Window, plainSquare, font, new ButtonPainter(buttonsFile, plainSquare, font));
         gameDevices.Mixer.PlayMusic(player, music.Volume);
     }
 
@@ -48,7 +61,9 @@ internal sealed class JukeboxGame : Game
             GetDevices().Window.ShowLicenses();
         }
 
+        buttons.Step(input);
         Position = player.Position;
+        Waiting = look.WaitingWords.Describe(buttons.Buttons);
 
         foreach (LayerBar bar in bars)
         {
@@ -59,8 +74,11 @@ internal sealed class JukeboxGame : Game
     protected override void Draw(Frame frame)
     {
         frame.Clear(look.Background);
+        frame.UseCamera(camera);
         DrawLine(frame, music.Title, look.Title);
-        DrawLine(frame, look.PositionWords.Describe(Position), look.Position);
+        DrawLine(frame, player.HasEnded ? look.PositionWords.Ended : look.PositionWords.Describe(Position), look.Position);
+        DrawLine(frame, Waiting, look.Waiting);
+        GetDevices().ButtonPainter.Draw(frame, buttons);
 
         for (int index = 0; index < bars.Length; index++)
         {
@@ -75,6 +93,11 @@ internal sealed class JukeboxGame : Game
         state.Add("section", Position.Section.ToString());
         state.Add("bar", Position.Bar);
         state.Add("beat", Position.Beat);
+        state.Add("hasEnded", player.HasEnded);
+        state.Add("state", player.State);
+        state.Add("stinger", player.Stinger?.ToString());
+        state.Add("waiting", Waiting);
+        state.Add("chosenButton", buttons.Chosen.Text);
         state.AddList("layers", bars, (group, bar) =>
         {
             group.Add("name", bar.Layer.ToString());
@@ -136,5 +159,5 @@ internal sealed class JukeboxGame : Game
     }
 
     /// <summary>What exists only after loading.</summary>
-    private sealed record Devices(GameWindow Window, SpriteSheet PlainSquare, Font Font);
+    private sealed record Devices(GameWindow Window, SpriteSheet PlainSquare, Font Font, ButtonPainter ButtonPainter);
 }

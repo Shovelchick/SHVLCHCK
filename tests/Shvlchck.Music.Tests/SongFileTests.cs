@@ -68,7 +68,7 @@ public sealed class SongFileTests
     {
         SongProject project = Read(ReferenceSongs.ReadBytes("chiptune.json"));
 
-        Assert.Equal(Enum.GetValues<StingerKind>(), project.Stingers.Keys.Order());
+        Assert.Equal(Enum.GetValues<SongStinger>(), project.Stingers.Keys.Order());
         Assert.All(project.Stingers.Values, versions => Assert.Equal([1, 2, 3], versions.Select(version => version.Bars)));
     }
 

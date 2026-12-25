@@ -963,6 +963,35 @@ drums = player.GetLoudness(SongLayer.Drums);
 
 `Position` has the `Section`, the `Bar` in it and the `Beat` from 1 to 4. Bars count from 1 too. `GetLoudness` goes from 0 to 1 for each of the seven layers, and most stay far below 1. Without a window, the song moves on by the time of each step, so tests and `state.json` always have the same position. In a window it follows the speakers, so two runs differ a little. Use it for what the player sees, and never in the rules.
 
+A song can change with the game. Every song has the states `exploration`, `combat`, `low health`, `safe`, `stealth`, `chase`, `boss` and `paused`, and the editor can add more. `song.StateNames` lists them. A state decides which layers are heard and how muffled the song is. Name the first one when you make the player, and change it whenever you want. This can be in every step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TreasureGame.cs -->
+```csharp
+player = new SongPlayer(Song.Load(start.Data, "songs/test1.song"), "exploration");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TreasureGame.cs -->
+```csharp
+player!.SetState(enemyDistance < FightDistance ? "combat" : "exploration");
+```
+
+A stinger is a short tune for something that happens. It plays over the song, in its key, and the song is quieter until it is over. Most have three versions, and none is heard twice in a row, so give it the random numbers of the game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TreasureGame.cs -->
+```csharp
+player.PlayStinger(SongStinger.ItemGet, start.Random);
+```
+
+| Call | What it does | When |
+|---|---|---|
+| `SetState("combat")` | Fades layers in and out, and changes the filter | Next bar |
+| `PlayStinger(SongStinger.Victory, start.Random)` | Plays a short tune over the song. `SongStinger` has all 15 | Next beat |
+| `GoTo(SongSection.Break)` | Goes to a section. After the break, the song goes on with section A | Next bar |
+| `End()` | Plays the outro and ends the song. `HasEnded` says when | Next bar |
+| `GoTo(SongSection.Intro)` | Starts the song again, also after its end | Next bar, or at once after the end |
+
+A new call takes the place of one of the same kind that still waits. `State` and `Stinger` are what is heard now, and `NextState`, `NextSection` and `NextStinger` are what waits. Each of them can be `null`. In a data file, `SongStinger` and `SongSection` are names such as `"levelUp"`. A state that the song does not have is the error `SHV7003`.
+
 ### Make sounds
 
 You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
@@ -1085,7 +1114,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Physics for anything but [balls](#physics), collisions in 2D, scenes, entities, components, animations, particles and tile maps.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
-- Menus with columns or pages, buttons in the middle of a game, and text fields.
+- Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
@@ -1094,6 +1123,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
-- `games/Jukebox` plays a song of the Soundtrack Editor, and shows where it is and how loud each layer is.
+- `games/Jukebox` plays a song of the Soundtrack Editor. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

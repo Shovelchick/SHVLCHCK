@@ -18,6 +18,9 @@ internal sealed record MusicFile
     [DataValue("The name of the song that the player sees.")]
     public required string Title { get; init; }
 
+    [DataValue("The state of the game in which the song starts. It must be one of the song's own states, such as \"combat\".")]
+    public required string State { get; init; }
+
     [DataValue(
         "The volume, from 0 for silent to 1. At 1 the song sounds exactly as in the Soundtrack Editor.", Minimum = 0, Maximum = 1)]
     public required float Volume { get; init; }
@@ -34,6 +37,11 @@ internal sealed record LookFile
     [DataValue("The color behind everything.")]
     public required Color Background { get; init; }
 
+    [DataValue(
+        "The width that is always visible, also in a narrow window. The picture is 10 units high in a wide one.",
+        Minimum = 1, Maximum = 100)]
+    public required float Width { get; init; }
+
     [DataValue("The font of all texts.", FileExtension = ".json")]
     public required string Font { get; init; }
 
@@ -45,6 +53,12 @@ internal sealed record LookFile
 
     [DataValue("The words in the line with the section, the bar and the beat.")]
     public required PositionWords PositionWords { get; init; }
+
+    [DataValue("The line with the changes that wait for the next beat or bar.")]
+    public required LineLook Waiting { get; init; }
+
+    [DataValue("The words in the line with the changes that wait.")]
+    public required WaitingWords WaitingWords { get; init; }
 
     [DataValue("What all bars have in common. Each one shows how loud a layer is.")]
     public required BarsLook Bars { get; init; }
@@ -93,6 +107,9 @@ internal sealed record PositionWords
     [DataValue("The word before the number of the beat.")]
     public required string Beat { get; init; }
 
+    [DataValue("What is shown instead when the song has ended.")]
+    public required string Ended { get; init; }
+
     public string Describe(SongPosition position)
     {
         return $"{GetName(position.Section)}    {Bar} {position.Bar}    {Beat} {position.Beat}";
@@ -110,6 +127,36 @@ internal sealed record PositionWords
             SongSection.Outro => Outro,
             _ => throw new ArgumentOutOfRangeException(nameof(section), section, "This section has no name."),
         };
+    }
+}
+
+/// <summary>The words that tell what waits, such as "Next beat: Victory    Next bar: Combat, Break".</summary>
+internal sealed record WaitingWords
+{
+    [DataValue("The words before the stinger that waits for the next beat.")]
+    public required string NextBeat { get; init; }
+
+    [DataValue("The words before the state and the section that wait for the next bar.")]
+    public required string NextBar { get; init; }
+
+    /// <returns>The line, which is empty when nothing waits.</returns>
+    public string Describe(IEnumerable<JukeboxButton> buttons)
+    {
+        ILookup<ButtonTiming, string> texts = buttons.Where(button => button.IsWaiting()).ToLookup(button => button.Timing, button => button.Text);
+        return string.Join("    ", ListParts(texts));
+    }
+
+    private IEnumerable<string> ListParts(ILookup<ButtonTiming, string> texts)
+    {
+        if (texts.Contains(ButtonTiming.NextBeat))
+        {
+            yield return $"{NextBeat} {string.Join(", ", texts[ButtonTiming.NextBeat])}";
+        }
+
+        if (texts.Contains(ButtonTiming.NextBar))
+        {
+            yield return $"{NextBar} {string.Join(", ", texts[ButtonTiming.NextBar])}";
+        }
     }
 }
 
@@ -200,4 +247,5 @@ internal sealed record LayerLook
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(LookFile))]
+[JsonSerializable(typeof(ButtonsFile))]
 internal sealed partial class JukeboxJson : JsonSerializerContext;

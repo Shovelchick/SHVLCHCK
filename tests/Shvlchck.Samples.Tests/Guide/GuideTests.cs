@@ -108,6 +108,26 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void TheSongFollowsTheGame()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<TreasureGame> game = HeadlessGame.Start(start => new TreasureGame(start), data: data);
+
+        // The enemy is close after two and a half seconds, and the next bar begins after three.
+        game.Play("wait 179 steps");
+        Assert.Equal(("exploration", "combat"), (GetText(game.GetState(), "musicState"), GetText(game.GetState(), "nextMusicState")));
+        game.Play("wait 1 step");
+        Assert.Equal(("combat", null), (GetText(game.GetState(), "musicState"), GetText(game.GetState(), "nextMusicState")));
+
+        // It is beaten after five seconds, and the next beat begins after 5.25.
+        game.Play("wait 134 steps");
+        Assert.Equal((null, "ItemGet"), (GetText(game.GetState(), "stinger"), GetText(game.GetState(), "nextStinger")));
+        game.Play("wait 1 step");
+        Assert.Equal(("ItemGet", null), (GetText(game.GetState(), "stinger"), GetText(game.GetState(), "nextStinger")));
+        Assert.Equal(1f, GetNumber(game.GetState(), "treasures"));
+    }
+
+    [Fact]
     public void ThePlayerRollsTheBallToTheGoalAndTheCameraFollows()
     {
         using GameData data = OpenStarterData();

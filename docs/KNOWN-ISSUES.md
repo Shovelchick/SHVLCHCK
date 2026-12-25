@@ -59,7 +59,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Only uncompressed WAV files work, not MP3 or OGG.
 - A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
-- Songs of the Soundtrack Editor play from beginning to end with all their layers. Game states and stingers do not work yet.
+- A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
 - Songs in a sampled style play with synth sounds, because the engine has no SoundFonts.
 - The bar and beat that a game gets are those of the sound that it has just handed to the computer. It is heard a moment later, and with wireless headphones much later.
 - That a song sounds exactly as in the editor was checked only on Windows.

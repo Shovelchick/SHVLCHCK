@@ -3,26 +3,6 @@ using Shvlchck.Music.Notes;
 
 namespace Shvlchck.Music.Settings;
 
-/// <summary>The short tunes that every song has, for things that happen in a game.</summary>
-internal enum StingerKind
-{
-    Victory,
-    LevelUp,
-    GameOver,
-    ItemGet,
-    QuestComplete,
-    Danger,
-    BossAppears,
-    Discovery,
-    Checkpoint,
-    PlayerDeath,
-    LowTime,
-    PuzzleSolved,
-    AreaEntered,
-    Failure,
-    Reinforcements,
-}
-
 /// <summary>A note of a stinger, which follows the key of the song.</summary>
 internal sealed record StingerNote(
     [property: DataValue("The part that plays it.")]

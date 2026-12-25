@@ -14,5 +14,6 @@ if (args is not [string folder])
 Directory.CreateDirectory(folder);
 SampleReferences.Write(folder);
 PlayerReferences.Check(folder);
+ChangeReferences.Write(folder);
 ArrangementReferences.Write(folder);
 return 0;

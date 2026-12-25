@@ -23,4 +23,4 @@ internal sealed record SongProject(
     Remix Remix,
     IReadOnlyList<StateSettings> States,
     LayerThresholds Layers,
-    IReadOnlyDictionary<StingerKind, IReadOnlyList<StingerVersion>> Stingers);
+    IReadOnlyDictionary<SongStinger, IReadOnlyList<StingerVersion>> Stingers);

@@ -3,5 +3,6 @@
   "formatVersion": 1,
   "song": "songs/test1.song",
   "title": "Test1",
+  "state": "exploration",
   "volume": 1
 }

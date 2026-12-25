@@ -16,13 +16,15 @@ internal sealed class SectionEvents
     private const int SemitonesPerOctave = 12;
     private const int HighestPitch = 127;
 
-    /// <param name="kind">Which section of the song it is.</param>
+    /// <summary>Nothing at all, for the time before the first section.</summary>
+    public static readonly SectionEvents Empty = new(new Section("", Bars: 0, Chords: [], Tracks: []), octave: 0);
+
     /// <param name="section">The section.</param>
     /// <param name="octave">How many octaves the pitched parts are moved.</param>
-    public SectionEvents(SongSection kind, Section section, int octave)
+    public SectionEvents(Section section, int octave)
     {
-        Kind = kind;
         LengthInTicks = section.LengthInTicks;
+        Chords = section.Chords;
         IEnumerable<NoteEvent> events =
             from track in section.Tracks
             from note in track.Notes
@@ -33,9 +35,10 @@ internal sealed class SectionEvents
         Events = [.. events.OrderBy(noteEvent => noteEvent.Tick).ThenBy(noteEvent => noteEvent.IsStart)];
     }
 
-    public SongSection Kind { get; }
-
     public int LengthInTicks { get; }
+
+    /// <summary>The chord of each bar, as the place of its first note in the scale.</summary>
+    public IReadOnlyList<int> Chords { get; }
 
     public NoteEvent[] Events { get; }
 

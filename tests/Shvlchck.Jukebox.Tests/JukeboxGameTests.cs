@@ -60,6 +60,10 @@ public sealed class JukeboxGameTests
         using HeadlessGame<JukeboxGame> game = Start();
         HashSet<SongLayer> movedLayers = [];
 
+        // Down the first column to the state "boss", which is the only one with every layer.
+        game.Play("press choose-down\npress choose-down\npress choose-down\npress press-button");
+        Assert.Equal("Boss", game.Game.Buttons.Chosen.Text);
+
         game.Play(
             $"wait {16 * StepsPerBar} steps",
             () => movedLayers.UnionWith(game.Game.Bars.Where(bar => bar.Level > 0.2f).Select(bar => bar.Layer)));
@@ -84,7 +88,8 @@ public sealed class JukeboxGameTests
     {
         SavedSchema.AssertAreCurrent(
             (MusicFile.Format.CreateSchema(), "games/Jukebox/src/schemas/music.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Jukebox/src/schemas/look.schema.json"));
+            (LookFile.Format.CreateSchema(), "games/Jukebox/src/schemas/look.schema.json"),
+            (ButtonsFile.Format.CreateSchema(), "games/Jukebox/src/schemas/buttons.schema.json"));
     }
 
     private static HeadlessGame<JukeboxGame> Start()

@@ -23,7 +23,7 @@ internal static class SongFileCompleter
             project.Remix is null ? Remix.None : Enum.Parse<Remix>(project.Remix),
             Complete(project.States),
             project.Layers ?? new LayerThresholds(),
-            project.StingerDefinitions!.ToDictionary(pair => Enum.Parse<StingerKind>(pair.Key), pair => ListVersions(pair.Value)));
+            project.StingerDefinitions!.ToDictionary(pair => Enum.Parse<SongStinger>(pair.Key), pair => ListVersions(pair.Value)));
     }
 
     public static Score Complete(SongFileScore song)

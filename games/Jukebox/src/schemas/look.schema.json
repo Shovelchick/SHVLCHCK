@@ -19,6 +19,12 @@
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
+    "width": {
+      "description": "The width that is always visible, also in a narrow window. The picture is 10 units high in a wide one.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
     "font": {
       "description": "The font of all texts.",
       "type": "string",
@@ -121,6 +127,10 @@
         "beat": {
           "description": "The word before the number of the beat.",
           "type": "string"
+        },
+        "ended": {
+          "description": "What is shown instead when the song has ended.",
+          "type": "string"
         }
       },
       "required": [
@@ -131,7 +141,58 @@
         "break",
         "outro",
         "bar",
-        "beat"
+        "beat",
+        "ended"
+      ],
+      "additionalProperties": false
+    },
+    "waiting": {
+      "description": "The line with the changes that wait for the next beat or bar.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "waitingWords": {
+      "description": "The words in the line with the changes that wait.",
+      "type": "object",
+      "properties": {
+        "nextBeat": {
+          "description": "The words before the stinger that waits for the next beat.",
+          "type": "string"
+        },
+        "nextBar": {
+          "description": "The words before the state and the section that wait for the next bar.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nextBeat",
+        "nextBar"
       ],
       "additionalProperties": false
     },
@@ -390,10 +451,13 @@
   "required": [
     "formatVersion",
     "background",
+    "width",
     "font",
     "title",
     "position",
     "positionWords",
+    "waiting",
+    "waitingWords",
     "bars",
     "layers"
   ],

@@ -1,4 +1,5 @@
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
 using Shvlchck.Music.Arranging;
 using Shvlchck.Music.Files;
 using Shvlchck.Music.Rendering;
@@ -30,7 +31,15 @@ public sealed class Song
         Name = name;
         this.project = project;
         this.arrangement = arrangement;
+        StateNames = [.. project.States.Select(state => state.Name)];
     }
+
+    /// <summary>
+    /// Gets the names of the game states that the song knows, such as "exploration" and "combat". Every song has at least
+    /// "exploration", "combat", "low health", "safe", "stealth", "chase", "boss" and "paused". <see cref="SongPlayer.SetState"/>
+    /// takes them.
+    /// </summary>
+    public IReadOnlyList<string> StateNames { get; }
 
     /// <summary>Gets the name of the song's file, as it was given to <see cref="Load"/>.</summary>
     public string Name { get; }
@@ -74,5 +83,43 @@ public sealed class Song
     internal SongRenderer CreateRenderer()
     {
         return new SongRenderer(project, arrangement);
+    }
+
+    /// <summary>Prepares to play the song's stingers.</summary>
+    /// <param name="longestRender">The most samples of each channel that are made at once.</param>
+    internal StingerRenderer CreateStingerRenderer(int longestRender)
+    {
+        return new StingerRenderer(project, arrangement, longestRender);
+    }
+
+    /// <summary>Prepares to choose the layers for the states.</summary>
+    internal LayerSelection CreateLayerSelection()
+    {
+        return new LayerSelection(project.Layers);
+    }
+
+    /// <summary>Finds a state by its name.</summary>
+    /// <exception cref="ShvlchckException">Thrown when the song has no such state. The message lists all of them.</exception>
+    internal StateSettings FindState(string stateName)
+    {
+        // A game may ask for the same state in every step, so this makes no garbage.
+        for (int index = 0; index < project.States.Count; index++)
+        {
+            if (project.States[index].Name == stateName)
+            {
+                return project.States[index];
+            }
+        }
+
+        throw new ShvlchckException(MusicErrorCodes.UnknownState, DescribeUnknownState(stateName));
+    }
+
+    private string DescribeUnknownState(string stateName)
+    {
+        string advice = CloseName.Find(stateName, StateNames) is string closeName
+            ? $"Did you mean '{closeName}'?"
+            : "Use one of its states, or add this one in the Soundtrack Editor.";
+        string names = string.Join(", ", StateNames.Select(name => $"'{name}'"));
+        return $"The song {Name} has no state named '{stateName}'. {advice} It has these: {names}.";
     }
 }

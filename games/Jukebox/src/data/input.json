@@ -2,6 +2,12 @@
   "$schema": "../../../../schemas/input.schema.json",
   "formatVersion": 1,
   "actions": {
+    "choose-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "choose-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "choose-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "choose-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "press-button": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth"],
+    "click": ["mouseLeft"],
     "show-licenses": ["keyF1", "gamepadBack"]
   }
 }

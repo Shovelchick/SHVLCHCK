@@ -48,4 +48,21 @@ internal sealed record LayerThresholds(
     [property: DataValue("The intensity from which the counter-melody is heard.", Minimum = 0, Maximum = 1)]
     float CounterMelody = 0.55f,
     [property: DataValue("How far the intensity must fall below it before a part stops again.", Minimum = 0, Maximum = 1)]
-    float Hysteresis = 0.05f);
+    float Hysteresis = 0.05f)
+{
+    /// <summary>Gives the intensity from which a layer is heard.</summary>
+    public float Get(SongLayer layer)
+    {
+        return layer switch
+        {
+            SongLayer.Drums => Drums,
+            SongLayer.Bass => Bass,
+            SongLayer.Harmony => Harmony,
+            SongLayer.Melody => Melody,
+            SongLayer.Percussion => Percussion,
+            SongLayer.Pad => Pad,
+            SongLayer.CounterMelody => CounterMelody,
+            _ => throw new ArgumentOutOfRangeException(nameof(layer), layer, "There is no such layer."),
+        };
+    }
+}
