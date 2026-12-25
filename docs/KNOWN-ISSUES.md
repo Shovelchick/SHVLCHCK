@@ -64,6 +64,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
 - All gamepads control the same player.
+- A game does not pause when its window loses focus. It pauses only while it is minimized.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
@@ -92,6 +93,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
+- Only the download of Marble Run has the newest engine. The other downloads were exported before the engine [stopped using DirectInput](TROUBLESHOOTING.md#a-gamepad-does-not-work), so on some computers their window can take about 40 seconds to react.
 
 ## Missing altogether
 

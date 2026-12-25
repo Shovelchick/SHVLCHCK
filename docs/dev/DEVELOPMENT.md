@@ -22,6 +22,12 @@ Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. 
 dotnet run --project games/Breakout/src
 ```
 
+Play Marble Run. [Its manual](../../games/MarbleRun/docs/manual.md) has the controls:
+
+```sh
+dotnet run --project games/MarbleRun/src
+```
+
 Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
@@ -260,16 +266,7 @@ The tests save every digit of two recorded marble runs in `artifacts/recorded-ru
 
 ## Contributing
 
-If you are interested in contributing to this project, please see the:
-
-* [Code of conduct](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CODE_OF_CONDUCT.md)
-* [Contributing guidelines](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CONTRIBUTING.md)
-* [Issue templates](https://github.com/APrettyCoolProgram/.github/blob/main/.github/ISSUE_TEMPLATE/)
-* [Pull request template](https://github.com/APrettyCoolProgram/.github/blob/main/.github/PULL_REQUEST_TEMPLATE/)
-
-## Contributing
-
-%ProjectName% is an open source project, and contributions are welcome.
+SHVLCHCK is an open source project, and contributions are welcome.
 
 Please follow these steps:
 

@@ -1,6 +1,6 @@
 # SHVLCHCK reference catalog
 
-Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. The source code itself has not been read yet, so "useful for" is a pointer to where to look, not a verdict on quality.
+Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. This catalog was written before any source code was read, so "useful for" is a pointer to where to look, not a verdict on quality. [Inspiration.md](Inspiration.md) says what has been read and used since.
 
 ## Licence key
 

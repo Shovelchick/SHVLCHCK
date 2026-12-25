@@ -114,7 +114,7 @@ Namespaces, projects, packages and commands start with `Shvlchck`. If the engine
 ### SDL3
 
 - Use the stable 3.4 series, pinned to 3.4.22, which was the newest stable release on 2026-12-24.
-- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own, before the work on the next game starts, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on GitHub's Mac.
+- Move to SDL 3.6, but not yet. Only a beta exists, 3.5.2 from 2026-12-19, and 3.6.0 is expected in January 2027. Nothing in its notes is something the engine needs now. The reason to move is that the old series probably stops getting fixes: 3.2 got its last release on the day 3.4.0 came out. Wait for the first bug-fix release of 3.6, and make the move on its own, before the work on the next game starts, so that a new problem has only one possible cause. On Windows, 3.6 can read gamepads through Microsoft GameInput by default, so try a real gamepad after the move. SDL's developers also say that 3.6 can look for gamepads on a thread of its own, with the setting `SDL_JOYSTICK_ASYNC`. Try it then, because the engine could stop [leaving out DirectInput](#why-directinput-is-left-out). It also needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac.
 - Write our own small set of bindings for only the SDL functions we call, internal to `Shvlchck.Platform` and `Shvlchck.Graphics`. Building SDL3 into an exported game needs control over how it is linked, which is why we do not start from a ready-made binding package. Tests check the size and layout of every structure we pass to SDL.
 - No SDL type appears in the public API. `Shvlchck.Platform` has no public types at all, and a test keeps it that way.
 - During development, SDL3 is a normal separate library next to the program. Only exporting builds it in. The `export` command builds that version from the official source of the same release, and keeps it in `artifacts/native/sdl3-static/`.
@@ -483,7 +483,7 @@ Step 12 fixed the first five. A real gamepad on the PC can change what the engin
 - **Rolling a marble** was one step with the physics, all moving pieces, the camera and the whole course format. It is now steps 13 and 14, so csb can judge the rolling before anything else depends on it.
 - **Finishing the game** was one step with menus, a change to the mixer, all sounds and all art. It is now steps 17 and 18.
 - **Missing parts** were not mentioned. The engine has no ball shape, and its meshes do not say which way a surface faces, which light needs. Steps 13 and 15 now say so.
-- **Comparing Windows and Mac** was left to a workflow whose two jobs cannot see each other's results. Step 13 now adds a job that can.
+- **Comparing Windows and Mac** was left to a workflow whose two jobs cannot see each other's results. Step 13 added a job that could. It was removed with GitHub's Mac job on 2026-12-24.
 - **"Every example in the guide is tested"** was not the whole truth. The tests did not notice that its example name, `SpaceRocks`, had become a real game, so the first command failed. The guide now uses `StarCatch`, and step 12 adds the test.
 
 The steps after 13 have new numbers. The old steps 14, 15, 16 and 17 are now 15, 16, 17 with 18, and 19.
@@ -542,7 +542,7 @@ This changed four things in step 13, and all four are built:
 1. **The whole floor of a course is one connected surface.** Jolt's method fails when neighboring tiles are separate objects or their corners do not meet.
 2. **Fast marbles are handled with several small moves per step.** Jolt stops a fast object where it hits and loses the rest of the step. On a rolling marble that could show as a stutter.
 3. **Rolling resistance is a value of its own**, next to friction. It decides how soon a marble comes to rest.
-4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until GitHub's Mac has shown it. The comparison is in the workflow and runs with the next push.
+4. **The physics aims for the same result on Windows and Mac.** Box3D and Jolt both manage it. We try it because it is cheap now and hard to add later, but we do not promise it until a comparison with a Mac has shown it. GitHub's Mac job and the comparison with it were removed on 2026-12-24. Until there is a [long-term answer](../ROADMAP.md#to-revisit), run the tests on both and compare the [recorded runs](DEVELOPMENT.md#automatic-builds).
 
 Box3D also moves things with a belt by giving a surface a speed. That would be a small addition, but conveyor belts are not in the plan unless csb wants them.
 
@@ -705,7 +705,7 @@ Most tests of the whole game run on a test course of their own, so tuning the re
 | Mac problems go unnoticed because most work happens on Windows | Run `dotnet test` and the export on a real Mac from time to time. GitHub's Mac was dropped on 2026-12-24, because it was often not free. [Revisit this](../ROADMAP.md#to-revisit) |
 | Automatic builds use up GitHub's monthly allowance if the repository is private | A new push cancels the run before it |
 | SDL_shadercross has no published release | The `shaders` command pins exact commits and checks their checksums, and the converted shaders stay in the repository. GitHub makes the archives of the commits itself. If it ever packs them differently, the command refuses them until someone checks the new ones |
-| The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | The automatic Mac build tries to draw MixedScene and keeps the pictures. MixedScene has no light, so the marble game has to be looked at on a real Mac |
+| The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | Nothing draws on a Mac automatically, and the tests that draw are skipped there. Save the pictures of MixedScene on a real Mac and look at them. MixedScene has no light, so look at the marble game too |
 | Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
 | `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. `games/*/release/` is an exception and is kept |
@@ -777,6 +777,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
+
+The prompts and results below say how things were when each step was written or done. GitHub's Mac job, and the job that compared Windows and Mac, were removed on 2026-12-24. Mac versions are now [built and tested by hand](DEVELOPMENT.md#automatic-builds).
 
 ### Step 1: Open a window
 

@@ -116,7 +116,7 @@ Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
-One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player.
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes.
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
@@ -128,7 +128,7 @@ Code asks for actions, such as `move-left`, and never for keys. `data/input.json
 "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
 ```
 
-The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
+A few old or uncommon gamepads are [not found on Windows](../TROUBLESHOOTING.md#a-gamepad-does-not-work). The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
 
 You can record a game in the window and play it back. A recording starts like a new player and does not touch your own settings or high scores:
 

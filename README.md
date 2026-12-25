@@ -211,6 +211,9 @@ Some graphics tests require a suitable graphics card and are skipped when the re
 | [Roadmap](docs/ROADMAP.md) | Completed and upcoming development steps |
 | [Known issues](docs/KNOWN-ISSUES.md) | Current limitations and unverified features |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Engine error codes and solutions |
+| [FAQ](docs/FAQ.md) | Short answers to common questions |
+| [Changelog](docs/CHANGELOG.md) | What has changed |
+| [Release notes](docs/rn/README.md) | What each release has and what is known not to work |
 | [Repository instructions](AGENTS.md) | Rules for developers and AI coding assistants |
 | [Support](docs/SUPPORT.md) | Reporting bugs and requesting features |
 
