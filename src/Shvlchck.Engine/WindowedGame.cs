@@ -12,6 +12,7 @@ namespace Shvlchck.Engine;
 /// <param name="renderer">Draws into the window.</param>
 /// <param name="frame">The picture that the game draws on.</param>
 /// <param name="soundDevice">The speakers, or null when the computer has none.</param>
+/// <param name="silentSpeakers">What lets the music go on when there are no speakers, or null when there are.</param>
 internal sealed class WindowedGame(
     Game game,
     PlatformWindow window,
@@ -19,7 +20,8 @@ internal sealed class WindowedGame(
     IStepInput input,
     WindowRenderer renderer,
     Frame frame,
-    SoundDevice? soundDevice)
+    SoundDevice? soundDevice,
+    SilentSpeakers? silentSpeakers)
     : IGameLoopHost
 {
     /// <summary>Short enough that a minimized game still answers the system quickly.</summary>
@@ -47,6 +49,7 @@ internal sealed class WindowedGame(
         // The game can end between two steps of the same frame.
         if (!IsGameOver)
         {
+            silentSpeakers?.PlayStep();
             game.Update(time, input.Next());
         }
     }

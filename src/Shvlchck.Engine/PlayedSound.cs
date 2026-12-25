@@ -5,7 +5,7 @@ namespace Shvlchck.Engine;
 /// The step in which it started, where 1 is the first one. It is the same count as <see cref="HeadlessGame{TGame}.StepCount"/>
 /// has after that step. 0 means that it started while the game was loading.
 /// </param>
-/// <param name="File">The name of the WAV file, such as "sounds/hit.wav".</param>
+/// <param name="File">The name of the file, such as "sounds/hit.wav" or "songs/castle.song".</param>
 /// <param name="IsMusic">True for music, and false for an effect.</param>
 /// <param name="Volume">
 /// The volume that the game asked for, from 0 to 1. The volumes of all effects and of all music, which the player can change,

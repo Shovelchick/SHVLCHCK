@@ -15,7 +15,7 @@ internal sealed class PartRenderer
     private readonly float echoVolume;
     private readonly float[] samples = new float[SongRenderer.LongestBlock * 2];
 
-    public PartRenderer(Role role, Instruments instruments, Mixer mixer)
+    public PartRenderer(SongLayer role, Instruments instruments, Mixer mixer)
     {
         SynthVoice? voice = instruments.FindVoice(role);
         instrument = voice is null ? new DrumMachine(instruments.DrumKit) : new Synth(voice);
@@ -46,12 +46,14 @@ internal sealed class PartRenderer
     /// <param name="song">What is heard directly.</param>
     /// <param name="reverbInput">What the reverb gets.</param>
     /// <param name="echoInput">What the echo gets.</param>
-    public void AddTo(Span<float> song, Span<float> reverbInput, Span<float> echoInput)
+    /// <returns>The size of the loudest sample that this part added to the song.</returns>
+    public float AddTo(Span<float> song, Span<float> reverbInput, Span<float> echoInput)
     {
         Span<float> part = samples.AsSpan(0, song.Length);
         instrument.Render(part);
         chorus?.Process(part);
         equalizer.Process(part);
+        float peak = 0f;
 
         for (int index = 0; index < song.Length; index += 2)
         {
@@ -63,6 +65,9 @@ internal sealed class PartRenderer
             reverbInput[index + 1] += right * reverbVolume;
             echoInput[index] += left * echoVolume;
             echoInput[index + 1] += right * echoVolume;
+            peak = MathF.Max(peak, MathF.Max(MathF.Abs(left), MathF.Abs(right)));
         }
+
+        return peak;
     }
 }

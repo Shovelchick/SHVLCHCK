@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.Jukebox</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Jukebox.Tests" />
+  </ItemGroup>
+
+</Project>

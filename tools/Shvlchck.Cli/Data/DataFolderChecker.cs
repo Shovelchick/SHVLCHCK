@@ -5,6 +5,7 @@ using Shvlchck.Cli.Export;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
+using Shvlchck.Music;
 
 namespace Shvlchck.Cli.Data;
 
@@ -18,6 +19,11 @@ internal sealed class DataFolderChecker
     private const string SchemaAdvice =
         "The check command needs it to know what the file must look like, for example "
             + "\"$schema\": \"../../../../schemas/game.schema.json\".";
+
+    private const string EditorFileAdvice =
+        "This is a project of the Soundtrack Editor. In a game's data it needs a name with only lowercase letters, digits and "
+            + $"hyphens that ends in {Song.FileExtension}, such as songs/castle{Song.FileExtension}. Rename the file. Nothing in it "
+            + "needs to be changed.";
 
     private readonly string dataFolder;
     private readonly FolderSource source;
@@ -54,6 +60,11 @@ internal sealed class DataFolderChecker
 
     private IEnumerable<DataProblem> CheckFile(string name)
     {
+        if (name.EndsWith(Song.EditorFileExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            return [new DataProblem(Describe(name), null, EditorFileAdvice)];
+        }
+
         IEnumerable<DataProblem> nameProblems = DataNames.FindMistake(name) is string mistake
             ? [new DataProblem(Describe(name), null, $"{mistake} Rename the file.")]
             : [];
@@ -64,6 +75,7 @@ internal sealed class DataFolderChecker
             ".json" => CheckJson(name, source.Read(name)),
             ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
+            Song.FileExtension => CheckByReading(name, contents => Song.Read(contents, name, Describe(name))),
             _ => [],
         };
 
@@ -80,7 +92,7 @@ internal sealed class DataFolderChecker
         }
     }
 
-    /// <summary>Reads a picture or sound the way the game does it.</summary>
+    /// <summary>Reads a picture, a sound or a song the way the game does it.</summary>
     private IEnumerable<DataProblem> CheckByReading(string name, Action<byte[]> read)
     {
         try
@@ -90,7 +102,9 @@ internal sealed class DataFolderChecker
         }
         catch (ShvlchckException exception)
         {
-            return [new DataProblem(Describe(name), null, exception.Message)];
+            return exception.Problems.Count > 0
+                ? exception.Problems
+                : [new DataProblem(Describe(name), null, exception.Message)];
         }
     }
 

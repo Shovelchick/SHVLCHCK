@@ -936,6 +936,33 @@ Assert.Contains(
 
 `Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
 
+### Play a song of the Soundtrack Editor
+
+A project file of the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) can play as it is. The engine makes the sound from its notes, exactly as the editor does. Only games that ask for the library `Shvlchck.Music` have it, so add it to the project of the game:
+
+<!-- from games/Jukebox/src/Jukebox.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
+```
+
+Copy the project file into `data/songs/`, and give it a name in lowercase that ends in `.song`. Nothing in it needs to be changed, and **check** lists its mistakes. In a data file, a value that names a song has `FileExtension = ".song"`. Make the player in `Load`, with `using Shvlchck.Music;` at the top of the file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SongGame.cs -->
+```csharp
+player = new SongPlayer(Song.Load(start.Data, "songs/test1.song"));
+devices.Mixer.PlayMusic(player);
+```
+
+The song plays its intro once, and then sections A, B, A and C again and again. `StopMusic()` stops it, and playing the same `SongPlayer` again goes on from there. For a new start, make a new one. To show something with the music, ask the player in `Update`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SongGame.cs -->
+```csharp
+position = player!.Position;
+drums = player.GetLoudness(SongLayer.Drums);
+```
+
+`Position` has the `Section`, the `Bar` in it and the `Beat` from 1 to 4. Bars count from 1 too. `GetLoudness` goes from 0 to 1 for each of the seven layers, and most stay far below 1. Without a window, the song moves on by the time of each step, so tests and `state.json` always have the same position. In a window it follows the speakers, so two runs differ a little. Use it for what the player sees, and never in the rules.
+
 ### Make sounds
 
 You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
@@ -1067,5 +1094,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` is a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
+- `games/Jukebox` plays a song of the Soundtrack Editor, and shows where it is and how loud each layer is.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

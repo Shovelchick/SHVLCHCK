@@ -36,6 +36,7 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV5002` | The computer has no sound device that works | This is only a warning, and the game goes on in silence. Connect speakers or headphones, then start the game again |
 | `SHV6001` | A menu has a mistake, such as no lines, or a line with both an `action` and a `setting` | The message names the menu by its heading and says what to do. Correct it in the data file with the menus |
 | `SHV7001` | A song of the Soundtrack Editor could not be read | The message lists each mistake with its line. If the file was saved by an older version of the editor, open it in the current one and save it again. If it is newer than the engine knows, update the engine |
+| `SHV7002` | A game loads a song whose file name does not end in `.song` | Rename the file, for example to `songs/castle.song`, and correct the name where the game uses it. The `check` command finds mistakes in songs only by this ending |
 | `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 

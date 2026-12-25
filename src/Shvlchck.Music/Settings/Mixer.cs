@@ -67,23 +67,23 @@ internal sealed record Mixer(
 {
     private const float LargestVolume = 2;
 
-    public MixerChannel this[Role role] => role switch
+    public MixerChannel this[SongLayer role] => role switch
     {
-        Role.Drums => Drums,
-        Role.Bass => Bass,
-        Role.Harmony => Harmony,
-        Role.Melody => Melody,
-        Role.Percussion => Percussion,
-        Role.Pad => Pad,
-        Role.CounterMelody => CounterMelody,
+        SongLayer.Drums => Drums,
+        SongLayer.Bass => Bass,
+        SongLayer.Harmony => Harmony,
+        SongLayer.Melody => Melody,
+        SongLayer.Percussion => Percussion,
+        SongLayer.Pad => Pad,
+        SongLayer.CounterMelody => CounterMelody,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, "There is no such part."),
     };
 
     /// <summary>Gives how loud a part is heard, after looking at which parts are muted or solo.</summary>
-    public float GetVolume(Role role)
+    public float GetVolume(SongLayer role)
     {
         MixerChannel channel = this[role];
-        bool isSilent = channel.Mute || (!channel.Solo && Roles.All.Any(other => this[other].Solo));
+        bool isSilent = channel.Mute || (!channel.Solo && SongLayers.All.Any(other => this[other].Solo));
         return isSilent ? 0 : Math.Clamp(channel.Volume, 0, LargestVolume);
     }
 }

@@ -18,19 +18,19 @@ internal static class NoteChanges
     private const int AddedHatVelocity = 40;
 
     /// <summary>Keeps the notes on strong beats, and holds each until the next one.</summary>
-    public static IEnumerable<Note> KeepStrongBeats(Role role, IEnumerable<Note> notes)
+    public static IEnumerable<Note> KeepStrongBeats(SongLayer role, IEnumerable<Note> notes)
     {
-        if (role == Role.Percussion)
+        if (role == SongLayer.Percussion)
         {
             return [];
         }
 
-        if (role == Role.Drums)
+        if (role == SongLayer.Drums)
         {
             return notes.Where(note => note.Start % Beat == 0);
         }
 
-        int distance = role is Role.Melody or Role.CounterMelody ? Beat : Beat * 2;
+        int distance = role is SongLayer.Melody or SongLayer.CounterMelody ? Beat : Beat * 2;
         List<Note> keptNotes = [.. notes.Where(note => note.Start % distance == 0)];
         List<int> starts = [.. keptNotes.Select(note => note.Start).Distinct().Order()];
         return keptNotes.Select(note => HoldUntilNext(note, starts));
@@ -50,12 +50,12 @@ internal static class NoteChanges
     }
 
     /// <summary>Adds a hat to every step without one, and plays long notes in two parts. A pad stays as it is.</summary>
-    public static IEnumerable<Note> FillGaps(Role role, IEnumerable<Note> notes, int tonic, Mode mode)
+    public static IEnumerable<Note> FillGaps(SongLayer role, IEnumerable<Note> notes, int tonic, Mode mode)
     {
         return role switch
         {
-            Role.Percussion or Role.Pad => notes,
-            Role.Drums => AddHats([.. notes]),
+            SongLayer.Percussion or SongLayer.Pad => notes,
+            SongLayer.Drums => AddHats([.. notes]),
             _ => notes.SelectMany(note => SplitInTwo(note, role, tonic, mode)),
         };
     }
@@ -72,10 +72,10 @@ internal static class NoteChanges
         return notes.Concat(addedHats);
     }
 
-    private static IEnumerable<Note> SplitInTwo(Note note, Role role, int tonic, Mode mode)
+    private static IEnumerable<Note> SplitInTwo(Note note, SongLayer role, int tonic, Mode mode)
     {
         int half = (note.Length + GapBetweenNotes) / 2 / Step * Step;
-        int shortestHalf = role == Role.Harmony ? Step : HalfBeat;
+        int shortestHalf = role == SongLayer.Harmony ? Step : HalfBeat;
 
         if (half < shortestHalf)
         {
@@ -84,8 +84,8 @@ internal static class NoteChanges
 
         int secondPitch = role switch
         {
-            Role.Bass => note.Pitch + 12,
-            Role.Melody or Role.CounterMelody => Scales.GetNextPitch(note.Pitch, tonic, mode),
+            SongLayer.Bass => note.Pitch + 12,
+            SongLayer.Melody or SongLayer.CounterMelody => Scales.GetNextPitch(note.Pitch, tonic, mode),
             _ => note.Pitch,
         };
         Note second = new(note.Start + half, note.Length - half, secondPitch, note.Velocity - 8);

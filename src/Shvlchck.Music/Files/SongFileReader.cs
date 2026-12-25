@@ -55,7 +55,7 @@ internal static class SongFileReader
     /// <summary>A mood or a remix can move the melody by an octave, which is too far for a very high or low one.</summary>
     private static void ThrowIfOutOfRange(Score score, string displayName)
     {
-        IEnumerable<Note> notes = Enum.GetValues<SectionKind>()
+        IEnumerable<Note> notes = Enum.GetValues<SongSection>()
             .SelectMany(kind => score[kind].Tracks)
             .SelectMany(track => track.Notes);
 
@@ -80,8 +80,8 @@ internal static class SongFileReader
         }
     }
 
-    private static ShvlchckException CreateError(IEnumerable<DataProblem> problems)
+    private static ShvlchckException CreateError(IReadOnlyList<DataProblem> problems)
     {
-        return new ShvlchckException(MusicErrorCodes.MistakeInSong, string.Join(Environment.NewLine, problems));
+        return new ShvlchckException(MusicErrorCodes.MistakeInSong, problems);
     }
 }

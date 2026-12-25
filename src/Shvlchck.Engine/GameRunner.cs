@@ -130,11 +130,12 @@ public static class GameRunner
 
         SoundMixer mixer = new();
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
+        SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
         GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
         game.Load(new GameDevices(graphics, mixer, gameWindow));
         WindowedGame windowedGame =
-            new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice);
+            new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice, silentSpeakers);
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 

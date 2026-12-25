@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using Shvlchck.Audio;
 using Shvlchck.Music.Rendering;
 using Shvlchck.Tests.Shared;
 
@@ -49,11 +50,15 @@ internal static class ReferenceSongs
     /// <summary>Renders the intro, the loop and one more second, as the editor did for the references.</summary>
     public static float[] Render(Song song)
     {
-        const int SamplesPerSecond = 48_000;
-        const int ChannelCount = 2;
-        SongRenderer renderer = song.CreateRenderer();
-        float[] samples = new float[(renderer.IntroLength + renderer.LoopLength + SamplesPerSecond) * ChannelCount];
-        renderer.Render(samples);
+        float[] samples = new float[CountSamples(song) * SoundMixer.ChannelCount];
+        song.CreateRenderer().Render(samples);
         return samples;
+    }
+
+    /// <summary>Counts the samples of each side that the references have.</summary>
+    public static int CountSamples(Song song)
+    {
+        SongRenderer renderer = song.CreateRenderer();
+        return (int)(renderer.IntroLength + renderer.LoopLength + SoundMixer.SamplesPerSecond);
     }
 }

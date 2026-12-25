@@ -5,7 +5,7 @@ namespace Shvlchck.Audio;
 /// <summary>A sound file and its volume, for data files. Use it as the type of a property.</summary>
 /// <remarks>
 /// Load the sound with <see cref="Sound.Load"/> and <see cref="File"/>, and give <see cref="Volume"/> to
-/// <see cref="SoundMixer.PlayEffect"/> or <see cref="SoundMixer.PlayMusic"/>.
+/// <see cref="SoundMixer.PlayEffect"/> or <see cref="SoundMixer.PlayMusic(Sound, float)"/>.
 /// </remarks>
 public sealed record SoundEntry
 {

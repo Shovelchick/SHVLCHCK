@@ -29,7 +29,7 @@ internal sealed class SongFileChecker
     }
 
     /// <summary>The parts that songs did not always have. They stay silent when a file does not have them.</summary>
-    public static IReadOnlyList<Role> RolesThatCanBeMissing { get; } = [Role.Pad, Role.CounterMelody];
+    public static IReadOnlyList<SongLayer> RolesThatCanBeMissing { get; } = [SongLayer.Pad, SongLayer.CounterMelody];
 
     /// <summary>Checks everything but the snapshot.</summary>
     /// <param name="project">What was read from the file.</param>
@@ -196,7 +196,7 @@ internal sealed class SongFileChecker
 
     private void CheckStingerNote(StingerNote note, int stepCount, string path)
     {
-        if (note.Role is not (Role.Bass or Role.Harmony or Role.Melody))
+        if (note.Role is not (SongLayer.Bass or SongLayer.Harmony or SongLayer.Melody))
         {
             AddProblem($"{path}.role", $"is \"{note.Role}\". It must be \"Bass\", \"Harmony\" or \"Melody\".");
         }
@@ -268,7 +268,7 @@ internal sealed class SongFileChecker
 
     private void CheckRoles(IReadOnlyList<Track> tracks, string path)
     {
-        foreach (Role role in Roles.All)
+        foreach (SongLayer role in SongLayers.All)
         {
             int count = tracks.Count(track => track.Role == role);
 

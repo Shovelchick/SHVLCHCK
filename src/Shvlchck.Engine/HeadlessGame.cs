@@ -66,6 +66,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly GraphicsDevice graphics;
     private readonly ImageRenderer? renderer;
     private readonly Frame frame;
+    private readonly SilentSpeakers speakers;
     private readonly List<PlayedSound> playedSounds = [];
 
     /// <summary>Where the loops and the music that still play are in the list, by the number that the mixer gave them.</summary>
@@ -99,7 +100,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             frame = new Frame(graphics);
-            Game.Load(new GameDevices(graphics, CreateMixer(), window));
+            SoundMixer mixer = CreateMixer();
+            speakers = new SilentSpeakers(mixer, settings.StepsPerSecond);
+            Game.Load(new GameDevices(graphics, mixer, window));
         }
         catch
         {
@@ -171,6 +174,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             currentStep = StepCount + 1;
+            speakers.PlayStep();
             Game.Update(new StepTime(StepCount, settings.StepsPerSecond), stepInput);
             StepCount++;
             afterStep?.Invoke();

@@ -158,6 +158,8 @@ Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
+A song that was made with the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file. It sounds as in the editor, and the game can follow its bars, beats and layers. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
+
 ## Text
 
 A font is a PNG with white characters and a JSON file that says where each character is. A new game brings one with the characters of a US keyboard. `games/Breakout/src/data/fonts/plain.json` shows the format.

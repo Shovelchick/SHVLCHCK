@@ -158,7 +158,8 @@ internal sealed class Voice
         }
     }
 
-    private static float MoveToward(float loudness, float wanted)
+    /// <summary>Moves a loudness one sample closer to the wanted one, slowly enough that no click is heard.</summary>
+    public static float MoveToward(float loudness, float wanted)
     {
         return loudness + Math.Clamp(wanted - loudness, -LargestLoudnessChange, LargestLoudnessChange);
     }

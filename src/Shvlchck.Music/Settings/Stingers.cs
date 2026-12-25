@@ -26,7 +26,7 @@ internal enum StingerKind
 /// <summary>A note of a stinger, which follows the key of the song.</summary>
 internal sealed record StingerNote(
     [property: DataValue("The part that plays it.")]
-    Role Role,
+    SongLayer Role,
     [property: DataValue("When it starts, in steps. A bar has 16 steps.", Minimum = 0)]
     int Step,
     [property: DataValue("How long it lasts, in steps.", Minimum = 1)]

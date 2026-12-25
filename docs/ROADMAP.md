@@ -36,17 +36,17 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 19 | [Physics](man/README.md#physics) and a following camera that any game can use, and the [marble game](../games/MarbleRun/docs/manual.md) as a download |
 | 20 | [Music](man/README.md#sound) whose intro plays only once |
 | 21 | A new library that makes a song of the Soundtrack Editor sound exactly as in the editor, and a command that saves it as a WAV file |
+| 22 | Songs of the Soundtrack Editor [play in a game](man/README.md#sound), which can follow their beat and layers. A [jukebox](../games/Jukebox/docs/manual.md) shows it |
 
 All of it was made and tried on Windows.
 
 ## Next: a jukebox
 
-The next game is a small jukebox. It opens the project files of the Soundtrack Editor and plays them live, with buttons for the game states and stingers, and bars for the layers. It is planned in steps that are not started. Steps 20 and 21 prepared for it.
+The next game is a small [jukebox](../games/Jukebox/docs/manual.md). It plays the project files of the Soundtrack Editor live. So far it plays one song and shows how loud each layer is. Two more steps are planned.
 
 | Step | What it will give |
 |---|---|
-| 22 | A jukebox that plays it, with a bar for each layer |
-| 23 | Game states and stingers while the music plays |
+| 23 | Buttons for the game states and stingers, which change the music while it plays |
 | 24 | A download that plays any project dragged onto it |
 
 [The engine design](dev/Engine-Design.md#the-jukebox) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.

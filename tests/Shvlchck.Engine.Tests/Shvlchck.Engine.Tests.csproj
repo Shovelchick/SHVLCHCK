@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <Compile Include="../Shvlchck.Platform.Tests/SdlTestControl.cs" Link="SdlTestControl.cs" />
+    <Compile Include="../Shvlchck.Audio.Tests/CountingMusic.cs" Link="CountingMusic.cs" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />

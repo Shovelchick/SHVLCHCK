@@ -46,6 +46,7 @@ public sealed class DataCommandTests : IDisposable
     [InlineData("games/Breakout")]
     [InlineData("games/Pong")]
     [InlineData("games/MarbleRun")]
+    [InlineData("games/Jukebox")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
         int exitCode = Check(Path.Combine(SavedSchema.FindRepository(), program));
@@ -98,6 +99,46 @@ public sealed class DataCommandTests : IDisposable
 
         Assert.Equal(ExitCode.Failed, Check());
         Assert.Contains("data/icon.png: SHV3001: The picture is 64 by 32 pixels", errors.ToString());
+    }
+
+    [Fact]
+    public void AGoodSongHasNoProblems()
+    {
+        game.WriteData("songs/castle.song", ReadReferenceSong());
+
+        Check();
+
+        Assert.Equal("", errors.ToString());
+        Assert.Contains("Files checked: 2", output.ToString());
+    }
+
+    [Fact]
+    public void AllMistakesInASongAreListedWithTheirLines()
+    {
+        string song = ReadReferenceSong()
+            .Replace("\"tempo\":150", "\n\"tempo\":0")
+            .Replace("\"octave\":0", "\n\"octave\":true");
+        game.WriteData("songs/castle.song", song);
+
+        Assert.Equal(ExitCode.Failed, Check());
+
+        string report = errors.ToString();
+        Assert.Contains("Found 2 problems in 1 file:", report);
+        Assert.Contains("data/songs/castle.song, line 2: 'project.tempo' is 0.", report);
+        Assert.Contains("data/songs/castle.song, line 3: 'project.octave' is true.", report);
+    }
+
+    [Fact]
+    public void AProjectFileWithTheEndingOfTheEditorIsExplained()
+    {
+        game.WriteData("songs/Castle.SHVLCHCK_SNDTRK_project", ReadReferenceSong());
+
+        Assert.Equal(ExitCode.Failed, Check());
+
+        string report = errors.ToString();
+        Assert.Contains("Found 1 problem in 1 file:", report);
+        Assert.Contains("This is a project of the Soundtrack Editor.", report);
+        Assert.Contains("such as songs/castle.song.", report);
     }
 
     [Fact]
@@ -163,6 +204,12 @@ public sealed class DataCommandTests : IDisposable
         Assert.Equal(ExitCode.Failed, new PackCommand(output, errors).Run(folder.FullPath, game.ProgramFolder));
         Assert.Contains("Pack failed. Found 1 problem in 1 file:", errors.ToString());
         Assert.False(File.Exists(game.PackPath));
+    }
+
+    private static string ReadReferenceSong()
+    {
+        return File.ReadAllText(Path.Combine(
+            SavedSchema.FindRepository(), "tests", "Shvlchck.Music.Tests", "References", "chiptune.json"));
     }
 
     private int Check(string? programPath = null)

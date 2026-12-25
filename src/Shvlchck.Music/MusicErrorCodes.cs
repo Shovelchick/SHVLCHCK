@@ -4,4 +4,5 @@ namespace Shvlchck.Music;
 internal static class MusicErrorCodes
 {
     public const string MistakeInSong = "SHV7001";
+    public const string WrongEnding = "SHV7002";
 }

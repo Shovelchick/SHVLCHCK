@@ -181,7 +181,7 @@ Follow the [manual](docs/man/README.md) for a complete walkthrough, the [AI guid
 | [src/Shvlchck.Platform](src/Shvlchck.Platform) | Native SDL3 integration and platform services |
 | [src/Shvlchck.Graphics](src/Shvlchck.Graphics) | Rendering, cameras, sprites, meshes, lighting, textures and fonts |
 | [src/Shvlchck.Audio](src/Shvlchck.Audio) | Sound loading and mixing |
-| [src/Shvlchck.Music](src/Shvlchck.Music) | Songs of the Soundtrack Editor, for games that want them; saves them as WAV files so far |
+| [src/Shvlchck.Music](src/Shvlchck.Music) | Songs of the Soundtrack Editor, for games that want them |
 | [src/Shvlchck.Physics](src/Shvlchck.Physics) | Balls and everything they touch, for games that want them |
 | [src/Shvlchck.Menus](src/Shvlchck.Menus) | Menus and player settings, for games that want them |
 | [src/Shvlchck.Engine](src/Shvlchck.Engine) | Game lifecycle, game loop and headless execution |

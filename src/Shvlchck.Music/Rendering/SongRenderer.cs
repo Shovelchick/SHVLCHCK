@@ -57,14 +57,14 @@ internal sealed class SongRenderer
         ticksPerSample = beatsPerMinute * MusicTime.TicksPerBeat / SecondsPerMinute / SoundMixer.SamplesPerSecond;
 
         Score score = arrangement.Score;
-        intro = new SectionEvents(score.Intro, project.Octave);
-        loop = [.. Score.Loop.Select(kind => new SectionEvents(score[kind], project.Octave))];
+        intro = new SectionEvents(SongSection.Intro, score.Intro, project.Octave);
+        loop = [.. Score.Loop.Select(kind => new SectionEvents(kind, score[kind], project.Octave))];
         section = intro;
         IntroLength = CountSamples(intro.LengthInTicks, beatsPerMinute);
         LoopLength = CountSamples(loop.Sum(part => (long)part.LengthInTicks), beatsPerMinute);
 
         Mixer mixer = project.Mixer;
-        parts = [.. Roles.All.Select(role => new PartRenderer(role, project.Instruments, mixer))];
+        parts = [.. SongLayers.All.Select(role => new PartRenderer(role, project.Instruments, mixer))];
         reverb = new Reverb(Math.Clamp(mixer.RoomSize, 0f, 1f));
         echo = new Echo(
             (float)(Math.Clamp(mixer.EchoBeats, 0.125f, 2f) * MillisecondsPerMinute / beatsPerMinute),
@@ -80,27 +80,46 @@ internal sealed class SongRenderer
     /// <summary>How many samples each channel has for sections A, B, A and C together.</summary>
     public long LoopLength { get; }
 
+    /// <summary>Where the next sample is, once <see cref="PlayWhatIsDue"/> or a render has begun.</summary>
+    /// <remarks>
+    /// It follows from the beats that were counted, and not from the time. Adding up the time is not exact, so it can be a
+    /// little before a beat that has begun already.
+    /// </remarks>
+    public SongPosition Position
+    {
+        get
+        {
+            (int bar, int beat) = Math.DivRem(Math.Max(0, nextBeat - 1), MusicTime.BeatsPerBar);
+            return new SongPosition(section.Kind, bar + 1, beat + 1);
+        }
+    }
+
     /// <summary>Makes the next samples.</summary>
     /// <param name="output">Gets left and right samples in turns, from -1 to 1. What was in it is replaced.</param>
     public void Render(Span<float> output)
     {
+        Render(output, []);
+    }
+
+    /// <summary>Makes the next samples, and measures the layers.</summary>
+    /// <param name="output">Gets left and right samples in turns, from -1 to 1. What was in it is replaced.</param>
+    /// <param name="layerPeaks">Gets the size of the loudest sample of each layer, or is empty when nobody needs them.</param>
+    public void Render(Span<float> output, Span<float> layerPeaks)
+    {
+        layerPeaks.Clear();
+
         while (output.Length > 0)
         {
             PlayWhatIsDue();
             int length = Math.Min(Math.Min(output.Length / 2, LongestBlock), CountSamplesToNextEvent());
-            RenderBlock(output[..(length * 2)]);
+            RenderBlock(output[..(length * 2)], layerPeaks);
             tick += length * ticksPerSample;
             output = output[(length * 2)..];
         }
     }
 
-    private static long CountSamples(long ticks, double beatsPerMinute)
-    {
-        double seconds = ticks * (double)SecondsPerMinute / (beatsPerMinute * MusicTime.TicksPerBeat);
-        return (long)Math.Round(seconds * SoundMixer.SamplesPerSecond);
-    }
-
-    private void PlayWhatIsDue()
+    /// <summary>Starts the notes, the beat and the section that begin with the next sample. Doing it twice changes nothing.</summary>
+    public void PlayWhatIsDue()
     {
         while (tick >= section.LengthInTicks - TimeTolerance)
         {
@@ -116,6 +135,18 @@ internal sealed class SongRenderer
         {
             nextBeat++;
         }
+    }
+
+    /// <summary>Counts the samples before the next beat. Call <see cref="PlayWhatIsDue"/> first.</summary>
+    public int CountSamplesToNextBeat()
+    {
+        return CountSamplesTo(nextBeat * MusicTime.TicksPerBeat);
+    }
+
+    private static long CountSamples(long ticks, double beatsPerMinute)
+    {
+        double seconds = ticks * (double)SecondsPerMinute / (beatsPerMinute * MusicTime.TicksPerBeat);
+        return (long)Math.Round(seconds * SoundMixer.SamplesPerSecond);
     }
 
     private void StartNextSection()
@@ -149,10 +180,15 @@ internal sealed class SongRenderer
             end = Math.Min(end, section.Events[nextEvent].Tick);
         }
 
+        return CountSamplesTo(end);
+    }
+
+    private int CountSamplesTo(double end)
+    {
         return (int)Math.Max(1, Math.Ceiling(((end - tick) / ticksPerSample) - TimeTolerance));
     }
 
-    private void RenderBlock(Span<float> output)
+    private void RenderBlock(Span<float> output, Span<float> layerPeaks)
     {
         Span<float> reverbBlock = reverbSamples.AsSpan(0, output.Length);
         Span<float> echoBlock = echoSamples.AsSpan(0, output.Length);
@@ -160,9 +196,14 @@ internal sealed class SongRenderer
         reverbBlock.Clear();
         echoBlock.Clear();
 
-        foreach (PartRenderer part in parts)
+        for (int index = 0; index < parts.Length; index++)
         {
-            part.AddTo(output, reverbBlock, echoBlock);
+            float peak = parts[index].AddTo(output, reverbBlock, echoBlock);
+
+            if (!layerPeaks.IsEmpty)
+            {
+                layerPeaks[index] = MathF.Max(layerPeaks[index], peak);
+            }
         }
 
         echo.Process(echoBlock);

@@ -40,15 +40,15 @@ internal sealed record Instruments(
     DrumKit DrumKit, SynthVoice Bass, SynthVoice Harmony, SynthVoice Melody, SynthVoice Pad, SynthVoice CounterMelody)
 {
     /// <summary>Gives the synth of a part, or null for drums, which have a kit instead.</summary>
-    public SynthVoice? FindVoice(Role role)
+    public SynthVoice? FindVoice(SongLayer role)
     {
         return role switch
         {
-            Role.Bass => Bass,
-            Role.Harmony => Harmony,
-            Role.Melody => Melody,
-            Role.Pad => Pad,
-            Role.CounterMelody => CounterMelody,
+            SongLayer.Bass => Bass,
+            SongLayer.Harmony => Harmony,
+            SongLayer.Melody => Melody,
+            SongLayer.Pad => Pad,
+            SongLayer.CounterMelody => CounterMelody,
             _ => null,
         };
     }

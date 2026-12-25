@@ -11,6 +11,7 @@
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
     <!-- Songs are rendered in the same form as the mixer works in. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
+    <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
   </ItemGroup>
 
 </Project>

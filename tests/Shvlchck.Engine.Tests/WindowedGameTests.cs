@@ -1,4 +1,6 @@
 using System.Numerics;
+using Shvlchck.Audio;
+using Shvlchck.Audio.Tests;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Platform;
@@ -134,6 +136,23 @@ public sealed class WindowedGameTests : IDisposable
         Assert.Single(game.JumpStrengths);
     }
 
+    /// <summary>The game must be as it is with speakers, where the music goes on by itself.</summary>
+    [Fact]
+    public void WithoutSpeakersTheMusicGoesOnWithTheSteps()
+    {
+        SoundMixer mixer = new();
+        CountingMusic music = new([0.5f, 0.5f]);
+        mixer.PlayMusic(music);
+        WindowedGame windowedGame = Create(new LiveInput(window, Input), new SilentSpeakers(mixer, stepsPerSecond: 60));
+
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+        gameWindow.Close();
+        RunStep(windowedGame);
+
+        Assert.Equal(2 * SoundMixer.SamplesPerSecond / 60, music.Played);
+    }
+
     [Fact]
     public void TheGameCanCoverTheScreen()
     {
@@ -155,9 +174,10 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     /// <summary>Steps do not draw, so this needs no graphics card.</summary>
-    private WindowedGame Create(IStepInput input)
+    private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null)
     {
-        return new WindowedGame(game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null);
+        return new WindowedGame(
+            game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers);
     }
 
     private static void RunStep(WindowedGame windowedGame)

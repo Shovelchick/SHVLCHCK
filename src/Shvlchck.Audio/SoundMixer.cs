@@ -3,7 +3,7 @@ namespace Shvlchck.Audio;
 /// <summary>Plays sounds, many at once. A game gets it when it loads.</summary>
 /// <remarks>
 /// There are two groups with a volume each: effects and music. Most effects play once, and <see cref="PlayLoop"/> starts one that
-/// goes on until it is stopped. Music always does.<br/>
+/// goes on until it is stopped. Music always does. It comes from a WAV file or is made while it plays.<br/>
 /// On a computer without a sound device everything works the same, but nothing is heard.<br/>
 /// It can be used from several threads at once.
 /// </remarks>
@@ -29,10 +29,18 @@ public sealed class SoundMixer
     /// <summary>Left and right.</summary>
     internal const int ChannelCount = 2;
 
+    /// <summary>
+    /// How many samples, left and right together, are mixed with live music at once. The sound device usually asks for this many.
+    /// </summary>
+    private const int LongestLivePart = 1024;
+
     /// <summary>Quieter samples are not changed. Louder ones are bent, so that they get close to 1 but never above it.</summary>
     private const float LoudestUnchanged = 0.8f;
 
-    /// <summary>The speakers ask for sound on a thread of their own. Nothing slow happens while this is held.</summary>
+    /// <summary>
+    /// The speakers ask for sound on a thread of their own. The slowest thing that happens while this is held is making a few
+    /// milliseconds of live music, which takes a small part of a millisecond.
+    /// </summary>
     private readonly Lock access = new();
 
     private readonly Voice[] effects = CreateVoices(MostEffects);
@@ -41,6 +49,11 @@ public sealed class SoundMixer
 
     /// <summary>One for the music, and one for older music that is still fading out.</summary>
     private readonly Voice[] music = CreateVoices(2);
+
+    /// <summary>The same for music that is made while it plays. Only one of all four music voices is not fading out.</summary>
+    private readonly LiveVoice[] liveMusic = [new LiveVoice(), new LiveVoice()];
+
+    private readonly float[] liveSamples = new float[LongestLivePart];
 
     /// <summary>When each effect started, as a number that counts up.</summary>
     private readonly long[] startNumbers = new long[MostEffects];
@@ -52,6 +65,7 @@ public sealed class SoundMixer
 
     private long currentMusicNumber;
     private int currentMusic;
+    private int currentLiveMusic;
     private float effectsVolume = 1f;
     private float musicVolume = 1f;
 
@@ -232,6 +246,45 @@ public sealed class SoundMixer
             new StartedSound(sound.Name, IsMusic: true, volume, Pan: 0f, Pitch: 1f) { Number = numberOfNewMusic });
     }
 
+    /// <summary>Plays music that is made while it plays, until <see cref="StopMusic"/> is called or other music starts.</summary>
+    /// <remarks>
+    /// If the same music is already playing, it goes on, and only its volume changes. If it was stopped, it goes on from
+    /// there.<br/>
+    /// At full volume, and as long as no other sound plays, the speakers get exactly the samples of the music.
+    /// </remarks>
+    /// <param name="music">The music, such as a <c>SongPlayer</c>.</param>
+    /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as it was made.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the volume is not from 0 to 1.
+    /// </exception>
+    public void PlayMusic(LiveMusic music, float volume = 1f)
+    {
+        ArgumentNullException.ThrowIfNull(music);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+
+        long numberOfOldMusic;
+        long numberOfNewMusic;
+
+        lock (access)
+        {
+            if (liveMusic[currentLiveMusic].Plays(music))
+            {
+                liveMusic[currentLiveMusic].ChangeVolume(volume);
+                return;
+            }
+
+            numberOfOldMusic = StopCurrentMusic();
+            StartLiveMusic(music, volume);
+            lastSoundNumber++;
+            currentMusicNumber = lastSoundNumber;
+            numberOfNewMusic = lastSoundNumber;
+        }
+
+        TellThatMusicStopped(numberOfOldMusic);
+        SoundStarted?.Invoke(
+            new StartedSound(music.Name, IsMusic: true, volume, Pan: 0f, Pitch: 1f) { Number = numberOfNewMusic });
+    }
+
     /// <summary>Stops the music. Without music, this does nothing.</summary>
     public void StopMusic()
     {
@@ -256,11 +309,38 @@ public sealed class SoundMixer
             AddVoices(effects, effectsVolume, output);
             AddVoices(loops, effectsVolume, output);
             AddVoices(music, musicVolume, output);
-        }
 
-        foreach (ref float sample in output)
+            while (output.Length > 0)
+            {
+                Span<float> part = output[..Math.Min(output.Length, LongestLivePart)];
+                AddLiveMusic(part);
+                output = output[part.Length..];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Lets live music go on as if it was heard. It stands still otherwise when there are no speakers that ask for sound.
+    /// </summary>
+    /// <param name="samplesPerChannel">For how long, in samples of each side.</param>
+    internal void SkipLiveMusic(int samplesPerChannel)
+    {
+        lock (access)
         {
-            sample = Limit(sample);
+            int left = samplesPerChannel * ChannelCount;
+
+            while (left > 0)
+            {
+                Span<float> part = liveSamples.AsSpan(0, Math.Min(left, LongestLivePart));
+                part.Clear();
+
+                foreach (LiveVoice voice in liveMusic)
+                {
+                    voice.AddTo(part, musicVolume);
+                }
+
+                left -= part.Length;
+            }
         }
     }
 
@@ -287,23 +367,72 @@ public sealed class SoundMixer
     }
 
     /// <summary>Many loud sounds together are more than the speakers can play. Cutting them off would crackle.</summary>
-    private static float Limit(float sample)
+    /// <param name="sample">All sounds together.</param>
+    /// <param name="loudestUnchanged">Where the bending begins, up to 1.</param>
+    private static float Limit(float sample, float loudestUnchanged)
     {
         float size = MathF.Abs(sample);
 
-        if (size <= LoudestUnchanged)
+        if (size <= loudestUnchanged)
         {
             return sample;
         }
 
-        const float Room = 1f - LoudestUnchanged;
-        return MathF.CopySign(LoudestUnchanged + (Room * MathF.Tanh((size - LoudestUnchanged) / Room)), sample);
+        float room = 1f - loudestUnchanged;
+        float excess = room > 0f ? room * MathF.Tanh((size - loudestUnchanged) / room) : 0f;
+        return MathF.CopySign(loudestUnchanged + excess, sample);
+    }
+
+    /// <summary>Adds the live music to the other sounds, and makes sure that the result is not too loud.</summary>
+    /// <remarks>
+    /// Live music has its loud samples bent already, and bending them again would change how it sounds. So a sample of it that
+    /// is alone stays as it is. Where another sound joins in, the bending begins at the sample of the live music instead of
+    /// <see cref="LoudestUnchanged"/>. The quieter the other sound is, the less is changed, so nothing jumps when it begins or
+    /// ends.
+    /// </remarks>
+    /// <param name="output">Has the other sounds, and gets the result.</param>
+    private void AddLiveMusic(Span<float> output)
+    {
+        // Older live music that fades out counts as another sound, because two songs together can be too loud.
+        liveMusic[1 - currentLiveMusic].AddTo(output, musicVolume);
+
+        Span<float> live = liveSamples.AsSpan(0, output.Length);
+        live.Clear();
+        liveMusic[currentLiveMusic].AddTo(live, musicVolume);
+
+        for (int index = 0; index < output.Length; index++)
+        {
+            float loudestUnchanged = Math.Clamp(MathF.Abs(live[index]), LoudestUnchanged, 1f);
+            output[index] = Limit(live[index] + output[index], loudestUnchanged);
+        }
+    }
+
+    /// <summary>Starts live music, or lets it go on when it is still fading out, so that it is never played twice at once.</summary>
+    private void StartLiveMusic(LiveMusic newMusic, float volume)
+    {
+        if (liveMusic[currentLiveMusic].Holds(newMusic))
+        {
+            liveMusic[currentLiveMusic].Resume(volume);
+            return;
+        }
+
+        currentLiveMusic = 1 - currentLiveMusic;
+
+        if (liveMusic[currentLiveMusic].Holds(newMusic))
+        {
+            liveMusic[currentLiveMusic].Resume(volume);
+        }
+        else
+        {
+            liveMusic[currentLiveMusic].Start(newMusic, volume, musicVolume);
+        }
     }
 
     /// <summary>Returns the number of the music that this stops, or 0 when no music was playing.</summary>
     private long StopCurrentMusic()
     {
         music[currentMusic].Stop();
+        liveMusic[currentLiveMusic].Stop();
         long number = currentMusicNumber;
         currentMusicNumber = 0;
         return number;

@@ -93,6 +93,21 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void TheSongPlaysAndTheGameFollowsIt()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<SongGame> game = HeadlessGame.Start(start => new SongGame(start), data: data);
+
+        // The song has 80 beats in a minute, so its third bar begins after 6 seconds. The intro has two bars.
+        game.Play("wait 359 steps");
+        Assert.Equal(("Intro", 2f, 4f), GetSongPosition(game.GetState()));
+        game.Play("wait 1 step");
+        Assert.Equal(("A", 1f, 1f), GetSongPosition(game.GetState()));
+
+        Assert.Equal("songs/test1.song", Assert.Single(game.PlayedSounds).File);
+    }
+
+    [Fact]
     public void ThePlayerRollsTheBallToTheGoalAndTheCameraFollows()
     {
         using GameData data = OpenStarterData();
@@ -140,6 +155,8 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
+            using GameData jukeboxData = OpenJukeboxData();
+            AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
             using MenuGameData folder = new();
             AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }
@@ -193,6 +210,16 @@ public sealed class GuideTests
     private static GameData OpenStarterData()
     {
         return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
+    }
+
+    private static GameData OpenJukeboxData()
+    {
+        return GameData.OpenFolder(Path.Combine(Repository, "games/Jukebox/src/data"));
+    }
+
+    private static (string? Section, float Bar, float Beat) GetSongPosition(GameState state)
+    {
+        return (GetText(state, "section"), GetNumber(state, "bar"), GetNumber(state, "beat"));
     }
 
     private static HeadlessGame<MenuGame> StartMenuGame(

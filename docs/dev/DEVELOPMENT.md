@@ -148,6 +148,12 @@ The `sounds` command makes simple WAV files from the descriptions in a game's `s
 dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 ```
 
+A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has an example, and the jukebox plays one:
+
+```sh
+dotnet run --project games/Jukebox/src
+```
+
 The `song` command plays a project file of the Soundtrack Editor into a WAV file in `artifacts/songs`, to listen to it. It holds the intro and then the loop twice, like the editor's own export in the state "boss":
 
 ```sh

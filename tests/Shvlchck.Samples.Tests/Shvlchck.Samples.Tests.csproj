@@ -14,6 +14,7 @@
     <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
     <ProjectReference Include="../../games/Window/src/Window.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
   </ItemGroup>
 

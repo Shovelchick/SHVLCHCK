@@ -4,7 +4,8 @@ namespace Shvlchck.Music.Notes;
 internal static class MusicTime
 {
     public const int TicksPerBeat = 480;
-    public const int TicksPerBar = TicksPerBeat * 4;
+    public const int BeatsPerBar = 4;
+    public const int TicksPerBar = TicksPerBeat * BeatsPerBar;
     public const int TicksPerStep = TicksPerBeat / 4;
     public const int StepsPerBar = TicksPerBar / TicksPerStep;
 

@@ -122,13 +122,13 @@ internal static class Arranger
 
     private static Track ChangeTrack(Track track, Score score, Mood mood, Remix remix, Mode mode, int melodyShift)
     {
-        Role role = track.Role;
+        SongLayer role = track.Role;
         IEnumerable<Note> changedNotes = ChangeRhythm(track, score, mood, remix).Select(note => note with
         {
             Velocity = Math.Clamp((int)Math.Round(note.Velocity * (1 + (0.2 * mood.Energy))), 1, 127),
             Pitch = role.IsDrums()
                 ? note.Pitch
-                : Scales.MoveToMode(note.Pitch, score.Tonic, score.Mode, mode) + (role == Role.Melody ? melodyShift : 0),
+                : Scales.MoveToMode(note.Pitch, score.Tonic, score.Mode, mode) + (role == SongLayer.Melody ? melodyShift : 0),
         });
         return new Track(role, [.. changedNotes.OrderBy(note => note.Start).ThenBy(note => note.Pitch)]);
     }
@@ -136,7 +136,7 @@ internal static class Arranger
     /// <summary>Adds, removes and moves notes. Each change works on what the ones before it made.</summary>
     private static IEnumerable<Note> ChangeRhythm(Track track, Score score, Mood mood, Remix remix)
     {
-        Role role = track.Role;
+        SongLayer role = track.Role;
         IEnumerable<Note> notes = track.Notes;
 
         if (remix.HasFlag(Remix.Simple))
@@ -157,7 +157,7 @@ internal static class Arranger
             notes = NoteChanges.PlayAtHalfSpeed(notes);
         }
 
-        if (remix.HasFlag(Remix.Swing) && role != Role.Pad)
+        if (remix.HasFlag(Remix.Swing) && role != SongLayer.Pad)
         {
             notes = NoteChanges.Swing(notes);
         }
@@ -165,9 +165,9 @@ internal static class Arranger
         return notes;
     }
 
-    private static IEnumerable<Note> FollowEnergy(Role role, IEnumerable<Note> notes, Score score, float energy)
+    private static IEnumerable<Note> FollowEnergy(SongLayer role, IEnumerable<Note> notes, Score score, float energy)
     {
-        if (role == Role.Percussion && energy < -0.66f)
+        if (role == SongLayer.Percussion && energy < -0.66f)
         {
             return [];
         }
@@ -177,14 +177,14 @@ internal static class Arranger
             return NoteChanges.KeepStrongBeats(role, notes);
         }
 
-        return role == Role.Drums && energy > 0.33f
+        return role == SongLayer.Drums && energy > 0.33f
             ? NoteChanges.FillGaps(role, notes, score.Tonic, score.Mode)
             : notes;
     }
 
-    private static IEnumerable<Note> FollowTension(Role role, IEnumerable<Note> notes, Score score, float tension)
+    private static IEnumerable<Note> FollowTension(SongLayer role, IEnumerable<Note> notes, Score score, float tension)
     {
-        if (role is Role.Bass or Role.Harmony && tension < -0.33f)
+        if (role is SongLayer.Bass or SongLayer.Harmony && tension < -0.33f)
         {
             return NoteChanges.KeepStrongBeats(role, notes);
         }
@@ -196,8 +196,8 @@ internal static class Arranger
 
         return role switch
         {
-            Role.Bass => NoteChanges.RepeatInHalfBeats(notes),
-            Role.Harmony or Role.Pad => NoteChanges.AddSevenths(notes, score.Tonic, score.Mode),
+            SongLayer.Bass => NoteChanges.RepeatInHalfBeats(notes),
+            SongLayer.Harmony or SongLayer.Pad => NoteChanges.AddSevenths(notes, score.Tonic, score.Mode),
             _ => notes,
         };
     }

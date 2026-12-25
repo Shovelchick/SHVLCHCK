@@ -1,0 +1,7 @@
+{
+  "$schema": "../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/test1.song",
+  "title": "Test1",
+  "volume": 1
+}

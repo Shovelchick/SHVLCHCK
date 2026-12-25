@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "music",
+  "description": "What the jukebox plays.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "song": {
+      "description": "The song.",
+      "type": "string",
+      "x-dataFile": ".song"
+    },
+    "title": {
+      "description": "The name of the song that the player sees.",
+      "type": "string"
+    },
+    "volume": {
+      "description": "The volume, from 0 for silent to 1. At 1 the song sounds exactly as in the Soundtrack Editor.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "song",
+    "title",
+    "volume"
+  ],
+  "additionalProperties": false
+}

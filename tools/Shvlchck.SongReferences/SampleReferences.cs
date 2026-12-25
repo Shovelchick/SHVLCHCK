@@ -49,7 +49,7 @@ internal static class SampleReferences
     }
 
     /// <summary>Renders the intro, the loop and one more second, to see that the loop starts again correctly.</summary>
-    private static float[] Render(string path)
+    public static float[] Render(string path)
     {
         Project project = ProjectFile.Load(path);
         Arrangement arrangement = project.Arrange();

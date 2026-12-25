@@ -68,7 +68,7 @@ public sealed class DataFormat<T>
 
         if (problems.Count > 0)
         {
-            throw new ShvlchckException(errorCode, string.Join(Environment.NewLine, problems));
+            throw new ShvlchckException(errorCode, problems);
         }
 
         return JsonSerializer.Deserialize(DataFileChecker.SkipByteOrderMark(contents), typeInfo)

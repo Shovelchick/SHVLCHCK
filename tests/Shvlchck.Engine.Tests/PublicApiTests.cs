@@ -60,8 +60,7 @@ public sealed class PublicApiTests
 
         // Only games know these three, so a game without menus, songs or physics does not carry them.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(MenusLibrary));
-        // It may use the Audio library too, but so far it needs only a constant of it, which the compiler copies.
-        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(MusicLibrary));
+        Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(MusicLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PhysicsLibrary));
     }
 

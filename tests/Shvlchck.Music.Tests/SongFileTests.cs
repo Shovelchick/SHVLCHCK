@@ -29,9 +29,9 @@ public sealed class SongFileTests
         Score score = Read(ReferenceSongs.ReadBytes(ReferenceSongs.Sparse)).Score;
 
         Assert.Equal(score.A.Bars, score.Break.Bars);
-        Assert.Empty(score.Break.Tracks.Single(track => track.Role == Role.Drums).Notes);
-        Assert.Empty(score.Break.Tracks.Single(track => track.Role == Role.Melody).Notes);
-        Assert.NotEmpty(score.Break.Tracks.Single(track => track.Role == Role.Bass).Notes);
+        Assert.Empty(score.Break.Tracks.Single(track => track.Role == SongLayer.Drums).Notes);
+        Assert.Empty(score.Break.Tracks.Single(track => track.Role == SongLayer.Melody).Notes);
+        Assert.NotEmpty(score.Break.Tracks.Single(track => track.Role == SongLayer.Bass).Notes);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class SongFileTests
         IReadOnlyList<StateSettings> states = Read(file).States;
 
         Assert.Equal(0.25f, states[0].Intensity);
-        Assert.Equal([Role.Bass], states.Single(state => state.Name == "shop").Muted);
+        Assert.Equal([SongLayer.Bass], states.Single(state => state.Name == "shop").Muted);
         Assert.Contains(states, state => state.Name == "boss");
     }
 

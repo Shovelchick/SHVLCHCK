@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 21 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also turns a project of the Soundtrack Editor into the same samples as the editor. Steps 22 to 24 make [a jukebox](#the-jukebox) of it and are not built.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 22 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor. The first part of [the jukebox](#the-jukebox) shows it. Steps 23 and 24 finish it and are not built.
 
 | CONTENTS |
 |---|
@@ -409,6 +409,8 @@ Step 20 added loop points:
 - **Impossible loop points are an error,** which the `check` command also finds: outside the file, an end before the start, a damaged description, or a loop that is also played backward.
 - **Games, tests and `state.json` got nothing new.** Music starts and stops as before, and no game needs to know where it repeats.
 
+Step 22 added music that is made while it plays. [What step 22 settled](#what-step-22-settled) says how it passes the mixer.
+
 And for text:
 
 - **`Text`** has a font, words, a position, a line height and a color, and can be wrapped and aligned. The same type is drawn on the screen or in the world, and `Measure` says how large it is.
@@ -729,7 +731,7 @@ It is a small program that opens the project files of the Soundtrack Editor (rep
 | Addition | Where it is built | Step |
 |---|---|---|
 | Music with loop points, so that an intro plays only once | `Shvlchck.Audio` | 20 |
-| Music that a library makes while it plays | `Shvlchck.Audio` | 22 |
+| Music that a library makes while it plays | `Shvlchck.Audio` | 22, done |
 | A new library, `Shvlchck.Music`, that reads and plays the editor's projects, only for games that ask for it | In the engine, because csb agreed that the engine plays these songs | 21 to 23 |
 | A file that is dragged onto the window | `Shvlchck.Platform` and `Shvlchck.Engine` | 24 |
 
@@ -744,7 +746,7 @@ csb said on 2026-12-25 that a song played with SHVLCHCK must sound exactly as it
 | Notes, synth voices, drums, layers, states, stingers and the equalizer | csb's own code, brought over |
 | Reverb, echo and chorus | The editor's own, which csb wrote in place of those of the package `NAudio.Core`. The engine brings them over, and uses no outside package |
 | The low-pass filter | csb's own code, brought over like the rest. It is written from a public formula, the Audio EQ Cookbook by Robert Bristow-Johnson, and names him |
-| The engine's mixer | It bends loud peaks of everything that it mixes, and the editor has already done that to its music. Music that a library makes must pass the mixer unchanged |
+| The engine's mixer | It bends loud peaks of everything that it mixes, and the editor has already done that to its music. Music that a library makes passes the mixer unchanged |
 
 **The proof** is a test that compares samples with what the editor's own code made from the same project, with the same changes at the same moments and in blocks of the same size. The samples must be equal on Windows. It is not tried on a Mac. When the editor changes how it sounds, the references are made again.
 
@@ -754,16 +756,44 @@ csb said on 2026-12-25 that a song played with SHVLCHCK must sound exactly as it
 
 Step 21 built `Shvlchck.Music` on 2026-12-25. Both songs that csb saved give the same samples as the editor's own code, and so did 200 random songs over all six styles with random tempos, octaves, moods, remixes, mixers and equalizers. 3,000 random moods and remixes gave the same notes, tempo and fingerprint.
 
-- **One public type so far:** `Song`, with `Song.Load(data, "castle.json")` and `Name`. A game cannot play it before step 22, so the guide does not mention it yet. The mixer, notes and settings stay internal until a game needs them.
+- **One public type:** `Song`, with `Song.Load` and `Name`. Step 22 added the others. The mixer, notes and settings stay internal until a game needs them.
 - **The engine's own checker reads the files.** It learned that files of another program name their version differently, can say `null` for a missing value and have defaults. Files of the engine and its games are checked as before.
 - **Every mistake is error `SHV7001`,** with the line. It covers what the editor refuses, and a few files that the editor reads by accident, such as a note without a start.
 - **What is missing is filled in as in the editor:** the break, parts, instruments, mixer settings, states and layer thresholds. The one exception is a file without stingers. The editor puts its built-in ones in, and the engine asks to open and save the song there, because every file that the editor saves with format number 5 has them.
 - **`SongRenderer`** plays all layers at full volume, as the editor does in its state "boss". Step 23 adds volumes for the layers and the moving filter. Rendering takes no new memory.
-- **Blocks are 64 samples,** and end early at each note, beat and section. Where a call to `Render` ends, a block ends too, so the length of each call can change the last bits of the samples.
+- **Blocks are 64 samples,** and end early at each note, beat and section. Where a call to `Render` ends, a block ends too, so the length of each call could change the samples. Step 22 found no song where it does.
 - **The `song` command** writes a WAV file with the intro and two passes of the loop. For csb's two songs, the sound and the loop points in it are the same bytes as in the file that the editor's code exports.
 - **Rendering is fast.** On csb's PC, 198 seconds of music took 1.9 seconds, and 100 seconds of a fuller song took 1.6 seconds. That is about 1 to 2 percent of one processor core while it plays.
 - **The tests compare a checksum for each quarter of a second** with what the editor's code made, for one small song for each style. Off Windows, or on another kind of processor, they compare only the loudness, because sines can differ there in the last bit. This was tried only on csb's PC.
 - **When the editor's sound changes on purpose,** `tools/Shvlchck.SongReferences` makes the references again with a copy of the editor. Its `Program.cs` says how.
+
+### What step 22 settled
+
+Step 22 built the first part of the jukebox on 2026-12-25. It plays Test1, a song by csb, who agreed that it ships with the game. What the mixer gives the sound device is the same as what the editor's player renders, sample for sample, also in the exported program.
+
+**The mixer**
+
+- **`LiveMusic`** in `Shvlchck.Audio` is the public type for music that is made while it plays, and `SoundMixer.PlayMusic` takes it like a sound from a file. Only the engine's own libraries can make one, so its inner parts can still change. It always has its next samples ready, which also warms up the code while the game loads.
+- **Alone and at full volume, its samples are not touched.** When another sound joins in, the mixer bends the sum so that it stays below the limit. The bending begins at the size of the music's own sample, or at 0.8 if that is more. So a quiet effect changes almost nothing, no sound jumps in or out, and games without such music sound as before.
+- **Stopping fades out** within a hundredth of a second, and the music keeps its place. Playing the same player again goes on from there and fades in. A beginning does not fade, because that would change the samples.
+- **It is made while the mixer's lock is held.** That is simple, and short enough. A game that starts an effect at that moment waits a fraction of a millisecond.
+
+**Following the song**
+
+- **`SongPlayer`** plays a `Song`. `Position` gives section, bar and beat as one `SongPosition`, so the three always fit together. `GetLoudness` gives how loud a `SongLayer` is. Bars and beats count from 1.
+- **The position comes from the beats that the renderer has counted,** and belongs to the next sample that the sound device gets. The player renders the same slices as the editor: at most 256 samples, up to the end of a block of 512, and never across a beat.
+- **The loudness is the largest sample of the last 1,024 to 1,536,** which is longer than a step at 60 steps a second, so no short drum is missed. How fast a bar falls and how quiet it can show is the game's choice, in its data.
+- **Without a window or a sound device,** the engine moves the music on before each step, by exactly the time of that step. It renders the samples and throws them away, so the loudness is right too. With speakers, the position follows them, so the rules of a game must not depend on it.
+
+**Songs in a game's data**
+
+- **They end in `.song`,** such as `songs/test1.song`, and are the editor's file without a change. `Song.Load` refuses another ending with `SHV7002`, because `check` looks for mistakes only in files with this one. `check` lists every mistake with its line, and says how to rename a file that still has the editor's ending.
+
+**Measured on csb's PC**
+
+- The sound device asks for 512 samples at a time, which last 10.7 milliseconds. Making them takes 0.11 milliseconds on average for Test1 in the exported program, which is 1.1 percent of that time. 99 of 100 calls take less than 0.17, and the longest of 9,600 took 0.35. A fuller song took 0.17 on average and 0.42 at most.
+- When started from the source, the average is 0.5 to 0.7 milliseconds, and the longest call was 4.
+- **The length of the calls made no difference** in any song that was tried: Test1, Test2, the six reference songs, and one song at 29 tempos gave the same samples in the editor's player and in its export. The engine still follows the player's slices, and the tool for the references says so when the two ever differ.
 
 ### What it depends on
 
@@ -786,7 +816,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 |---|---|
 | The jukebox sounds different from the editor | Steps 21 to 23 compare samples with the editor's own output, and csb listens to the same song in both |
 | The editor's file format changes again, and the jukebox no longer reads new files | The reader names the format number that it knows, and says so when a file is newer |
-| Music made while it plays takes too long and crackles | Step 21 makes no garbage and needs about 1 to 2 percent of a processor core. Step 22 measures the time on the sound thread |
+| Music made while it plays takes too long and crackles | Step 21 makes no garbage and needs about 1 to 2 percent of a processor core. On the sound thread, it takes about 1 percent of the time that it has |
 | An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
 | Mac problems go unnoticed because most work happens on Windows | Run `dotnet test` and the export on a real Mac from time to time. GitHub's Mac was dropped on 2026-12-24, because it was often not free. [Revisit this](../ROADMAP.md#to-revisit) |
@@ -802,7 +832,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## Open questions
 
-1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Step 21 is done, and csb has yet to compare a song by ear. Nothing about the plan is open.
+1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Steps 21 and 22 are done, and csb has yet to compare a song by ear. Nothing about the plan is open.
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
 3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
@@ -864,8 +894,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
 | [20. Give music loop points](#step-20-give-music-loop-points) | Done | A song whose intro plays once | Opus 5.6 | medium |
 | [21. Make a song's sound](#step-21-make-a-songs-sound) | Done | A WAV file that sounds like the editor's | Opus 5.6 | high |
-| [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Next | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
-| [23. Add states and stingers](#step-23-add-states-and-stingers) | Waiting | Buttons that change the music while it plays | Opus 5.6 | high |
+| [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Done | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
+| [23. Add states and stingers](#step-23-add-states-and-stingers) | Next | Buttons that change the music while it plays | Opus 5.6 | high |
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Waiting | A download that plays any project dragged onto it | Opus 5.6 | medium |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -1560,7 +1590,7 @@ Done when csb can start the jukebox and hear the song, and a test shows that wha
 ```text
 Do step 23 of the SHVLCHCK game engine: change the music while it plays, with game states and stingers.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox" and "Rules for every step". Steps 21 and 22 made src/Shvlchck.Music, which sounds exactly like the editor, and games/Jukebox, which plays a song with it.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox" and "Rules for every step". Steps 21 and 22 made src/Shvlchck.Music, which sounds exactly like the editor, and games/Jukebox, which plays a song with it. "What step 22 settled" says how SongPlayer renders the same slices as the editor's player, passes the mixer unchanged and tells its position. Changes must keep that.
 
 The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SoundtrackPlayer.cs, GameState.cs and StingerPicker.cs in src/SHVLCHCK.Soundtrack.Runtime and Stingers.cs in src/SHVLCHCK.Soundtrack.Core say how it behaves. They are csb's own, and csb said that the engine may take them over. A change while the music plays must sound exactly as in the editor, so read "Sounding exactly like the editor" in the design document.
 
@@ -1568,15 +1598,15 @@ Build in Shvlchck.Music:
 - The states of the project: intensity, muted parts, filter, and the thresholds at which layers join and leave. A change waits for the next bar, and layers fade.
 - Going to a section on request, the break and ending with the outro.
 - The 15 stingers, on the next beat, in the key and chord that are sounding, with the music lowered under them. Each has three versions, and none plays twice in a row. A stinger that holds no other versions has only that one. A project holds all of them.
-- What a game needs to follow the music: add the state, and what is waiting for the next beat or bar, to what step 22 gives. The editor times its events by the clock of the computer, and picks a stinger version with random numbers of its own. The engine times them by the samples, and takes the random numbers from the game, so that every run is the same.
+- What a game needs to follow the music: add the state, and what is waiting for the next beat or bar, to what SongPlayer gives since step 22. The editor times its events by the clock of the computer, and picks a stinger version with random numbers of its own. The engine times them by the samples, and takes the random numbers from the game, so that every run is the same.
 
 Build in games/Jukebox:
 - A button for each state, for each stinger, and for the break and the end, usable with mouse, keyboard and gamepad. The engine's menus have no columns, so decide whether to draw the buttons in the game. Keep places, sizes, colors and texts in data files.
 - The bars follow the layers, and the screen says what is waiting for the next beat or bar.
 
-Add tested examples to docs/man/AI-Guide.md: playing a project, changing its state and playing a stinger.
+Add tested examples to docs/man/AI-Guide.md, which has one for playing a song since step 22: changing its state and playing a stinger.
 
-Done when csb can use every button on Windows, and tests show that each change lands on the right beat and gives the same samples as the editor's player with the same change at the same moment. In your report, list the public types of Shvlchck.Music and what each is for, and say what csb should listen for.
+Done when csb can use every button on Windows, and tests show that each change lands on the right beat and gives the same samples as the editor's player with the same change at the same moment. tools/Shvlchck.SongReferences/PlayerReferences.cs already runs the editor's player, so it can write those references. In your report, list the public types of Shvlchck.Music and what each is for, and say what csb should listen for.
 ```
 
 ### Step 24: Open your own songs and release
@@ -1592,7 +1622,7 @@ Build in the engine:
 - A file that is dragged onto the window reaches the game in one step, with its path, and the game can read it. Game code still reads nothing else from outside its data and the player's files. Decide what a recording and a run without a window do with it, and write the decision in the design document.
 
 Build in games/Jukebox:
-- Dragging a project onto the window plays it, crossing over from the song that plays. The same file dragged again is read anew, so that a change saved in the editor is heard.
+- Dragging a project onto the window plays it, crossing over from the song that plays. The mixer fades the old song out within a hundredth of a second and starts the new one at once, so decide whether that is enough. A dragged file has the editor's ending, and only songs in a game's data must end in .song. The same file dragged again is read anew, so that a change saved in the editor is heard.
 - A file that is not a project, or is damaged or too new, shows a message on the screen, and the music goes on.
 - The songs that ship with it can still be chosen.
 - Settings for the volume and full screen, the licenses and an icon.

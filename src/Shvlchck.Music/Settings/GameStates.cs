@@ -12,7 +12,7 @@ internal sealed record StateSettings(
     [property: DataValue("Frequencies above this one are weakened, in hertz.", Maximum = 16_000)]
     float Cutoff,
     [property: DataValue("The parts that are silent whatever the intensity is.")]
-    IReadOnlyList<Role> Muted)
+    IReadOnlyList<SongLayer> Muted)
 {
     /// <summary>The states that every song has. The editor cannot remove them.</summary>
     public static IReadOnlyList<string> RequiredNames { get; } = ["exploration", "combat", "low health"];
@@ -21,13 +21,13 @@ internal sealed record StateSettings(
     public static IReadOnlyList<StateSettings> BuiltIn { get; } =
     [
         new("exploration", 0.4f, 16_000, []),
-        new("combat", 1, 16_000, [Role.CounterMelody]),
-        new("low health", 0.55f, 800, [Role.Melody, Role.CounterMelody]),
-        new("safe", 0.35f, 16_000, [Role.Drums, Role.Bass, Role.Percussion, Role.Pad, Role.CounterMelody]),
-        new("stealth", 0.8f, 16_000, [Role.Drums, Role.Harmony, Role.Melody, Role.Pad, Role.CounterMelody]),
-        new("chase", 1, 16_000, [Role.Melody, Role.Pad, Role.CounterMelody]),
+        new("combat", 1, 16_000, [SongLayer.CounterMelody]),
+        new("low health", 0.55f, 800, [SongLayer.Melody, SongLayer.CounterMelody]),
+        new("safe", 0.35f, 16_000, [SongLayer.Drums, SongLayer.Bass, SongLayer.Percussion, SongLayer.Pad, SongLayer.CounterMelody]),
+        new("stealth", 0.8f, 16_000, [SongLayer.Drums, SongLayer.Harmony, SongLayer.Melody, SongLayer.Pad, SongLayer.CounterMelody]),
+        new("chase", 1, 16_000, [SongLayer.Melody, SongLayer.Pad, SongLayer.CounterMelody]),
         new("boss", 1, 16_000, []),
-        new("paused", 0.2f, 600, [Role.Drums, Role.Melody, Role.Percussion, Role.Pad, Role.CounterMelody]),
+        new("paused", 0.2f, 600, [SongLayer.Drums, SongLayer.Melody, SongLayer.Percussion, SongLayer.Pad, SongLayer.CounterMelody]),
     ];
 }
 

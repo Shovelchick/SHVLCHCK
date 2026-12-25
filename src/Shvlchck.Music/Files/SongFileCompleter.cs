@@ -54,7 +54,7 @@ internal static class SongFileCompleter
 
     private static IReadOnlyList<Note> ShortenForBreak(Track track, int end)
     {
-        bool isSilent = track.Role is Role.Drums or Role.Melody;
+        bool isSilent = track.Role is SongLayer.Drums or SongLayer.Melody;
         return isSilent
             ? []
             : [

@@ -17,7 +17,7 @@ internal readonly record struct Note(
 
 /// <summary>The notes that one part plays in one section.</summary>
 internal sealed record Track(
-    [property: DataValue("The part.")] Role Role,
+    [property: DataValue("The part.")] SongLayer Role,
     [property: DataValue("What it plays.")] IReadOnlyList<Note> Notes);
 
 /// <summary>A stretch of music, with one chord for each bar.</summary>
@@ -63,16 +63,16 @@ internal sealed record Score(
     string Genre)
 {
     /// <summary>What repeats after the intro.</summary>
-    public static IReadOnlyList<SectionKind> Loop { get; } = [SectionKind.A, SectionKind.B, SectionKind.A, SectionKind.C];
+    public static IReadOnlyList<SongSection> Loop { get; } = [SongSection.A, SongSection.B, SongSection.A, SongSection.C];
 
-    public Section this[SectionKind kind] => kind switch
+    public Section this[SongSection kind] => kind switch
     {
-        SectionKind.Intro => Intro,
-        SectionKind.A => A,
-        SectionKind.B => B,
-        SectionKind.C => C,
-        SectionKind.Break => Break,
-        SectionKind.Outro => Outro,
+        SongSection.Intro => Intro,
+        SongSection.A => A,
+        SongSection.B => B,
+        SongSection.C => C,
+        SongSection.Break => Break,
+        SongSection.Outro => Outro,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such section."),
     };
 
