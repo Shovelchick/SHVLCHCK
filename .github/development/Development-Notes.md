@@ -29,33 +29,29 @@ Let's also start a new thread to update the following documentation (if it needs
 * docs/dev/*
 * docs/man/*`
 
+### Other
 
+- How to use the CLI, and what else can it be used for?
 
-## When `games/*` are built for downloading, build MacOS versions too
+## 26.12.1.0 Jukebox
 
+26.12.2.0 Simple Platformer
 
+## 25.12.3.0
 
-- Manual
+Classic Arcade
 
-  - Instructions on how to change things
-  - If you make a mistake in a file, this lists every problem with its line: <- in manual
-
-
-
-- What is `Directory.Build.targets`?
-
-Downloading https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.dmg
-hdiutil: WARNING: 'hdiutil attach -nobrowse -readonly -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --readOnly --mountPoint ...' instead.
-hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
-
-Upcoming iteration games:
-
-- Marble game (what are we attempting to add?)
 - Space Invaders
 - Centipede
 - Donkey Kong
 - Defender
 - Asteroids
+
+- Animated intro of all of the games
+- Lots of special effects?
+- Lots of things going on at the same time?
+
+---
 
 Game updates:
 
