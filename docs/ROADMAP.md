@@ -44,8 +44,8 @@ The next game is a small jukebox. It opens the project files of the Soundtrack E
 | Step | What it will give |
 |---|---|
 | 20 | Music whose intro plays only once |
-| 21 | A jukebox that plays a song from the editor, with a bar for each layer |
-| 22 | The same song with the editor's effects |
+| 21 | A new library that makes a song sound exactly as in the editor |
+| 22 | A jukebox that plays it, with a bar for each layer |
 | 23 | Game states and stingers while the music plays |
 | 24 | A download that plays any project dragged onto it |
 

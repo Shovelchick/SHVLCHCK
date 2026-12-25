@@ -712,14 +712,14 @@ It is a small program that opens the project files of the Soundtrack Editor (rep
 | Screen | A bar for each of the 7 layers, the state, the section, the bar and the beat |
 | Sound | **Exactly as in the editor**, for the synth styles. A project in the Realistic style plays with its synth sounds, as the editor does without a SoundFont, until SoundFonts are added |
 
-**Not in this game:** composing, moods and remixes, editing, exporting, SoundFonts and packs of recorded stems. A remix or mood that was chosen in the editor is heard, because the file holds the notes that it made.
+**Not in this game:** composing, choosing moods and remixes, editing, exporting, SoundFonts and packs of recorded stems. A remix or mood that was chosen in the editor is heard, because the file holds the notes that it made.
 
 ### What the engine gains from it
 
 | Addition | Where it is built | Step |
 |---|---|---|
 | Music with loop points, so that an intro plays only once | `Shvlchck.Audio` | 20 |
-| Music that a library makes while it plays | `Shvlchck.Audio` | 21 |
+| Music that a library makes while it plays | `Shvlchck.Audio` | 22 |
 | A new library, `Shvlchck.Music`, that reads and plays the editor's projects, only for games that ask for it | In the engine, because csb agreed that the engine plays these songs | 21 to 23 |
 | A file that is dragged onto the window | `Shvlchck.Platform` and `Shvlchck.Engine` | 24 |
 
@@ -732,16 +732,19 @@ csb said on 2026-12-25 that a song played with SHVLCHCK must sound exactly as it
 | Part of the sound | How it matches |
 |---|---|
 | Notes, synth voices, drums, layers, states, stingers and the equalizer | csb's own code, brought over |
-| Reverb, echo, chorus and the basic filter | csb is writing the editor's own, so that it needs no outside packages. The engine brings those over, and uses no `NAudio` |
+| Reverb, echo and chorus | The editor's own, which csb wrote in place of those of the package `NAudio.Core`. The engine brings them over, and uses no outside package |
+| The low-pass filter | The engine writes its own from the public Audio EQ Cookbook, with the same order of calculation. See below |
 | The engine's mixer | It bends loud peaks of everything that it mixes, and the editor has already done that to its music. Music that a library makes must pass the mixer unchanged |
 
 **The proof** is a test that compares samples with what the editor's own code made from the same project, with the same changes at the same moments and in blocks of the same size. The samples must be equal on Windows. It is not tried on a Mac. When the editor changes how it sounds, the references are made again.
 
-**The editor changes first.** When this was planned, the editor took reverb, echo, chorus and its basic filter from the package `NAudio.Core`. csb chose on 2026-12-25 to rewrite those parts of the editor, so that the editor and the engine need no outside packages and share csb's own code. The new effects have to be written fresh and not copied from NAudio, or the engine could not take them over.
+**The editor's low-pass filter is not copied.** A review found that it closely follows NAudio's, and the rules forbid copying that. **This is an assumption:** it was suggested to csb, who has not answered. The formula is published and the order of calculation is written in step 21, so the samples can still be equal.
+
+**The last step to the speakers differs.** The editor turns each sample into 16 bits and cuts off the rest. The engine hands its samples to SDL as they are. The difference is far too small to hear, and tests compare before that step.
 
 ### What it depends on
 
-The editor was checked on 2026-12-25, in version 0.9.0.0 with format number 4. csb is changing it in two ways: rewriting the parts that need outside packages, and fixing the published schema, which rejects what the editor saves, the stinger versions 2 and 3, which are not saved in a project, and the format number, which should become 5. **Steps 21 to 24 wait until csb says that this is done and the editor has been checked again.** These steps are then corrected to match it. Step 20 does not depend on it.
+The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format number 5, after csb had rewritten it without NAudio and made the three fixes. Its libraries Core, Audio and Runtime use no outside packages, and a project holds all three versions of each stinger. Steps 21 to 24 are written for that version. Nothing is left to wait for.
 
 ### Ideas that are not in it
 
@@ -760,7 +763,7 @@ The editor was checked on 2026-12-25, in version 0.9.0.0 with format number 4. c
 |---|---|
 | The jukebox sounds different from the editor | Steps 21 to 23 compare samples with the editor's own output, and csb listens to the same song in both |
 | The editor's file format changes again, and the jukebox no longer reads new files | The reader names the format number that it knows, and says so when a file is newer |
-| Music made while it plays takes too long and crackles | Step 21 measures it, and makes no garbage while playing |
+| Music made while it plays takes too long and crackles | Step 21 makes no garbage, and step 22 measures the time on the sound thread |
 | An exported program has never been started on a real Mac. GitHub's Mac built and signed the Window sample, and ran it for 5 seconds | Someone has to try it. If SDL3 built into the program causes trouble, the `.app` can carry SDL3 as a separate library, and players still see one icon |
 | "General purpose" grows without end | Nothing enters the engine unless a game needs it |
 | Mac problems go unnoticed because most work happens on Windows | Run `dotnet test` and the export on a real Mac from time to time. GitHub's Mac was dropped on 2026-12-24, because it was often not free. [Revisit this](../ROADMAP.md#to-revisit) |
@@ -776,7 +779,7 @@ The editor was checked on 2026-12-25, in version 0.9.0.0 with format number 4. c
 
 ## Open questions
 
-1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 are looked at again when [the editor is changed](#what-it-depends-on).
+1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on). Still open: whether the engine writes the low-pass filter anew, which the plan assumes.
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
 3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/MarbleRun/docs/manual.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
@@ -837,8 +840,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
 | [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
 | [20. Give music loop points](#step-20-give-music-loop-points) | Waiting | A song whose intro plays once | Opus 5.6 | medium |
-| [21. Play a song from the editor](#step-21-play-a-song-from-the-editor) | Waiting | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | xhigh |
-| [22. Make it sound exactly like the editor](#step-22-make-it-sound-exactly-like-the-editor) | Waiting | The same song with reverb, echo, chorus and equalizers, as in the editor | Opus 5.6 | high |
+| [21. Make a song's sound](#step-21-make-a-songs-sound) | Waiting | A WAV file that sounds like the editor's | Opus 5.6 | high |
+| [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Waiting | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
 | [23. Add states and stingers](#step-23-add-states-and-stingers) | Waiting | Buttons that change the music while it plays | Opus 5.6 | high |
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Waiting | A download that plays any project dragged onto it | Opus 5.6 | medium |
 
@@ -1474,60 +1477,52 @@ Every game must sound and play exactly as before. Make test files in the tests. 
 Done when a test shows that the intro is played once and the loop repeats without a sample too many or too few, and csb can hear it. In your report, give a command or a few steps that let csb hear a WAV from the editor repeat correctly.
 ```
 
-### Step 21: Play a song from the editor
+### Step 21: Make a song's sound
 
-**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** the new library and its player carry the next three steps, and it runs on the sound thread, where mistakes crackle.
-
-**Before you start it:** csb has finished rewriting and fixing the editor, it has been checked again, and this prompt matches it.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the library is what the next three steps build on, and one small difference anywhere in the sound is enough to miss the goal.
 
 ```text
-Do step 21 of the SHVLCHCK game engine: play a project of csb's Soundtrack Editor live.
+Do step 21 of the SHVLCHCK game engine: make the engine turn a project of csb's Soundtrack Editor into exactly the same sound as the editor.
 
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step".
 
-The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development). It is read-only for you. To build or run any of it, work on a copy outside both repositories. It is on .NET 11 and Apache 2.0. Read docs/ARCHITECTURE.md, docs/man/04-projects-and-exports.md and 05-game-integration.md, src/SHVLCHCK.Soundtrack.Core (Song.cs, ProjectFile.cs, Mix.cs, StateSettings.cs), src/SHVLCHCK.Soundtrack.Audio (SongRenderer.cs, CompiledSong.cs, SynthInstrument.cs, Band.cs) and src/SHVLCHCK.Soundtrack.Runtime/SoundtrackPlayer.cs.
+The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development). It is read-only for you. To build or run any of it, work on a copy outside both repositories. It is on .NET 11 and Apache 2.0, and the libraries Core, Audio and Runtime under src/ use no outside packages. Read docs/man/04-projects-and-exports.md and 05-game-integration.md. In SHVLCHCK.Soundtrack.Core read ProjectFile.cs, Song.cs, Music.cs, Mix.cs, Tone.cs, StateSettings.cs, Stingers.cs, Catalog.cs, Arranger.cs and CoreJson.cs. In SHVLCHCK.Soundtrack.Audio read SongRenderer.cs, CompiledSong.cs, Sound.cs, Band.cs, SynthInstrument.cs, Equalizer.cs, Dsp/ and Midi/.
 
-The editor is csb's own work, and csb said that the engine may take over its playing code. Bring over what this step needs, in the engine's style and with tests, and record it in docs/dev/Inspiration.md. That permission does not cover other people's code. Use no NAudio and no MonoGame. csb rewrote parts of the editor to need no outside packages, so read it as it is now, whatever the names of its files.
+The editor is csb's own work, and csb said that the engine may take over its playing code. That permission does not cover other people's code. Bring over what a saved project needs in order to sound, in the engine's style and with tests, and record it in docs/dev/Inspiration.md. Leave out SoundFonts, the Ogg reader, composing, history and locks. Replace the Midi types with something smaller if that changes no sample.
 
-csb wants a song to sound exactly as in the editor. "Sounding exactly like the editor" in the design document says how. So change nothing that changes a sample: keep the order of the calculations, their number types and the block sizes.
+One exception: do not read or copy Dsp/LowPassFilter.cs, which is very close to NAudio's code. Write the filter from Robert Bristow-Johnson's public Audio EQ Cookbook: work out the coefficients in double precision, divide by a0, then store them as float, and compute b0*x + b1*x1 + b2*x2 - a1*y1 - a2*y2 in that order in float. Keep its memory when the cutoff changes. If other code looks copied from someone, stop and tell csb.
 
-Build:
-- A library src/Shvlchck.Music that depends on Core and Audio only. A game that does not name it does not carry it. Design its public names for someone who knows only the AI guide.
-- Reading a project file strictly, with .NET's source-generated reader, and with errors that name the file, the place and how to fix it. Read the format number that the editor writes now, and say what to do with an older or newer file. When the file holds an arranged snapshot, play its song, tempo and cutoff. The engine does not compose or arrange.
-- Playing the song live: the intro once, then A, B, A and C again and again, at the project's tempo and octave, with its synth patches, drum kit and each part's volume, pan, mute and solo, and the rounding of loud peaks. A project in a sampled style plays with its synth patches.
-- A way for SoundMixer to play music that a library makes while it plays, under the music volume. It makes no garbage. At full volume and with nothing else playing, the samples pass the mixer unchanged, without its rounding of loud peaks. Decide what happens when effects play over it, so that nothing crackles.
-- Without a window nothing reads the mixer. Let such a run move the music on by exactly the time of each step, so that tests and state.json give the same bar and beat every time.
-- A game games/Jukebox, made with the "new" command, with everything of the star-catching game removed. It plays one song that ships in its data and shows a bar for each of the 7 layers, with the section, bar and beat. Its places, sizes, colors and texts are in data files. File names in data must be lowercase. Add it to games/README.md as not finished, and correct its docs/manual.md.
+csb wants a song to sound exactly as in the editor. "Sounding exactly like the editor" in the design document says how. So change nothing that changes a sample: keep the order of the calculations, their number types and the sizes of the blocks that are rendered.
 
-Ask csb to save two or three songs for the jukebox in the editor. Until they are there, make one with the editor's libraries in your copy.
+Build a library src/Shvlchck.Music that depends on Core and Audio only, with:
+- Reading a project file strictly, with .NET's source-generated reader, and with errors that name the file, the place and how to fix it. It reads format number 5. An older file is an error that says to open and save it in the editor, and a newer one says that the engine is too old. Where the editor's loader fills something in, do the same. The stingers and their versions come from the file.
+- The arrangement as the editor chooses it: the saved snapshot when its fingerprint matches, and otherwise arranged anew, as Arranger.cs does. A fingerprint differs only for a file edited by hand, but then the song must still sound the same.
+- Rendering the song to samples at 48 kHz: the intro, then A, B, A and C, at the project's tempo and octave, with its synth voices, drums, mixer, reverb, echo, chorus, equalizers, filter and the rounding of loud peaks. A project in a sampled style plays with its synth voices. Rendering makes no garbage.
+- A way to write what was rendered to a WAV file, so that csb can listen.
 
-Leave out reverb, echo, chorus, equalizers, states, stingers and dragging files, which come in steps 22 to 24.
+Keep the public names few, for someone who knows only the AI guide. Ask csb to save two or three songs in the editor. Until they are there, make projects with the editor's libraries in your copy.
 
-Done when csb can start the jukebox and hear the song, and tests show that the samples are equal to those of the editor's own code, for projects with no reverb, echo, chorus or equalizer. Make the references with your copy of the editor, and keep them small. In your report, say how much of the sound thread's time it takes. csb has to judge the sound.
+Leave out playing through the speakers, the jukebox, states, stingers and dragging files, which come in steps 22 to 24.
+
+Done when tests show that for each synth style the samples are equal to those of the editor's own code, with its effects and equalizers, on Windows, and that the arrangement and the fingerprint are the same as the editor's. Make the references with your copy of the editor, and keep them small. In your report, give a WAV file that csb can compare with the editor's export of the same project, and say how long rendering takes.
 ```
 
-### Step 22: Make it sound exactly like the editor
+### Step 22: Play it in the jukebox
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** one small difference anywhere in the chain is enough to miss the goal.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it runs on the sound thread, where mistakes crackle, and changes the mixer that every game uses.
 
 ```text
-Do step 22 of the SHVLCHCK game engine: give the music the effects of csb's Soundtrack Editor.
+Do step 22 of the SHVLCHCK game engine: play a project of csb's Soundtrack Editor live in a new game, the jukebox.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step". Step 21 made src/Shvlchck.Music and games/Jukebox.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Sound and text", "The jukebox" and "Rules for every step". Step 21 made src/Shvlchck.Music, which turns a project into the same samples as the editor. The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SHVLCHCK.Soundtrack.MonoGame/SoundtrackOutput.cs shows how it plays: in blocks of 512 frames.
 
-The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SongRenderer.cs and Band.cs in src/SHVLCHCK.Soundtrack.Audio say how the sound is put together, and Equalizer.cs has the equalizer. They are csb's own, and csb said that the engine may take them over.
+Build:
+- A way for SoundMixer to play music that a library makes while it plays, under the music volume. It makes no garbage. Music is rendered in blocks of 512 frames, whatever the sound device asks for, because the block size changes the samples. At full volume and with nothing else playing, the samples pass the mixer unchanged, without its rounding of loud peaks. Decide what happens when effects play over it, so that nothing crackles.
+- Without a window nothing reads the mixer. Let such a run move the music on by exactly the time of each step, so that tests and state.json give the same bar and beat every time.
+- What a game needs to follow the music: the section, the bar, the beat and how loud each layer is, counted from the samples and not from the clock of the computer.
+- A game games/Jukebox, made with the "new" command, with everything of the star-catching game removed. It plays one song that ships in its data, again and again, and shows a bar for each of the 7 layers, with the section, bar and beat. Its places, sizes, colors and texts are in data files. File names in data must be lowercase. Add it to games/README.md as not finished, and correct its docs/manual.md. Export it once and check that it sounds the same, because it is compiled to native code.
 
-csb wants a song to sound exactly as in the editor. Read "Sounding exactly like the editor" in the design document.
-
-Build in Shvlchck.Music:
-- Reverb and echo with the sends, room size, echo time in beats and feedback of the project.
-- Chorus for the parts whose patch has it.
-- The five-band equalizer of each part and of the whole mix.
-- The low-pass filter over everything, and the rounding of loud peaks.
-
-The editor has reverb, echo, chorus and a basic filter of its own, which csb wrote in place of those of NAudio. Bring them over and record it in docs/dev/Inspiration.md. Use no NAudio. If any of this still comes from an outside package, or looks copied from one, stop and tell csb. Check that an exported jukebox sounds the same, because it is compiled to native code.
-
-Done when tests show that the samples are equal to those of the editor's own code on Windows, for each synth style with its effects and equalizers, the whole chain makes no garbage, and csb can compare the jukebox with the editor on the same song. In your report, give a file that csb can listen to in both, and say how much of the sound thread's time it takes now.
+Done when csb can start the jukebox and hear the song, and a test shows that what the mixer gives the sound device is equal to what the editor's player renders. In your report, say how much of the sound thread's time it takes. csb has to judge the sound.
 ```
 
 ### Step 23: Add states and stingers
@@ -1537,15 +1532,15 @@ Done when tests show that the samples are equal to those of the editor's own cod
 ```text
 Do step 23 of the SHVLCHCK game engine: change the music while it plays, with game states and stingers.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox" and "Rules for every step". Steps 21 and 22 made src/Shvlchck.Music and games/Jukebox.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox" and "Rules for every step". Steps 21 and 22 made src/Shvlchck.Music, which sounds exactly like the editor, and games/Jukebox, which plays a song with it.
 
 The editor is in D:\Repositories\Shovelchick\SHVLCHCK_SNDTRKEDTR (branch development), read-only for you. SoundtrackPlayer.cs, GameState.cs and StingerPicker.cs in src/SHVLCHCK.Soundtrack.Runtime and Stingers.cs in src/SHVLCHCK.Soundtrack.Core say how it behaves. They are csb's own, and csb said that the engine may take them over. A change while the music plays must sound exactly as in the editor, so read "Sounding exactly like the editor" in the design document.
 
 Build in Shvlchck.Music:
 - The states of the project: intensity, muted parts, filter, and the thresholds at which layers join and leave. A change waits for the next bar, and layers fade.
 - Going to a section on request, the break and ending with the outro.
-- The 15 stingers, on the next beat, in the key and chord that are sounding, with the music lowered under them. Each has three versions, and none plays twice in a row. A stinger that was changed in the project has only that one. Use the versions that the file holds. If the file holds only the first, stop and ask csb.
-- What a game needs to follow the music: the state, the section, the bar, the beat and how loud each layer is. In a run without a window they are the same every time.
+- The 15 stingers, on the next beat, in the key and chord that are sounding, with the music lowered under them. Each has three versions, and none plays twice in a row. A stinger that holds no other versions has only that one. A project holds all of them.
+- What a game needs to follow the music: add the state, and what is waiting for the next beat or bar, to what step 22 gives. The editor times its events by the clock of the computer, and picks a stinger version with random numbers of its own. The engine times them by the samples, and takes the random numbers from the game, so that every run is the same.
 
 Build in games/Jukebox:
 - A button for each state, for each stinger, and for the break and the end, usable with mouse, keyboard and gamepad. The engine's menus have no columns, so decide whether to draw the buttons in the game. Keep places, sizes, colors and texts in data files.

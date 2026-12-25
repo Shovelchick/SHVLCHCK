@@ -5,7 +5,7 @@
   <br>
   <br>
 
-  ![Release 26.12.0.6](https://img.shields.io/badge/Release-26.12.0.6-teal)&nbsp;
+  ![Release 26.12.0.7](https://img.shields.io/badge/Release-26.12.0.7-teal)&nbsp;
   ![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)&nbsp;
   ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)&nbsp;
   ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey)&nbsp;
@@ -28,7 +28,7 @@ There is no editor to learn. A game is a C# program with its rules in code and i
 
 SHVLCHCK is designed for AI models to write and test games, as well as for programmers who prefer working in code.
 
-**Development status:** Early development, currently version 26.12.0.6. The engine is being built around real games and test programs. Its APIs and data formats can still change.
+**Development status:** Early development, currently version 26.12.0.7. The engine is being built around real games and test programs. Its APIs and data formats can still change.
 
 <div align="center">
 
