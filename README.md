@@ -12,7 +12,7 @@
 
 ---
 
-[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Games and samples](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
+[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Games demos](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
 
 ---
 
@@ -26,19 +26,7 @@ You can start with a game that already works, make it your own, and replay the s
 
 The engine draws [inspiration from other open-source projects](docs/dev/Inspiration.md).
 
-
-
-## Play a game
-
-Download a ZIP, extract it, and launch the executable inside. The games run on 64-bit Windows 10 or newer with Direct3D 12 graphics. The ZIPs include the runtime dependencies, and Windows may warn about the [unsigned executables](docs/man/Exporting.md#what-players-see-on-windows).
-
-| Game | What you’ll play | Windows download | Controls |
-| --- | --- | --- | --- |
-| **Breakout** | Clear three brick-breaking levels and chase a high score | [Breakout.zip](games/Breakout/release/Breakout.zip) | [Breakout manual](games/Breakout/docs/manual.md) |
-| **Paddle Duel** | Play table tennis against the computer | [Pong.zip](games/Pong/release/Pong.zip) | [Paddle Duel manual](games/Pong/docs/manual.md) |
-| **Marble Run** | Race a marble through three timed 3D courses with checkpoints, moving platforms, and bumpers | [MarbleRun.zip](games/MarbleRun/release/MarbleRun.zip) | [Marble Run manual](games/MarbleRun/docs/manual.md) |
-
-The [games and samples catalog](games/README.md) includes source links, Jukebox, the Spadework prototype, and small rendering demos.
+You can try some of the [games demos](games/README.md) built with the engine.
 
 ## Run a game from source
 
