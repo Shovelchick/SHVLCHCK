@@ -12,11 +12,12 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.1.0.
+This covers versions 26.12.0.1 to 26.12.3.0.
 
 | Version | What it brought |
 |---|---|
-| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, a smaller game to start new ones from, games in a folder of their own, and new downloads |
+| 26.12.3.0 | A smaller game to start new ones from, games in a folder of their own with a prompt for AI models, and the unfinished start of Deep Sett: walking seen from above, its animated hero, fighting, and a village, a forest and a burrow |
+| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, and new downloads |
 | 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first eight steps of Spadework with crisp pixel art and the command line tool page |
 | 26.12.0.7 | Music with an intro, songs of the Soundtrack Editor that sound as in the editor, and a first jukebox |
 | 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |
@@ -41,6 +42,7 @@ This covers versions 26.12.0.1 to 26.12.1.0.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Breakout, Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
+- Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, and there is no story, talking or saving. It has no download.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***
