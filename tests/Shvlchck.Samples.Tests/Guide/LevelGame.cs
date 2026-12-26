@@ -61,7 +61,7 @@ internal sealed class LevelGame : Game
     {
         previousFeet = walker.BottomCenter;
         Walk(input.GetStrength("move-right") - input.GetStrength("move-left"), time.StepSeconds);
-        JumpOrFall(input.WasPressed("start"), time.StepSeconds);
+        JumpOrFall(input.WasPressed("jump"), time.StepSeconds);
         ShowMovement();
         camera.Follow(walker.BottomCenter, input.ScreenSize, walker.IsOnGround);
     }

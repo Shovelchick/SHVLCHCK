@@ -38,7 +38,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - **Nobody but a person can judge a sound.** `run` and tests list which sounds started, but not how they sound.
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field or a map whose rows need the same length. Those mistakes are only found by the game's own tests, or when the game starts.
-- A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen or menu.
+- A game made with `new` is a skeleton: its round has no goal, and its ball, sound and texts are there to be replaced.
 - The `sounds` command makes only simple sounds from tones and noise. There is no help with making pictures. Spadework has a program that draws a person, small creatures and a landscape from text files, but it belongs to that game.
 
 ## Drawing
@@ -78,7 +78,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Breakout, Paddle Duel and Marble Run do. The Starter game has no pause, so it and games made from it play on until the window is minimized.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Breakout, Paddle Duel, Marble Run, Spadework and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files

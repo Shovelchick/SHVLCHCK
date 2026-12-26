@@ -71,6 +71,7 @@ public sealed class NewCommandTests : IDisposable
         Assert.Equal(ExitCode.Success, new CheckCommand(output, errors).Run(gameFolder));
         using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
         Assert.Equal(("space-rocks", "Space Rocks"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
+        Assert.Contains("\"heading\": \"Space Rocks\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
         Assert.Equal(
             File.ReadAllBytes(folder.PathTo("games", "Starter", "src", "data", "art", "parts.png")), data.ReadBytes("art/parts.png"));
     }

@@ -16,7 +16,7 @@ This covers versions 26.12.0.1 to 26.12.1.0.
 
 | Version | What it brought |
 |---|---|
-| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, and new downloads |
+| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, a smaller game to start new ones from, and new downloads |
 | 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first eight steps of Spadework with crisp pixel art and the command line tool page |
 | 26.12.0.7 | Music with an intro, songs of the Soundtrack Editor that sound as in the editor, and a first jukebox |
 | 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |

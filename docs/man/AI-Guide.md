@@ -21,7 +21,7 @@ dotnet test --project tests/Shvlchck.StarCatch.Tests
 dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 ```
 
-1. **new** makes a small game that works: a basket catches falling stars. Change it into your game step by step. Remove what your game does not need, such as `BestScore.cs`, its test and the star's sounds.
+1. **new** makes a small game that works: a title screen, a round in which you steer a ball around a field until the time is up, a pause menu and a result screen. It is a skeleton with no goal. Change it into your game step by step, starting with the rules in `Match.cs`.
 2. **dotnet run** opens the window. This is for people. You cannot see it, and it does not end by itself.
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
@@ -67,9 +67,9 @@ A script has one instruction on each line. The names are the actions in the game
 ```text
 # Everything after a # is a comment.
 wait 30 steps
-press start
+press menu-select
 hold move-left for 45 steps
-hold move-right and start for 10 steps
+hold move-right and move-up for 10 steps
 hold move-left at 0.5 for 20 steps
 move mouse to 640 360
 wait 1 step
@@ -77,6 +77,7 @@ lose focus
 wait 1 step
 ```
 
+- A new game starts on its title screen, where "Play" is already selected. So a script starts with `press menu-select`.
 - `press` takes two steps: one with the key down and one with it up. All other keys are up during both.
 - `at 0.5` is a stick that is pushed halfway.
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
@@ -93,12 +94,13 @@ games/StarCatch/
   release/              the exported game, made by the export command
   src/
     Program.cs          starts the game
-    StarCatchGame.cs    connects the rules to the input, picture and sound
-    Match.cs            the rules, without any drawing
+    StarCatchGame.cs    connects the rules and menus to the input, picture and sound
+    GameFlow.cs         which screen is shown: title, playing, paused or result
+    Match.cs            the rules of one round, without any drawing
     DataFiles.cs        the C# types of the data files
-    BestScore.cs        what is kept for the player
-    data/               game.json, input.json and everything a person may want to tune
+    data/               game.json, input.json, menus.json and everything a person may want to tune
     schemas/            made from DataFiles.cs, see "Data files"
+    sounds/             descriptions of the sounds, see "Make sounds"
 tests/Shvlchck.StarCatch.Tests/
 ```
 
@@ -178,17 +180,18 @@ Pictures are PNG files. Draw several parts of one picture instead of loading man
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
-Texture picture = gameDevices.Graphics.CreateTexture(Image.Load(data, look.Picture));
+Texture picture = graphics.CreateTexture(Image.Load(data, look.Picture));
 ```
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
-frame.Draw(new Sprite(loaded.Parts)
+frame.Draw(new Sprite(parts)
 {
-    Region = look.BasketPart.Pixels,
-    Position = new Vector3(float.Lerp(Match.PreviousBasketX, Match.BasketX, frame.Blend), rules.GroundY, 0f),
-    Size = new Vector2(rules.BasketWidth, look.BasketHeight),
-    Tint = look.BasketColor,
+    Region = look.PlayerPart.Pixels,
+    Position = new Vector3(Vector2.Lerp(match.PreviousPosition, match.Position, blend), 0f),
+    Size = new Vector2(rules.PlayerSize),
+    Tint = look.PlayerColor,
+    Layer = 1,
 });
 ```
 
@@ -472,14 +475,24 @@ The code asks for actions, never for keys. `data/input.json` connects the two:
   "actions": {
     "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
     "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
-    "start": ["keySpace", "keyEnter", "gamepadSouth"],
-    "show-licenses": ["keyF1", "gamepadBack"]
+    "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"]
   }
 }
 ```
 
-- `input.WasPressed("start")` is true only in the first step of a press. Use it for jumping and shooting.
-- `input.IsDown("start")` is true in every step while it is held.
+The names are your own, apart from `pause` and those that start with `menu-`, which [menus](#menus) need.
+
+- `input.WasPressed("jump")` is true only in the first step of a press of an action named `jump`. Use it for jumping and shooting.
+- `input.IsDown("jump")` is true in every step while it is held.
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
@@ -510,7 +523,7 @@ The file is read when you ask, so one that is dragged again is read again. Keep 
 
 ## Menus
 
-The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game does not have it. Add the second of these lines to the `.csproj` file of your game:
+The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
 
 <!-- from games/MarbleRun/src/MarbleRun.csproj -->
 ```xml
@@ -518,7 +531,7 @@ The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad
 <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
 ```
 
-A menu needs these actions in `data/input.json`, with exactly these names. Add them to the actions of your game:
+A menu needs these actions in `data/input.json`, with exactly these names. A new game has them:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/menu-game/input.json -->
 ```json
@@ -1223,9 +1236,9 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. This keeps a best score:
 
-<!-- from games/Starter/src/BestScore.cs -->
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BestScore.cs -->
 ```csharp
 private readonly SafePlayerFiles files;
 
@@ -1263,9 +1276,9 @@ Sounds are WAV files. Load them with `Sound.Load(data, "sounds/hit.wav")` in `Lo
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
-if (Match.HasCaughtStar)
+if (Flow.HasBumped)
 {
-    loaded.Mixer.PlayEffect(loaded.CatchSound);
+    loaded.Mixer.PlayEffect(loaded.BumpSound);
 }
 ```
 
@@ -1397,32 +1410,30 @@ Override `ReportState` and add what someone who cannot see the picture needs: th
 ```csharp
 protected override void ReportState(GameState state)
 {
-    state.Add("isOver", Match.IsOver);
-    state.Add("score", Match.Score);
-    state.Add("lives", Match.Lives);
-    state.Add("bestScore", BestScore.Points);
-    state.Add("basketX", Match.BasketX);
-    state.AddList("stars", Match.Stars, (group, star) =>
-    {
-        group.Add("x", star.X);
-        group.Add("y", star.Y);
-    });
+    state.Add("screen", Flow.Screen);
+    Flow.Menu?.ReportState(state);
+    state.Add("note", Flow.GetNote());
+    state.Add("secondsLeft", Flow.Match.SecondsLeft);
+    state.Add("position", Flow.Match.Position);
+    state.Add("bumps", Flow.Match.Bumps);
+    state.Add("playerFileProblem", playerFiles.Problem);
+    Settings.ReportState(state.AddGroup("settings"));
 }
 ```
 
-`state.AddGroup("player")` gives a group for values that belong together. `state.Add` also takes an enum, such as the screen that is shown.
+`state.AddGroup("player")` gives a group for values that belong together, and `state.AddList` a list, such as of all enemies. `state.Add` also takes an enum, such as the screen that is shown.
 
 ## Export
 
 The file gets its name, publisher, version and icon from `game.json`. A new game has no icon. Make a PNG of 1024 by 1024 pixels and add `"icon": "art/icon.png"`.
 
-An exported game must let the player read the licenses of the software inside it. A new game does this with F1, and another key or a line in a menu works too. Keep `devices.Window` in `Load`, and call this in `Update`:
+An exported game must let the player read the licenses of the software inside it. A new game does this with the line "Licenses" on its title screen, and a key works too. Keep `devices.Window` in `Load`, and call `ShowLicenses` in `Update`:
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
-if (input.WasPressed("show-licenses"))
+if (Flow.AreLicensesRequested)
 {
-    GetDevices().Window.ShowLicenses();
+    loaded.Window.ShowLicenses();
 }
 ```
 
@@ -1435,20 +1446,30 @@ An exported game ignores all options, and the **run** command always plays the n
 <!-- from tests/Shvlchck.Starter.Tests/StarterGameTests.cs -->
 ```csharp
 [Fact]
-public void AGameThatNobodyPlaysEndsAndCanStartAgain()
+public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 {
-    using HeadlessGame<StarterGame> game = HeadlessGame.Start(start => new StarterGame(start), seed: 1);
+    using HeadlessGame<StarterGame> game = Start();
+    game.Play("wait 60 steps");
+    Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
 
-    game.Play("wait 3000 steps");
-    Assert.True(game.Game.Match.IsOver);
-    Assert.All(game.Game.Match.Stars, star => Assert.Equal(star.PreviousY, star.Y));
+    game.Play("press menu-select");
 
-    game.Play("press start");
-    Assert.False(game.Game.Match.IsOver);
+    Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+    Assert.Null(game.Game.Flow.Menu);
 }
 ```
 
-- `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there.
+`Start` is a method of the test:
+
+<!-- from tests/Shvlchck.Starter.Tests/StarterGameTests.cs -->
+```csharp
+private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
+{
+    return HeadlessGame.Start(start => new StarterGame(start), playerFiles: playerFiles);
+}
+```
+
+- `game.Game` is your game class, `Play` runs a script, and the next `Play` goes on from there. `HeadlessGame.Start` also takes a `seed` for the random numbers.
 - `GetState()` gives what `ReportState` added, and `PlayedSounds` lists the sounds that started. `TakeScreenshot()` gives an `Image`, and `SavePng` saves it.
 - `HeadlessGame.Start(..., isExported: true)` plays the game as players get it, with `GameStart.IsExported` set.
 - Test the rules, not the numbers of the data files, so that tuning the game does not break its tests.

@@ -1349,6 +1349,27 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 
 **What only csb can say** is whether the names are easy to understand, and on a Mac whether the exported game starts at all.
 
+### What step 34 settled
+
+Step 34 made the game that `new` copies smaller on 2026-12-26. It has a title screen, a round in which the player steers a ball around a field until the time is up, a pause menu and a result screen. Nothing about stars remains, which answers [problem 7 of the first game an AI built](Engine-Feedback.md).
+
+**What is in the template**
+
+- **`Match` has the rules of one round, and `GameFlow` says which screen follows which.** Neither knows about keys, pictures or sounds, so a new game changes its rules in one place.
+- **The round ends after a time,** and the result screen shows how often the ball ran into an edge. A skeleton needs some end and some number, and a new game replaces both.
+- **One sound,** the bump, which the `sounds` command makes from `src/sounds`. So a new game shows how a sound is made and played, and the volume on the title screen does something.
+- **Settings are lines of the menus, not a screen of their own:** the volume of sounds and full screen. There is no music, so there is no line for it.
+- **The licenses are a line on the title screen,** not the F1 key.
+- **The game pauses when its window loses focus,** which the old one did not.
+
+**Changes outside the template**
+
+- The `new` command also replaces the heading of the title screen, so it shows the title, such as "Star Catch", and not the name in the code.
+- The guide kept its example with a best score, which now is in `tests/Shvlchck.Samples.Tests/Guide/BestScore.cs` and has a test of its own.
+- The guide's example level got an `input.json` of its own with a `jump` action, because the template no longer has `start`.
+
+**What only csb can say** is how the bump sounds and whether the ball moves well.
+
 
 ***
 
@@ -1578,8 +1599,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high |
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium |
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high |
-| [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Next | A new game starts small, without stars | Sonnet 5.6 | high |
-| [35. Walk seen from above](#step-35-walk-seen-from-above) | Waiting | A box walking around a test area | Opus 5.6 | high |
+| [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high |
+| [35. Walk seen from above](#step-35-walk-seen-from-above) | Next | A box walking around a test area | Opus 5.6 | high |
 | [36. Draw her from above](#step-36-draw-her-from-above) | Waiting | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
 | [37. Fight](#step-37-fight) | Waiting | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
 | [38. Draw the world](#step-38-draw-the-world) | Waiting | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
@@ -2549,6 +2570,8 @@ games/Starter catches stars. csb agreed that it becomes only a skeleton: a title
 
 Done when a freshly made game builds, passes its tests and "check", and runs on Windows. In your report, give the command to try.
 ```
+
+**Result:** done on 2026-12-26. A freshly made game builds without warnings, passes its 18 tests and "check", and plays through every screen with the "run" command on Windows. The compiled build of the template was run without a window too. No window was opened. [What step 34 settled](#what-step-34-settled) has the decisions. Nothing was tried on a Mac.
 
 ### Step 35: Walk seen from above
 

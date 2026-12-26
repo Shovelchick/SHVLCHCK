@@ -47,7 +47,7 @@ dotnet run --project games/MixedScene/src
 
 ## Make your own game
 
-Scaffold a working star-catching game and open it. The CLI creates the game under `games/StarCatch/`, creates its test project, and adds both projects to the solution.
+Scaffold a small working game and open it. It has a title screen, a ball that you steer until the time is up, a pause menu and a result screen. The CLI creates the game under `games/StarCatch/`, creates its test project, and adds both projects to the solution.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch

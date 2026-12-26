@@ -22,7 +22,7 @@ public sealed class LevelGameTests
         AssertState(game, x: 3.5f, y: 2f, "stand");
         game.Play("hold move-right for 30 steps");
         AssertState(game, x: 6.5f, y: 2f, "walk");
-        game.Play("press start\nwait 10 steps");
+        game.Play("press jump\nwait 10 steps");
         Assert.Contains("\"jump\"", game.GetState().ToJson());
         game.Play("wait 60 steps");
         AssertState(game, x: 6.5f, y: 2f, "stand");
@@ -46,7 +46,7 @@ public sealed class LevelGameTests
         using GuideGameData folder = new("level-game");
         using HeadlessGame<LevelGame> game = Start(folder);
 
-        game.Play("hold move-right for 80 steps\nhold move-right and start for 45 steps\nwait 60 steps");
+        game.Play("hold move-right for 80 steps\nhold move-right and jump for 45 steps\nwait 60 steps");
 
         AssertState(game, x: 16f, y: 5f, "stand");
     }

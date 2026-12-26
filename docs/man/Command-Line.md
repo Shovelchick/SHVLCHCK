@@ -67,7 +67,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 ## new
 
-Makes a small game in `games/<Name>`, in which a basket catches falling stars, and a test project for it. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
+Makes a small game in `games/<Name>` and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch

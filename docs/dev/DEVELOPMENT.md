@@ -28,7 +28,7 @@ Play Marble Run. [Its manual](../../games/MarbleRun/docs/manual.md) has the cont
 dotnet run --project games/MarbleRun/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
+Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch

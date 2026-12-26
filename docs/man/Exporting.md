@@ -68,7 +68,7 @@ Do not change `publisher` or `id` after players have the game. Their saves are i
 
 An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
 
-The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Breakout has a **Licenses** line in its settings, and a game made with the `new` command uses the F1 key. The command cannot notice when a game leaves this out.
+The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Breakout has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
 If your game uses pictures, sounds or fonts by other people, take care of their licenses yourself.
 

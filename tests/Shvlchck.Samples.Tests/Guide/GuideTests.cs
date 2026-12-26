@@ -203,6 +203,18 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void TheBestScoreIsStillThereAfterARestart()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        BestScore firstRun = new(playerFiles);
+        firstRun.Offer(7);
+        firstRun.Offer(3);
+
+        Assert.Equal(7, new BestScore(playerFiles).Points);
+    }
+
+    [Fact]
     public void TheEnemiesAreRead()
     {
         using GameData data = GameData.OpenFolder(Path.Combine(Repository, "tests/Shvlchck.Samples.Tests/Guide"));

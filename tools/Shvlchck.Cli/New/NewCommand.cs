@@ -56,6 +56,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         output.WriteLine($"""
             Created the game in {gameFolder} and its test in {testsFolder}, and added both to {SolutionName}.
             The title and publisher that players see are in {sourceFolder}/data/game.json.
+            The menus and their texts are in {sourceFolder}/data/menus.json.
             Players read {gameFolder}/docs/manual.md, so change it along with the game.
             Visitors find the game through games/README.md, so add it there.
 
@@ -111,6 +112,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         // The name alone comes last, because the others contain it.
         text.Replace($"# {StarterName}", $"# {name.Title}")
             .Replace($"\"title\": \"{StarterName}\"", $"\"title\": \"{name.Title}\"")
+            .Replace($"\"heading\": \"{StarterName}\"", $"\"heading\": \"{name.Title}\"")
             .Replace("\"id\": \"starter\"", $"\"id\": \"{name.Id}\"")
             .Replace(StarterName, name.Code);
         File.WriteAllText(targetPath, text.ToString());

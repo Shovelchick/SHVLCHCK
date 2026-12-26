@@ -19,7 +19,7 @@ internal sealed class WheelGame(GameStart start) : Game
     protected override void Load(GameDevices devices)
     {
         mixer = devices.Mixer;
-        spinSound = Sound.Load(start.Data, "sounds/catch.wav");
+        spinSound = Sound.Load(start.Data, "sounds/bump.wav");
     }
 
     protected override void Update(StepTime time, InputState input)

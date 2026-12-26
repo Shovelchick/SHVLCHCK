@@ -40,7 +40,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 ## Your first game
 
-A new game is a small one that already works: a basket catches falling stars. You change it into your own.
+A new game is a small one that already works: a title screen, a ball that you steer around a field until the time is up, a pause menu and a result screen. You change it into your own.
 
 **1. Make it.** The name starts with a capital letter, has only letters and digits, and does not end in `Game`:
 
@@ -50,13 +50,13 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 
 This makes the game in `games/StarCatch/`, a test project in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution.
 
-**2. Play it.** A window opens. Move the basket with the arrow keys, or A and D, and close the window to end:
+**2. Play it.** A window opens. Choose **Play**, move the ball with the arrow keys or W, A, S and D, pause with Escape, and close the window to end:
 
 ```sh
 dotnet run --project games/StarCatch/src
 ```
 
-**3. Change something.** Open `games/StarCatch/src/data/rules.json` and make `basketWidth` larger. Play again, and the basket is wider. No code changed.
+**3. Change something.** Open `games/StarCatch/src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
 
 **4. Check the data.** A spelling mistake or a missing value is found without starting the game:
 
@@ -64,7 +64,7 @@ dotnet run --project games/StarCatch/src
 dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
 ```
 
-**5. Look at it without a window.** This plays 120 steps, which is two seconds, then prints the game's state and saves a picture:
+**5. Look at it without a window.** This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
@@ -73,8 +73,9 @@ dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --scr
 The picture and the state are in `artifacts/runs/StarCatch/`. To press keys too, make a file named `play.txt` with these lines:
 
 ```text
+press menu-select
 hold move-left for 45 steps
-wait 60 steps
+hold move-up for 30 steps
 ```
 
 Then give it to the game:
@@ -83,7 +84,7 @@ Then give it to the game:
 dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt --screenshots end
 ```
 
-**6. Test it.** The new game brings five tests:
+**6. Test it.** The new game brings its own tests:
 
 ```sh
 dotnet test --project tests/Shvlchck.StarCatch.Tests
@@ -91,7 +92,7 @@ dotnet test --project tests/Shvlchck.StarCatch.Tests
 
 **7. Add it to the list.** Add a row for your game to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do, so plain `dotnet test` fails too.
 
-The code to change is in `games/StarCatch/src/`. `Match.cs` has the rules, `StarCatchGame.cs` connects them to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+The code to change is in `games/StarCatch/src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
 
 ## How a game works
 
