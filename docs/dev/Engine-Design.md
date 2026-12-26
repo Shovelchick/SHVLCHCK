@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 27 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, its hero runs and jumps through a long test level in crisp [pixel art](#pixel-art).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 30 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far it has three levels in crisp [pixel art](#pixel-art), without menus or sounds.
 
 | CONTENTS |
 |---|
@@ -928,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 29, its hero digs, rides platforms, jumps on creatures and collects seeds on the way to the exit of a long test level. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, and [What step 29 settled](#what-step-29-settled) about the rules.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, and [What step 30 settled](#what-step-30-settled) about the levels.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -1206,6 +1206,28 @@ Step 29 gave her things to do on 2026-12-26. [The manual](../../games/Spadework/
 
 **What only csb can say** is whether digging feels good, whether the hits are fair, and whether the creatures look as fluid as the hero.
 
+### What step 30 settled
+
+Step 30 built the levels on 2026-12-26. [The manual](../../games/Spadework/docs/manual.md#change-a-level) says how to change one.
+
+**The levels**
+
+- **There are three:** Meadow, 240 by 24 tiles, teaches running, jumping and digging without words and has no enemy. Millrace, 280 by 26, has five moving platforms and all three creatures. Summit, 300 by 34, is the hard one.
+- **Each thing is shown somewhere safe first.** Meadow has a dent that does no harm before its pits. Millrace has a beetle in a pen that she watches from above, a lift over solid ground before a ferry over a pit, and a single spike before two.
+- **Digging is taught by having no other way.** A rock hangs low over loose earth, so that she cannot jump it. Later, a wall that is too high stands behind loose earth on the ground, and the way goes below.
+- **Each golden egg is buried off the way:** on a high shelf in Meadow, in a tunnel beside a shallow pit in Millrace, and on an island above the peak in Summit, behind ledges that lead back.
+- **The two test levels stay,** in `testLevels` of `levels.json`. Players never get to them, and F7 reaches them.
+
+**From level to level**
+
+- **Jump leads on** from the screen after the exit, after one second, so that a jump that was pressed just before does not skip it. R still plays the level again. After the last level the first comes again, with its own line on the screen.
+- **A level without an exit is an error,** like one without a start.
+- Nothing is remembered between runs. Step 31 adds that, with a choice of level and a results screen, which replaces the line after the exit.
+
+**How it was tested:** an automatic player follows a way through each level, with the real numbers, and another way that also gets the golden egg. It wins without a fall or a beating, in 39 seconds in Meadow, 65 in Millrace and 60 in Summit. With the egg it needs 40, 74 and 66. A second search tries walking, jumping and digging from every place she can stand: it reaches every seed, egg, exit and bit of loose earth, finds no place that she cannot leave, and none after digging as deep as holding the buttons goes.
+
+**What only csb can say** is whether the levels are fun and fair, and whether a new player needs two to four minutes for each, which no test can tell. Meadow may be on the short side.
+
 ***
 
 ## Risks
@@ -1300,7 +1322,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high |
 | [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
-| [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
+| [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Waiting | Music that reacts to danger | Opus 5.6 | medium |
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Waiting | A download, and 2D parts any game can use | Opus 5.6 | high |
@@ -2180,6 +2202,8 @@ Tests need an automatic player that follows a route through each level and reach
 
 Done when csb can play all three on Windows and "check" passes. In your report, give the command, the times of the automatic player, and one small change in a level file that csb could try. Ask csb to play them.
 ```
+
+**Result:** done on 2026-12-26, except that csb has yet to play it. Meadow, Millrace and Summit follow one another, the automatic player wins each and finds its golden egg, and "check" passes. [What step 30 settled](#what-step-30-settled) has the decisions.
 
 ### Step 31: Add menus and sounds
 

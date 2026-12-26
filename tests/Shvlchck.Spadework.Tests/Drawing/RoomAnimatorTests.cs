@@ -20,7 +20,7 @@ public sealed class RoomAnimatorTests
     public RoomAnimatorTests()
     {
         using GameData data = GameData.OpenFolder(TestData.Folder);
-        animator = new RoomAnimator(player.Room, RoomFiles.Read(data, TestFeel.StepsPerSecond), TestFeel.StepsPerSecond);
+        animator = new RoomAnimator(player.Room, RoomFiles.Read(data, TestFeel.StepsPerSecond, withTestLevels: true), TestFeel.StepsPerSecond);
     }
 
     [Fact]

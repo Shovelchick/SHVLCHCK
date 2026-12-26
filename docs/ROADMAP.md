@@ -44,16 +44,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 27 | [Pixel art](man/AI-Guide.md#pixel-art) that stays crisp in a window of any size, for any game, and a long level for the platformer with a camera that follows the hero |
 | 28 | The world of the platformer: ground, slopes, ledges, loose earth, plants and two backgrounds, drawn by a program from text files |
 | 29 | [Things to do](../games/Spadework/docs/manual.md#what-there-is) in the platformer: digging, moving platforms, spikes, three kinds of creatures, seeds, a golden egg, checkpoints and an exit |
+| 30 | Three [levels](../games/Spadework/docs/manual.md#the-levels) for the platformer, with a golden egg hidden in each |
 
 All of it was made and tried on Windows.
 
 ## Next: a platformer
 
-The next game is Spadework, a 2D platformer with a hero who digs. So far she has one long test level with everything in it: earth to dig, moving platforms, creatures, seeds and an exit.
+The next game is Spadework, a 2D platformer with a hero who digs. So far she has three levels to win, without menus or sounds.
 
 | Step | What it will give |
 |---|---|
-| 30 | Three levels to win |
 | 31 | A complete game, with menus and sounds |
 | 32 | Music that reacts to danger |
 | 33 | A download, and 2D parts that any game can use |

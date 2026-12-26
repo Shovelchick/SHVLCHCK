@@ -17,7 +17,7 @@
       "type": "string"
     },
     "map": {
-      "description": "The tiles of the level, with everything that is in it. These marks are for tiles with the shape 'empty'. 'start' is the tile that the hero stands in at first, and the map needs exactly one. 'seed' is something to collect, and 'golden-egg' the hidden thing of which there is at most one. 'spikes' hurt. 'checkpoint' is where she comes back to, and 'exit' is where the level ends. 'beetle', 'frog' and 'bee' are creatures. The name of a platform in 'platforms' is a mark too: draw it as often side by side as the platform is wide, at the place where it begins. These marks are for tiles with the shape 'solid'. 'loose-earth' can be dug, and 'buried-seed' and 'buried-golden-egg' are loose earth with something in it.",
+      "description": "The tiles of the level, with everything that is in it. These marks are for tiles with the shape 'empty'. 'start' is the tile that the hero stands in at first, and the map needs exactly one. 'seed' is something to collect, and 'golden-egg' the hidden thing of which there is at most one. 'spikes' hurt. 'checkpoint' is where she comes back to, and 'exit' is where the level ends, and the map needs exactly one. 'beetle', 'frog' and 'bee' are creatures. The name of a platform in 'platforms' is a mark too: draw it as often side by side as the platform is wide, at the place where it begins. These marks are for tiles with the shape 'solid'. 'loose-earth' can be dug, and 'buried-seed' and 'buried-golden-egg' are loose earth with something in it.",
       "type": "object",
       "properties": {
         "legend": {

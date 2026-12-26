@@ -10,14 +10,29 @@ internal sealed record LevelListFile
     public static DataFormat<LevelListFile> Format { get; } = new(
         "levels", version: 1, "The levels of the game, in their order.", SpadeworkJson.Default.LevelListFile);
 
-    /// <summary>Reads the names of the files of all levels. There is at least one.</summary>
+    /// <summary>Reads the list. There is at least one level for players.</summary>
     /// <exception cref="ShvlchckException">Thrown when the file has a mistake.</exception>
-    public static IReadOnlyList<string> Read(GameData data)
+    public static LevelListFile Read(GameData data)
     {
-        IReadOnlyList<string> levels = data.Read(FileName, Format).Levels;
-        return levels.Count > 0 ? levels : throw DataMistake.In(FileName, "'levels' needs at least one level.");
+        LevelListFile list = data.Read(FileName, Format);
+        return list.Levels.Count > 0 ? list : throw DataMistake.In(FileName, "'levels' needs at least one level.");
     }
 
-    [DataValue("The files of the levels. The game starts with the first one.", FileExtension = ".json")]
+    [DataValue(
+        "The files of the levels that players have, in their order. The game starts with the first one, and after each one comes the next.",
+        FileExtension = ".json")]
     public required IReadOnlyList<string> Levels { get; init; }
+
+    [DataValue(
+        "The files of levels for trying things out. Only the key that goes to the next level reaches them, so the players of an exported "
+            + "game never get to them. Leave it out when there are none.",
+        FileExtension = ".json")]
+    public IReadOnlyList<string>? TestLevels { get; init; }
+
+    /// <summary>Gives the files of the levels that can be reached, those of the players first.</summary>
+    /// <param name="withTestLevels">Whether the levels for trying things out count too.</param>
+    public IReadOnlyList<string> GetFileNames(bool withTestLevels)
+    {
+        return withTestLevels && TestLevels is not null ? [.. Levels, .. TestLevels] : Levels;
+    }
 }

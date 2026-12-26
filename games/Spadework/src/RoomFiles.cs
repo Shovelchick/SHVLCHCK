@@ -14,7 +14,8 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Pieces">The pictures of everything else that is not alive.</param>
 /// <param name="Creatures">The creatures and their pictures.</param>
 /// <param name="Background">The pictures behind the level, from the farthest one to the nearest.</param>
-/// <param name="Levels">All levels. The first one starts the game.</param>
+/// <param name="Levels">All levels that can be reached. The first one starts the game.</param>
+/// <param name="PlayerLevelCount">How many of them, from the first one on, players go through. The others are for trying things out.</param>
 internal sealed record RoomFiles(
     RoomRules Rules,
     ScrollingCameraSettings Camera,
@@ -24,11 +25,16 @@ internal sealed record RoomFiles(
     AnimationsFile Pieces,
     CreaturesFile Creatures,
     IReadOnlyList<BackgroundPicture> Background,
-    IReadOnlyList<Level> Levels)
+    IReadOnlyList<Level> Levels,
+    int PlayerLevelCount)
 {
+    /// <param name="data">The game's data.</param>
+    /// <param name="stepsPerSecond">How many steps make one second.</param>
+    /// <param name="withTestLevels">Whether the levels for trying things out are read too.</param>
     /// <exception cref="ShvlchckException">Thrown when a file has mistakes.</exception>
-    public static RoomFiles Read(GameData data, int stepsPerSecond)
+    public static RoomFiles Read(GameData data, int stepsPerSecond, bool withTestLevels)
     {
+        LevelListFile levelList = LevelListFile.Read(data);
         CreaturesFile creatures = CreaturesFile.Read(data);
         RoomRules rules = new(FeelFile.Read(data, stepsPerSecond), RulesFile.Read(data), creatures.Rules);
         LookFile look = LookFile.Read(data);
@@ -44,7 +50,8 @@ internal sealed record RoomFiles(
             AnimationsFile.Read(data, look.Pieces, PieceAnimation.All),
             creatures,
             [.. look.Background.Select(layer => BackgroundPicture.Read(data, layer))],
-            [.. LevelListFile.Read(data).Select(fileName => Level.Read(data, fileName, rules))]);
+            [.. levelList.GetFileNames(withTestLevels).Select(fileName => Level.Read(data, fileName, rules))],
+            levelList.Levels.Count);
     }
 
     private static void CheckDecorations(LookFile look, TilePicturesFile tiles)

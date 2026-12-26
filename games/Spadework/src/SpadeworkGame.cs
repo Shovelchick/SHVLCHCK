@@ -11,7 +11,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spadework;
 
-/// <summary>Someone runs and jumps through a level. This class connects the level to the player and the picture.</summary>
+/// <summary>Someone runs and jumps through level after level. This class connects the level to the player and the picture.</summary>
 internal sealed class SpadeworkGame : Game
 {
     private readonly GameData data;
@@ -19,6 +19,7 @@ internal sealed class SpadeworkGame : Game
     private readonly int stepsPerSecond;
     private RoomFiles files;
     private int levelIndex;
+    private int stepsSinceFinished;
     private Devices? devices;
     private Painters? painters;
 
@@ -27,11 +28,14 @@ internal sealed class SpadeworkGame : Game
         data = start.Data;
         isExported = start.IsExported;
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
-        files = RoomFiles.Read(data, stepsPerSecond);
+        files = RoomFiles.Read(data, stepsPerSecond, withTestLevels: !isExported);
         StartLevel();
     }
 
     public RoomRun Room { get; private set; }
+
+    /// <summary>Gets whether the level is the last one that players go through.</summary>
+    public bool IsLastLevel => levelIndex == files.PlayerLevelCount - 1;
 
     /// <summary>Gets which picture of the hero shows in the room.</summary>
     public HeroAnimator Hero { get; private set; }
@@ -96,7 +100,7 @@ internal sealed class SpadeworkGame : Game
             loaded.Room.Draw(frame, camera, Room.Level, Room.Map);
             loaded.Pieces.Draw(frame, camera, Room, Pieces);
             loaded.Hero.Draw(frame, Room.Character, Hero.Player, Room.Health.SafeStepsLeft);
-            loaded.Texts.DrawStatus(frame, loaded.Status.GetContent(Room));
+            loaded.Texts.DrawStatus(frame, loaded.Status.GetContent(Room, IsLastLevel));
         }
         else
         {
@@ -168,9 +172,22 @@ internal sealed class SpadeworkGame : Game
 
     private void PlayRoom(InputState input)
     {
+        if (Room.IsFinished)
+        {
+            stepsSinceFinished++;
+        }
+
         if (input.WasPressed("restart"))
         {
             StartLevel();
+        }
+        else if (CanGoOn() && input.WasPressed("jump"))
+        {
+            levelIndex = FindLevelAfterThis();
+            StartLevel();
+
+            // The press that leads on must not also be a jump in the new level.
+            return;
         }
 
         float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
@@ -184,6 +201,18 @@ internal sealed class SpadeworkGame : Game
         Hero.Step(Room.Character, Room.IsFinished ? 0f : direction, Room.StartedAction, Room.IsHeld);
         Pieces.Step();
         View.Step(input.ScreenSize);
+    }
+
+    /// <summary>A jump that was pressed just as she reached the exit must not skip past what the screen says.</summary>
+    private bool CanGoOn()
+    {
+        return Room.IsFinished && stepsSinceFinished > MathF.Round(files.Look.Texts.SecondsBeforeGoingOn * stepsPerSecond);
+    }
+
+    /// <summary>After the last level of the players, and after a level for trying things out, the first one comes again.</summary>
+    private int FindLevelAfterThis()
+    {
+        return levelIndex + 1 < files.PlayerLevelCount ? levelIndex + 1 : 0;
     }
 
     private static void UseAnimationScreen(AnimationViewer viewer, InputState input)
@@ -225,6 +254,7 @@ internal sealed class SpadeworkGame : Game
     [MemberNotNull(nameof(Room), nameof(Hero), nameof(Pieces), nameof(View))]
     private void StartLevel()
     {
+        stepsSinceFinished = 0;
         Room = new RoomRun(files.Levels[levelIndex], files.Rules, stepsPerSecond);
         Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
         Pieces = new RoomAnimator(Room, files, stepsPerSecond);
@@ -266,7 +296,7 @@ internal sealed class SpadeworkGame : Game
     {
         try
         {
-            RoomFiles newFiles = RoomFiles.Read(data, stepsPerSecond);
+            RoomFiles newFiles = RoomFiles.Read(data, stepsPerSecond, withTestLevels: true);
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
 
             Painters oldPainters = GetPainters();

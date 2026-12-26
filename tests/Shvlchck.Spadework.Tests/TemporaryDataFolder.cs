@@ -21,11 +21,19 @@ internal sealed class TemporaryDataFolder : IDisposable
         Data = GameData.OpenFolder(folder);
     }
 
-    public GameData Data { get; }
+    public GameData Data { get; private set; }
 
     public string GetPath(string fileName)
     {
         return Path.Combine(folder, fileName);
+    }
+
+    /// <summary>Adds a file. <see cref="Data"/> is opened again, because it only knows the files that were there.</summary>
+    public void Add(string fileName, string content)
+    {
+        File.WriteAllText(GetPath(fileName), content);
+        Data.Dispose();
+        Data = GameData.OpenFolder(folder);
     }
 
     /// <summary>Replaces a text in a file. It must be there exactly once.</summary>

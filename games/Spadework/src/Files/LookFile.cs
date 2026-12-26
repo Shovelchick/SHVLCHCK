@@ -192,6 +192,12 @@ internal sealed record TextsLook
     [DataValue("The line at the bottom after she reached the exit. It can have the same words in braces.")]
     public required string Finished { get; init; }
 
+    [DataValue("The same line in the last level.")]
+    public required string FinishedLast { get; init; }
+
+    [DataValue("How long after reaching the exit a jump leads to the next level, in seconds.", Minimum = 0, Maximum = 60)]
+    public required float SecondsBeforeGoingOn { get; init; }
+
     [DataValue("What {goldenEgg} becomes when she has the golden egg.")]
     public required string GoldenEggFound { get; init; }
 

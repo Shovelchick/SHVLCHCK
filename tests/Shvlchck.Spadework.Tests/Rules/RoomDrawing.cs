@@ -49,7 +49,7 @@ internal static class RoomDrawing
         byte[] file = JsonSerializer.SerializeToUtf8Bytes(CreateJson(rows, platform));
         LevelFile entry = JsonSerializer.Deserialize(file, SpadeworkJson.Default.LevelFile)!;
         TileMap? map = TileMapReader.Read(entry.Map, file, LevelFile.MapPath, out mistakes);
-        return map is null ? null : new LevelReader(entry, file, map, rules ?? TestRules.All).Read(out mistakes);
+        return map is null ? null : new LevelReader(entry, file, map, rules ?? TestRules.All, needsExit: false).Read(out mistakes);
     }
 
     private static JsonObject CreateJson(IReadOnlyList<string> rows, PlatformEntry? platform)

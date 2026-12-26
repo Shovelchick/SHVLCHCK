@@ -12,7 +12,8 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="file">The contents of the same file, to find the line and column of a mistake.</param>
 /// <param name="map">The map of the file, which is known to be right.</param>
 /// <param name="rules">How everything works. The hero and the creatures need room.</param>
-internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, RoomRules rules)
+/// <param name="needsExit">Whether a map without an exit is a mistake. Tests draw small rooms without one.</param>
+internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, RoomRules rules, bool needsExit = true)
 {
     /// <summary>How often the way of something that moves is looked at, for each tile of it.</summary>
     private const int LooksPerTile = 8;
@@ -44,9 +45,12 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
 
         if (start is null)
         {
-            mistakes.Add(new MapMistake(
-                JsonPlaceFinder.FindValue(file, $"{LevelFile.MapPath}.rows"),
-                $"The map has no start. Give an empty tile of the legend the mark '{LevelMark.Start}', and draw it once."));
+            AddMissingMark("start", LevelMark.Start);
+        }
+
+        if (needsExit && exit is null)
+        {
+            AddMissingMark("exit", LevelMark.Exit);
         }
 
         LevelContents contents = new()
@@ -67,6 +71,13 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
             .ThenBy(mistake => mistake.Place.Column)
             .Take(TileMapReader.MostListedMistakes)];
         return mistakes.Count == 0 ? new Level(entry.Name, map, GetFeet(start!), looseEarth, contents) : null;
+    }
+
+    private void AddMissingMark(string what, string mark)
+    {
+        mistakes.Add(new MapMistake(
+            JsonPlaceFinder.FindValue(file, $"{LevelFile.MapPath}.rows"),
+            $"The map has no {what}. Give an empty tile of the legend the mark '{mark}', and draw it once."));
     }
 
     private static Vector2 GetFeet(TileMark mark)

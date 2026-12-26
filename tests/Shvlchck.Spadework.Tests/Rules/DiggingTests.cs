@@ -213,7 +213,7 @@ public sealed class DiggingTests
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
         RoomRules rules = TestData.ReadRules(data);
 
-        foreach (string fileName in LevelListFile.Read(data))
+        foreach (string fileName in LevelListFile.Read(data).GetFileNames(withTestLevels: true))
         {
             Level level = Level.Read(data, fileName, rules);
             HashSet<(int Column, int Row)> left = [.. FindLooseEarth(level)];

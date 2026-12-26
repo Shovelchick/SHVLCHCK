@@ -9,21 +9,13 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Spadework.Tests;
 
-/// <summary>Runs through the real long level, with the real numbers, the way a player would.</summary>
+/// <summary>Runs through the long test level, with the real numbers, the way a player would.</summary>
 public sealed class LongLevelTests
 {
     private const string FileName = "levels/long-level.json";
 
     /// <summary>A person needs about a minute for the way.</summary>
     private const int MostSteps = 90 * 60;
-
-    [Fact]
-    public void TheGameStartsInIt()
-    {
-        using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
-
-        Assert.Equal([FileName, "levels/test-room.json"], LevelListFile.Read(data));
-    }
 
     [Fact]
     public void ItIsLargerThanThePictureAndHasEveryKindOfTile()
@@ -50,7 +42,9 @@ public sealed class LongLevelTests
     public void SomeoneCanRunFromTheStartToTheExit()
     {
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
+        game.Play("press next-level\npress next-level\npress next-level");
         SpadeworkGame spadework = game.Game;
+        Assert.Equal("Long level", spadework.Room.Level.Name);
         TileMap map = spadework.Room.Level.Map;
         Vector2 halfView = new(10f, 5.625f);
         AutomaticPlayer player = new(game);

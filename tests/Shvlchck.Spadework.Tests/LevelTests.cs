@@ -53,6 +53,14 @@ public sealed class LevelTests : IDisposable
     }
 
     [Fact]
+    public void ALevelWithoutAnExitIsAMistake()
+    {
+        files.Change(FileName, "E...................", "....................");
+
+        AssertMistake($"SPADEWORK1: {FileName}, line 17, column 13: The map has no exit.");
+    }
+
+    [Fact]
     public void AStartWithoutRoomNamesItsPlace()
     {
         files.Change(FileName, "...............d#...", ".#.............d#...");
@@ -88,10 +96,9 @@ public sealed class LevelTests : IDisposable
         AssertMistake($"SPADEWORK1: {FileName}, line 22, column 10: The mark 'loose-earth' is only for tiles with the shape 'solid'");
     }
 
-    /// <summary>There is something to dig in both levels that players have.</summary>
+    /// <summary>There is something to dig in every level that players have.</summary>
     [Theory]
-    [InlineData("levels/long-level.json")]
-    [InlineData(FileName)]
+    [MemberData(nameof(LevelDesignTests.PlayerLevels), MemberType = typeof(LevelDesignTests))]
     public void TheRealLevelsHaveLooseEarth(string fileName)
     {
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);

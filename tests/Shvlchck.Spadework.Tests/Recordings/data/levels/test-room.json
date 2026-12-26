@@ -4,8 +4,8 @@
   "map": {
     "legend": {
       ".": { "shape": "empty" },
-      "S": { "shape": "empty", "mark": "start" },
-      "#": { "shape": "solid" },
+      "S": { "shape": "empty", "mark": "start" }, "E": { "shape": "empty", "mark": "exit" },
+      "#": { "shape": "solid" }, "X": { "shape": "solid" },
       "=": { "shape": "ledge" },
       "d": { "shape": "steepUpRight" },
       "b": { "shape": "steepUpLeft" },
@@ -15,8 +15,8 @@
       "l": { "shape": "gentleUpLeftLow" }
     },
     "rows": [
-      "....................",
-      "....................",
+      "E...................",
+      "X...................",
       "....................",
       "...............rR###",
       "..===..........#####",

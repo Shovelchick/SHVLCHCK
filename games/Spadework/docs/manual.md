@@ -1,20 +1,20 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. So far, there is a long test level and a small test room with everything that the game has: loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, a hidden golden egg, checkpoints and an exit. The real levels, menus and sounds come later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. Menus and sounds come later. [The roadmap](../../../docs/ROADMAP.md) says when.
 
 ## Controls
 
 | | Keyboard | Gamepad |
 |---|---|---|
 | Run | Left and right arrow keys, or A and D | Left stick or direction buttons |
-| Jump. Hold the button longer to jump higher | Space, up arrow key or W | Bottom button |
+| Jump. Hold the button longer to jump higher. After the exit, go on | Space, up arrow key or W | Bottom button |
 | Dig in front of her | X or J | Left button |
 | Dig below her | Down arrow key or S, and dig | Left stick or direction button down, and dig |
 | Drop through a wooden ledge or platform | Down arrow key or S, and jump | Left stick or direction button down, and jump |
 | Start the level again | R | Start button |
 | Read the data files again and go back to the start | F5 | |
 | See each animation on its own, and go back | F6 | |
-| Go to the next level | F7 | |
+| Go to the next level, also to the two test levels | F7 | |
 | Read the licenses | F1 | Back button |
 
 You can jump up through the wooden ledges. The brown ground with grass on it and the light, loose earth are solid. Trees, bushes and other plants are only there to look nice.
@@ -25,9 +25,19 @@ Three small helps make jumps work that you only just missed:
 - A jump that you press a moment before landing still counts.
 - When your head only just hits a corner, you slip past it.
 
+## The levels
+
+| Level | What it is like |
+|---|---|
+| Meadow | Running, jumping and digging, without enemies |
+| Millrace | Moving platforms, spikes, beetles, frogs and bees |
+| Summit | The hard one, with a little of everything |
+
+Reach the door at the end of a level, and press jump for the next one. After Summit, Meadow comes again. To play a level again, press R instead.
+
 ## What there is
 
-Reach the door at the end of the level. The line at the bottom says how many hits you have left, how many seeds you have, and whether you found the golden egg.
+The line at the bottom says how many hits you have left, how many seeds you have, and whether you found the golden egg.
 
 | Thing | What it does |
 |---|---|
@@ -47,7 +57,7 @@ Reach the door at the end of the level. The line at the bottom says how many hit
 - **After a hit** she is thrown back and blinks. While she blinks, nothing else hurts her.
 - **After three hits or one fall** she is back at the last checkpoint with all her hits. What she dug, collected and removed stays that way.
 - **Digging takes a moment.** Until the blade hits, a jump calls it off. When you hold the button, she digs on.
-- **If you dig a hole that is too deep to jump out of,** press R. The level starts again, with all its earth and seeds.
+- **No hole in the three levels is too deep to leave.** In a level of your own that can happen, and R starts it again, with all its earth and seeds.
 
 ## Start the game
 
@@ -193,9 +203,9 @@ The game chooses the edges of each tile from its neighbors, and where the plants
 
 ## Change a level
 
-[`levels.json`](../src/data/levels.json) lists the levels in their order. The game starts with the first one, and F7 goes to the next. An exported game does not have this key.
+[`levels.json`](../src/data/levels.json) lists the levels. `levels` has the ones that players get, in their order: the game starts with the first one, and after each one comes the next. `testLevels` has levels for trying things out. F7 goes through all of them, and an exported game does not have this key.
 
-A level is a drawing made of text, such as [`levels/long-level.json`](../src/data/levels/long-level.json) and [`levels/test-room.json`](../src/data/levels/test-room.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` must be there once. F5 reads the levels again too.
+A level is a drawing made of text, such as [`levels/meadow.json`](../src/data/levels/meadow.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` and the exit `E` must each be there once. F5 reads the levels again too.
 
 | Character | Tile |
 |---|---|
@@ -213,11 +223,13 @@ A level is a drawing made of text, such as [`levels/long-level.json`](../src/dat
 | `C` | A checkpoint |
 | `E` | The exit |
 | `B`, `F` and `V` | A beetle, a frog and a bee |
-| `H` and `U` | The two moving platforms of the long level, called `ferry` and `lift` in `platforms` |
+| `H`, `U`, `W`, `N` and `T` | Moving platforms, called `ferry`, `lift`, `raft`, `barge` and `hoist` in `platforms` |
 
-Draw a moving platform where it begins, with its character as often side by side as it is wide. The part `platforms` of the file says how each one moves: `tilesRight` and `tilesUp` are the way to the other end, and `secondsOneWay` and `secondsWaiting` the times. For another platform, give a new character a mark in `legend`, such as `"W": { "shape": "empty", "mark": "raft" }`, and add `raft` to `platforms`. The whole way must be in the air and inside the map. If not, the game names the platform and its place in the file.
+Draw a moving platform where it begins, with its character as often side by side as it is wide. The part `platforms` of the file says how each one moves: `tilesRight` and `tilesUp` are the way to the other end, and `secondsOneWay` and `secondsWaiting` the times. For another platform, give a new character a mark in `legend`, such as `"K": { "shape": "empty", "mark": "cart" }`, and add `cart` to `platforms`. The whole way must be in the air and inside the map. If not, the game names the platform and its place in the file.
 
-The words on the screen and their colors are in [`look.json`](../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
+The tests play each of the three levels along a way of their own, in `LevelRouteTests`, and check that every seed, every egg and all loose earth can be reached. When you change a level a lot, its way there has to change too.
+
+The words on the screen and their colors are in [`look.json`](../src/data/look.json), and `secondsBeforeGoingOn` says how long the screen after the exit waits before jump leads on. So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
 
 The game is drawn as [pixel art](../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
 
