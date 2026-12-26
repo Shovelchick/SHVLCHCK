@@ -1,11 +1,13 @@
 <Project>
 
   <!--
-    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in games/.
-    The export command in tools/Shvlchck.Cli builds the static library first, in the folder named here.
+    Builds SDL3 and the game's data into an exported program. Imported by Directory.Build.targets in games/, and by
+    Shvlchck.OutsideGame.targets for a game in a folder of its own.
+    The export command in tools/Shvlchck.Cli builds the static library first, and gives its folder in ShvlchckSdl3Folder.
   -->
   <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">
     <Sdl3StaticDirectory>$(RepositoryRoot)artifacts/native/sdl3-static/$(RuntimeIdentifier)/</Sdl3StaticDirectory>
+    <Sdl3StaticDirectory Condition="'$(ShvlchckSdl3Folder)' != ''">$(ShvlchckSdl3Folder)/</Sdl3StaticDirectory>
     <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))">$(Sdl3StaticDirectory)SDL3-static.lib</Sdl3StaticLibrary>
     <Sdl3StaticLibrary Condition="$(RuntimeIdentifier.StartsWith('osx'))">$(Sdl3StaticDirectory)libSDL3.a</Sdl3StaticLibrary>
     <!-- Stops Windows from opening a console next to the game. -->

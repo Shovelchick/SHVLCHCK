@@ -42,7 +42,7 @@ On Windows, in `%APPDATA%`, in folders named after the publisher and the game, s
 
 ## How do I make a game?
 
-Follow [your first game](man/README.md#your-first-game) in the manual. If an AI model writes the game, point it to [the guide for AI models](man/AI-Guide.md).
+Follow [your first game](man/README.md#your-first-game) in the manual. If an AI model writes the game, give it [this prompt](man/New-Game-Prompt.md). The game can be in any folder, and the engine stays as it is.
 
 ## Can I sell a game that I make with it?
 

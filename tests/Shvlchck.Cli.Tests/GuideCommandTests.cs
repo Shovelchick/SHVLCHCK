@@ -34,7 +34,7 @@ public sealed partial class GuideCommandTests
 
         Assert.NotEmpty(name);
         Assert.Contains($"this: {name}.", await GetHelpAsync());
-        Assert.Contains($"such as {name}.", errors.ToString());
+        Assert.Contains($"such as {name}", errors.ToString());
         Assert.Contains($"such as {name}.", Assert.Throws<NewGameException>(() => new GameName("wrong name")).Message);
     }
 

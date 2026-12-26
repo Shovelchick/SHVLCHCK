@@ -30,13 +30,21 @@ SHVLCHCK comes with one tool that you type commands into. It sets up the reposit
 
 ## How to use it
 
-Open a terminal in the repository folder, the one with `Shvlchck.slnx`. Every command starts the same way, and what you want comes after `--`:
+Open a terminal in the engine's folder, the one with `Shvlchck.slnx`. Every command starts the same way, and what you want comes after `--`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- <command>
 ```
 
 The first time, this builds the tool, which takes a moment.
+
+The examples on this page are for games in the engine's folder. **For a game in a folder of its own**, open the terminal in the game's folder and start the commands like this. The `<program>` is then a dot:
+
+```sh
+dotnet run --project engine -- check .
+```
+
+Everything that a command makes is then saved in the game's folder, also where this page says `artifacts/`. Nothing in the engine's folder is ever changed.
 
 Where a command asks for a `<program>`, give the folder of a game, such as `games/Breakout`. Its `src` folder or its `.csproj` file work too.
 
@@ -47,7 +55,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | Command | What it does |
 |---|---|
 | [`setup`](#setup) | Downloads SDL3, which the engine needs |
-| [`new <Name>`](#new) | Makes a new game that works right away |
+| [`new <Name> <folder>`](#new) | Makes a new game that works right away |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
@@ -59,7 +67,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 
 ## setup
 
-Downloads SDL3, which opens the window and reads input, and checks that the download is the expected one. Run it once after you get the repository, and again when the engine moves to a new version of SDL3. When SDL3 is already there, it says so and downloads nothing.
+Downloads SDL3, which opens the window and reads input, and checks that the download is the expected one. Run it once after you get the repository, and again when the engine moves to a new version of SDL3. When SDL3 is already there, it says so and downloads nothing. A game in a folder of its own uses the SDL3 of the engine. When the engine has none, the command puts it in the `artifacts` folder of the game.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- setup
@@ -67,7 +75,17 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 ## new
 
-Makes a small game in `games/<Name>` and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
+Makes a small game and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
+
+With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
+```
+
+The game uses the engine and never changes it. Its file `engine-folder.txt` has the path of the engine, which is the only thing to correct when the engine moves. A path that does not start with a drive or `/`, such as `../SHVLCHCK`, starts at the game's folder. `AGENTS.md` tells AI models how to work there, and [a prompt](New-Game-Prompt.md) lets one make the whole game.
+
+Without a folder, the game becomes a part of the engine's repository, in `games/<Name>` with its tests in `tests/`, and is added to the solution:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
@@ -156,7 +174,7 @@ dotnet run --project tools/Shvlchck.Cli -- song games/Jukebox/src/data/songs/tes
 
 ## shaders
 
-Only people who change the engine itself need this. Shaders are small programs for the graphics card, and this converts them after one was changed. It works on Windows only. [Change a shader](../dev/DEVELOPMENT.md#change-a-shader) says more.
+Only people who change the engine itself need this. It is refused in the folder of a game. Shaders are small programs for the graphics card, and this converts them after one was changed. It works on Windows only. [Change a shader](../dev/DEVELOPMENT.md#change-a-shader) says more.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- shaders

@@ -1,0 +1,20 @@
+<Project>
+
+  <!--
+    Where the SDL3 library for development is. The setup command in tools/Shvlchck.Cli puts it there. A game in a folder of its
+    own uses the library in the engine's folder, and has one itself only when setup did not find a good one there.
+  -->
+  <PropertyGroup>
+    <Sdl3PlatformName Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</Sdl3PlatformName>
+    <Sdl3PlatformName Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</Sdl3PlatformName>
+    <Sdl3Directory>$(RepositoryRoot)artifacts/native/sdl3/$(Sdl3PlatformName)/</Sdl3Directory>
+    <Sdl3DirectoryOfGame>$(OutsideGameFolder)artifacts/native/sdl3/$(Sdl3PlatformName)/</Sdl3DirectoryOfGame>
+    <Sdl3Directory Condition="'$(OutsideGameFolder)' != '' and Exists('$(Sdl3DirectoryOfGame)installed.txt')">$(Sdl3DirectoryOfGame)</Sdl3Directory>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <SetupAdvice>Run this from the repository folder, then build again: dotnet run --project tools/Shvlchck.Cli -- setup</SetupAdvice>
+    <SetupAdvice Condition="'$(OutsideGameFolder)' != ''">Run this from the game's folder, '$(OutsideGameFolder)', then build again: dotnet run --project engine -- setup</SetupAdvice>
+  </PropertyGroup>
+
+</Project>

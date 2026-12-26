@@ -28,6 +28,7 @@ internal sealed class DataFolderChecker
     private readonly string dataFolder;
     private readonly FolderSource source;
     private readonly DataFileIndex index;
+    private readonly string schemaAdvice;
 
     /// <summary>The picture that game.json names as the icon, or null when there is none.</summary>
     private readonly string? iconName;
@@ -38,6 +39,8 @@ internal sealed class DataFolderChecker
         this.dataFolder = dataFolder;
         this.source = source;
         index = new DataFileIndex(source.FileNames);
+        schemaAdvice = "The check command needs it to know what the file must look like, for example "
+            + $"\"$schema\": \"{FindSchemasFolder()}/game.schema.json\".";
         iconName = FindIconName();
     }
 
@@ -137,7 +140,7 @@ internal sealed class DataFolderChecker
 
         if (schemaPath is null)
         {
-            return (null, $"'{DataFileShape.SchemaProperty}' is missing. It must be the path to the file's schema. {SchemaAdvice}");
+            return (null, $"'{DataFileShape.SchemaProperty}' is missing. It must be the path to the file's schema. {schemaAdvice}");
         }
 
         string fileFolder = Path.GetDirectoryName(Path.Combine(dataFolder, name))!;
@@ -166,6 +169,13 @@ internal sealed class DataFolderChecker
                 $"The schema '{fullPath}' cannot be used. {exception.Message} Make it from the C# type with DataFormat.CreateSchema, "
                     + "and do not change it by hand.");
         }
+    }
+
+    /// <summary>Gives the way from the data folder to the engine's schemas. A game in a folder of its own has a copy of them.</summary>
+    private string FindSchemasFolder()
+    {
+        const string CopyInGame = "../../engine/schemas";
+        return Directory.Exists(Path.Combine(dataFolder, CopyInGame)) ? CopyInGame : "../../../../schemas";
     }
 
     /// <summary>A mistake in game.json is reported when that file is checked, so here it only means that there is no icon.</summary>

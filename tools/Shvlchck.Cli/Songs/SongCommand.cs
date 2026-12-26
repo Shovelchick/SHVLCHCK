@@ -11,7 +11,7 @@ internal sealed class SongCommand(TextWriter output, TextWriter errors)
 {
     private const string WavExtension = ".wav";
 
-    /// <param name="startingFolder">Any folder inside the engine's repository.</param>
+    /// <param name="startingFolder">Any folder inside the engine's repository, or inside a game that has a folder of its own.</param>
     /// <param name="songPath">The project file.</param>
     /// <param name="wavPath">Where to save. Without it, the file is named after the song and goes to artifacts/songs.</param>
     public int Run(string startingFolder, string songPath, string? wavPath = null)
@@ -46,7 +46,7 @@ internal sealed class SongCommand(TextWriter output, TextWriter errors)
     private static string GetUsualPath(string startingFolder, string songPath)
     {
         string name = Path.GetFileNameWithoutExtension(songPath) + WavExtension;
-        return Path.Combine(RepositoryFolder.FindFrom(startingFolder), "artifacts", "songs", name);
+        return Path.Combine(Workplace.FindFrom(startingFolder).WorkFolder, "artifacts", "songs", name);
     }
 
     /// <summary>Someone who swaps the two paths would otherwise lose the song.</summary>

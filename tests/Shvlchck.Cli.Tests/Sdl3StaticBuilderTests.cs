@@ -18,6 +18,8 @@ public sealed class Sdl3StaticBuilderTests : IDisposable
 
     private string LibraryFolder => Sdl3StaticBuilder.GetLibraryFolder(folder.FullPath, Platform);
 
+    private Workplace Workplace => new(folder.FullPath, OutsideGameFolder: null);
+
     public void Dispose()
     {
         folder.Dispose();
@@ -72,7 +74,7 @@ public sealed class Sdl3StaticBuilderTests : IDisposable
     {
         Sdl3Source source = FakeSdl3Build.Source with { Sha256 = new string('0', 64) };
 
-        await Assert.ThrowsAsync<SetupException>(() => CreateBuilder().BuildAsync(folder.FullPath, source, Platform));
+        await Assert.ThrowsAsync<SetupException>(() => CreateBuilder().BuildAsync(Workplace, source, Platform));
 
         Assert.Empty(programs.Commands);
         Assert.False(Directory.Exists(folder.PathTo("artifacts")));
@@ -89,7 +91,7 @@ public sealed class Sdl3StaticBuilderTests : IDisposable
         });
 
         ExportException error = await Assert.ThrowsAsync<ExportException>(
-            () => CreateBuilder(otherPrograms).BuildAsync(folder.FullPath, FakeSdl3Build.Source, platform));
+            () => CreateBuilder(otherPrograms).BuildAsync(Workplace, FakeSdl3Build.Source, platform));
 
         Assert.Contains("libOther.a", error.Message);
         Assert.False(File.Exists(Path.Combine(LibraryFolder, Sdl3StaticBuilder.ReceiptFileName)));
@@ -106,7 +108,7 @@ public sealed class Sdl3StaticBuilderTests : IDisposable
 
     private Task BuildAsync(ExportPlatform platform)
     {
-        return CreateBuilder().BuildAsync(folder.FullPath, FakeSdl3Build.Source, platform);
+        return CreateBuilder().BuildAsync(Workplace, FakeSdl3Build.Source, platform);
     }
 
     private Sdl3StaticBuilder CreateBuilder(FakePrograms? replacement = null)

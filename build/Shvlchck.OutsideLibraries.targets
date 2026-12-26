@@ -1,0 +1,35 @@
+<Project>
+
+  <!-- Gives a game that is not in this repository all libraries of the engine. See Shvlchck.OutsideGame.targets. -->
+  <ItemGroup>
+    <EngineLibrary Include="$(RepositoryRoot)src/*/*.csproj">
+      <!-- A value of its own, because an apostrophe in the game's path would end the expression below too early. -->
+      <BuiltPath>$(EngineOutputFolder)bin/%(Filename)/$(Configuration.ToLowerInvariant())/%(Filename).dll</BuiltPath>
+    </EngineLibrary>
+    <Reference Include="@(EngineLibrary->'%(BuiltPath)')" />
+  </ItemGroup>
+
+  <!-- A library that is named by its file does not bring SDL3 along. An exported program has SDL3 built in. -->
+  <ItemGroup Condition="'$(OutsideProjectKind)' == 'Program' and '$(ShvlchckExport)' != 'true'">
+    <None Include="$(Sdl3Directory)*SDL3.d*"
+          Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+  <!-- An editor asks for the names of the libraries many times, and must not start a build each time. -->
+  <Target Name="BuildEngineLibraries"
+          BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(NoBuild)' != 'true'">
+    <!-- EngineBuildPart makes the second step read the project again, because the first one adds files to it. -->
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Shvlchck.AllLibraries.csproj"
+             Targets="Restore"
+             Properties="$(EngineBuildProperties);EngineBuildPart=Restore"
+             RemoveProperties="$(GameOnlyProperties)" />
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Shvlchck.AllLibraries.csproj"
+             Targets="Build"
+             Properties="$(EngineBuildProperties)"
+             RemoveProperties="$(GameOnlyProperties)" />
+  </Target>
+
+</Project>

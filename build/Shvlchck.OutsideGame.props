@@ -1,0 +1,20 @@
+<Project>
+
+  <!--
+    Settings for a game that is not in this repository. Its own Directory.Build.props imports this file, and gives the game's
+    folder in OutsideGameFolder. The new command in tools/Shvlchck.Cli makes such games.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+
+  <PropertyGroup>
+    <!-- The game's tests use the same version of the test library as the engine's. -->
+    <DirectoryPackagesPropsPath>$(RepositoryRoot)Directory.Packages.props</DirectoryPackagesPropsPath>
+    <OutsideProjectKind>Program</OutsideProjectKind>
+    <OutsideProjectKind Condition="$(MSBuildProjectName.EndsWith('.Tests'))">Tests</OutsideProjectKind>
+    <OutsideProjectKind Condition="'$(MSBuildProjectName)' == 'EngineCommands'">Commands</OutsideProjectKind>
+  </PropertyGroup>
+
+  <Import Project="Shvlchck.Game.props" Condition="'$(OutsideProjectKind)' == 'Program'" />
+  <Import Project="Shvlchck.Tests.props" Condition="'$(OutsideProjectKind)' == 'Tests'" />
+
+</Project>

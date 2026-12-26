@@ -4,9 +4,38 @@ You have not seen this engine before, so do not guess names from other engines. 
 
 SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
 
-- Run all commands from the repository folder, the one with `Shvlchck.slnx`.
+- Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
-- `AGENTS.md` has the rules of this repository. They also count for games.
+- `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
+
+## Where the game is
+
+A game is in one of two places, and works the same in both:
+
+- **In a folder of its own**, anywhere on the computer. Choose this unless you were asked to add a game to the engine's repository. The folder has an `AGENTS.md` and a file `engine-folder.txt` with the path of the engine. Never change anything in the engine's folder. If you cannot read it, or the engine lacks something, say so.
+- **In the engine's repository**, in `games/<Name>`, like the games that come with the engine.
+
+This makes a game in a folder of its own. Run it in the engine's folder, and everything else in the game's folder. The folder must be new or empty:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
+```
+
+This guide shows the paths and commands of a game in the repository. For a game in a folder of its own, change them like this:
+
+| In this guide | In the folder of the game |
+|---|---|
+| `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch` | `dotnet run --project engine -- check .` The other commands change in the same way |
+| `dotnet run --project games/StarCatch/src` | `dotnet run --project src` |
+| `dotnet test --project tests/Shvlchck.StarCatch.Tests` | `dotnet test` |
+| `games/StarCatch/src/`, `games/StarCatch/docs/`, `games/StarCatch/release/` | `src/`, `docs/`, `release/` |
+| `tests/Shvlchck.StarCatch.Tests/` | `tests/` |
+| `artifacts/` | `artifacts/`, also in the game's folder |
+| A `ProjectReference` to one of the engine's libraries | Nothing. The game already has all of them, and adding one is an error |
+| `"$schema": "../../../../schemas/input.schema.json"` in `data/` | `"$schema": "../../engine/schemas/input.schema.json"` |
+| A line in `games/README.md` | Nothing |
+
+All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/Breakout`, are in the engine's folder. Read them there.
 
 ## Commands
 

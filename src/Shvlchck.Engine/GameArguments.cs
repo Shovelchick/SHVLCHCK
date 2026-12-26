@@ -11,7 +11,8 @@ internal abstract record GameArguments
         Start a game without options to play it. These are the options:
           --record <file>    Play, and save what you do to a .json file.
           --play <file>      Show what a recording or a script does.
-        To run a game without a window, use: dotnet run --project tools/Shvlchck.Cli -- run <program>
+        To run a game without a window, use the run command of the engine, such as:
+          dotnet run --project tools/Shvlchck.Cli -- run <program>
         """;
 
     /// <exception cref="WrongArgumentsException">The options make no sense. The message says why.</exception>

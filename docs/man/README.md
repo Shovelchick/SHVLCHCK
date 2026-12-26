@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example.
+This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI model make a whole game, give it [this prompt](New-Game-Prompt.md).
 
 | CONTENTS |
 |---|
@@ -30,9 +30,9 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 
 - 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [nobody has tried it on a real one](../KNOWN-ISSUES.md#platforms).
 - The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
-- This repository, cloned or downloaded. Run every command in its folder, the one with `Shvlchck.slnx`.
+- This repository, cloned or downloaded. It is the engine's folder, the one with `Shvlchck.slnx`.
 
-Download SDL3 once. It opens the window and reads input:
+Download SDL3 once, in the engine's folder. It opens the window and reads input:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- setup
@@ -45,29 +45,33 @@ A new game is a small one that already works: a title screen, a ball that you st
 **1. Make it.** The name starts with a capital letter, has only letters and digits, and does not end in `Game`:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- new StarCatch
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
 ```
 
-This makes the game in `games/StarCatch/`, a test project in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution.
+The folder can be anywhere outside the engine's folder, and must be new or empty. The game uses the engine from there, and never changes it. Run all other commands in the game's folder:
+
+```sh
+cd "C:/Games/Star Catch"
+```
 
 **2. Play it.** A window opens. Choose **Play**, move the ball with the arrow keys or W, A, S and D, pause with Escape, and close the window to end:
 
 ```sh
-dotnet run --project games/StarCatch/src
+dotnet run --project src
 ```
 
-**3. Change something.** Open `games/StarCatch/src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
+**3. Change something.** Open `src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
 
 **4. Check the data.** A spelling mistake or a missing value is found without starting the game:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
+dotnet run --project engine -- check .
 ```
 
 **5. Look at it without a window.** This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
+dotnet run --project engine -- run . --steps 120 --screenshots end
 ```
 
 The picture and the state are in `artifacts/runs/StarCatch/`. To press keys too, make a file named `play.txt` with these lines:
@@ -81,18 +85,30 @@ hold move-up for 30 steps
 Then give it to the game:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --input play.txt --screenshots end
+dotnet run --project engine -- run . --input play.txt --screenshots end
 ```
 
 **6. Test it.** The new game brings its own tests:
 
 ```sh
-dotnet test --project tests/Shvlchck.StarCatch.Tests
+dotnet test
 ```
 
-**7. Add it to the list.** Add a row for your game to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do, so plain `dotnet test` fails too.
+**7. Tell players who made it.** `src/data/game.json` has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.
 
-The code to change is in `games/StarCatch/src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+
+### Where a game can be
+
+The game above has a folder of its own. `engine-folder.txt` in it says where the engine is. That is the only thing to correct when you move the engine, or when you give the game's folder to somebody whose engine is in another place.
+
+The games that come with the engine are in its `games/` folder instead. To make one there, leave out the folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch
+```
+
+This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
 
 ## How a game works
 
@@ -196,10 +212,10 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 Exporting makes one program with your game's name, icon and data, which players start without installing anything. On Windows you also need Visual Studio with **Desktop development with C++**:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
+dotnet run --project engine -- export .
 ```
 
-The result is `games/StarCatch/release/StarCatch.zip`. [Exporting a game](Exporting.md) covers names, icons, licenses and what players see.
+The result is `release/StarCatch.zip` in the game's folder. [Exporting a game](Exporting.md) covers names, icons, licenses and what players see.
 
 ***
 

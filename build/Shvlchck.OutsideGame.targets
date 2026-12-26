@@ -1,0 +1,32 @@
+<Project InitialTargets="CheckNoEngineProjectIsNamed">
+
+  <!--
+    Builds a game that is not in this repository, without writing anything here. Imported by the game's Directory.Build.targets.
+
+    A ProjectReference to the engine would write bin and obj into the engine's folder, already when packages are restored. So the
+    engine is built in a step of its own that puts everything in artifacts/engine of the game, and the game names the results.
+  -->
+  <PropertyGroup>
+    <EngineOutputFolder>$(OutsideGameFolder)artifacts/engine/</EngineOutputFolder>
+    <EngineBuildProperties>ArtifactsPath=$(EngineOutputFolder);UseArtifactsOutput=true;OutsideGameFolder=$(OutsideGameFolder)</EngineBuildProperties>
+    <!-- These say how to build or publish the game itself, and would change where the engine's libraries go. -->
+    <GameOnlyProperties>RuntimeIdentifier;SelfContained;TargetFramework;Platform;OutputPath;OutDir;PublishDir;_CommandLineDefinedOutputPath</GameOnlyProperties>
+  </PropertyGroup>
+
+  <Import Project="Shvlchck.Sdl3.props" />
+  <Import Project="Shvlchck.Game.targets" Condition="'$(OutsideProjectKind)' == 'Program'" />
+  <Import Project="Shvlchck.OutsideLibraries.targets" Condition="'$(OutsideProjectKind)' != 'Commands'" />
+  <Import Project="Shvlchck.OutsideCommands.targets" Condition="'$(OutsideProjectKind)' == 'Commands'" />
+
+  <!-- The guide shows how games inside the repository name a library, so this mistake is easy to make. -->
+  <Target Name="CheckNoEngineProjectIsNamed">
+    <ItemGroup>
+      <EngineProjectName Include="@(ProjectReference)"
+                         Condition="Exists('$(RepositoryRoot)src/%(Filename)/%(Filename).csproj') or $([System.String]::new('%(FullPath)').StartsWith('$([System.IO.Path]::GetFullPath($(RepositoryRoot)))'))" />
+    </ItemGroup>
+    <Error Condition="'@(EngineProjectName)' != ''"
+           Code="SHV1007"
+           Text="$(MSBuildProjectFile) has a ProjectReference to '@(EngineProjectName)', which is part of the engine. A game outside the engine's folder already has all of the engine's libraries, so take that line out." />
+  </Target>
+
+</Project>

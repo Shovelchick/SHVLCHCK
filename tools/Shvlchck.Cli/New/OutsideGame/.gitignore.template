@@ -1,0 +1,4 @@
+# Everything in these folders is made by a build and can be made again.
+bin/
+obj/
+artifacts/

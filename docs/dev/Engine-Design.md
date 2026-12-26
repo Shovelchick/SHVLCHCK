@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 38 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 38b are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -80,7 +80,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Done, step 33 | Later 2D games will use them |
 | A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
 | A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. [The rest of its plan](#the-racing-game) is proposed |
-| Games can also be made outside the engine's folder | Decided, step 38b | Other people and other AI models can then use the engine without changing it |
+| Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
 ***
@@ -104,7 +104,7 @@ src/
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
   Shvlchck.SongReferences/  makes the reference files of the music tests with a copy of the editor, not in the solution
-build/                  build settings shared by every program made with the engine
+build/                  build settings shared by every program made with the engine, also those outside this repository
 games/                  games, and small test programs that each show one feature
   README.md             a list of all of them, with links to their manuals, sources and downloads
   Starter/              the game that the new command copies
@@ -116,7 +116,7 @@ games/                  games, and small test programs that each show one featur
 tests/
 ```
 
-A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
+A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
 Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
@@ -416,7 +416,7 @@ Exporting turns a game into its own program with its own name, icon and version.
 2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
 4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
-5. A game is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac.
+5. A game is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
@@ -458,6 +458,7 @@ Step 7 built this. What it settled:
 - **`HeadlessGame`** plays the real game in a test, in the same way as the run command. A graphics card is needed only for screenshots.
 - **Sounds can be checked without hearing them.** Since step 12, `HeadlessGame.PlayedSounds` and the list `sounds` in `state.json` have the step, file, volume, pan and pitch of every effect and all music that started. The volume leaves out the player's own settings. Music that a game asks for in every step is listed only when it starts. Nothing is collected while a person plays.
 - **The `new` command** copies `games/Starter` and its tests, and changes the names. Starter is built and tested like everything else, so a new game cannot be out of date.
+- **A prompt for people** is at `docs/man/New-Game-Prompt.md` since step 38b. A person fills in five lines and gives it to any AI model, which makes the game in a folder of its own.
 - **The guide's examples** are parts of files that the tests build, and a test compares them word for word.
 
 ### Sound and text
@@ -1553,7 +1554,28 @@ Step 38 drew the world of Deep Sett on 2026-12-26: a village, a forest and a bur
 - A villager is a mark on a solid tile, such as `baker`. Step 40 needs to give each one a conversation.
 - Digging has to change marks while the game runs. `GroundLayout` reads them when an area starts, so it has to look again at the dug tile and its neighbors.
 
-**What only csb can say** is whether the places and the animals look right and fit the hero.
+csb looked at the pictures and likes them.
+
+### What step 38b settled
+
+Step 38b let games live in any folder on 2026-12-26, without ever changing the engine. [The manual](../man/README.md#where-a-game-can-be) says how to use it, [the development guide](DEVELOPMENT.md#a-game-outside-the-repository) how it works, and [this page](../man/New-Game-Prompt.md) has the prompt for AI models.
+
+- **`new <Name> <folder>`** makes the game, its tests, a solution and an `AGENTS.md` in a folder that is new or empty, outside the engine's. A new Git repository counts as empty. Without a folder, `new` does what it did before.
+- **`engine-folder.txt`** in the game's folder has one line, the path of the engine. No other file has it. `new` writes a whole path, and a relative one starts at the game's folder.
+- **The engine is built in the game's folder.** A `ProjectReference` to the engine writes `bin` and `obj` into it, even while packages are restored. So the game has none and gets the finished libraries from its own `artifacts/engine/`. The first build takes about 15 seconds, and later ones 1 or 2. Ready-made packages would be faster, but somebody would have to publish them for every version.
+- **All libraries are always there,** so a game never has to name one. The export leaves out what is not used, and the zip of a new game has the same size as that of Starter.
+- **Commands run through a small project in the game's folder,** `dotnet run --project engine -- check .`. They find out from the game where to save, and not from where the tool is.
+- **SDL3 is taken from the engine when it is there,** and is only read. Otherwise `setup` and `export` put it in the game's `artifacts/native/`.
+- **Schemas are copied** to `engine/schemas/` in the game's folder, so that data files do not name the engine's folder. Every build brings the copy up to date.
+- **Mistakes are explained:** `SHV1006` when the engine is not there, and `SHV1007` when a game names a project of the engine.
+- **Only `new` itself runs in the engine's folder.** It builds the tool there, in folders that Git ignores.
+
+**What later steps have to know**
+
+- A new library in `src/` is there for such games without any change. A new command must save below `Workplace.WorkFolder`, and must refuse to run if it changes the engine.
+- A new file in `games/Starter` is copied to such games too. Paths in it to other places in the repository have to be changed in `New/OutsideGame.cs`.
+- An editor knows the engine's names only after the first build.
+- It was not tried on a Mac.
 
 ***
 
@@ -1909,8 +1931,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
 | [37. Fight](#step-37-fight) | Done | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
 | [38. Draw the world](#step-38-draw-the-world) | Done | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
-| [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Next | A game in a folder of its own that uses the engine | Opus 5.6 | high |
-| [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
+| [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Done | A game in a folder of its own that uses the engine | Opus 5.6 | high |
+| [39. Travel and save](#step-39-travel-and-save) | Next | Several areas, and a game you can continue | Opus 5.6 | high |
 | [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
 | [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Sonnet 5.6 | high |
 | [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high |
@@ -2952,7 +2974,7 @@ Draw with the program in art/, in the style of the hero and the slanted view: gr
 Done when csb can see it on Windows. In your report, show enlarged pictures and one screen of each place. csb judges the art.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to judge the art. [Deep Sett](../../games/DeepSett/docs/manual.md) has a village, a forest and a burrow with edges that fit, 23 kinds of things, animated rats, boars and toads, a honeyguide and five villagers. All tests pass, and the recorded walk and fight are the same in every digit. [What step 38 settled](#what-step-38-settled) has the decisions and says where it is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, and csb likes the art. [Deep Sett](../../games/DeepSett/docs/manual.md) has a village, a forest and a burrow with edges that fit, 23 kinds of things, animated rats, boars and toads, a honeyguide and five villagers. All tests pass, and the recorded walk and fight are the same in every digit. [What step 38 settled](#what-step-38-settled) has the decisions and says where it is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 38b: Make games outside the engine's folder
 
@@ -2990,6 +3012,8 @@ Then try it: in an empty folder outside the repository, follow only the new page
 
 Done when a game made this way builds, passes its tests and is exported while the engine's folder does not change, and all games in games/ work as before. In your report, give csb the prompt, the command, what a game's folder contains, and what an AI model without access to the internet or to the engine's folder cannot do.
 ```
+
+**Result:** done on 2026-12-26. `new` makes a game in any folder, which is built, tested, checked, played and exported there. A test does all but the export with the real compiler and compares every file of the engine before and after. A trial game, Berry Picker, was made from the new page alone, down to its export, without any change in the engine's folder. It was deleted afterwards. The games in `games/`, their pictures and their recordings did not change, and all tests pass. [What step 38b settled](#what-step-38b-settled) has the decisions. The exported trial was not started, and nothing was tried on a Mac.
 
 ### Step 39: Travel and save
 

@@ -58,7 +58,7 @@ public sealed class BreakoutExportTests : IDisposable
         StringWriter errors = new();
         ExportCommand export = new(sdl3Builder: null!, programs, () => ExportPlatform.Windows, TextWriter.Null, errors);
 
-        int exitCode = await export.RunAsync(folder.FullPath, folder.PathTo("games", "Breakout"));
+        int exitCode = await export.RunAsync(folder.PathTo("games", "Breakout"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("Did you mean \"ballSpeed\"?", errors.ToString());

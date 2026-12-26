@@ -28,21 +28,31 @@ internal sealed class Sdl3StaticBuilder(
         "-DSDL_INSTALL=ON",
     ];
 
-    /// <summary>The folder where build/Shvlchck.Game.targets looks for the library.</summary>
-    public static string GetLibraryFolder(string repositoryFolder, ExportPlatform platform)
+    /// <summary>The folder for the library. The export command gives it to build/Shvlchck.Game.targets.</summary>
+    /// <param name="workFolder">The engine's repository, or the folder of a game that is not in it.</param>
+    /// <param name="platform">The system that the library is for.</param>
+    public static string GetLibraryFolder(string workFolder, ExportPlatform platform)
     {
-        return Path.Combine(repositoryFolder, "artifacts", "native", "sdl3-static", platform.RuntimeIdentifier);
+        return Path.Combine(workFolder, "artifacts", "native", "sdl3-static", platform.RuntimeIdentifier);
     }
 
     /// <summary>Does nothing when the library has already been built from the same source with the same options.</summary>
-    public async Task BuildAsync(string repositoryFolder, Sdl3Source source, ExportPlatform platform)
+    /// <remarks>Building takes minutes, so a game in a folder of its own uses the library of the engine when that is ready.</remarks>
+    /// <returns>The folder with the finished library.</returns>
+    public async Task<string> BuildAsync(Workplace workplace, Sdl3Source source, ExportPlatform platform)
     {
-        string libraryFolder = GetLibraryFolder(repositoryFolder, platform);
+        string libraryFolder = GetLibraryFolder(workplace.WorkFolder, platform);
+        string engineLibraryFolder = GetLibraryFolder(workplace.EngineFolder, platform);
         string receipt = DescribeBuild(source, platform);
+
+        if (IsBuilt(engineLibraryFolder, receipt))
+        {
+            return engineLibraryFolder;
+        }
 
         if (IsBuilt(libraryFolder, receipt))
         {
-            return;
+            return libraryFolder;
         }
 
         string cmake = await cmakeFinder.FindAsync(platform);
@@ -50,7 +60,7 @@ internal sealed class Sdl3StaticBuilder(
         byte[] sourceZip = await downloader.DownloadAsync(source.Url, source.Sha256);
         output.WriteLine($"Building SDL3 {SdlVersion.Text}. This can take a few minutes, and only the first export does it.");
 
-        string workFolder = Path.Combine(repositoryFolder, "artifacts", "native", "sdl3-build");
+        string workFolder = Path.Combine(workplace.WorkFolder, "artifacts", "native", "sdl3-build");
         OutputFolder.Recreate(workFolder);
         ZipFile.ExtractToDirectory(new MemoryStream(sourceZip), workFolder);
         string installFolder = await CompileAsync(cmake, workFolder, source, platform);
@@ -59,6 +69,7 @@ internal sealed class Sdl3StaticBuilder(
         CopyResults(installFolder, libraryFolder, platform);
         await File.WriteAllTextAsync(Path.Combine(libraryFolder, ReceiptFileName), receipt);
         Directory.Delete(workFolder, recursive: true);
+        return libraryFolder;
     }
 
     internal static string DescribeBuild(Sdl3Source source, ExportPlatform platform)

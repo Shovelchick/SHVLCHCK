@@ -29,7 +29,7 @@ Own how a game becomes something a player can start: building, packing data, nam
 
 ## Approach
 
-The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does.
+The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does. A game in a folder of its own gets them through `build/Shvlchck.OutsideGame.targets`. Its export saves everything in the game's folder and never writes into the engine's.
 
 - Put an exported game in `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. The user decided this on 2026-12-23. The zips are committed, so no test may write there. Test programs get one too, so every program needs a key or a menu line for its licenses.
 - The user builds the Mac versions on their own Mac from time to time, because GitHub often had no free Mac. The user decided this on 2026-12-24, and the GitHub workflow no longer has a Mac job. A release folder without a Mac zip holds `Where-is-the-MacOS-version.md`, which asks visitors to check back later. Give a new release folder that file, and delete it when the Mac zip is added.

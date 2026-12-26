@@ -1,4 +1,3 @@
-using System.Text;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
 
@@ -8,23 +7,34 @@ namespace Shvlchck.Cli.New;
 internal sealed class NewCommand(TextWriter output, TextWriter errors)
 {
     private const string SolutionName = "Shvlchck.slnx";
-    private const string StarterName = "Starter";
-    private const string StarterFolder = "games/Starter";
-    private const string StarterTestsFolder = "tests/Shvlchck.Starter.Tests";
 
-    /// <summary>What a build and an export make. It belongs to Starter and not to the new game.</summary>
-    private static readonly string[] OutputFolders = ["bin", "obj", "release"];
-
-    /// <summary>In these the name is replaced. Pictures and sounds are copied as they are.</summary>
-    private static readonly string[] TextExtensions = [".cs", ".csproj", ".json", ".md", ".txt"];
-
-    /// <param name="startingFolder">Any folder inside the engine's repository.</param>
+    /// <param name="startingFolder">Any folder inside the engine's repository, or inside a game that has a folder of its own.</param>
     /// <param name="name">The name of the game, such as StarCatch.</param>
-    public int Run(string startingFolder, string name)
+    /// <param name="gameFolder">
+    /// An empty or new folder outside the repository for the game. Without it, the game is made in the repository.
+    /// </param>
+    public int Run(string startingFolder, string name, string? gameFolder = null)
     {
         try
         {
-            Create(RepositoryFolder.FindFrom(startingFolder), new GameName(name));
+            Workplace workplace = Workplace.FindFrom(startingFolder);
+            GameName gameName = new(name);
+
+            if (gameFolder is not null)
+            {
+                CreateOutside(workplace.EngineFolder, gameFolder, gameName);
+            }
+            else if (workplace.OutsideGameFolder is null)
+            {
+                CreateInRepository(workplace.EngineFolder, gameName);
+            }
+            else
+            {
+                throw new NewGameException(
+                    "Say where the new game should be, with a folder after its name. Without one it would be made in the engine's "
+                        + "folder, which a game must not change.");
+            }
+
             return ExitCode.Success;
         }
         catch (Exception exception) when (exception
@@ -35,7 +45,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         }
     }
 
-    private void Create(string repositoryFolder, GameName name)
+    private void CreateInRepository(string repositoryFolder, GameName name)
     {
         string gameFolder = $"games/{name.Code}";
         string sourceFolder = $"{gameFolder}/{ExportedProgram.SourceFolderName}";
@@ -49,8 +59,10 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         solution = SolutionFile.AddProject(solution, "games", $"{sourceFolder}/{name.Code}.csproj");
         solution = SolutionFile.AddProject(solution, "tests", $"{testsFolder}/Shvlchck.{name.Code}.Tests.csproj");
 
-        CopyFolder(Path.Combine(repositoryFolder, StarterFolder), Path.Combine(repositoryFolder, gameFolder), name);
-        CopyFolder(Path.Combine(repositoryFolder, StarterTestsFolder), Path.Combine(repositoryFolder, testsFolder), name);
+        StarterCopy.CopyFolder(
+            Path.Combine(repositoryFolder, StarterCopy.StarterFolder), Path.Combine(repositoryFolder, gameFolder), name);
+        StarterCopy.CopyFolder(
+            Path.Combine(repositoryFolder, StarterCopy.StarterTestsFolder), Path.Combine(repositoryFolder, testsFolder), name);
         File.WriteAllText(solutionPath, solution);
 
         output.WriteLine($"""
@@ -69,52 +81,36 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             """);
     }
 
+    private void CreateOutside(string engineFolder, string gameFolder, GameName name)
+    {
+        string fullGameFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameFolder));
+        OutsideGame.Create(engineFolder, fullGameFolder, name);
+
+        output.WriteLine($"""
+            Created the game in {fullGameFolder}. It uses the engine in {engineFolder}, and never changes it.
+            If the engine moves, write its new path in {Workplace.EngineFolderFileName}. No other file has it.
+            AGENTS.md says how to work on the game. An AI model should read it first.
+            The title and publisher that players see are in src/data/game.json.
+            The menus and their texts are in src/data/menus.json.
+            Players read docs/manual.md, so change it along with the game.
+
+            Run everything in the game's folder: cd "{fullGameFolder}"
+
+            Play it:           dotnet run --project src
+            Test it:           dotnet test
+            Check its data:    dotnet run --project engine -- check .
+            Look at it:        dotnet run --project engine -- run . --steps 120 --screenshots end
+            Give it to others: dotnet run --project engine -- export .
+
+            {Path.Combine(engineFolder, "docs", "man", "AI-Guide.md")} explains how to go on.
+            """);
+    }
+
     private static void ThrowIfTaken(string repositoryFolder, string folder)
     {
         if (Path.Exists(Path.Combine(repositoryFolder, folder)))
         {
             throw new NewGameException($"{folder} already exists. Choose another name.");
         }
-    }
-
-    private static void CopyFolder(string source, string target, GameName name)
-    {
-        if (!Directory.Exists(source))
-        {
-            throw new NewGameException($"New games are copies of '{source}', which does not exist. Get it back from Git, then try again.");
-        }
-
-        foreach (string sourcePath in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
-        {
-            string relativePath = Path.GetRelativePath(source, sourcePath);
-
-            if (relativePath.Split(Path.DirectorySeparatorChar).Any(OutputFolders.Contains))
-            {
-                continue;
-            }
-
-            string targetPath = Path.Combine(target, relativePath.Replace(StarterName, name.Code));
-            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-            CopyFile(sourcePath, targetPath, name);
-        }
-    }
-
-    private static void CopyFile(string sourcePath, string targetPath, GameName name)
-    {
-        if (!TextExtensions.Contains(Path.GetExtension(sourcePath)))
-        {
-            File.Copy(sourcePath, targetPath);
-            return;
-        }
-
-        StringBuilder text = new(File.ReadAllText(sourcePath));
-
-        // The name alone comes last, because the others contain it.
-        text.Replace($"# {StarterName}", $"# {name.Title}")
-            .Replace($"\"title\": \"{StarterName}\"", $"\"title\": \"{name.Title}\"")
-            .Replace($"\"heading\": \"{StarterName}\"", $"\"heading\": \"{name.Title}\"")
-            .Replace("\"id\": \"starter\"", $"\"id\": \"{name.Id}\"")
-            .Replace(StarterName, name.Code);
-        File.WriteAllText(targetPath, text.ToString());
     }
 }

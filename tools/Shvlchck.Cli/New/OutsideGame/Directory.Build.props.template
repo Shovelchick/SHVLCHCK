@@ -1,0 +1,29 @@
+<Project InitialTargets="CheckEngineFolder">
+
+  <!-- Connects the game to the engine. Do not change this file: the path of the engine's folder is in engine-folder.txt. -->
+  <PropertyGroup>
+    <OutsideGameFolder>$(MSBuildThisFileDirectory)</OutsideGameFolder>
+    <EngineFolderFile>$(OutsideGameFolder)engine-folder.txt</EngineFolderFile>
+    <EngineFolder></EngineFolder>
+    <EngineFolder Condition="Exists('$(EngineFolderFile)')">$([System.IO.File]::ReadAllText('$(EngineFolderFile)').Trim())</EngineFolder>
+    <WrittenEngineFolder>$(EngineFolder)</WrittenEngineFolder>
+    <!-- A path that is not a whole one starts at the game's folder. -->
+    <EngineFolder Condition="'$(EngineFolder)' != ''">$([MSBuild]::NormalizeDirectory('$(OutsideGameFolder)', '$(EngineFolder)'))</EngineFolder>
+    <EngineSettings>$(EngineFolder)build/Shvlchck.OutsideGame.props</EngineSettings>
+    <IsEngineThere Condition="'$(EngineFolder)' != '' and Exists('$(EngineSettings)')">true</IsEngineThere>
+  </PropertyGroup>
+
+  <Import Project="$(EngineSettings)" Condition="'$(IsEngineThere)' == 'true'" />
+
+  <Target Name="CheckEngineFolder">
+    <PropertyGroup>
+      <EngineProblem>The SHVLCHCK engine is not in the folder '$(WrittenEngineFolder)'.</EngineProblem>
+      <EngineProblem Condition="'$(WrittenEngineFolder)' == ''">This game does not say where the SHVLCHCK engine is.</EngineProblem>
+    </PropertyGroup>
+    <Error Condition="'$(IsEngineThere)' != 'true'"
+           Code="SHV1006"
+           File="$(EngineFolderFile)"
+           Text="$(EngineProblem) Write the path of the engine's folder, the one with Shvlchck.slnx, in the file '$(EngineFolderFile)'. Nothing else has to change. If you do not have the engine, or it is too old for this game, get it from https://github.com/Shovelchick/SHVLCHCK" />
+  </Target>
+
+</Project>

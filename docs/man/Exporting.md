@@ -34,7 +34,13 @@ A Windows game is exported on Windows, and a Mac game on a Mac with Apple Silico
 
 ## Export
 
-Run this from the repository folder:
+In the folder of a game that has [a folder of its own](README.md#where-a-game-can-be), run this:
+
+```sh
+dotnet run --project engine -- export .
+```
+
+For a game in the engine's `games/` folder, run this in the engine's folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
@@ -47,9 +53,11 @@ The command first checks the game's data, and any problem stops it. It then pack
 | Windows | `games/Breakout/release/Breakout.zip`, with `Breakout.exe` inside |
 | macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Breakout.app` inside |
 
+A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
+
 A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
 
-A new export replaces the zip for its system. Give players only this file. The zips are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A new export replaces the zip for its system. Give players only this file. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## Name, version and icon
 

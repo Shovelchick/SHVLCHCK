@@ -8,7 +8,8 @@ namespace Shvlchck.Platform;
 internal sealed class PlatformSession : IDisposable
 {
     private const string SetupAdvice =
-        "Run this from the engine's repository folder, then build again: dotnet run --project tools/Shvlchck.Cli -- setup";
+        "Run the setup command, then build again. In the engine's repository folder it is: dotnet run --project tools/Shvlchck.Cli -- "
+            + "setup. In the folder of a game that is somewhere else: dotnet run --project engine -- setup";
 
     private bool isDisposed;
 

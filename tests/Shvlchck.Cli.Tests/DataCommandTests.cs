@@ -185,7 +185,7 @@ public sealed class DataCommandTests : IDisposable
     {
         game.WriteData("notes/first.txt", "Hello");
 
-        int exitCode = new PackCommand(output, errors).Run(folder.FullPath, game.ProgramFolder);
+        int exitCode = new PackCommand(output, errors).Run(game.ProgramFolder);
 
         Assert.Equal("", errors.ToString());
         Assert.Equal(ExitCode.Success, exitCode);
@@ -201,7 +201,7 @@ public sealed class DataCommandTests : IDisposable
     {
         game.WriteData("game.json", "{");
 
-        Assert.Equal(ExitCode.Failed, new PackCommand(output, errors).Run(folder.FullPath, game.ProgramFolder));
+        Assert.Equal(ExitCode.Failed, new PackCommand(output, errors).Run(game.ProgramFolder));
         Assert.Contains("Pack failed. Found 1 problem in 1 file:", errors.ToString());
         Assert.False(File.Exists(game.PackPath));
     }

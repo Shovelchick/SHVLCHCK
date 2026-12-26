@@ -34,6 +34,8 @@ Make a new game that runs right away. It is a copy of `games/Starter`, a small g
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
+With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the game is made there and not in this repository. [A game outside the repository](#a-game-outside-the-repository) says how that works.
+
 [The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
 
 [The list of games](../../games/README.md) has everything made with the engine. Add each new game to it.
@@ -310,6 +312,17 @@ The data is checked first, and a problem stops the export. The first export down
 The zips are committed, so that visitors can download the games. Git keeps every version, so commit a new one only when it is worth its size.
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
+
+## A game outside the repository
+
+A game that `new` makes in another folder may never change a file of the engine, because other games use the same one. A `ProjectReference` to a library would write its `bin` and `obj` folders here, so such a game has none:
+
+1. The game's `Directory.Build.props` reads the path in `engine-folder.txt` and imports `build/Shvlchck.OutsideGame.props`. A wrong path is the error `SHV1006`.
+2. Before the game is compiled, `build/Shvlchck.OutsideGame.targets` builds `build/Shvlchck.AllLibraries.csproj`, with all libraries in `src/`. Their output goes to `artifacts/engine/` of the game.
+3. The game uses the finished libraries from there. An export leaves out those that the game does not use.
+4. The `engine` project in the game's folder does the same with `tools/Shvlchck.Cli` and starts it. The commands find out with `Setup/Workplace.cs` where the game is, and save everything there.
+
+An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
 
 ## Automatic builds
 

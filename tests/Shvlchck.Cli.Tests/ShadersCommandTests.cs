@@ -3,6 +3,7 @@ using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -80,7 +81,7 @@ public sealed class ShadersCommandTests : IDisposable
     [Fact]
     public void TheConvertedShadersInTheRepositoryAreUpToDate()
     {
-        string shaderFolder = ShadersCommand.GetShaderFolder(RepositoryFolder.FindFrom(AppContext.BaseDirectory));
+        string shaderFolder = ShadersCommand.GetShaderFolder(SavedSchema.FindRepository());
         string convertedFolder = ShadersCommand.GetConvertedFolder(shaderFolder);
         string record = File.ReadAllText(Path.Combine(convertedFolder, ShaderRecord.FileName)).ReplaceLineEndings("\n");
 

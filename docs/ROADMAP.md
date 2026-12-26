@@ -53,6 +53,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 36 | The same woman in finished pixel art. She runs, walks and turns smoothly, seen from [16 sides](../games/DeepSett/docs/manual.md#how-she-is-drawn) |
 | 37 | [Fighting](../games/DeepSett/docs/manual.md#fighting): she swings the shovel and rolls away from rats, boars and toads, each with a warning before it attacks |
 | 38 | [A village, a forest and a burrow](../games/DeepSett/docs/manual.md#the-areas) in pixel art, with animated enemies, five villagers and a small bird that will show the way |
+| 38b | Games that are made in [a folder of their own](man/README.md#where-a-game-can-be), without changing the engine, and [a prompt](man/New-Game-Prompt.md) for AI models that make them |
 
 All of it was made and tried on Windows.
 
@@ -62,7 +63,6 @@ The next game is Deep Sett. The hero of Spadework, now seen from above, saves th
 
 | Step | What it will give |
 |---|---|
-| 38b | Games that are made in a folder of their own, without touching the engine, and a prompt for AI models that make them |
 | 39 | Several areas, and a game that can be continued |
 | 40 | Conversations with choices |
 | 41 | Items, quests and things to dig up |

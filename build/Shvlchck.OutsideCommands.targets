@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Lets a game's folder run the commands of tools/Shvlchck.Cli, by running the game's "engine" project. That project has no code of
+    its own: building it builds the commands into artifacts/engine of the game. See Shvlchck.OutsideGame.targets.
+  -->
+  <PropertyGroup>
+    <CommandsProject>$(RepositoryRoot)tools/Shvlchck.Cli/Shvlchck.Cli.csproj</CommandsProject>
+    <RunCommand>dotnet</RunCommand>
+    <RunArguments>exec "$(EngineOutputFolder)bin/Shvlchck.Cli/$(Configuration.ToLowerInvariant())/Shvlchck.Cli.dll"</RunArguments>
+  </PropertyGroup>
+
+  <Target Name="Build">
+    <MSBuild Projects="$(CommandsProject)"
+             Targets="Restore"
+             Properties="$(EngineBuildProperties);EngineBuildPart=Restore"
+             RemoveProperties="$(GameOnlyProperties)" />
+    <MSBuild Projects="$(CommandsProject)"
+             Targets="Build"
+             Properties="$(EngineBuildProperties)"
+             RemoveProperties="$(GameOnlyProperties)" />
+    <!-- The check command reads the schemas, so they must belong to the same version of the engine. -->
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Shvlchck.AllLibraries.csproj"
+             Targets="CopySchemasToGame"
+             Properties="$(EngineBuildProperties)"
+             RemoveProperties="$(GameOnlyProperties)" />
+  </Target>
+
+</Project>

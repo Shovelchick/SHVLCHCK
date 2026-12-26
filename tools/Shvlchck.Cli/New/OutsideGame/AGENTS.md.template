@@ -1,0 +1,58 @@
+# Starter: instructions for AI models and people
+
+This folder is a game made with SHVLCHCK, a C# game engine. The engine is in another folder.
+
+## Before you write code
+
+1. Read `engine-folder.txt`. It has one line, the path of the engine's folder.
+2. Read all of `docs/man/AI-Guide.md` in the engine's folder. It is the guide to the engine, written for AI models that have never seen it. Do not guess names from other engines.
+3. If you cannot read the engine's folder, stop and ask for access to it. You cannot make this game without the guide.
+
+## The engine is read-only
+
+- Never add, change or delete anything in the engine's folder, and do not run commands in it. The commands below write only into this folder.
+- If the engine lacks something or has a bug, do not work around it by changing the engine. Say what is missing, and suggest a simpler way for the game.
+- If the engine moved, or somebody else has it in another place, write its path in `engine-folder.txt`. Nothing else has to change.
+
+## Commands
+
+Run them in this folder. The guide shows the commands for games inside the engine's folder, so use these instead:
+
+```sh
+dotnet run --project src
+dotnet test
+dotnet run --project engine -- check .
+dotnet run --project engine -- run . --steps 120 --screenshots end
+dotnet run --project engine -- sounds .
+dotnet run --project engine -- export .
+```
+
+The first one opens a window for a person, and does not end by itself. If the build says that SDL3 is missing, run `dotnet run --project engine -- setup` once.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `src/` | The game: its code, its `data/`, its `schemas/` and its `sounds/` |
+| `tests/` | The game's tests |
+| `docs/manual.md` | Explains the game and its controls to players |
+| `release/` | The game for players, after the first export |
+| `artifacts/` | What builds and runs make, such as screenshots in `artifacts/runs/Starter/`. It can be deleted |
+| `engine/`, `Directory.Build.props`, `Directory.Build.targets` | They connect the game to the engine. Do not change them. Builds bring `engine/schemas/` up to date |
+
+What is different from the guide:
+
+- The game already has all of the engine's libraries. Where the guide adds a `ProjectReference`, leave it out.
+- The engine's schemas are in `engine/schemas/`. A file in `src/data/` starts with a path such as `"$schema": "../../engine/schemas/input.schema.json"`.
+- The game is not in the engine's list of games, `games/README.md`.
+
+## Rules for this game
+
+- Write tests for every rule of the game, in the same change as the rule.
+- Keep speeds, sizes, times, colors and texts in data files in `src/data/`, not in the code.
+- `src/data/game.json` has the title and the publisher that players see. The publisher is the person who makes the game, so ask for the name to use and write it there before anyone else plays the game. Settings of players are saved in a folder with that name.
+- Do not add packages or other libraries.
+- Do not copy code, pictures or sounds from other projects.
+- Use names that say what a thing is or does, and always put `{ }` around the body of `if`, `for`, `foreach` and `while`. The build reports missing ones.
+- Change `docs/manual.md` when the game or its controls change.
+- Commit or push only when the person asks for it.

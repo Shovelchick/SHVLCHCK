@@ -47,12 +47,15 @@ dotnet run --project games/MixedScene/src
 
 ## Make your own game
 
-Scaffold a small working game and open it. It has a title screen, a ball that you steer until the time is up, a pause menu and a result screen. The CLI creates the game under `games/StarCatch/`, creates its test project, and adds both projects to the solution.
+Scaffold a small working game in a folder of its own, anywhere outside this repository, and open it. It has a title screen, a ball that you steer until the time is up, a pause menu and a result screen. The game uses the engine from here and never changes it.
 
 ```powershell
-dotnet run --project tools/Shvlchck.Cli -- new StarCatch
-dotnet run --project games/StarCatch/src
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
+cd "C:/Games/Star Catch"
+dotnet run --project src
 ```
+
+To let an AI model make the whole game, give it [this prompt](docs/man/New-Game-Prompt.md).
 
 [Starter’s entry point](games/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
 
@@ -63,20 +66,20 @@ using Shvlchck.Games.Starter;
 return GameRunner.Run(args, start => new StarterGame(start));
 ```
 
-Validate the game data, run 120 simulation steps without a window, and run the generated tests.
+Validate the game data, run 120 simulation steps without a window, and run the generated tests. All of these run in the game's folder.
 
 ```powershell
-dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch
-dotnet run --project tools/Shvlchck.Cli -- run games/StarCatch --steps 120 --screenshots end
-dotnet test --project tests/Shvlchck.StarCatch.Tests
+dotnet run --project engine -- check .
+dotnet run --project engine -- run . --steps 120 --screenshots end
+dotnet test
 ```
 
-The headless run saves a state report and a screenshot in `artifacts/runs/StarCatch/`. Add new games to the [games catalog](games/README.md) before running the full repository test suite, which checks the catalog.
+The headless run saves a state report and a screenshot in `artifacts/runs/StarCatch/`. To add a game to this repository instead, [leave out the folder](docs/man/README.md#where-a-game-can-be).
 
-To ship a standalone Windows build, follow the [export guide](docs/man/Exporting.md) to set up Visual Studio with **Desktop development with C++**, then run the export command. It writes `games/StarCatch/release/StarCatch.zip`.
+To ship a standalone Windows build, follow the [export guide](docs/man/Exporting.md) to set up Visual Studio with **Desktop development with C++**, then run the export command. It writes `release/StarCatch.zip` in the game's folder.
 
 ```powershell
-dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
+dotnet run --project engine -- export .
 ```
 
 ## What the engine provides
@@ -116,7 +119,7 @@ dotnet test
 | [schemas/](schemas/) | Shared JSON schemas |
 | [docs/](docs/) | Manuals, engine design, and release documentation |
 
-- **Build a game** · [Manual](docs/man/README.md) · [CLI reference](docs/man/Command-Line.md) · [AI guide](docs/man/AI-Guide.md)
+- **Build a game** · [Manual](docs/man/README.md) · [CLI reference](docs/man/Command-Line.md) · [AI guide](docs/man/AI-Guide.md) · [Prompt for a new game](docs/man/New-Game-Prompt.md)
 - **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [Repository instructions](AGENTS.md)
 - **Follow development** · [Changelog](docs/CHANGELOG.md) · [Release notes](docs/rn/README.md) · [Roadmap](docs/ROADMAP.md)
 - **Get help** · [Known issues](docs/KNOWN-ISSUES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [FAQ](docs/FAQ.md) · [Support](docs/SUPPORT.md)

@@ -8,15 +8,17 @@
 
 </div>
 
-Errors from the engine start with a code. Find the code here to see what to do. An exported game shows the same error in a message, below a text for the player.
+Errors from the engine start with a code. Find the code here to see what to do. The commands below are for games in the engine's folder. In a game with [a folder of its own](man/README.md#where-a-game-can-be), write `dotnet run --project engine -- export .` instead, and the other commands in the same way. An exported game shows the same error in a message, below a text for the player.
 
 | Code | Meaning | What to do |
 |---|---|---|
-| `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again |
+| `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again. For a game with a folder of its own, the message has the right command |
 | `SHV1002` | The SDL3 library is a version the engine was not made for | Run the same setup command, then build again |
 | `SHV1003` | SDL3 could not start or could not open a window | Read the reason at the end of the message. It comes from SDL3 |
 | `SHV1004` | A program was compiled for export, but the SDL3 library that gets built into it is missing | Use the export command, which builds the library first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
 | `SHV1005` | A program was compiled for export without its data | Use the export command, which packs the data first: `dotnet run --project tools/Shvlchck.Cli -- export games/Window` |
+| `SHV1006` | The engine is not where a game with a folder of its own looks for it. It was moved, has another place on this computer, or is too old for the game | Write the path of the engine's folder, the one with `Shvlchck.slnx`, in the file `engine-folder.txt` of the game. Nothing else has to change |
+| `SHV1007` | A game with a folder of its own has a `ProjectReference` to a project of the engine. Building that would write into the engine's folder | Take the line out of the `.csproj` file that the message names. The game already has all of the engine's libraries |
 | `SHV2001` | No suitable graphics card was found | The engine needs Direct3D 12 on Windows or Metal on macOS. Update the graphics driver |
 | `SHV2002` | Drawing failed while the game was running | Read the reason at the end of the message. A graphics driver that crashed or was updated can cause this |
 | `SHV2003` | A picture could not be read, because it is damaged or is not really a PNG file | The message names the picture and the problem. Open it in a paint program and save it as a PNG again. Changing only the file's name does not turn it into a PNG |

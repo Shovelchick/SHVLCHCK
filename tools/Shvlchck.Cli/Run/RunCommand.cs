@@ -12,10 +12,9 @@ internal sealed class RunCommand(IProgramRunner programs, TextWriter output, Tex
     /// <summary>GameArguments in the engine knows this option, and all the others that are passed on.</summary>
     private const string HeadlessOption = "--headless";
 
-    /// <param name="startingFolder">Any folder inside the engine's repository.</param>
     /// <param name="programPath">The program's project file, or the folder it is in.</param>
     /// <param name="options">How to play it. The game checks them.</param>
-    public async Task<int> RunAsync(string startingFolder, string programPath, IReadOnlyList<string> options)
+    public async Task<int> RunAsync(string programPath, IReadOnlyList<string> options)
     {
         try
         {
@@ -28,7 +27,7 @@ internal sealed class RunCommand(IProgramRunner programs, TextWriter output, Tex
 
             IReadOnlyList<string> allOptions = options.Contains(OutputOption)
                 ? options
-                : [.. options, OutputOption, PrepareResultsFolder(startingFolder, projectPath)];
+                : [.. options, OutputOption, PrepareResultsFolder(projectPath)];
             return Explain(await programs.RunVisiblyAsync(
                 "dotnet", ["run", "--no-build", "--project", projectPath, "--", HeadlessOption, .. allOptions]));
         }
@@ -57,10 +56,10 @@ internal sealed class RunCommand(IProgramRunner programs, TextWriter output, Tex
     }
 
     /// <summary>Makes a new folder, so that the screenshots of an earlier run are not mixed in.</summary>
-    private static string PrepareResultsFolder(string startingFolder, string projectPath)
+    private static string PrepareResultsFolder(string projectPath)
     {
-        string folder = Path.Combine(
-            RepositoryFolder.FindFrom(startingFolder), "artifacts", "runs", Path.GetFileNameWithoutExtension(projectPath));
+        string workFolder = Workplace.FindFrom(Path.GetDirectoryName(projectPath)!).WorkFolder;
+        string folder = Path.Combine(workFolder, "artifacts", "runs", Path.GetFileNameWithoutExtension(projectPath));
         OutputFolder.Recreate(folder);
         return folder;
     }

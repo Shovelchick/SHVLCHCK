@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Settings for test projects. Imported by tests/Directory.Build.props, and for the tests of games outside this folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

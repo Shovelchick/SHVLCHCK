@@ -16,7 +16,7 @@ This covers versions 26.12.0.1 to 26.12.1.0.
 
 | Version | What it brought |
 |---|---|
-| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, a smaller game to start new ones from, and new downloads |
+| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, a smaller game to start new ones from, games in a folder of their own, and new downloads |
 | 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first eight steps of Spadework with crisp pixel art and the command line tool page |
 | 26.12.0.7 | Music with an intro, songs of the Soundtrack Editor that sound as in the editor, and a first jukebox |
 | 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |
@@ -37,6 +37,7 @@ This covers versions 26.12.0.1 to 26.12.1.0.
 - Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
 - Running and testing games without a window, with scripted input, screenshots, state reports and sound checks.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
+- Games that are made in any folder of the computer and never change the engine, and a prompt that lets an AI model make one.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Breakout, Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
