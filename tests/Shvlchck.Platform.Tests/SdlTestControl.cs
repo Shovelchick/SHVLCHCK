@@ -18,6 +18,12 @@ internal static unsafe partial class SdlTestControl
     /// <summary>A maker and a model that no real gamepad has, in the way that SDL writes them.</summary>
     private const string NoRealGamepad = "0xfffe/0xfffe";
 
+    /// <summary>The display driver for real windows on Windows.</summary>
+    public const string WindowsDisplay = "windows";
+
+    /// <summary>SDL_INIT_EVENTS: the queue of events, which the other parts of SDL also start.</summary>
+    private const SdlInitFlags EventQueue = (SdlInitFlags)0x4000;
+
     /// <summary>Takes effect when the next session starts.</summary>
     public static void UseDisplayDriver(string driverName)
     {
@@ -28,6 +34,29 @@ internal static unsafe partial class SdlTestControl
     public static void UseSoundDriver(string driverName)
     {
         Assert.True(SdlPlatform.SetHint("SDL_AUDIO_DRIVER", driverName));
+    }
+
+    /// <summary>Does something, and gives the type of each event that SDL sent meanwhile, also while it stopped its other parts.</summary>
+    public static List<SdlEventType> CollectEventTypes(Action action)
+    {
+        Assert.True(SdlPlatform.InitSubSystem(EventQueue));
+
+        try
+        {
+            action();
+            List<SdlEventType> eventTypes = [];
+
+            while (SdlPlatform.PollEvent(out SdlEvent sdlEvent))
+            {
+                eventTypes.Add(sdlEvent.Type);
+            }
+
+            return eventTypes;
+        }
+        finally
+        {
+            SdlPlatform.QuitSubSystem(EventQueue);
+        }
     }
 
     public static void SendWindowEvent(SdlEventType type, uint windowId)

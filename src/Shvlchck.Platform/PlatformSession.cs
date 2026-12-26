@@ -15,6 +15,7 @@ internal sealed class PlatformSession : IDisposable
     public PlatformSession()
     {
         CheckVersion(ReadInstalledVersion());
+        LeaveOutKeyboardAndMouseList();
 
         if (!SdlPlatform.InitSubSystem(SdlInitFlags.Video))
         {
@@ -44,6 +45,16 @@ internal sealed class PlatformSession : IDisposable
 
         isDisposed = true;
         SdlPlatform.QuitSubSystem(SdlInitFlags.Video);
+    }
+
+    /// <summary>Keeps SDL from asking every keyboard and mouse for its name, which can keep a closed game running.</summary>
+    /// <remarks>
+    /// Windows waits 5 seconds for each answer. SDL asks on a thread of its own, but when it stops, it waits until it has asked them
+    /// all. The engine does not use the names. Keys, mouse and gamepads work without this list.
+    /// </remarks>
+    private static void LeaveOutKeyboardAndMouseList()
+    {
+        SdlPlatform.SetHint(SdlPlatform.KeyboardAndMouseListHint, "0");
     }
 
     private static int ReadInstalledVersion()

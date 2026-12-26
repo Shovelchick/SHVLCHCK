@@ -196,6 +196,23 @@ SDL looks for gamepads on Windows in three ways: HIDAPI, XInput and DirectInput.
 - **Tests** put a DirectInput of their own in its place, inside the test program only, which is slow on purpose. They show that SDL would wait for it, that a window never asks it, and that a gamepad plugged in later works.
 - **Measured:** with this slow DirectInput set to 40 seconds, Marble Run opened its window, ran for half a second and closed in 42.3 seconds before the change and in 2.3 after it. When nothing hangs, it takes just under 3 seconds before and after. The PC had restarted by then, so the change has not been tried while the real DirectInput hangs.
 
+#### Why SDL makes no list of keyboards and mice
+
+On 2026-12-26, a closed game went on in the background for about 17 seconds. When its video part starts on Windows, SDL lists all keyboards and mice on a thread of its own, and asks each one for its maker and its name. When the video part stops, SDL waits for that thread. One mouse on csb's PC, a Corsair Scimitar RGB Elite, answered neither question, and Windows gave up only after 5 seconds. Windows sees it as a mouse and as a keyboard, so this made four times 5 seconds, counted from the start of the game.
+
+`PlatformSession` now turns the list off with the setting `SDL_WINDOWS_DETECT_DEVICE_HOTPLUG`.
+
+| Measured on 2026-12-26 while the mouse did not answer | With the list | Without it |
+|---|---|---|
+| Closing Spadework's download, 4 seconds after its start | 16.1 s | 0.2 s |
+| Closing Paddle Duel, run from source, 4 seconds after its start | 16.6 s | 0.2 s |
+| A run of Paddle Duel without a window that saves one picture | 22.6 s | 3.5 s |
+
+- **What is lost:** the names and the number of the keyboards and mice, which the engine never used. SDL itself uses the list only to decide whether typing text needs a keyboard on the screen. Think of this when the engine gets typing of text.
+- **What still works:** keys, mouse movement and mouse buttons reached a real window just as before. The search for gamepads does not use this list.
+- **SDL's documentation does not list the setting.** It is in the source of 3.4.22 and, on 2026-12-26, in the newest source too. A test starts and stops the real video part and fails when SDL lists a keyboard or mouse again, so it notices when a new version drops the setting.
+- **A way back:** the environment variable `SDL_WINDOWS_DETECT_DEVICE_HOTPLUG=1` turns the list on again.
+
 
 ### Drawing 2D and 3D together
 
@@ -1328,7 +1345,7 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 - Eleven scripts were played in the game from before and after the move, six of them from the start of a level to its door and five with random buttons. The report of every step is the same, and so are all 677 pictures, byte for byte.
 - The other games were run before and after, too. Their reports and pictures are the same.
 
-**The download:** `Spadework.exe` has 13.4 MB, and its zip 5.7 MB. The icon, a shovel beside a golden egg, comes from the game's art program. The exported game was opened from an empty folder for a few seconds. It ran, but went on in the background for about 17 seconds after its window had closed. [The known issues](../KNOWN-ISSUES.md#exported-games) have what is known about that.
+**The download:** `Spadework.exe` has 13.4 MB, and its zip 5.7 MB. The icon, a shovel beside a golden egg, comes from the game's art program. The exported game was opened from an empty folder for a few seconds. It ran, but went on in the background for about 17 seconds after its window had closed, because [SDL waited for a mouse](#why-sdl-makes-no-list-of-keyboards-and-mice). The download was made again with the cure on the same day.
 
 **What only csb can say** is whether the names are easy to understand, and on a Mac whether the exported game starts at all.
 

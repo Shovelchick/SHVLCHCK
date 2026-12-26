@@ -64,6 +64,12 @@ $env:SDL_JOYSTICK_DIRECTINPUT = "1"
 
 If the window then takes very long to react, DirectInput hangs on that computer. Restarting the computer has helped before. The cause is usually the driver of a connected device, and it does not have to be a gamepad. Unplug USB devices one at a time to find it.
 
+## A closed game goes on in the background
+
+On Windows, a game that was exported before 2026-12-26 can stay in the Task Manager for up to about 20 seconds after its window has closed, and then ends by itself. The game asks every connected keyboard and mouse for its name, and waits when one does not answer.
+
+Export the game again to cure it. If you only play the game, you can just wait. Unplugging the keyboard or mouse that does not answer and plugging it in again may help too, but nobody has tried it.
+
 ## Exit codes
 
 The run command, and every game that is started without a window, end with one of these numbers:

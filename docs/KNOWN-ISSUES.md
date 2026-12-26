@@ -106,7 +106,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - An exported program holds the paths of the folders it was built in.
-- On the one Windows computer where games are tried, the program can go on in the background for about 17 seconds after its window has closed. It then ends by itself. This was seen on 2026-12-26 with two games, and the cause is not known.
+- The Windows downloads made before 2026-12-26, which are all except Spadework, can go on in the background for up to about 20 seconds after their window has closed. They then end by themselves. It happens when a connected keyboard or mouse does not answer Windows. The engine no longer waits for it, so a new export cures a game. [Troubleshooting](TROUBLESHOOTING.md#a-closed-game-goes-on-in-the-background) says more.
 - Each exported zip that is committed makes the repository larger for good.
 
 ## Missing altogether
