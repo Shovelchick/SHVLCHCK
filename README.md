@@ -2,13 +2,20 @@
 
 <div align="center">
   <img src=".github/logo/SHVLCHCK-ENGN-Logo.jpeg" alt="SHVLCHCK engine logo" width="420">
+
+  <h1> A game engine</h1>
+
 </div>
 
 [![Release 26.12.0.8](https://img.shields.io/badge/Release-26.12.0.8-teal)](docs/CHANGELOG.md)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
-SHVLCHCK is an open-source toolkit for making 2D and 3D computer games, from a simple brick breaker to a timed race through a 3D obstacle course. It handles drawing the game, playing sounds, and reading the controls, so you can focus on the rules, levels, and characters. You can start with a game that already works, make it your own, and replay the same moves to see what changed. The tools are designed for people who write their games in code, with or without an AI coding assistant.
+## About SHVLCHCK
+
+SHVLCHCK is an open-source toolkit for making 2D and 3D computer games, from a simple brick breaker to a timed race through a 3D obstacle course. It handles drawing the game, playing sounds, and reading the controls, so you can focus on the rules, levels, and characters.
+
+You can start with a game that already works, make it your own, and replay the same moves to see what changed. The tools are designed for people who write their games in code, with or without an AI coding assistant.
 
 The engine draws [inspiration from other open-source projects](docs/dev/Inspiration.md).
 
