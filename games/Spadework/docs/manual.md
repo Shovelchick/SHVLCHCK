@@ -1,6 +1,6 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects and kept progress. Music comes later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects, kept progress and a song that follows what happens. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
 
 ## Controls
 
@@ -33,7 +33,7 @@ Three small helps make jumps work that you only just missed:
 
 The game starts at the title screen. **Play** shows the levels. A level opens when the one before it is finished, and a level that you finished shows its most seeds and whether you ever had its golden egg.
 
-While you play, Escape, P or the Start button pauses, and so does switching to another window. The pause menu can go on, start the level again, open the settings, or leave to the levels or the title screen. **Settings** has the volume of the sounds, full screen and the licenses.
+While you play, Escape, P or the Start button pauses, and so does switching to another window. The pause menu can go on, start the level again, open the settings, or leave to the levels or the title screen. **Settings** has the volume of the music, the volume of the sounds, full screen and the licenses.
 
 Finished levels and settings are kept in `%APPDATA%\Shovelchick\spadework` on Windows and in `~/Library/Application Support/Shovelchick/spadework` on a Mac. Delete `progress.json` there to start the levels anew. A level counts as finished when she reaches its door, so seeds from a try that you leave early do not count.
 
@@ -103,6 +103,31 @@ Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.js
 | A hit, the third hit, and a fall | `hurt`, `beaten` and `fall` |
 | A seed, the golden egg, a checkpoint and the door | `seed`, `egg`, `checkpoint` and `exit` |
 | Another line of a menu, and taking one | `menu-move` and `menu-select` |
+
+## Change the music
+
+The song is [`spadework.song`](../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../src/data/music.json). F5 reads both again and starts the song anew.
+
+| When | State of the song |
+|---|---|
+| Nothing special, and in the title and the list of levels | `exploration` |
+| A creature is near. Drums and a running line join in | `combat` |
+| She can take only one more hit. The tune is gone and the rest is muffled | `low health` |
+| She is at the door. The song plays its last bars and ends, and starts again with the next level or in a menu | `finished` |
+
+When several fit, the lower one in this table counts. A new state begins with the next bar, which takes up to two seconds. Short tunes play over the song for the golden egg, a checkpoint, a hit, the third hit and the door.
+
+| Value | Now | What changes |
+|---|---|---|
+| `volume` | 0.8 | How loud the music is in a level. If it covers the sounds, try 0.6 |
+| `menuVolume` | 0.5 | How loud it is behind the title, the pause and the other menus |
+| `enemyNear.tilesToEachSide` and `tilesUpAndDown` | 8 and 4 | How near a creature has to be |
+| `secondsBeforeCalm` | 3 | How long no creature must be near before the music gets calm again |
+| `nearlyBeatenHitsLeft` | 1 | With how many hits left the music gets muffled. 0 is never |
+| `states` | | Which state of the song belongs to what |
+| `stingers` | | Which short tune plays for what. Take a line out for no tune |
+
+The sliders of the player come on top. They start at 60 for the music and 80 for the sounds, in [`settings.json`](../src/data/settings.json), and only new players get other numbers from there. The music never changes the game.
 
 ## Change the dust and sparks
 

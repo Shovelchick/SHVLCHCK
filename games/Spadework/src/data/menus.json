@@ -60,6 +60,7 @@
       "noteTop": 230,
       "itemsTop": 280,
       "items": [
+        { "text": "Music", "setting": "musicVolume" },
         { "text": "Sounds", "setting": "effectsVolume" },
         { "text": "Full screen", "setting": "fullScreen" },
         { "text": "Licenses", "action": "licenses" },

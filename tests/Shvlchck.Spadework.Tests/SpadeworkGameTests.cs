@@ -255,6 +255,9 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("animations/hero.json", "\"width\": 80", "\"width\": 81", "1280 x 4320")]
     [InlineData("menus.json", "\"volumeStep\": 10", "\"volumeStep\": \"ten\"", "SHV")]
     [InlineData("sounds/sounds.json", "sounds/dig.wav", "sounds/none.wav", "sounds/none.wav")]
+    [InlineData("music.json", "\"combat\"", "\"fight\"", "no state 'fight'")]
+    [InlineData("music.json", "songs/spadework.song", "songs/none.song", "songs/none.song")]
+    [InlineData("music.json", "\"itemGet\"", "\"itemgot\"", "SHV")]
     [InlineData("effects.json", "\"mostAtOnce\": 240", "\"mostAtOnce\": -1", "SHV")]
     public void AMistakeIsShownAndTheGameGoesOnWithTheOldData(string fileName, string oldText, string newText, string expected)
     {
@@ -461,6 +464,7 @@ public sealed class SpadeworkGameTests : IDisposable
             (EffectsFile.Format.CreateSchema(), "games/Spadework/src/schemas/effects.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/Spadework/src/schemas/menus.schema.json"),
+            (MusicFile.Format.CreateSchema(), "games/Spadework/src/schemas/music.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/Spadework/src/schemas/sounds.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/Spadework/src/schemas/rules.schema.json"),
             (TilePicturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/tiles.schema.json"));

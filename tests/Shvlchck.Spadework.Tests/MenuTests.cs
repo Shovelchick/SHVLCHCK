@@ -163,14 +163,15 @@ public sealed class MenuTests : IDisposable
         {
             game.Play("press menu-down\npress menu-select");
             Assert.Equal(GameScreen.Settings, game.Game.Flow.Screen);
-            game.Play("press menu-left\npress menu-down\npress menu-right\npress menu-back");
+            game.Play("press menu-left\npress menu-down\npress menu-left\npress menu-down\npress menu-right\npress menu-back");
             Assert.Equal((GameScreen.Title, "Settings"), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedItem.Text));
         }
 
         using HeadlessGame<SpadeworkGame> again = Start();
 
         Assert.Equal(
-            (70, true), (again.Game.Flow.Settings.Current.EffectsVolume, again.Game.Flow.Settings.Current.IsFullScreen));
+            (50, 70, true),
+            (again.Game.Flow.Settings.Current.MusicVolume, again.Game.Flow.Settings.Current.EffectsVolume, again.Game.Flow.Settings.Current.IsFullScreen));
     }
 
     [Fact]
@@ -190,7 +191,7 @@ public sealed class MenuTests : IDisposable
     public void TheSettingsShowTheLicenses()
     {
         using HeadlessGame<SpadeworkGame> game = Start();
-        game.Play("press menu-down\npress menu-select\npress menu-down\npress menu-down");
+        game.Play("press menu-down\npress menu-select\npress menu-down\npress menu-down\npress menu-down");
         Assert.Equal("Licenses", game.Game.Flow.Menu!.SelectedItem.Text);
 
         game.Play("hold menu-select for 1 step");

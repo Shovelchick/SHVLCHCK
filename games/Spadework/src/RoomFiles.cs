@@ -19,6 +19,7 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="LevelFileNames">The file of each level, in the same order as <paramref name="Levels"/>.</param>
 /// <param name="Menus">The texts and lines of the menus.</param>
 /// <param name="Sounds">What is heard, and how loud.</param>
+/// <param name="Music">The song, and how it follows the game.</param>
 /// <param name="Effects">The dust, earth and sparks.</param>
 internal sealed record RoomFiles(
     RoomRules Rules,
@@ -34,6 +35,7 @@ internal sealed record RoomFiles(
     IReadOnlyList<string> LevelFileNames,
     MenusFile Menus,
     SoundsFile Sounds,
+    MusicFile Music,
     EffectsFile Effects)
 {
     public IReadOnlyList<LevelSummary> GetLevelSummaries()
@@ -69,6 +71,7 @@ internal sealed record RoomFiles(
             levelFileNames,
             MenusFile.Read(data),
             data.Read(SoundsFile.FileName, SoundsFile.Format),
+            data.Read(MusicFile.FileName, MusicFile.Format),
             data.Read(EffectsFile.FileName, EffectsFile.Format));
     }
 

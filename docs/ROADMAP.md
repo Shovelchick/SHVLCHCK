@@ -46,16 +46,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 29 | [Things to do](../games/Spadework/docs/manual.md#what-there-is) in the platformer: digging, moving platforms, spikes, three kinds of creatures, seeds, a golden egg, checkpoints and an exit |
 | 30 | Three [levels](../games/Spadework/docs/manual.md#the-levels) for the platformer, with a golden egg hidden in each |
 | 31 | [Menus, sounds](../games/Spadework/docs/manual.md#the-menus), small effects and kept progress for the platformer |
+| 32 | [Music](../games/Spadework/docs/manual.md#change-the-music) for the platformer that reacts to danger |
 
 All of it was made and tried on Windows.
 
 ## Next: a platformer
 
-The next game is Spadework, a 2D platformer with a hero who digs. So far she has three levels to win, with menus, sounds and kept progress, and no music yet.
+The next game is Spadework, a 2D platformer with a hero who digs. So far she has three levels to win, with menus, sounds, kept progress and music that follows what happens.
 
 | Step | What it will give |
 |---|---|
-| 32 | Music that reacts to danger |
 | 33 | A download, and 2D parts that any game can use |
 
 [The engine design](dev/Engine-Design.md#the-platformer) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.

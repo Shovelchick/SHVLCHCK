@@ -928,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, [What step 30 settled](#what-step-30-settled) about the levels, and [What step 31 settled](#what-step-31-settled) about the menus and sounds.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, [What step 30 settled](#what-step-30-settled) about the levels, [What step 31 settled](#what-step-31-settled) about the menus and sounds, and [What step 32 settled](#what-step-32-settled) about the music.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -946,7 +946,7 @@ A woman with a shovel works her way through a few short levels, collecting seeds
 | Animation | Very fluid, which csb asked for |
 | Controls | Keyboard or gamepad. The mouse works in menus |
 | Kept for the player | Finished levels, most seeds and eggs found, and settings |
-| Music | A song by csb from the Soundtrack Editor, which changes when an enemy is near and when she is nearly beaten |
+| Music | A song in the format of the Soundtrack Editor, which Claude wrote at csb's request. It changes when an enemy is near and when she is nearly beaten |
 | Data | Each level is one JSON file with a map in rows of characters. Every speed, size, color and time is in data files |
 
 **Not in this game:** a level editor, several players, attacks other than stomping, unlockable abilities, conversations, an inventory, a map screen, bosses, water, ladders and wall jumps. Unlockable abilities and a connected world are what would turn it into a metroidvania, later.
@@ -983,7 +983,7 @@ Given on 2026-12-25.
 | Do animation, tile maps, 2D collisions and the camera move into the engine at the end? | Yes |
 | How should she move? | Very fluidly |
 
-csb's part besides: a song for the game (before step 32), and playing it after steps 25, 26, 28 and 30, because only a person can tell how movement looks and feels.
+csb's part besides: a song for the game (before step 32), which csb then asked Claude to write, and playing it after steps 25, 26, 28 and 30, because only a person can tell how movement looks and feels.
 
 ### What the engine gains from the platformer
 
@@ -1238,7 +1238,7 @@ Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/
 - **The level waits behind the title and the pause,** and goes on behind the results, so that she stands at the door while the creatures walk.
 - **The results come 1.2 seconds after the exit** and ignore the buttons for another 0.6 seconds, so that a late jump does not skip them. The line on the screen after the exit is gone.
 - **Start pauses on the gamepad now.** R still starts the level again on the keyboard, and the pause menu does it for both.
-- **There is no volume for music yet,** because there is none. `settings.json` already has it, and step 32 adds its line to the settings.
+- **There is no volume for music yet,** because there is none. `settings.json` already has it, and step 32 added its line to the settings.
 - **A run without a window starts at the title,** so scripts choose a level first. The F7 key goes into a level from any screen.
 
 **What is kept**
@@ -1252,6 +1252,36 @@ Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/
 - Dust, earth and sparks are small squares on a new layer between the hero and the texts. `effects.json` says what each event raises. Sounds and effects draw no random numbers of the game, so a run plays the same with and without them.
 
 **What only csb can say** is how the sounds and effects feel, since Claude cannot hear them or see them move.
+
+### What step 32 settled
+
+Step 32 gave the platformer its music on 2026-12-26. [The manual](../../games/Spadework/docs/manual.md#change-the-music) says how to change it.
+
+**The song** is `data/songs/spadework.song`. Claude wrote it at csb's request, and csb liked it. It has a state of its own for a finished level, and five stingers that were written for it.
+
+**What it follows**
+
+- **`MoodChooser` watches the level** and says one of four moods: calm, an enemy near, nearly beaten, or the level finished. The last one that fits counts. `MusicPlayer` asks the song for a state only when the mood changes, and for stingers from `RoomEvents`. `music.json` connects moods and events to states and stingers.
+- **Only the way from an enemy to calm waits,** for 3 seconds. All other changes are asked for at once, and the song makes them with its next bar, up to 2.1 seconds later.
+- **An enemy is near within 8 tiles to the side and 4 up or down.** That was tried with automatic runs through Millrace and Summit, which are full of creatures: the music is calm for a little more than a third of Millrace and about a quarter of Summit. With 10 and 5 tiles it was calm for less. With 7 and 4 tiles and a wait of 2 seconds it changed much more often, sometimes for less than half a second. Meadow has no creatures, so it stays calm.
+- **A finished level ends the song** with its outro, under the stinger. A new level, or going back to the menus, starts it again from the intro. The song is quieter behind menus where the level stands still.
+- **A wrong state name in `music.json` is an error when the game starts,** and not when she is nearly beaten for the first time.
+
+**The rules never depend on it.** The music has its own random numbers and only reads the level. A test plays a level with the music and with nothing of it, and she takes the same way.
+
+**The volumes** were chosen by measuring, because Claude cannot hear them. With the settings of a new player, the music is at about -26 LUFS. Most effects are about 7 to 14 dB louder than that in their loudest tenth of a second. Footsteps and the swing of the shovel are close to it, so they are the first to listen for.
+
+**What was awkward in `Shvlchck.Music`**
+
+- A game that names states in a data file has to compare them with `Song.StateNames` itself. Otherwise a typing mistake is found only when the state is first asked for. Reading a state by its name could belong to the library.
+- After `End()`, only `GoTo(SongSection.Intro)` starts the song again. `SetState` and `PlayMusic` do not, and nothing says so where one looks first. A method such as `Restart()` would be clearer.
+- `PlayStinger` and the guide ask for the random numbers of the game. A game whose rules must not depend on the music needs separate ones.
+- `NextState` and `NextStinger` are empty again as soon as the beat comes, so a test cannot see from them what was asked. The game keeps that itself.
+- When two stingers are asked for before the same beat, the last one plays, and a game cannot say that one matters more.
+
+None of this kept the step from working, and the library was not changed.
+
+**What only csb can say** is whether the changes fit what happens, and whether the sounds are easy to hear over the song.
 
 ***
 
@@ -1349,7 +1379,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high |
-| [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Waiting | Music that reacts to danger | Opus 5.6 | medium |
+| [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium |
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Waiting | A download, and 2D parts any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -2270,6 +2300,8 @@ csb's song for the game is a Soundtrack Editor project in D:\Repositories\SHVLCH
 
 Done when tests show which state and stingers a recorded game asks for, and csb can hear it on Windows. In your report, say what csb should listen for, and what was awkward in the public types of Shvlchck.Music.
 ```
+
+**Result:** done on 2026-12-26, except that csb has yet to hear it in the game. Tests list the states and stingers that a played level asks for. [What step 32 settled](#what-step-32-settled) has the decisions, and what was awkward in `Shvlchck.Music`.
 
 ### Step 33: Move shared code into the engine and release
 

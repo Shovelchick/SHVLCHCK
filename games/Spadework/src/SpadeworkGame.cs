@@ -57,6 +57,12 @@ internal sealed class SpadeworkGame : Game
     /// <summary>Gets the dust, earth and sparks.</summary>
     public RoomEffects Effects { get; private set; }
 
+    /// <summary>Gets what the music should fit to.</summary>
+    public MoodChooser Moods { get; private set; }
+
+    /// <summary>Gets what plays the song. It exists only after loading.</summary>
+    public MusicPlayer Music => GetPainters().Music;
+
     /// <summary>Gets whether the level moved on in the last step. Behind most menus it stands still.</summary>
     public bool IsLevelMoving { get; private set; }
 
@@ -146,6 +152,7 @@ internal sealed class SpadeworkGame : Game
         ReportAnimation(state.AddGroup("animation"), Hero.Player);
         RoomReport.Add(state, Room);
         state.Add("effects", Effects.Count);
+        Music.ReportState(state.AddGroup("music"));
 
         if (AnimationViewer is not null)
         {
@@ -226,6 +233,8 @@ internal sealed class SpadeworkGame : Game
             sounds.PlayRoom(Room, Hero.Player);
         }
 
+        StepMusic();
+
         if (Flow.AreLicensesRequested)
         {
             GetDevices().Window.ShowLicenses();
@@ -235,6 +244,21 @@ internal sealed class SpadeworkGame : Game
         {
             GetDevices().Window.Close();
         }
+    }
+
+    private void StepMusic()
+    {
+        if (Flow.Screen is GameScreen.Title or GameScreen.Levels)
+        {
+            // Whatever happened in the last level is over.
+            Moods.Reset();
+        }
+        else if (IsLevelMoving)
+        {
+            Moods.Step(Room);
+        }
+
+        Music.Step(Moods.Mood, IsLevelMoving ? Room.Events : null, isBehindMenu: !Flow.IsLevelRunning);
     }
 
     private void StepLevel(InputState input)
@@ -320,13 +344,14 @@ internal sealed class SpadeworkGame : Game
     }
 
     /// <summary>Puts the hero at the start of the level that the screens have chosen.</summary>
-    [MemberNotNull(nameof(Room), nameof(Hero), nameof(Pieces), nameof(View))]
+    [MemberNotNull(nameof(Room), nameof(Hero), nameof(Pieces), nameof(View), nameof(Moods))]
     private void SetUpLevel()
     {
         Room = new RoomRun(files.Levels[Flow.LevelIndex], files.Rules, stepsPerSecond);
         Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
         Pieces = new RoomAnimator(Room, files, stepsPerSecond);
         View = new LevelView(files.Look.View, files.Camera, Room, stepsPerSecond);
+        Moods = new MoodChooser(files.Music, stepsPerSecond);
         Effects.Clear();
     }
 
@@ -354,6 +379,7 @@ internal sealed class SpadeworkGame : Game
         Font menuFont = menuFontName == fontName ? font : Font.Load(data, menuFontName, loaded.Graphics);
         CheckMenuTexts(newFiles, menuFont);
         SoundPlayer sounds = new(data, newFiles.Sounds, loaded.Mixer, stepsPerSecond);
+        MusicPlayer music = new(data, newFiles.Music, loaded.Mixer);
 
         AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
 
@@ -368,6 +394,7 @@ internal sealed class SpadeworkGame : Game
             new StatusLine(newFiles.Look.Texts),
             new MenuPainter(newFiles.Menus.Style, menuFont, loaded.Graphics),
             sounds,
+            music,
             font);
     }
 
@@ -474,5 +501,6 @@ internal sealed class SpadeworkGame : Game
         StatusLine Status,
         MenuPainter Menus,
         SoundPlayer Sounds,
+        MusicPlayer Music,
         Font Font);
 }
