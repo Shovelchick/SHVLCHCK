@@ -12,7 +12,7 @@
 
 ---
 
-[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Games demos](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
+[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Game demos](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
 
 ---
 
@@ -24,9 +24,9 @@ SHVLCHCK is an open-source toolkit for making 2D and 3D computer games, from a s
 
 You can start with a game that already works, make it your own, and replay the same moves to see what changed. The tools are designed for people who write their games in code, with or without an AI coding assistant.
 
-The engine draws [inspiration from other open-source projects](docs/dev/Inspiration.md).
+The engine draws inspiration from [other open-source projects](docs/dev/Inspiration.md).
 
-You can try some of the [games demos](games/README.md) built with the engine.
+You can try some of the game [demos](games/README.md) built with the engine. You can also download several of them and play them on Windows.
 
 ## Run a game from source
 
