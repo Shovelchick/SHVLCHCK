@@ -51,6 +51,8 @@ Start a new thread to update the following documentation (if it needs to be upda
 ```text
 Start a new thread for an in-depth code review.
 
+- Is there anything we should pull inspiration from?
+
 - Verify all classes/methods/variable have descriptive names
 - Verify all components have XML documentation
 - Verify classes don't have a trailing blank line
@@ -116,3 +118,15 @@ Game updates:
   - Other AI models *can not* add functionality/features to SHVLCHCK.
 
 I will be using this project to make changes to SHVLCHCK.
+
+
+
+
+
+
+
+
+
+
+
+https://github.com/veloren/veloren

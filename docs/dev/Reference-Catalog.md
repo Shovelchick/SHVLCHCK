@@ -1,6 +1,6 @@
 # SHVLCHCK reference catalog
 
-Source folder: `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>` (treat as read-only). The physics projects box3d, joltphysics and reactphysics3d were added later the same day. Built 2026-12-23 from READMEs, licence files and source folder listings. o3de, sbox-public, Torque2D, Torque3D and three.js were added on 2026-12-24, after reading their READMEs, licences, folder listings and a few source files. Apart from those few files the source code has not been read, so "useful for" is a pointer to where to look, not a verdict on quality.
+The read-only reference library is at `D:\Repositories\SHVLCHCK_DEV\<Category>\<Project>`. This catalog uses the local READMEs, licence files, directory listings and selected source headers. The “Useful for” column points to areas worth investigating.
 
 ## Licence key
 
@@ -11,8 +11,15 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | MIT, zlib | Ideas and code are fine. Keep the copyright notice with copied code (zlib: do not misrepresent origin, mark altered source). |
 | Apache-2.0 | Fine. Keep the licence and notices, and mark files you change. |
 | Ms-PL | Ideas are fine. Copied source stays under Ms-PL, with its licence included. |
+| GPL, LGPL | Check the project's licence and notices for the terms that apply to that checkout. |
 | **RESTRICTED** | Do not copy code. |
 | **NONE** | No licence file or statement found. Do not copy code. |
+
+## Editor
+
+| Project | Useful for | Look in | Language | Licence |
+|---|---|---|---|---|
+| ldtk | 2D level editing and JSON export for tile layers, entities, custom fields, and separate level files | `docs/JSON_DOC.md`, `src/electron.renderer/` | Haxe | MIT |
 
 ## Engine
 
@@ -28,6 +35,25 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Torque2D | Complete 2D engine: sprite batching, selectable draw-order sorting, particles, asset system, in-engine asset and GUI editors. Physics is Box2D | `engine/source/2d/` (`core/BatchRender.*`, `core/SpriteBatch.*`, `scene/SceneRenderQueue.*`, `sceneobject/`, `assets/`), `editor/` | C++, TorqueScript | MIT |
 | Torque3D | Older full 3D engine: scene zones and portals, terrain, forests, vehicles, player movement, post effects | `Engine/source/` (`scene/`, `T3D/`, `terrain/`, `forest/`, `postFx/`) | C++, TorqueScript | MIT (`LICENSE.md` also carries third-party notices) |
 | o3de | Very large 3D engine built from optional modules ("Gems") over a core library: event bus, jobs, serialization, render hardware layer | `Code/Framework/AzCore/AzCore/` (`EBus/`, `Task/`, `Serialization/`), `Gems/` (`Atom/`, `PhysX/`) | C++ | Apache-2.0 or MIT, your choice; third-party parts differ |
+| Babylon.js | Web 3D rendering, post-processing, and glTF loading | `packages/dev/core/src/Rendering/`, `packages/dev/postProcesses/`, `packages/dev/loaders/src/glTF/` | TypeScript | Apache-2.0 (see `NOTICE.md`) |
+| boardgame.io | Turn-based game state, moves, phases, and multiplayer state synchronization | `src/core/`, `src/master/`, `src/plugins/`, `examples/` | TypeScript, JavaScript | MIT |
+| DGEngine | Diablo-style game data and resource parsing, with a reusable engine core | `DGEngine.core/src/`, `src/Parser/`, `src/Resources/` | C++ | zlib without Diablo format support, GPL-3.0 with it (see `LICENSE.txt`) |
+| Fyrox | A Rust engine with separate packages for scene graphs, animation, UI, and resources | `ARCHITECTURE.md`, `fyrox-impl/src/scene/`, `fyrox-graph/`, `fyrox-animation/`, `fyrox-resource/` | Rust | MIT |
+| GDevelop | Visual events, reusable game behaviours, and a runtime that executes editor-authored games | `Core/`, `GDJS/Runtime/`, `Extensions/`, `newIDE/` | C++, JavaScript, TypeScript | MIT for the core, runtime, editor, and extensions (see `LICENSE.md`) |
+| horizon | Voxel world storage and multiplayer architecture in a Rust rewrite of Minecraft | `crates/horizon-chunk-store/`, `crates/horizon-client-render/`, `crates/horizon-server/` | Rust | LGPL-3.0-or-later for original work. Earlier contributions remain available under MIT (see `THIRD_PARTY_NOTICES.md`) |
+| openage | RTS pathfinding, event-driven simulation, and conversion of original game data | `libopenage/pathfinding/`, `libopenage/event/`, `libopenage/gamestate/`, `openage/convert/` | C++, Python | GPL-3.0-or-later by default (see `copying.md` for exceptions). Original game assets are separate |
+| OpenDiablo2 | Isometric maps, inventory and item data, and action RPG screen organization in a Go reimplementation | `d2core/d2map/`, `d2core/d2inventory/`, `d2core/d2item/`, `d2game/d2gamescreen/` | Go | GPL-3.0 (see `LICENSE`) |
+| raylib | Small, code-first game library with examples for graphics, input, audio, and windowing | `src/rcore.c`, `examples/core/`, `examples/shapes/`, `examples/audio/` | C | zlib |
+| RPGCreator | In-development MonoGame RPG toolkit with an editor, entity components, and separate player and plugin projects | `RPGCreator.Core/ECS/`, `RPGCreator.UI/`, `RPGCreator.Player/`, `RPGCreator.SDK/` | C# | Apache-2.0 (see `NOTICE.md`) |
+| scummvm | Point-and-click adventure engines with shared graphics and platform services. Runs on original game data | `engines/scumm/`, `graphics/`, `backends/` | C++ | GPL-3.0-or-later for core code (see `COPYING` and `LICENSES/`) |
+| SimplexRpgEngine | Room and object editing, autotiles, collision shapes, and particle effects | `SimplexCore/GameRoom.cs`, `SimplexCore/Autotile.cs`, `SimplexCore/ParticleEngine.cs`, `SimplexIde/` | C# | **RESTRICTED**. The bundled `LICENSE.md` names version 2 and describes custom OPEN-EDU and commercial terms. The README identifies version 3 |
+| WickedEngine | Real-time 3D renderer, scene management, and shader examples | `WickedEngine/wiRenderer.cpp`, `WickedEngine/wiScene.cpp`, `WickedEngine/shaders/`, `Samples/` | C++, HLSL | MIT (see `third_party_software.txt`) |
+
+## Examples
+
+| Project | Useful for | Look in | Language | Licence |
+|---|---|---|---|---|
+| SDL_gpu_examples | Small SDL3 GPU programs for render passes, vertex buffers, stencil tests, and compute shaders | `Examples/BasicTriangle.c`, `Examples/BasicStencil.c`, `Examples/BasicCompute.c`, `Content/Shaders/Source/` | C, HLSL | zlib |
 
 ## Extension (libraries that extend a framework)
 
@@ -81,6 +107,13 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | SpriteFontPlus | Older, small TTF and BMFont baking. Superseded by FontStashSharp | `src/` (`TtfFontBaker.cs`, `BMFontLoader.cs`) | C# | MIT |
 | GoogleFonts | Font files to ship or test with (not code) | `ofl/`, `apache/`, `ufl/` | fonts | Per font: OFL-1.1, Apache-2.0 or Ubuntu. Check each family's folder. `cc-by-sa/` is documentation under CC BY-SA 4.0: do not copy its text |
 
+## Tool
+
+| Project | Useful for | Look in | Language | Licence |
+|---|---|---|---|---|
+| recastnavigation | Building navigation meshes from 3D level geometry, finding paths at runtime, and steering groups around obstacles | `Recast/`, `Detour/`, `DetourCrowd/`, `RecastDemo/Source/Sample_SoloMesh.cpp` | C++ | zlib |
+| YarnSpinner | Compiling and running branching dialogue, with player choices and commands that a game can handle | `YarnSpinner.Compiler/`, `YarnSpinner/`, `Tests/Options.yarn` | C# | MIT |
+
 ## UserInterface
 
 | Project | Useful for | Look in | Language | Licence |
@@ -105,8 +138,8 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 
 | Designing | Start with |
 |---|---|
-| Game loop, platform, windowing | FNA, kni, sbox-public (`Borealis.Sdl`, for SDL3 from C#) |
-| Scenes and entities | Nez, FlatRedBall, godot, stride, sbox-public |
+| Game loop, platform, windowing | FNA, kni, raylib, sbox-public (`Borealis.Sdl`, for SDL3 from C#) |
+| Scenes and entities | Nez, FlatRedBall, godot, stride, sbox-public, Fyrox |
 | Sprite batching and shapes | FNA, Apos.Shapes, Torque2D |
 | Sprite animation | monogame-aseprite, Nez, Monogame-Extended |
 | Tweening | Apos.Tweens |
@@ -117,6 +150,15 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |
 | Cameras, tilemaps, particles | Monogame-Extended, Nez |
 | Shaders | Apos.Shapes, YotsubaShader |
-| 3D rendering | sbox-public (`Borealis`), stride, godot, three.js |
+| SDL3 GPU API | SDL_gpu_examples |
+| 3D rendering | sbox-public (`Borealis`), stride, godot, three.js, Babylon.js, WickedEngine |
+| Visual game authoring | GDevelop, RPGCreator, SimplexRpgEngine |
+| 2D level editing and JSON export | ldtk |
+| Turn-based games | boardgame.io |
+| RPGs and adventure games | DGEngine, OpenDiablo2, RPGCreator, scummvm |
+| Branching dialogue | YarnSpinner |
+| Strategy simulation and pathfinding | openage |
+| 3D navigation and crowd movement | recastnavigation |
+| Voxel worlds and multiplayer | horizon |
 | Hot reload of game code | sbox-public (`Sandbox.Hotload`) |
 | Export and data packing | Dungine |
