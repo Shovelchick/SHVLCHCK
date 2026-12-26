@@ -8,7 +8,7 @@ internal sealed record RulesFile
     public const string FileName = "rules.json";
 
     public static DataFormat<RulesFile> Format { get; } = new(
-        "rules", version: 1, "The rules of Breakout that are the same in every level.", BreakoutJson.Default.RulesFile);
+        "rules", version: 1, "The rules of Fixin' that are the same in every level.", BreakoutJson.Default.RulesFile);
 
     [DataValue("The levels, in the order in which they are played.", FileExtension = ".json")]
     public required IReadOnlyList<string> Levels { get; init; }

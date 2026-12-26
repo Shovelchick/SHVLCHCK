@@ -8,7 +8,7 @@ internal sealed record BricksFile
     public const string FileName = "bricks.json";
 
     public static DataFormat<BricksFile> Format { get; } = new(
-        "bricks", version: 1, "The kinds of bricks that the levels of Breakout can use.", BreakoutJson.Default.BricksFile);
+        "bricks", version: 1, "The kinds of bricks that the levels of Fixin' can use.", BreakoutJson.Default.BricksFile);
 
     [DataValue("The kinds of bricks, each with a name of your choice.")]
     public required IReadOnlyDictionary<string, BrickType> Types { get; init; }

@@ -10,7 +10,7 @@ internal sealed record LookFile
     public const string FileName = "art/look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 1, "The pictures, colors and sizes of what Breakout draws.", BreakoutJson.Default.LookFile);
+        "look", version: 1, "The pictures, colors and sizes of what Fixin' draws.", BreakoutJson.Default.LookFile);
 
     [DataValue("The picture that holds all the parts.", FileExtension = ".png")]
     public required string Picture { get; init; }

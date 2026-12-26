@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "bricks",
-  "description": "The kinds of bricks that the levels of Breakout can use.",
+  "description": "The kinds of bricks that the levels of Fixin' can use.",
   "type": "object",
   "properties": {
     "$schema": {

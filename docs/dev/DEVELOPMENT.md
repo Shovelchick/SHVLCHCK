@@ -16,7 +16,7 @@ Download SDL3 and check it. This is needed once, and again when the engine moves
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
-Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
+Play Fixin', the game formerly called Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
 
 ```sh
 dotnet run --project games/Breakout/src
@@ -127,7 +127,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
+Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
 
 ## Sound and text
 
@@ -326,7 +326,7 @@ An editor knows the engine's types after the first build. The files that every s
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Fixin' on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 

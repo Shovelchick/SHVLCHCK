@@ -14,6 +14,7 @@ public sealed class GameDetailsTests : IDisposable
 
     [Theory]
     [InlineData("Breakout", "Breakout")]
+    [InlineData("Fixin'", "Fixin'")]
     [InlineData("Star: The Game?", "Star The Game")]
     [InlineData("Wait...", "Wait")]
     [InlineData("Éclair/Ærø", "ÉclairÆrø")]
@@ -51,6 +52,7 @@ public sealed class GameDetailsTests : IDisposable
     [InlineData("Star 1.0_a-b", "-p:Name=Star 1.0_a-b")]
     [InlineData("a,b;c=\"$(d)\"%", "-p:Name=a%2Cb%3Bc%3D%22%24%28d%29%22%25")]
     [InlineData("Ærø", "-p:Name=Ærø")]
+    [InlineData("Fixin'", "-p:Name=Fixin%27")]
     public void ABuildPropertyKeepsEveryCharacter(string value, string expected)
     {
         Assert.Equal(expected, BuildProperty.Set("Name", value));

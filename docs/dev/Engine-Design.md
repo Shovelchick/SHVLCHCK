@@ -375,7 +375,7 @@ Each game has a `data/` folder next to its project. During development the game 
   "$schema": "../../../../schemas/game.schema.json",
   "formatVersion": 1,
   "id": "breakout",
-  "title": "Breakout",
+  "title": "Fixin'",
   "publisher": "Shovelchick",
   "version": "0.1.0",
   "window": { "width": 1280, "height": 720 },

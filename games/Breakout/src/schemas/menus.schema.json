@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "menus",
-  "description": "The menus of Breakout, and the texts above the field.",
+  "description": "The menus of Fixin', and the texts above the field.",
   "type": "object",
   "properties": {
     "$schema": {

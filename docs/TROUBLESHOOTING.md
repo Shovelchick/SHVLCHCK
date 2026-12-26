@@ -46,7 +46,7 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV7006` | A project that was dragged onto the window is from a newer version of the Soundtrack Editor than the engine knows | Get a newer version of the game. If you make the game, update the engine and export the game again |
 | `SHV8001` | A tile map in a data file has a mistake, such as a row that is too short or a character that the legend does not explain | The message lists each mistake with its line and column, and says how to correct it |
 | `SHV9001` | A file with animations does not fit its picture, has impossible values, or lacks an animation that the game needs | The message names the file and the animation. Correct the file, or make the picture again if a program draws it |
-| `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `BREAKOUT1` | A data file of Fixin' has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `JUKEBOX1` | A data file of the jukebox has a mistake that the check command cannot find, such as a `music.json` without songs | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `SPADEWORK1` | A data file of Spadework has a mistake that the check command cannot find, such as a level without an exit or spikes in the air | The message names the file and says how to correct it. For a map, it also has the line and the column. The error comes from the game and not from the engine |
@@ -63,7 +63,7 @@ On Windows, a game does not look for gamepads with DirectInput. This old part of
 
 ```powershell
 $env:SDL_JOYSTICK_DIRECTINPUT = "1"
-.\Breakout.exe
+& ".\Fixin'.exe"
 ```
 
 If the window then takes very long to react, DirectInput hangs on that computer. Restarting the computer has helped before. The cause is usually the driver of a connected device, and it does not have to be a gamepad. Unplug USB devices one at a time to find it.

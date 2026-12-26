@@ -18,10 +18,10 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 2 | A program exported as a single file |
 | 3 | Sprites and a 3D shape in one scene |
 | 4 | Game data outside the code, with clear errors |
-| 5 | Breakout, playable with keyboard, mouse and gamepad |
+| 5 | Fixin', then called Breakout, playable with keyboard, mouse and gamepad |
 | 6 | Sound, text and menus |
 | 7 | Running and testing a game without a window, and a guide for AI models |
-| 8 | Breakout exported as a game that players can start |
+| 8 | Fixin' exported as a game that players can start |
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
 | 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |

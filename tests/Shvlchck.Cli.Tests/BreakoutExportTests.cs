@@ -45,7 +45,7 @@ public sealed class BreakoutExportTests : IDisposable
     {
         GameDetails game = GameDetails.Read(GamePacker.Pack(folder.FullPath, DataFolder));
 
-        Assert.Equal(("Breakout", "Breakout", "Shovelchick"), (game.Title, game.FileName, game.Publisher));
+        Assert.Equal(("Fixin'", "Fixin'", "Shovelchick"), (game.Title, game.FileName, game.Publisher));
         Assert.NotNull(game.Icon);
     }
 

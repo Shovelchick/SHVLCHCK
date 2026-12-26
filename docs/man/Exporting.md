@@ -50,8 +50,8 @@ The command first checks the game's data, and any problem stops it. It then pack
 
 | System | Result |
 |---|---|
-| Windows | `games/Breakout/release/Breakout.zip`, with `Breakout.exe` inside |
-| macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Breakout.app` inside |
+| Windows | `games/Breakout/release/Breakout.zip`, with `Fixin'.exe` inside |
+| macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Fixin'.app` inside |
 
 A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
 
@@ -76,7 +76,7 @@ Do not change `publisher` or `id` after players have the game. Their saves are i
 
 An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
 
-The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Breakout has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
+The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Fixin' has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
 If your game uses pictures, sounds or fonts by other people, take care of their licenses yourself.
 
@@ -104,14 +104,14 @@ A new version replaces the old file. It uses its own data at once, and the playe
 
 ## What players see on Windows
 
-The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with Breakout.
+The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with Fixin'.
 
 - **"Windows protected your PC"** can appear when the file was downloaded. The player clicks **More info**, then **Run anyway**. Windows can stop showing it once many people have downloaded the same file. Every new version is a new file and starts again. [Microsoft explains it here](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 - **Smart App Control**, which is on for some Windows 11 computers, can block the game completely. It has no exception for a single program. [Microsoft's answers are here](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003). Do not ask players to turn off protection for your game.
 
 ## What players see on a Mac
 
-The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Breakout.
+The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.
 
 1. The player opens the game. macOS refuses and says that it could not check it. The player closes the message.
 2. In **System Settings** they choose **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the attempt.

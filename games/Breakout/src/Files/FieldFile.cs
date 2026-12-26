@@ -8,7 +8,7 @@ internal sealed record FieldFile
     public const string FileName = "field.json";
 
     public static DataFormat<FieldFile> Format { get; } = new(
-        "field", version: 1, "The size of the field in Breakout, and where its bricks are.", BreakoutJson.Default.FieldFile);
+        "field", version: 1, "The size of the field in Fixin', and where its bricks are.", BreakoutJson.Default.FieldFile);
 
     [DataValue("The width between the side walls. All other sizes and speeds are measured in the same unit.", Minimum = 4, Maximum = 100)]
     public required float Width { get; init; }

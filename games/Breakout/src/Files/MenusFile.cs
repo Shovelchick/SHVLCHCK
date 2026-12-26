@@ -10,7 +10,7 @@ internal sealed record MenusFile
     public const string FileName = "menus.json";
 
     public static DataFormat<MenusFile> Format { get; } = new(
-        "menus", version: 2, "The menus of Breakout, and the texts above the field.", BreakoutJson.Default.MenusFile);
+        "menus", version: 2, "The menus of Fixin', and the texts above the field.", BreakoutJson.Default.MenusFile);
 
     [DataValue("The sizes and colors that all menus share.")]
     public required MenuStyle Style { get; init; }

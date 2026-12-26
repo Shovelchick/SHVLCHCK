@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "level",
-  "description": "One level of Breakout.",
+  "description": "One level of Fixin'.",
   "type": "object",
   "properties": {
     "$schema": {

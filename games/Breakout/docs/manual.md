@@ -1,11 +1,11 @@
-# Breakout
+# Fixin'
 
-Break all the bricks with the ball, and do not lose it. There are three levels, and you have three balls for the whole game.
+Break all the bricks with the ball, and do not lose it. There are three levels, and you have three balls for the whole game. Fixin' is the game formerly called Breakout.
 
 ## Start the game
 
 1. Download [Breakout.zip](../release/Breakout.zip). It is for 64-bit Windows 10 or newer.
-2. Unpack it, and start `Breakout.exe`. Nothing needs to be installed.
+2. Unpack it, and start `Fixin'.exe`. Nothing needs to be installed.
 
 Windows may warn you, because the game is not signed. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 

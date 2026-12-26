@@ -79,7 +79,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Breakout, Paddle Duel, Marble Run, Spadework, Deep Sett and the Starter game do, and so do games made with `new`.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
@@ -90,7 +90,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - A menu is one list of lines. There are no columns, pages, scrolling or text fields, so a long list does not fit.
 - The only settings that a menu changes by itself are the two volumes and full screen.
-- When a game is paused, moving things can tremble slightly on a fast screen. Breakout does this. Marble Run does not.
+- When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 
 ## Physics
 

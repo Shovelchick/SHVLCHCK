@@ -8,7 +8,7 @@ internal sealed record HighScoresFile
     public const string FileName = "high-scores.json";
 
     public static DataFormat<HighScoresFile> Format { get; } = new(
-        "high-scores", version: 1, "The best games of a player of Breakout.", BreakoutJson.Default.HighScoresFile);
+        "high-scores", version: 1, "The best games of a player of Fixin'.", BreakoutJson.Default.HighScoresFile);
 
     [DataValue("The best games, with the highest score first.")]
     public required IReadOnlyList<HighScore> Scores { get; init; }

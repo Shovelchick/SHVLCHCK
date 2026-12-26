@@ -32,7 +32,7 @@ You can try some of the game [demos](games/README.md) built with the engine. You
 
 Use a Windows x64 computer with Direct3D 12 graphics, the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and an internet connection for initial setup and dependency restore. The repository specifies SDK 11.0.100 in [global.json](global.json).
 
-Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Breakout.
+Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Fixin', the game formerly called Breakout.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- setup

@@ -10,7 +10,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 
 | Game | What it is | | | |
 |---|---|---|---|---|
-| **Breakout** | A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
+| **Fixin'** | Formerly Breakout. A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
 | **Paddle Duel** | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
 | **Marble Run** | Roll a marble to the finish of three 3D courses before the time runs out. It has menus, best times, sounds and scenery | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | [Download](MarbleRun/release/MarbleRun.zip) |
 | **Jukebox** | Plays songs of the Soundtrack Editor, also your own when you drag them onto the window. Buttons change the song while it plays, and a bar shows each of its seven layers | [Manual](Jukebox/docs/manual.md) | [Source](Jukebox/src) | [Download](Jukebox/release/Jukebox.zip) |

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "look",
-  "description": "The pictures, colors and sizes of what Breakout draws.",
+  "description": "The pictures, colors and sizes of what Fixin' draws.",
   "type": "object",
   "properties": {
     "$schema": {

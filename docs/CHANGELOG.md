@@ -40,7 +40,7 @@ This covers versions 26.12.0.1 to 26.12.3.0.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
 - Games that are made in any folder of the computer and never change the engine, and a prompt that lets an AI model make one.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
-- The games Breakout, Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
+- The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
 - Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, and there is no story, talking or saving. It has no download.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
