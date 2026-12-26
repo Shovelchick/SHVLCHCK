@@ -7,7 +7,7 @@ namespace Shvlchck.Tests.Shared;
 /// <remarks>
 /// The middle of the box stands on slopes, so its lower corners may reach into the ground there, by as much as they are away from
 /// the middle. But they may do so only in ground on which the middle can walk without a step. No other part of the box may be in
-/// the ground.
+/// the ground, and no part at all of a box that is wider than one tile.
 /// </remarks>
 internal static class GroundCheck
 {
@@ -42,7 +42,7 @@ internal static class GroundCheck
 
                 if (shape != TileShape.Ledge && Heights.TryGetValue(shape, out (double Left, double Right) heights))
                 {
-                    bool mayReachIn = CanMiddleWalkThere(map, feet, column, row, heights);
+                    bool mayReachIn = width <= 1f && CanMiddleWalkThere(map, feet, column, row, heights);
 
                     if (GetPlacesToCheck(column, left, right, feet.X).Any(x => IsCovered(x, column, row, heights, feet, mayReachIn)))
                     {

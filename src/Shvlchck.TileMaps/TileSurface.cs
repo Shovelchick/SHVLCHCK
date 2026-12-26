@@ -35,4 +35,13 @@ internal readonly record struct TileSurface(int LeftHeight, int RightHeight)
         int exactHeightTimesWidth = (LeftHeight * Full) + ((RightHeight - LeftHeight) * fromLeft);
         return (exactHeightTimesWidth + Full - 1) / Full;
     }
+
+    /// <summary>Finds the greatest height between two places, which can be outside the tile.</summary>
+    /// <param name="first">How many subpixels the first place is from the left side.</param>
+    /// <param name="last">How many subpixels the second one is from the left side. It is farther to the right.</param>
+    /// <returns>The height in subpixels. The surface is straight, so it is at one of the two ends.</returns>
+    public int GetHighest(int first, int last)
+    {
+        return Math.Max(GetHeight(Math.Clamp(first, 0, Full)), GetHeight(Math.Clamp(last, 0, Full)));
+    }
 }

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The recorded walk, and copies of the area and of how she walks from the day when it was made. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- These files do not change where she goes. They belong to the real game, which cannot start without them. -->
+    <None Include="../../games/DeepSett/src/data/game.json;../../games/DeepSett/src/data/input.json;../../games/DeepSett/src/data/look.json;../../games/DeepSett/src/data/camera.json;../../games/DeepSett/src/data/menus.json;../../games/DeepSett/src/data/settings.json"
+          Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/fonts/*"
+          Link="Recordings/data/fonts/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../games/DeepSett/src/DeepSett.csproj" />
+  </ItemGroup>
+
+</Project>

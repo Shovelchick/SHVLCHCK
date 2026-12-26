@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "deep-sett",
+  "title": "Deep Sett",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60,
+  "pixelArt": { "pixelsPerUnit": 32 }
+}

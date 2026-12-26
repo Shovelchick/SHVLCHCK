@@ -54,8 +54,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are only covered by tests.
-- A box in a tile map is at most one tile wide, and boxes do not notice each other. A map has one layer, no walls between two tiles and no ceilings with a slope.
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md), which has only one test area so far.
+- Boxes in a tile map do not notice each other. A box that is wider than one tile works, but it rests on the highest ground below it, so on a slope its middle hangs in the air. A map has one layer, no walls between two tiles and no ceilings with a slope.
 - All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
 
 ## Sound

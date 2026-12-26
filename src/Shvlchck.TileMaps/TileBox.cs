@@ -13,7 +13,8 @@ namespace Shvlchck.TileMaps;
 /// It moves one subpixel at a time and looks before each of them, so it passes through nothing, however far it goes at once.<br/>
 /// On flat ground its whole width stands, so it can stand on the edge of a platform. On a slope only the middle of its lower side
 /// touches the ground, and its lower corners reach into the slope. That way the middle always follows the line of the ground, and
-/// no join between tiles is a step.<br/>
+/// no join between tiles is a step. A box that is wider than one tile rests on the highest ground below it instead, like a crate,
+/// and never reaches into a slope.<br/>
 /// A subpixel is <see cref="SmallestMove"/>, and all places are rounded to it. Smaller moves add up until they are one.
 /// </remarks>
 public sealed class TileBox
@@ -39,7 +40,7 @@ public sealed class TileBox
 
     /// <summary>Creates a box.</summary>
     /// <param name="map">The map.</param>
-    /// <param name="width">The width in tiles, at most 1.</param>
+    /// <param name="width">The width in tiles. Wider than 1, it rests on slopes with a corner instead of its middle.</param>
     /// <param name="height">The height in tiles.</param>
     /// <param name="bottomCenter">Where the middle of its lower side is, in tiles. It must fit there. See <see cref="Fits"/>.</param>
     /// <param name="movingLedges">Ledges that move and can carry the box, or null for none.</param>
@@ -49,10 +50,9 @@ public sealed class TileBox
         ArgumentNullException.ThrowIfNull(map);
         NumberCheck.ThrowIfNotFinite(bottomCenter, nameof(bottomCenter));
 
-        // A wider box could reach over a whole tile beside a slope, and the rule for its corners looks only at the next one.
-        if (!(width > 0f && width <= 1f))
+        if (!(width > 0f && float.IsFinite(width)))
         {
-            throw new ArgumentOutOfRangeException(nameof(width), width, "The box must be wider than 0 and at most 1 tile wide. Draw a larger picture around it when something looks wider.");
+            throw new ArgumentOutOfRangeException(nameof(width), width, "The box must be an ordinary number of tiles wide, and more than 0.");
         }
 
         if (!(height > 0f && float.IsFinite(height)))
@@ -80,9 +80,15 @@ public sealed class TileBox
     /// <summary>Gets whether no part of the box is inside the ground. It always is, unless it was put into the ground.</summary>
     public bool IsFree => IsFreeAt(centerX, bottomY);
 
+    /// <summary>
+    /// Gets whether the box can reach over a whole tile beside its middle. Then no slope below the middle could say whether the tile
+    /// after that one is a wall, so its corners must not reach into anything.
+    /// </summary>
+    private bool IsWiderThanTile => 2 * halfWidth > Subpixels.PerTile;
+
     /// <summary>Says whether a box has room at a place.</summary>
     /// <param name="map">The map.</param>
-    /// <param name="width">The width in tiles, at most 1.</param>
+    /// <param name="width">The width in tiles.</param>
     /// <param name="height">The height in tiles.</param>
     /// <param name="bottomCenter">Where the middle of its lower side would be, in tiles.</param>
     /// <returns>Whether no part of it is inside the ground there.</returns>
@@ -448,6 +454,12 @@ public sealed class TileBox
         TileSurface surface = TileSurface.Of(shape);
         int left = column * Subpixels.PerTile;
         int bottom = row * Subpixels.PerTile;
+
+        if (IsWiderThanTile)
+        {
+            return bottom + surface.GetHighest(x - halfWidth - left, x + halfWidth - left);
+        }
+
         int middleColumn = Subpixels.GetTile(x);
 
         if (column == middleColumn)

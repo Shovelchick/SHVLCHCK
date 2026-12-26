@@ -11,6 +11,7 @@ public sealed class WalkingOverJoinsTests
 
     /// <summary>Flat ground at both ends, so that the box can stand there.</summary>
     private const int FlatColumns = 2;
+    private const int FlatColumnsForWideBoxes = 4;
 
     /// <summary>Room for the pieces to go up and down.</summary>
     private const int MiddleRow = 6;
@@ -59,7 +60,7 @@ public sealed class WalkingOverJoinsTests
     {
         foreach (string third in Pieces.Keys)
         {
-            Ground ground = new([first, second, third], isFilled);
+            Ground ground = new([first, second, third], isFilled, FlatColumns);
 
             foreach (float width in new[] { 2f * Subpixel, 0.625f, 1f })
             {
@@ -69,9 +70,32 @@ public sealed class WalkingOverJoinsTests
         }
     }
 
+    /// <summary>A wide box rests on the highest ground below it, so its corners go into nothing and it catches on nothing.</summary>
+    /// <param name="first">The first piece.</param>
+    /// <param name="second">The one after it.</param>
+    /// <param name="isFilled">Whether everything below the pieces is solid, or empty.</param>
+    [Theory]
+    [MemberData(nameof(AllJoins))]
+    public void AWideBoxRestsOnTheHighestGroundBelowIt(string first, string second, bool isFilled)
+    {
+        foreach (string third in Pieces.Keys)
+        {
+            Ground ground = new([first, second, third], isFilled, FlatColumnsForWideBoxes);
+
+            foreach (float width in new[] { 1f + (2f * Subpixel), 1.625f, 2.75f })
+            {
+                AssertWalkIsSmooth(ground, width, direction: 1);
+                AssertWalkIsSmooth(ground, width, direction: -1);
+            }
+        }
+    }
+
     private static void AssertWalkIsSmooth(Ground ground, float width, int direction)
     {
-        float start = direction > 0 ? 1f : ground.Columns - 1f;
+        // The part of the lower side that the ground holds: only the middle, or all of it.
+        float halfHeldWidth = width > 1f ? width / 2f : 0f;
+        float wayFromEdge = ground.FlatColumns / 2f;
+        float start = direction > 0 ? wayFromEdge : ground.Columns - wayFromEdge;
         float end = ground.Columns - start;
         TileBox box = new(ground.Map, width, Height, new Vector2(start, ground.GetHeight(start)));
 
@@ -82,7 +106,7 @@ public sealed class WalkingOverJoinsTests
             bool isStopped = !box.MoveSideways(direction * Subpixel, staysOnGround: true);
 
             // The box stands on whole subpixels, so on a gentle slope it can be half of one above the line.
-            float aboveGround = box.BottomCenter.Y - ground.GetHeight(expectedX);
+            float aboveGround = box.BottomCenter.Y - ground.GetHighest(expectedX - halfHeldWidth, expectedX + halfHeldWidth);
             bool isOnLine = aboveGround is >= 0f and < Subpixel;
 
             if (isStopped || !box.IsOnGround || box.BottomCenter.X != expectedX || !isOnLine)
@@ -98,13 +122,14 @@ public sealed class WalkingOverJoinsTests
         private readonly string names;
         private readonly List<(float Left, float Right)> heights = [];
 
-        public Ground(string[] pieces, bool isFilled)
+        public Ground(string[] pieces, bool isFilled, int flatColumns)
         {
+            FlatColumns = flatColumns;
             names = $"{string.Join(", ", pieces)}, {(isFilled ? "with" : "without")} ground below";
             List<char> tiles = [];
             float height = MiddleRow;
 
-            foreach (string piece in Enumerable.Repeat("flat", FlatColumns).Concat(pieces).Concat(Enumerable.Repeat("flat", FlatColumns)))
+            foreach (string piece in Enumerable.Repeat("flat", flatColumns).Concat(pieces).Concat(Enumerable.Repeat("flat", flatColumns)))
             {
                 foreach ((char tile, float left, float right) in Pieces[piece])
                 {
@@ -122,10 +147,26 @@ public sealed class WalkingOverJoinsTests
 
         public int Columns => heights.Count;
 
+        /// <summary>Gets how many flat columns there are at each end.</summary>
+        public int FlatColumns { get; }
+
         public float GetHeight(float x)
         {
             int column = Math.Min((int)x, Columns - 1);
             return float.Lerp(heights[column].Left, heights[column].Right, x - column);
+        }
+
+        /// <summary>The ground is straight within each column, so its highest place is at an end or between two columns.</summary>
+        public float GetHighest(float left, float right)
+        {
+            float highest = MathF.Max(GetHeight(left), GetHeight(right));
+
+            for (int column = (int)MathF.Ceiling(left); column <= right; column++)
+            {
+                highest = MathF.Max(highest, GetHeight(column));
+            }
+
+            return highest;
         }
 
         public override string ToString()

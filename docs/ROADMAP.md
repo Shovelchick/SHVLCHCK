@@ -49,6 +49,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 32 | [Music](../games/Spadework/docs/manual.md#change-the-music) for the platformer that reacts to danger |
 | 33 | The [platformer](../games/Spadework/docs/manual.md) as a download, and [parts for 2D levels](man/README.md#2d-levels) that any game can use: tile maps, animations, a camera and scrolling backgrounds |
 | 34 | A smaller game that new games start from, with a title, a pause and a result screen |
+| 35 | A woman made of plain shapes who [walks around a test area](../games/DeepSett/docs/manual.md) seen from above, the first part of the game below |
 
 All of it was made and tried on Windows.
 
@@ -58,7 +59,6 @@ The next game is Deep Sett. The hero of Spadework, now seen from above, saves th
 
 | Step | What it will give |
 |---|---|
-| 35 | A box that walks around a test area, seen from above |
 | 36 | The hero, fluidly animated, facing four ways |
 | 37 | Swinging the shovel, rolling away and three kinds of enemy |
 | 38 | The village, the forest and the burrow, with people and enemies |

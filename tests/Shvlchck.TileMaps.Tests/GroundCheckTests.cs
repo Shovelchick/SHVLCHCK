@@ -31,4 +31,16 @@ public sealed class GroundCheckTests
     {
         Assert.Equal(isInside, GroundCheck.IsInsideGround(Map, width: 0.6f, height: 1.2f, new Vector2(x, y)));
     }
+
+    /// <summary>No corner of a wide box may reach into a slope.</summary>
+    [Theory]
+    [InlineData(5f, 1f, false)]
+    [InlineData(5.5f, 1.5f, false)]
+    [InlineData(5.5f, 1.49f, true)]
+    [InlineData(6.5f, 2f, false)]
+    [InlineData(6.5f, 1.9f, true)]
+    public void AWideBoxInTheGroundIsFound(float x, float y, bool isInside)
+    {
+        Assert.Equal(isInside, GroundCheck.IsInsideGround(Map, width: 2f, height: 1.2f, new Vector2(x, y)));
+    }
 }

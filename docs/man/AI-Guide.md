@@ -846,7 +846,7 @@ if (!isFree)
 ```
 
 - `BottomCenter` is the place of its feet. The middle of the lower side stands on a slope, and the corners reach into it a little.
-- A box is at most 1 tile wide. It can be higher.
+- A box can have any size. One that is wider than 1 tile rests on the highest ground below it, like a crate, so its corners never reach into a slope.
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
@@ -879,6 +879,8 @@ else
 ```
 
 Slopes and ledges are for the view from the side. Do not use them in such a map.
+
+Make `way` no longer than the speed allows, or walking diagonally is faster than walking straight: when its length is more than 1 before it is multiplied by the speed, divide it by its length. Draw things in the order of the lower edges of their boxes, the highest place first, so that whoever stands lower on the screen covers what is behind. `games/DeepSett` does both, and helps the player around corners.
 
 ### An animation
 
@@ -1521,5 +1523,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationViewer.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/DeepSett` is the start of a role-playing game seen from above, with one test area in plain shapes. Walking in every direction is in `src/Walking/Walker.cs`, with speeding up, stopping, sliding along walls and help around corners. `src/Drawing/DrawOrder.cs` decides what covers what. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "How everything in the game looks. Sizes and distances are in tiles.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "view": {
+      "description": "How much of an area should be visible. A window of another shape shows more.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "The number of tiles from the left to the right.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "tilesHigh": {
+          "description": "The number of tiles from the bottom to the top.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "outside": {
+      "description": "The color outside the area.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "plainGround": {
+      "description": "The ground of every tile whose mark is not in 'grounds'.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color of every second tile, like the dark fields of a chessboard.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "The color of the tiles between them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "bank": {
+          "description": "The bank at the upper side of ground that is lower than the ground behind it, such as water. Leave it out for none.",
+          "type": "object",
+          "properties": {
+            "tilesHigh": {
+              "description": "How high it is on the picture.",
+              "type": "number",
+              "minimum": 0.03125,
+              "maximum": 1
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "tilesHigh",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "color",
+        "otherColor"
+      ],
+      "additionalProperties": false
+    },
+    "grounds": {
+      "description": "Other kinds of flat ground, such as water, by the mark of their tiles.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of every second tile, like the dark fields of a chessboard.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "otherColor": {
+            "description": "The color of the tiles between them.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "bank": {
+            "description": "The bank at the upper side of ground that is lower than the ground behind it, such as water. Leave it out for none.",
+            "type": "object",
+            "properties": {
+              "tilesHigh": {
+                "description": "How high it is on the picture.",
+                "type": "number",
+                "minimum": 0.03125,
+                "maximum": 1
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "tilesHigh",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "color",
+          "otherColor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wall": {
+      "description": "The walls. They are the solid tiles without a mark.",
+      "type": "object",
+      "properties": {
+        "tilesHigh": {
+          "description": "How high they are. They cover what is behind them by as much.",
+          "type": "number",
+          "minimum": 0.03125,
+          "maximum": 10
+        },
+        "top": {
+          "description": "The color of the upper side.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "front": {
+          "description": "The color of the side that faces the viewer.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "tilesHigh",
+        "top",
+        "front"
+      ],
+      "additionalProperties": false
+    },
+    "things": {
+      "description": "Things that stand on a tile, such as a tree, by the mark of the tile.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "shapes": {
+            "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "What it is.",
+                  "enum": [
+                    "box",
+                    "oval"
+                  ]
+                },
+                "right": {
+                  "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                  "type": "number",
+                  "minimum": -10,
+                  "maximum": 10
+                },
+                "up": {
+                  "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                  "type": "number",
+                  "minimum": -10,
+                  "maximum": 10
+                },
+                "width": {
+                  "description": "How wide it is.",
+                  "type": "number",
+                  "minimum": 0.03125,
+                  "maximum": 10
+                },
+                "height": {
+                  "description": "How high it is on the picture.",
+                  "type": "number",
+                  "minimum": 0.03125,
+                  "maximum": 10
+                },
+                "color": {
+                  "description": "Its color.",
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                  "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                  "format": "color-hex"
+                }
+              },
+              "required": [
+                "kind",
+                "right",
+                "up",
+                "width",
+                "height",
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "shapes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hero": {
+      "description": "The hero.",
+      "type": "object",
+      "properties": {
+        "down": {
+          "description": "When she walks down, toward the viewer.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "up": {
+          "description": "When she walks up. She shows her back.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "left": {
+          "description": "When she walks to the left.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "description": "When she walks to the right.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "down",
+        "up",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "boxes": {
+      "description": "The boxes that a development key shows.",
+      "type": "object",
+      "properties": {
+        "hero": {
+          "description": "The color over the box around her feet.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "solid": {
+          "description": "The color over every solid tile.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "hero",
+        "solid"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "The words that show while playing.",
+      "type": "object",
+      "properties": {
+        "font": {
+          "description": "The font.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "lineHeight": {
+          "description": "The height of a line of text.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "margin": {
+          "description": "The distance between a text and the edges of its panel, and between the panel and the edge of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "panel": {
+          "description": "The color of the panel behind a text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "color": {
+          "description": "The color of the help and of short notices.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "mistakeColor": {
+          "description": "The color of a mistake in a data file.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "help": {
+          "description": "The help. Players see it too.",
+          "type": "string"
+        },
+        "developmentHelp": {
+          "description": "More help, about the keys for whoever makes the game. An exported game does not show it.",
+          "type": "string"
+        },
+        "dataWasReadAgain": {
+          "description": "The notice after the data files were read again.",
+          "type": "string"
+        },
+        "noticeSeconds": {
+          "description": "How long this notice shows, in seconds.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "font",
+        "lineHeight",
+        "margin",
+        "panel",
+        "color",
+        "mistakeColor",
+        "help",
+        "developmentHelp",
+        "dataWasReadAgain",
+        "noticeSeconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "view",
+    "outside",
+    "plainGround",
+    "grounds",
+    "wall",
+    "things",
+    "hero",
+    "boxes",
+    "texts"
+  ],
+  "additionalProperties": false
+}

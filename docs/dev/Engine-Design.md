@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 33 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 35 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already walks around a test area.
 
 | CONTENTS |
 |---|
@@ -1057,7 +1057,7 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 - **Speed counts to the side.** Walking up or down a slope is as fast across the screen as on flat ground.
 - **A ledge holds only a box whose lower side is exactly at its top.** Nothing has to remember where the box came from.
 - **Beside the map is a wall, and above and below it is nothing.** Falling out of the room leads back to the start.
-- **A box is at most one tile wide,** because the rule for joins looks only at the next tile. Later enemies must fit that too.
+- **A box is at most one tile wide,** because the rule for joins looks only at the next tile. Step 35 gave [wider boxes](#what-step-35-settled) a rule of their own.
 
 **Maps**
 
@@ -1334,7 +1334,7 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 
 **What these parts cannot do**
 
-- A box is at most one tile wide, until step 35. Boxes do not notice each other.
+- Boxes do not notice each other. One that is wider than a tile stands on slopes like a crate, since [step 35](#what-step-35-settled).
 - Slopes and ledges are only for the view from the side. There are no walls between two tiles and no ceilings with a slope.
 - A map has one layer and draws nothing. The game draws the tiles.
 - All frames of a sheet have one size and are in one picture.
@@ -1370,12 +1370,46 @@ Step 34 made the game that `new` copies smaller on 2026-12-26. It has a title sc
 
 **What only csb can say** is how the bump sounds and whether the ball moves well.
 
+### What step 35 settled
+
+Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's round and sounds out, and built walking in one test area. [The manual](../../games/DeepSett/docs/manual.md) has the controls and says what to change first.
+
+**Wide boxes in the engine** (`TileBox`)
+
+- **A box can have any width.** One that is wider than a tile rests on the highest ground below it, like a crate, and its corners never reach into a slope. On flat ground this is no difference. The rule for boxes up to one tile wide did not change, and neither did the recorded run of Spadework.
+- **A corner that is hit by exactly one subpixel is stepped over,** which is 1/512 of a tile. The rule for walking up slopes does it, also seen from above. Nobody can see it, and changing it would change Spadework, so it stays.
+
+**Walking** (`src/Walking` in the game, which knows nothing about the game and moves into the engine in step 46)
+
+- **Speed is one arrow, not two numbers.** Steering is never longer than 1, so walking diagonally is exactly as fast as walking straight, and a stick that is pushed a little walks slowly.
+- **Getting going, stopping and turning around each have a time** in `walk.json`: 0.1, 0.07 and 0.05 seconds. The way within a step is calculated exactly, so the number of steps in a second does not change where she stops.
+- **Along a wall she keeps the speed that points into it** while the player steers there, so she speeds up along the wall as fast as in the open. It is gone as soon as the player steers away.
+- **Help around corners.** When she walks straight at a corner that is at most 0.35 tiles in the way, she goes aside by herself, at walking speed. So a door that is one tile wide needs no aiming. Steering diagonally turns it off, because then she slides anyway.
+- **She looks to one of four sides.** Another side must be steered to clearly, so that a stick between two sides does not make her flicker.
+
+**The slanted view**
+
+- **The box is only at her feet:** 0.625 tiles wide and 0.375 high. The picture stands on it and is two tiles tall.
+- **Everything that stands on the ground is sorted by the lower edge of its box.** The highest place on the screen is drawn first. Walls are part of this order, one tile high with a front, so she can stand half behind one.
+- **What a tile looks like is a mark in the area and a drawing in `look.json`:** ovals and boxes. A mark without a drawing is a mistake that names its line.
+
+**The area and the development keys**
+
+- An area is a file with a name and a map. It has exactly one start. Slopes and ledges are refused, because they mean nothing seen from above.
+- F5 reads all data files again. She stays where she is if there is room, and a mistake is shown while the game goes on with the old numbers. F6 shows the boxes. Both are off in exported games.
+
+**How it was tested:** people of several sizes, up to 2.5 tiles wide, walked at many angles and speeds and at random through made-up maps and the test area, and a second, simpler calculation checked every place. A recorded walk ends the same way each time, and its exact places are saved in `artifacts/recorded-runs/DeepSett.txt`.
+
+**What step 36 has to know:** `Walker` has the place, the velocity and the side she looks to, which is what her animations need. The plain shapes of the hero are in `look.json`, and `src/Drawing/AreaPainter.cs` draws them. There is only one speed, walking. Running needs a speed of its own, or becomes what she does at full stick.
+
+**What only csb can say** is whether walking feels right, whether the help around corners is welcome, and whether a wall should be higher than one tile.
+
 
 ***
 
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day, and nothing of it is built yet. It comes after Spadework, and steps 34 to 46 build it.
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 35 its hero, still made of plain shapes, [walks around a test area](#what-step-35-settled).
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1447,8 +1481,8 @@ Step 33 already moved animated sprites, tile maps, moving a box through them and
 
 | Addition | Where it is built | Moves into the engine |
 |---|---|---|
-| Things in a tile map that are wider than one tile | Engine at once, in `TileBox` | Step 35 |
-| Moving freely in every direction | Game, on top of `TileBox` | Step 46 |
+| Things in a tile map that are wider than one tile | Engine at once, in `TileBox` | Done in step 35 |
+| Moving freely in every direction | Game, on top of `TileBox`, in `src/Walking` | Step 46 |
 | Moving between areas, with a fade | Game | Step 46 |
 | Saving in the middle of a game, with slots | Game | Step 46 |
 | Conversations read from data | Game | Step 46 |
@@ -1600,8 +1634,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium |
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high |
 | [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high |
-| [35. Walk seen from above](#step-35-walk-seen-from-above) | Next | A box walking around a test area | Opus 5.6 | high |
-| [36. Draw her from above](#step-36-draw-her-from-above) | Waiting | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
+| [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high |
+| [36. Draw her from above](#step-36-draw-her-from-above) | Next | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
 | [37. Fight](#step-37-fight) | Waiting | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
 | [38. Draw the world](#step-38-draw-the-world) | Waiting | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
 | [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
@@ -2588,6 +2622,8 @@ Tests show, without a window: no passing through or catching on anything, at any
 
 Done when csb can walk around on Windows. In your report, give the command and the values to try first.
 ```
+
+**Result:** done on 2026-12-26, except that csb has yet to play it. [Deep Sett](../../games/DeepSett/docs/manual.md) has a test area with walls, water, soft ground, trees, stones and posts, and she walks around it in every direction. Tile boxes can now be wider than one tile. All tests pass, and Spadework plays the same in every digit. [What step 35 settled](#what-step-35-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 36: Draw her from above
 

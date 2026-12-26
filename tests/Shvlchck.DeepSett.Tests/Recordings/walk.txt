@@ -1,0 +1,33 @@
+# Steps are counted from here on, without those on the title screen.
+# In through the door of the ruin, which she does not aim at exactly.
+hold move-up for 40 steps
+hold move-right for 18 steps
+hold move-up for 110 steps
+wait 10 steps
+# Around the pillar to the wall on the right, and along it out through the wide door.
+hold move-right and move-up for 45 steps
+hold move-right for 40 steps
+hold move-right and move-down for 70 steps
+# Along the water at an angle.
+hold move-right and move-up for 70 steps
+hold move-right and move-down for 130 steps
+# Down along the stairs of walls, with a stick.
+hold move-down at 0.8 for 60 steps
+hold move-right for 60 steps
+hold move-left at 0.5 for 90 steps
+hold move-down and move-left for 90 steps
+# Turning around, and tapping.
+hold move-right for 20 steps
+hold move-left for 20 steps
+hold move-up for 1 step
+wait 5 steps
+hold move-up for 2 steps
+wait 5 steps
+# Into the narrow way between the walls, around its bend and out again.
+hold move-down for 30 steps
+hold move-left for 170 steps
+hold move-down for 22 steps
+hold move-right for 160 steps
+hold move-down for 70 steps
+hold move-right and move-up for 90 steps
+wait 30 steps

@@ -1,0 +1,11 @@
+{
+  "$schema": "../schemas/walk.schema.json",
+  "formatVersion": 1,
+  "box": { "tilesWide": 0.625, "tilesHigh": 0.375 },
+  "tilesPerSecond": 5,
+  "secondsToFullSpeed": 0.1,
+  "secondsToStop": 0.07,
+  "secondsToTurn": 0.05,
+  "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+  "leanToTurn": 1.2
+}

@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.TileMaps` and `tests/Shvlchck.TileMaps.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the map format. A game that only uses maps needs [the guide](../../docs/man/AI-Guide.md#2d-levels) and not this file.
 
-Spadework proved this library. [What step 25 settled](../../docs/dev/Engine-Design.md#what-step-25-settled) and [What step 33 settled](../../docs/dev/Engine-Design.md#what-step-33-settled) have the reasons behind its design. Read both before changing how something moves.
+Spadework proved this library. [What step 25 settled](../../docs/dev/Engine-Design.md#what-step-25-settled), [What step 33 settled](../../docs/dev/Engine-Design.md#what-step-33-settled) and, for wide boxes and the view from above, [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) have the reasons behind its design. Read them before changing how something moves.
 
 ## Boundaries
 
@@ -35,7 +35,8 @@ Keep these true. Each one has tests.
 - **The same steps give the same result, digit for digit,** on every computer. Whole numbers do this by themselves. Never store a place as `float`.
 - **A box is never inside solid ground** unless the game puts it or the ground there. Then it stays where it is, and `IsFree` says so.
 - **A box never feels a join** between two tiles, such as from a slope to flat ground or between two halves of a gentle slope.
-- **The middle of the lower side stands on a slope,** and the corner on the uphill side reaches into it. This needs a box that is at most one tile wide. A wider one needs another rule for its corners, which must not change how a narrow one moves.
+- **The middle of the lower side stands on a slope,** and the corner on the uphill side reaches into it. This is for a box that is at most one tile wide.
+- **A box that is wider than one tile rests on the highest ground below it,** like a crate, and never reaches into a slope. A change to one of the two rules must not change the other. `WideBoxTests` and `FreeWalkTests` cover wide boxes.
 - **A ledge holds only from above,** and only a box whose lower side is exactly at its top.
 - **A moving ledge never pushes or crushes.** Where something is in the way, the box stays and the ledge goes on.
 - **A move makes no garbage.** Go through lists by index.

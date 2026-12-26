@@ -199,7 +199,8 @@ public sealed class TileBoxTests
 
     [Theory]
     [InlineData(0f, 1f)]
-    [InlineData(1.01f, 1f)]
+    [InlineData(-1f, 1f)]
+    [InlineData(float.PositiveInfinity, 1f)]
     [InlineData(float.NaN, 1f)]
     [InlineData(1f, 0f)]
     [InlineData(1f, float.PositiveInfinity)]

@@ -1,0 +1,121 @@
+{
+  "$schema": "../schemas/look.schema.json",
+  "formatVersion": 1,
+  "view": { "tilesWide": 20, "tilesHigh": 11.25 },
+  "outside": "#14181c",
+  "plainGround": { "color": "#7fa65a", "otherColor": "#79a055" },
+  "grounds": {
+    "water": { "color": "#3f7fa8", "otherColor": "#3b79a1", "bank": { "tilesHigh": 0.25, "color": "#5b7a3c" } },
+    "soft-ground": { "color": "#a07a4e", "otherColor": "#99744a" }
+  },
+  "wall": { "tilesHigh": 1, "top": "#a39c90", "front": "#6f6960" },
+  "things": {
+    "tree": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": -0.0625, "width": 1.5, "height": 0.75, "color": "#00000055" },
+        { "kind": "box", "right": 0, "up": 0.125, "width": 0.5, "height": 1.5, "color": "#6b4a33" },
+        { "kind": "oval", "right": 0, "up": 1.0625, "width": 2.5, "height": 2.25, "color": "#2f6b3c" },
+        { "kind": "oval", "right": -0.1875, "up": 1.75, "width": 1.75, "height": 1.375, "color": "#3f8549" }
+      ]
+    },
+    "stone": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": -0.03125, "width": 1, "height": 0.625, "color": "#00000055" },
+        { "kind": "oval", "right": 0, "up": 0.0625, "width": 0.9375, "height": 1.125, "color": "#7c7f88" },
+        { "kind": "oval", "right": -0.09375, "up": 0.5, "width": 0.625, "height": 0.5625, "color": "#9a9da6" }
+      ]
+    },
+    "post": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": 0.0625, "width": 0.875, "height": 0.5, "color": "#00000055" },
+        { "kind": "box", "right": 0, "up": 0.1875, "width": 0.5, "height": 1.5, "color": "#8a6a45" },
+        { "kind": "oval", "right": 0, "up": 1.5, "width": 0.5, "height": 0.375, "color": "#b08c60" }
+      ]
+    }
+  },
+  "hero": {
+    "down": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": 0, "width": 0.8125, "height": 0.375, "color": "#00000055" },
+        { "kind": "box", "right": -0.125, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": 0.125, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": -0.125, "up": 0.09375, "width": 0.21875, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0.125, "up": 0.09375, "width": 0.21875, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0, "up": 0.65625, "width": 0.5625, "height": 0.09375, "color": "#3a2e2c" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.5625, "height": 0.5625, "color": "#97857f" },
+        { "kind": "box", "right": -0.34375, "up": 0.75, "width": 0.15625, "height": 0.53125, "color": "#85736d" },
+        { "kind": "box", "right": 0.34375, "up": 0.75, "width": 0.15625, "height": 0.53125, "color": "#85736d" },
+        { "kind": "oval", "right": -0.34375, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": 0.34375, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": 0, "up": 1.28125, "width": 0.625, "height": 0.6875, "color": "#2b2026" },
+        { "kind": "oval", "right": 0, "up": 1.28125, "width": 0.46875, "height": 0.5, "color": "#e8b48c" },
+        { "kind": "box", "right": -0.09375, "up": 1.46875, "width": 0.0625, "height": 0.125, "color": "#241f24" },
+        { "kind": "box", "right": 0.09375, "up": 1.46875, "width": 0.0625, "height": 0.125, "color": "#241f24" }
+      ]
+    },
+    "up": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": 0, "width": 0.8125, "height": 0.375, "color": "#00000055" },
+        { "kind": "box", "right": -0.125, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": 0.125, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": -0.125, "up": 0.09375, "width": 0.21875, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0.125, "up": 0.09375, "width": 0.21875, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0, "up": 0.65625, "width": 0.5625, "height": 0.09375, "color": "#3a2e2c" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.5625, "height": 0.5625, "color": "#97857f" },
+        { "kind": "box", "right": -0.34375, "up": 0.75, "width": 0.15625, "height": 0.53125, "color": "#85736d" },
+        { "kind": "box", "right": 0.34375, "up": 0.75, "width": 0.15625, "height": 0.53125, "color": "#85736d" },
+        { "kind": "oval", "right": -0.34375, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": 0.34375, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": 0, "up": 1.28125, "width": 0.625, "height": 0.6875, "color": "#2b2026" },
+        { "kind": "oval", "right": 0, "up": 0.84375, "width": 0.25, "height": 0.6875, "color": "#3d2e36" }
+      ]
+    },
+    "left": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": 0, "width": 0.8125, "height": 0.375, "color": "#00000055" },
+        { "kind": "box", "right": 0.0625, "up": 0.15625, "width": 0.21875, "height": 0.53125, "color": "#4b495a" },
+        { "kind": "box", "right": -0.0625, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": 0.03125, "up": 0.125, "width": 0.28125, "height": 0.15625, "color": "#241f24" },
+        { "kind": "box", "right": -0.09375, "up": 0.09375, "width": 0.28125, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0, "up": 0.65625, "width": 0.375, "height": 0.09375, "color": "#3a2e2c" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.375, "height": 0.5625, "color": "#97857f" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.15625, "height": 0.46875, "color": "#85736d" },
+        { "kind": "oval", "right": 0, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": 0.3125, "up": 1.03125, "width": 0.25, "height": 0.625, "color": "#3d2e36" },
+        { "kind": "oval", "right": 0.03125, "up": 1.28125, "width": 0.625, "height": 0.6875, "color": "#2b2026" },
+        { "kind": "oval", "right": -0.125, "up": 1.28125, "width": 0.375, "height": 0.5, "color": "#e8b48c" },
+        { "kind": "box", "right": -0.21875, "up": 1.46875, "width": 0.0625, "height": 0.125, "color": "#241f24" }
+      ]
+    },
+    "right": {
+      "shapes": [
+        { "kind": "oval", "right": 0, "up": 0, "width": 0.8125, "height": 0.375, "color": "#00000055" },
+        { "kind": "box", "right": -0.0625, "up": 0.15625, "width": 0.21875, "height": 0.53125, "color": "#4b495a" },
+        { "kind": "box", "right": 0.0625, "up": 0.125, "width": 0.21875, "height": 0.5625, "color": "#5a586b" },
+        { "kind": "box", "right": -0.03125, "up": 0.125, "width": 0.28125, "height": 0.15625, "color": "#241f24" },
+        { "kind": "box", "right": 0.09375, "up": 0.09375, "width": 0.28125, "height": 0.1875, "color": "#241f24" },
+        { "kind": "box", "right": 0, "up": 0.65625, "width": 0.375, "height": 0.09375, "color": "#3a2e2c" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.375, "height": 0.5625, "color": "#97857f" },
+        { "kind": "box", "right": 0, "up": 0.75, "width": 0.15625, "height": 0.46875, "color": "#85736d" },
+        { "kind": "oval", "right": 0, "up": 0.625, "width": 0.15625, "height": 0.15625, "color": "#e8b48c" },
+        { "kind": "oval", "right": -0.3125, "up": 1.03125, "width": 0.25, "height": 0.625, "color": "#3d2e36" },
+        { "kind": "oval", "right": -0.03125, "up": 1.28125, "width": 0.625, "height": 0.6875, "color": "#2b2026" },
+        { "kind": "oval", "right": 0.125, "up": 1.28125, "width": 0.375, "height": 0.5, "color": "#e8b48c" },
+        { "kind": "box", "right": 0.21875, "up": 1.46875, "width": 0.0625, "height": 0.125, "color": "#241f24" }
+      ]
+    }
+  },
+  "boxes": { "hero": "#ffe14dc0", "solid": "#ff4d4d60" },
+  "texts": {
+    "font": "fonts/plain.json",
+    "lineHeight": 0.42,
+    "margin": 0.15,
+    "panel": "#10141ea0",
+    "color": "#ffffff",
+    "mistakeColor": "#ffc2b0",
+    "help": "Walk: arrow keys, W A S D or the left stick.  Pause: Esc.",
+    "developmentHelp": "F5 reads the data files again.  F6 shows the boxes.",
+    "dataWasReadAgain": "The data files were read again.",
+    "noticeSeconds": 1.5
+  }
+}
