@@ -97,6 +97,7 @@ Classic Arcade
 - Donkey Kong
 - Defender
 - Asteroids
+- Missle Command
 
 - Animated intro of all of the games
 - Lots of special effects?
