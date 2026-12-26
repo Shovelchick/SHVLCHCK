@@ -15,6 +15,7 @@ public sealed class MovableFoldersTests
     [InlineData("Animation", null)]
     [InlineData("TileMaps", null)]
     [InlineData("Platforming", "TileMaps")]
+    [InlineData("Scrolling", null)]
     public void AFolderUsesNothingOfTheRestOfTheGame(string folder, string? otherAllowedFolder)
     {
         HashSet<string> forbiddenNames = [.. typeof(SpadeworkGame).Assembly.GetTypes()

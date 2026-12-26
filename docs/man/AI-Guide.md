@@ -195,7 +195,7 @@ frame.Draw(new Sprite(loaded.Parts)
 - `Position` is the **center** of a sprite. `Rotation` is counterclockwise, in radians.
 - Without `Size`, the pixels and the sheet's `pixelsPerUnit` decide the size.
 - Of two sprites with the same Z, the one that is drawn later covers the other. A higher `Layer` always covers a lower one.
-- For pixel art, use `CreateTexture(image, TextureFilter.Pixelated)`.
+- For pixel art, use `CreateTexture(image, TextureFilter.Pixelated)` and turn on [pixel art](#pixel-art).
 
 This game shows a camera, the mouse, and text in the world and on the screen:
 
@@ -355,6 +355,71 @@ frame.UseLight(sun);
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
 
 It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. A graphics card that cannot do it gives a warning, and the game goes on without it.
+
+### Pixel art
+
+Without help, enlarged pixel art shimmers when the camera moves, and thin lines show between tiles. `pixelArt` in `data/game.json` prevents both. `pixelsPerUnit` says how many pixels of your pictures make one unit of the world:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/pixel-art-game/game.json -->
+```json
+"stepsPerSecond": 60,
+"pixelArt": { "pixelsPerUnit": 16 }
+```
+
+The pictures need `TextureFilter.Pixelated`, and the same number as `pixelsPerUnit`. The usual filter would blur them:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PixelArtGame.cs -->
+```csharp
+tiles = new SpriteSheet(devices.Graphics.CreateTexture(PaintTile(), TextureFilter.Pixelated), TilePixels);
+```
+
+Then draw as in any other game. The camera wishes for 20 by 11.25 tiles here, which are 320 by 180 pixels of the art:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PixelArtGame.cs -->
+```csharp
+// 20 by 11.25 tiles of 16 pixels are 320 by 180 pixels of the art.
+private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth = 20f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PixelArtGame.cs -->
+```csharp
+protected override void Draw(Frame frame)
+{
+    camera.Target = new Vector3(float.Lerp(previousX, x, frame.Blend), 0f, 0f);
+    frame.UseCamera(camera);
+    frame.Clear(new Color(0.2f, 0.25f, 0.35f));
+
+    // Only the tiles in view, and one more on each side.
+    float halfWidth = (camera.GetViewSize(frame.ScreenSize).X / 2f) + 1f;
+    int first = (int)MathF.Floor(camera.Target.X - halfWidth);
+    int last = (int)MathF.Ceiling(camera.Target.X + halfWidth);
+
+    for (int column = first; column <= last; column++)
+    {
+        for (int row = -4; row < 0; row++)
+        {
+            frame.Draw(new Sprite(tiles!) { Position = new Vector3(column + 0.5f, row + 0.5f, 0f) });
+        }
+    }
+
+    // Texts on the screen are not pixel art. They stay sharp in every window.
+    float lineHeight = frame.ScreenSize.Height * 0.06f;
+    frame.DrawOnScreen(new Text(font!, $"X {x:0.0}")
+    {
+        LineHeight = lineHeight,
+        Position = new Vector3(lineHeight, lineHeight, 0f),
+    });
+}
+```
+
+- **Every pixel of the art becomes 1, 2, 3 or more whole pixels of the window.** The engine chooses the number that fits `ViewHeight` and `MinimumViewWidth` best. So the camera shows more of the world than you wished in most windows, and up to a tenth less in some. A window with fewer pixels than the wished view shows less, because the art cannot get smaller than its own size.
+- **There are no bars at the sides.** A window of another shape shows more of the world. Draw something there, and ask `camera.GetViewSize(frame.ScreenSize)` how much is visible.
+- **Do not round positions yourself.** The engine puts the view and the sprites on whole pixels of the window, and movement stays smooth. `ScreenToWorld` and `WorldToScreen` fit what the player sees.
+- **Put things that move together with the camera at the same blend.** Use `frame.Blend` for both, or a character trembles while the camera follows it.
+- Texts, menus and everything else from `DrawOnScreen` keep the window's own size and stay sharp.
+- Sprites with a `Rotation`, or with a `Size` that is no whole multiple of their pixels, are drawn too, but their pixels are not all alike. Pixel art needs the flat camera without a `Rotation`.
+
+The engine has no camera for large 2D levels yet. `games/Spadework/src/Scrolling` has one that waits, looks ahead and stops at the edges of a level, and `games/Spadework/src/Drawing/BackgroundPainter.cs` draws layers that scroll more slowly.
 
 ### Sprites that stand in a 3D world
 
@@ -1120,6 +1185,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 | Things tremble while they stand still, such as in a menu or after the game | Set the previous place to the current one in **every** step, also when nothing moves |
 | Something flies across the picture when it is put somewhere else | Set the previous place too |
 | The sides of the field are cut off in a narrow window | Set `MinimumViewWidth` of the camera to the width of the field |
+| Pixel art is blurred, shimmers, or has thin lines between tiles | Use `TextureFilter.Pixelated`, and turn on `pixelArt` in `data/game.json`. See [Pixel art](#pixel-art) |
 | Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
@@ -1139,7 +1205,7 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Physics for anything but [balls](#physics), collisions in 2D, scenes, entities, components, animations, particles and tile maps.
+- Physics for anything but [balls](#physics), collisions in 2D, scenes, entities, components, animations, particles, tile maps, and a camera for large 2D levels.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
@@ -1152,5 +1218,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
+- `games/Spadework` is a 2D platformer in pixel art, which is not finished. It has tile maps from text in `src/TileMaps`, running and jumping in `src/Platforming`, animations in `src/Animation` and a camera for large levels in `src/Scrolling`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

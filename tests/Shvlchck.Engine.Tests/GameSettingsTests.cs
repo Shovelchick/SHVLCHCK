@@ -26,6 +26,7 @@ public sealed class GameSettingsTests
         Assert.Equal(720, settings.WindowHeight);
         Assert.Equal(60, settings.StepsPerSecond);
         Assert.False(settings.SmoothsEdges);
+        Assert.Null(settings.WindowSize.ArtPixelsPerUnit);
     }
 
     [Theory]
@@ -56,6 +57,18 @@ public sealed class GameSettingsTests
 
         GameSettings expected = new() { Title = "Test", WindowWidth = 640, WindowHeight = 480, StepsPerSecond = 30 };
         Assert.Equal(expected, GameSettings.From(data));
+    }
+
+    [Fact]
+    public void PixelArtIsPartOfTheSizeOfThePicture()
+    {
+        using TemporaryFolder folder = new();
+        File.WriteAllText(
+            folder.PathTo("game.json"),
+            GameJson.Replace("\"stepsPerSecond\": 30", "\"stepsPerSecond\": 30, \"pixelArt\": { \"pixelsPerUnit\": 32 }"));
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        Assert.Equal(new ScreenSize(640, 480) { ArtPixelsPerUnit = 32 }, GameSettings.From(data).WindowSize);
     }
 
     [Fact]

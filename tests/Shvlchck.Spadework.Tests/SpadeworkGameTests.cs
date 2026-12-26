@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Nodes;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
@@ -10,6 +11,7 @@ using Shvlchck.Tests.Shared;
 namespace Shvlchck.Spadework.Tests;
 
 /// <summary>Plays the whole game without a window.</summary>
+[Collection(SavedPicture.CollectionName)]
 public sealed class SpadeworkGameTests : IDisposable
 {
     private readonly TemporaryDataFolder files = new();
@@ -113,6 +115,40 @@ public sealed class SpadeworkGameTests : IDisposable
     }
 
     [Fact]
+    public void AKeyGoesThroughTheLevels()
+    {
+        using TemporaryDataFolder twoLevels = new(TestData.PictureFiles);
+        using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start), data: twoLevels.Data);
+        game.Play("hold move-right for 30 steps");
+        Assert.Equal("Scrolling level", game.Game.Room.Level.Name);
+
+        game.Play("press next-level");
+        Assert.Equal(("Test room", game.Game.Room.Level.Start), (game.Game.Room.Level.Name, game.Game.Room.Character.Feet));
+
+        // Reading the files again stays in the level, unless the list is too short now.
+        game.Play("press read-data-again");
+        Assert.Equal("Test room", game.Game.Room.Level.Name);
+        twoLevels.Change("levels.json", ", \"levels/test-room.json\"", "");
+        game.Play("press read-data-again");
+        Assert.Equal("Scrolling level", game.Game.Room.Level.Name);
+
+        game.Play("press next-level");
+        Assert.Equal("Scrolling level", game.Game.Room.Level.Name);
+    }
+
+    /// <summary>The room is as large as the view, so the camera has nowhere to go.</summary>
+    [Fact]
+    public void TheStateSaysWhereTheCameraIs()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+
+        game.Play("hold move-right for 30 steps");
+
+        Assert.Equal(new Vector2(10f, 5.625f), game.Game.View.Center);
+        Assert.Matches("\"camera\": \\{\\s+\"x\": 10,\\s+\"y\": 5.625", game.GetState().ToJson());
+    }
+
+    [Fact]
     public void AKeyOpensTheAnimationScreenAndTheRoomWaits()
     {
         using HeadlessGame<SpadeworkGame> game = Start();
@@ -173,6 +209,9 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("feel.json", "\"tilesPerSecond\": 7", "\"tilesPerSecond\": \"fast\"", "SHV")]
     [InlineData("feel.json", "\"secondsToTop\": 0.38", "\"secondsToTop\": 0.38,,", "SHV")]
     [InlineData("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S.rR#Ll.d#b..d##..ü", "line 27, column 27")]
+    [InlineData("levels.json", "[\"levels/test-room.json\"]", "[]", "needs at least one level")]
+    [InlineData("levels.json", "levels/test-room.json", "levels/none.json", "levels/none.json")]
+    [InlineData("camera.json", "\"secondsBehind\": 0.15", "\"secondsBehind\": -1", "SHV")]
     [InlineData("look.json", "fonts/plain.json", "fonts/none.json", "fonts/none.json")]
     [InlineData("look.json", "\"slownesses\": [1, 4, 12]", "\"slownesses\": [1, 0]", "'slownesses' needs")]
     [InlineData("hero.json", "animations/hero.json", "animations/none.json", "animations/none.json")]
@@ -219,7 +258,7 @@ public sealed class SpadeworkGameTests : IDisposable
         Vector2 feet = game.Game.Room.Character.Feet;
 
         game.Play("hold move-right and read-data-again for 5 steps");
-        game.Play("press show-animations");
+        game.Play("press show-animations\npress next-level");
 
         Assert.Null(game.Game.AnimationViewer);
         Assert.Null(game.Game.Notice);
@@ -235,6 +274,8 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData(false)]
     public void ThePictureShowsTheRoomAndTheCharacter(bool facesRight)
     {
+        // Without the hills, the color behind every part of the air is known.
+        files.ChangeJson("look.json", look => look["background"] = new JsonArray());
         using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
 
         if (!facesRight)
@@ -314,7 +355,7 @@ public sealed class SpadeworkGameTests : IDisposable
 
         HeadlessGame<SpadeworkGame> StartWithoutDevelopmentHelp()
         {
-            files.Change("look.json", "F5 reads the data files again.  F6 shows each animation.", "");
+            files.Change("look.json", "F5 reads the data files again.  F6 shows each animation.  F7 goes to the next level.", "");
             return StartWithScreenshots();
         }
     }
@@ -346,9 +387,11 @@ public sealed class SpadeworkGameTests : IDisposable
     {
         SavedSchema.AssertAreCurrent(
             (AnimationsFile.Format.CreateSchema(), "games/Spadework/src/schemas/animations.schema.json"),
+            (CameraFile.Format.CreateSchema(), "games/Spadework/src/schemas/camera.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/Spadework/src/schemas/feel.schema.json"),
             (HeroFile.Format.CreateSchema(), "games/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
+            (LevelListFile.Format.CreateSchema(), "games/Spadework/src/schemas/levels.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"));
     }
 

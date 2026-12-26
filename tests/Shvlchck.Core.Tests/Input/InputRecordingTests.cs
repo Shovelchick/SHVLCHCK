@@ -71,6 +71,17 @@ public sealed class InputRecordingTests : IDisposable
         Assert.Equal(7, loaded.Seed);
     }
 
+    /// <summary>The size of the window comes from the recording, but whether the game is pixel art comes from the game.</summary>
+    [Fact]
+    public void ARecordedWindowOfAnotherSizeIsStillPixelArt()
+    {
+        InputState input = new(["jump", "move-left"], new ScreenSize(320, 200) { ArtPixelsPerUnit = 32 });
+
+        InputState lastStep = Load(Good).Play(input).Last();
+
+        Assert.Equal(new ScreenSize(640, 480) { ArtPixelsPerUnit = 32 }, lastStep.ScreenSize);
+    }
+
     [Fact]
     public void ARecordingFitsAGameWhoseActionsHaveAnotherOrder()
     {

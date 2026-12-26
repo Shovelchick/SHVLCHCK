@@ -83,7 +83,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
         this.ownData = ownData;
         seed = start.Random.Seed;
         settings = GameSettings.From(start.Data);
-        this.screenSize = screenSize ?? settings.WindowSize;
+        this.screenSize = (screenSize ?? settings.WindowSize) with { ArtPixelsPerUnit = settings.ArtPixelsPerUnit };
         input = new InputState(settings.ActionNames, this.screenSize);
         Game = createGame(start) ?? throw new ArgumentException("createGame gave null instead of a game.", nameof(createGame));
 

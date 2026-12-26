@@ -52,8 +52,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
 - Smaller copies of textures for faraway things are missing.
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
+- [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- The engine has no animated sprites yet. Spadework has its own, which [move into the engine later](ROADMAP.md).
+- The engine has no animated sprites, tile maps or camera for large 2D levels yet. Spadework has its own, which [move into the engine later](ROADMAP.md).
 
 ## Sound
 

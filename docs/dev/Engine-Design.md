@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 26 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, its hero runs and jumps through a test room.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 27 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, its hero runs and jumps through a long test level in crisp [pixel art](#pixel-art).
 
 | CONTENTS |
 |---|
@@ -70,6 +70,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | Everything that changes how a game plays or looks is in data files, where possible | Decided | csb wants to tune games without touching code |
 | Everything needed to work on a game is in `games/<Name>/src/`, with its data and build output | Decided | Its manual and its download are next to it |
 | Exported games are committed as zips in `games/<Name>/release/` | Decided | Visitors can download the sample games next to their source. Git keeps every committed version, so a zip is replaced only when it is worth it |
+| Pixel art is drawn at the size of the window, on whole pixels, and other windows show more of the world instead of bars | Decided, step 27 | [Pixel art](#pixel-art) has the reasons |
 | Game logic stays in C#, and JSON holds only data | Proposed | Stops JSON turning into a second programming language |
 | The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
 | The marble game's physics moves into the engine when the game is finished | Done, step 19 | Racing and other 3D games will need it |
@@ -213,7 +214,7 @@ Step 3 proved this on Windows with the MixedScene sample. What it settled:
 - **PNG.** Our own reader handles every kind of color, interlacing and transparency in the PNG standard. It ignores color profiles.
 - **Colors** are mixed in the same values that image files store, as most 2D programs do. Only the light itself is calculated in another way, as [Light and shadows](#light-and-shadows) explains.
 - **Speed.** On csb's PC (GeForce RTX 4070), 180,000 moving see-through sprites stay above 60 pictures a second in a normal release build, and 150,000 in an exported one. Drawing makes no garbage. The processor is the limit, and most of its time goes to putting the sprites in order.
-- **Not there yet:** model files, and smaller copies of textures for things that are far away. [Smooth edges](#smooth-edges) came with step 18b.
+- **Not there yet:** model files, and smaller copies of textures for things that are far away. [Smooth edges](#smooth-edges) came with step 18b, and [pixel art](#pixel-art) with step 27.
 
 ### Light and shadows
 
@@ -288,6 +289,57 @@ Step 18b built this. A game turns it on with `"smoothEdges": true` in its `game.
 | MixedScene at 1280 by 720 | About 18,200 | About 18,000 | Not measured |
 
 At 2560 by 1440 one picture takes about 0.2 milliseconds instead of 0.12. The numbers cannot be compared with the table in [Light and shadows](#light-and-shadows), because the game has much more scenery now and the measurement was written anew. Smoothing makes no garbage. It needs about 32 more bytes of the card's memory for each pixel of the picture, and more while several pictures are being drawn at once. It has not been tried on a weak graphics card, or on a Mac.
+
+### Pixel art
+
+Step 27 built this. A game turns it on with `"pixelArt": { "pixelsPerUnit": 32 }` in its `game.json`, and Spadework does. The number says how many pixels of the pictures make one unit of the world. As with smooth edges, the window, the `run` command and `HeadlessGame` all show the same.
+
+**The decision: the world is drawn straight at the size of the window, and everything in it is moved to whole pixels.** Every pixel of the art covers 1, 2, 3 or more pixels of the window, the same number everywhere.
+
+The usual other way is to draw a small picture of 640 by 360 pixels first and to enlarge it. It was not chosen, for three reasons:
+
+- **Movement is smoother.** In a small picture, everything moves in steps of one pixel of the art, which are 3 pixels of the window at 1920 by 1080. Ours moves in steps of one pixel of the window.
+- **Nothing else changes.** Layers, 3D shapes, light and smooth edges work as before, and no second picture has to be drawn and copied.
+- **Texts in the world stay sharp too.** Only the pictures are coarse.
+
+The price is that a turned sprite has slanted edges as fine as the window, instead of coarse ones as on an old console.
+
+**What is moved to whole pixels**
+
+- **The view.** The lower left corner of what the camera shows is rounded to a pixel of the window. `ScreenToWorld` and `WorldToScreen` calculate with this rounded view, so they fit the picture.
+- **Straight sprites with a `Pixelated` picture.** Their place is rounded as it was wished on the picture, before the view was rounded. So a character that moves together with the camera does not tremble, and two tiles that touch still touch. Turned sprites, smooth pictures, texts and 3D shapes stay where they are.
+- **Never exactly in the middle.** A place that is half a pixel off could be rounded to either side, and a tiny error would then open a gap between two tiles. So the view is moved by less than a visible amount, to a place where this cannot happen.
+
+**Windows of other sizes and shapes**
+
+- **They show more of the world, and there are no bars.** `ViewHeight` and `MinimumViewWidth` say what the game wishes to show. The art is enlarged by the largest whole number at which this fits, and the rest of the window shows more of the level.
+- **Up to a tenth of the wished view may be missing.** The title bar makes a maximized window a little lower than the display. At 1920 by 1009, the art would otherwise be enlarged 2 times instead of 3, and look much smaller than on the whole display.
+- **The art is never made smaller.** A window with fewer pixels than the wished view shows less of the world.
+- A game asks `Camera.GetViewSize` how much is visible, for example to stop at the edges of a level.
+
+| Window | Enlarged | Pixels of the art in view, when 640 by 360 are wished |
+|---|---|---|
+| 1280 by 720 | 2 times | 640 by 360 |
+| 1920 by 1009, maximized | 3 times | 640 by 336 |
+| 2560 by 1080 | 3 times | 853 by 360 |
+| 2560 by 1440 | 4 times | 640 by 360 |
+| 1000 by 1000 | 1 time | 1000 by 1000 |
+
+The last one shows the weak side: a window that is not wide enough for 2 times shows the art at its own size, which is small.
+
+**Off, nothing changes.** Nine games were drawn before and after in two window sizes, and all 54 pictures were the same byte for byte. It works only with the flat camera that is not turned. With another camera, the game is drawn as without it.
+
+**In the code,** `PixelArtGrid` chooses the enlargement and rounds, `CameraPose` uses it for the view, and `SpriteBuffer` for the sprites.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window), measured in Spadework's long level while she runs and jumps, with up to 258 sprites in the picture:
+
+| Picture | Pictures a second | One picture |
+|---|---|---|
+| 1280 by 720 | About 8,000 | 0.12 to 0.13 milliseconds |
+| 1920 by 1080 | About 7,500 | 0.13 milliseconds |
+| 2560 by 1440 | About 7,500 | 0.13 milliseconds |
+
+A screen with 60 pictures a second leaves 16.7 milliseconds. Drawing makes no garbage once the lists have grown large enough. The size hardly matters, because the processor is the limit. Spadework was not measured without pixel art, so the table does not say what the rounding alone costs. It has not been tried on a weak graphics card, or on a Mac.
 
 ### Data outside the engine
 
@@ -876,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 26, its hero runs and jumps through a test room. [What step 25 settled](#what-step-25-settled) is about how she moves, and [What step 26 settled](#what-step-26-settled) about how she is drawn.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 27, its hero runs and jumps through a long test level. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, and [What step 27 settled](#what-step-27-settled) about the camera and the background.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -950,7 +1002,7 @@ The puppet program that draws the frames stays with the game's art. Enemies, dig
 
 ### Ideas from other projects
 
-Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Step 25 read two files of Nez and the article by Maddy Thorson. The guide by Rodrigo Monteiro could not be opened, because its page refuses programs. Step 26 read parts of MonoGame.Aseprite, Aether.Extras and three.js. Of MonoGame.Extended, only a list of what it can do has been read.
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Step 25 read two files of Nez and the article by Maddy Thorson. The guide by Rodrigo Monteiro could not be opened, because its page refuses programs. Step 26 read parts of MonoGame.Aseprite, Aether.Extras and three.js. Step 27 read how the cameras of Nez and Godot follow something, and how MonoGame.Extended fits a picture into a window.
 
 | Source | What to look for |
 |---|---|
@@ -968,7 +1020,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The 
 | Moving and jumping do not feel good. No test can measure that | Step 25 builds only that, and csb plays it before anything is built on it. Every value is in one data file |
 | She looks stiff, or art drawn by code looks poor | Step 26 is only her and her movement, and csb judges it before the world is drawn |
 | She catches on corners, seams and the tops of slopes | Tests walk and jump her over every kind of join, from both sides |
-| Pixel art shimmers or shows thin gaps between tiles while the camera moves | Step 27 solves it in the engine and tests it with saved pictures |
+| Pixel art shimmers or shows thin gaps between tiles while the camera moves | Solved in the engine by step 27, as [Pixel art](#pixel-art) explains. Tests look for gaps in every picture of a run, and saved pictures cover five window sizes |
 | A level cannot be finished | An automatic player in the tests finishes each one |
 | Digging lets the player get stuck | A level can always be restarted, and tests dig every soft block and check the way back |
 
@@ -1049,7 +1101,39 @@ Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual]
 - The ponytail is lively, and can whip up more than real hair when she starts or falls.
 - While she rises, and in a long fall, she holds one pose, in which little more than the hair moves.
 
-**What only csb can say** is whether she moves well. Nobody has watched her in a window yet, only frame by frame in saved pictures.
+**What only csb can say** is whether she moves well. csb played it on 2026-12-25 and says that she moves great.
+
+### What step 27 settled
+
+Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [Pixel art](#pixel-art) has what it added to the engine. [The manual](../../games/Spadework/docs/manual.md#change-the-camera) says what to change first.
+
+**The camera** (`src/Scrolling/` in the game)
+
+- **It follows an area, not the character.** She can move within 1.5 tiles without moving the view. When she leaves the area, she pushes it along.
+- **It looks ahead to the side that she last pushed to,** by 4 tiles, and gets there softly. Turning on the spot changes nothing, and it does not go back when she stops.
+- **It belongs to the ground, not to her feet.** The view keeps the height of the last ground, so a jump does not move it. New ground moves it softly. In the air it follows only when she is higher than a jump can take her, or falls below the last ground.
+- **She is never lost.** In a long fall, the view keeps up so that she stays at least 3 tiles away from the edge of the picture.
+- **The edges of the level come last,** after everything soft, so nothing outside can show for even one step. A level that is smaller than the view stands in the middle and at the bottom.
+- **It moves in steps, like the game,** and is blended in between with the same blend as the character. A smooth value reaches its goal in the same time with any number of steps per second.
+- **The folder knows nothing about the game,** because it moves into the engine in step 33. It gets only the place of the feet, whether they are on the ground, and the size of the view. The test that looks at the other folders covers it too.
+
+**The picture**
+
+- **Only tiles in view are drawn.** `TileRange` works out which ones, and a test counts them. The long level has 5,440 tiles, and a window of 1280 by 720 needs at most 258 sprites.
+- **Two layers of hills scroll at 0.2 and 0.5 of the speed.** Each is one picture that repeats to the side, drawn by the game from a few numbers in `look.json`. Step 28 replaces them with real pictures. A test looks for gaps between two copies in every picture of a run.
+- **The air is see-through now,** with a faint grid, so that the hills show.
+- **The help and the messages are texts on the screen,** at the size of the window.
+
+**The levels**
+
+- **`levels.json` lists them,** and the first one is where the game starts. F7 goes to the next one. Like F5 and F6, it does not exist in an exported game.
+- **The long level is 160 by 34 tiles,** which is 8 views wide and 3 high. It has every kind of tile, pits, a tower of ledges that leads to an island in the sky, a mountain, a drop of 16 tiles, a cave and hills.
+
+**How it was tested:** tests check each rule of the camera, and 5,000 random moves, also far beyond the edges, never show anything outside a level. An automatic player, who only runs and jumps, goes from the start to the end of the long level in 23 seconds. She is in every picture and falls into no pit. Saved pictures cover five window sizes. The tour of step 25 still ends at the same places.
+
+**A small leak was found.** A test of the whole picture showed that each step made 40 to 80 bytes of garbage, from going through a list of moments in `AnimationPlayer` since step 26. It makes none now.
+
+**What only csb can say** is whether the camera feels right. Its values are guesses, and nobody has watched it in a window yet.
 
 ***
 
@@ -1142,8 +1226,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium |
 | [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh |
 | [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
-| [27. Scroll a level](#step-27-scroll-a-level) | Next | A large level with a camera and crisp pixels | Opus 5.6 | high |
-| [28. Draw her world](#step-28-draw-her-world) | Waiting | Ground, soft earth and backgrounds | Opus 5.6 | medium |
+| [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high |
+| [28. Draw her world](#step-28-draw-her-world) | Next | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
@@ -1964,6 +2048,8 @@ Look at docs/dev/Reference-Catalog.md for camera ideas. Update docs/man/AI-Guide
 Done when csb can run through the long level on Windows, saved pictures cover the new drawing at several window sizes, and you have looked at them yourself. Report the frame rate, and whether drawing makes garbage.
 ```
 
+**Result:** done on 2026-12-25, except that csb has yet to play it. Any game can turn on pixel art, and games without it draw the same bytes as before. Spadework has a long level with a camera that follows the hero, two layers of hills and only the visible tiles drawn. [Pixel art](#pixel-art) has the decision, its reasons and the frame rates, and [What step 27 settled](#what-step-27-settled) has the rest.
+
 ### Step 28: Draw her world
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the look is set by the hero, and the collisions do not change.
@@ -1971,9 +2057,9 @@ Done when csb can run through the long level on Windows, saved pictures cover th
 ```text
 Do step 28 of the SHVLCHCK game engine: draw the world of the platformer.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer, games/Spadework, has an animated hero and a scrolling test level in plain colors.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer, games/Spadework, has an animated hero and a scrolling test level in plain colors. "What step 27 settled" says how the level and the hills are drawn now.
 
-Draw, with the program in the game's art/ folder and in the same style as the hero: tiles of 32 by 32 pixels for ground, slopes, ledges and loose earth, with edges that fit their neighbors, decorations, and two background layers. Loose earth must be easy to tell from hard ground. The hero must stand out against everything. Colors are in text files, and a test compares the pictures with the program.
+Draw, with the program in the game's art/ folder and in the same style as the hero: tiles of 32 by 32 pixels for ground, slopes, ledges and loose earth, with edges that fit their neighbors, decorations, and two background layers that repeat to the side without a visible seam. They replace the plain tiles of TilePictures and the hills of HillPicture. A large window shows more of the world than a small one, up to 1000 by 1000 pixels of the art and more, so the layers must look right there too. Loose earth must be easy to tell from hard ground. The hero must stand out against everything. Colors are in text files, and a test compares the pictures with the program.
 
 The looks change, and moving must not: the recordings of earlier steps still end the same way.
 
@@ -1999,7 +2085,7 @@ Build in the game:
 - ReportState with everything an AI needs without seeing the picture.
 Positions, counts, speeds and times are in data files. A level file says where everything is.
 
-Keep the rules apart from drawing. Extend the test level with every new piece.
+Keep the rules apart from drawing. Extend the long test level, data/levels/long-level.json, with every new piece. AutomaticPlayer in the tests must still reach its end.
 
 Done when csb can try all of it on Windows, and tests cover each rule, among them: every soft block can be dug without her getting stuck in a block, and no platform ever leaves her inside solid ground.
 ```
@@ -2011,11 +2097,11 @@ Done when csb can try all of it on Windows, and tests cover each rule, among the
 ```text
 Do step 30 of the SHVLCHCK game engine: build the platformer's three levels.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a test level.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a long test level.
 
-Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. Show the seeds and hits left on the screen.
+Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. data/levels.json lists the levels. Players no longer get the two test levels, but F7 still reaches them during development. Show the seeds and hits left on the screen.
 
-Tests need an automatic player that follows a route through each level and reaches the exit, to prove that each can be won, and one that collects the egg. Also find a level without a start or an exit.
+Tests need an automatic player that follows a route through each level and reaches the exit (AutomaticPlayer already runs and jumps to the right), to prove that each can be won, and one that collects the egg. Also find a level without a start or an exit.
 
 Done when csb can play all three on Windows and "check" passes. In your report, give the command, the times of the automatic player, and one small change in a level file that csb could try. Ask csb to play them.
 ```
@@ -2067,7 +2153,7 @@ Do step 33 of the SHVLCHCK game engine: move the platformer's reusable parts int
 
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer", "Exporting a game" and "Rules for every step". The finished platformer is games/Spadework.
 
-csb has agreed that later games, such as a metroidvania or an RPG, will use these, so they move now: animated sprites, the tile map with its data format, moving a box through it, and the 2D camera.
+csb has agreed that later games, such as a metroidvania or an RPG, will use these, so they move now: animated sprites, the tile map with its data format, moving a box through it, and the 2D camera in src/Scrolling. Pixel art is already in the engine. Decide whether finding the tiles in view (TileRange) and backgrounds that scroll more slowly and repeat (BackgroundPainter) move too.
 
 - Decide which libraries they go in, keep dependencies one way, and make sure a game that does not use them does not carry them. A top-down game must be able to use the maps and collisions without gravity.
 - Review every public name for someone who knows only docs/man/AI-Guide.md. Errors say how to fix the problem.

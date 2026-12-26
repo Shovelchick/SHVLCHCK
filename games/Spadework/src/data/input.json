@@ -8,6 +8,7 @@
     "jump": ["keySpace", "keyUp", "keyW", "gamepadSouth"],
     "read-data-again": ["keyF5"],
     "show-animations": ["keyF6"],
+    "next-level": ["keyF7"],
     "previous-frame": ["keyComma"],
     "next-frame": ["keyPeriod"],
     "show-licenses": ["keyF1", "gamepadBack"]

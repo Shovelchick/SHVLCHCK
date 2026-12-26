@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework.Animation;
@@ -9,13 +10,14 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spadework;
 
-/// <summary>Someone runs and jumps through a test room. This class connects the room to the player and the picture.</summary>
+/// <summary>Someone runs and jumps through a level. This class connects the level to the player and the picture.</summary>
 internal sealed class SpadeworkGame : Game
 {
     private readonly GameData data;
     private readonly bool isExported;
     private readonly int stepsPerSecond;
     private RoomFiles files;
+    private int levelIndex;
     private Devices? devices;
     private Painters? painters;
 
@@ -25,14 +27,16 @@ internal sealed class SpadeworkGame : Game
         isExported = start.IsExported;
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         files = RoomFiles.Read(data, stepsPerSecond);
-        Room = new RoomRun(files.Level, files.Feel, stepsPerSecond);
-        Hero = CreateHero();
+        StartLevel();
     }
 
     public RoomRun Room { get; private set; }
 
     /// <summary>Gets which picture of the hero shows in the room.</summary>
     public HeroAnimator Hero { get; private set; }
+
+    /// <summary>Gets which part of the level the picture shows.</summary>
+    public LevelView View { get; private set; }
 
     /// <summary>Gets the screen that shows each animation, or null while the room is played.</summary>
     public AnimationViewer? AnimationViewer { get; private set; }
@@ -78,12 +82,14 @@ internal sealed class SpadeworkGame : Game
     protected override void Draw(Frame frame)
     {
         Painters loaded = GetPainters();
-        frame.UseCamera(loaded.View.Camera);
 
         if (AnimationViewer is null)
         {
+            Camera camera = View.GetCamera(frame.Blend, frame.ScreenSize);
+            frame.UseCamera(camera);
             frame.Clear(files.Look.Tiles.Air);
-            loaded.Room.Draw(frame, Room.Level.Map);
+            loaded.Background.Draw(frame, camera);
+            loaded.Room.Draw(frame, camera, Room.Level.Map);
             loaded.Hero.Draw(frame, Room.Character, Hero.Player);
         }
         else
@@ -116,6 +122,7 @@ internal sealed class SpadeworkGame : Game
         state.Add("isOnGround", character.IsOnGround);
         state.Add("facesRight", character.FacesRight);
         state.Add("falls", Room.FallCount);
+        state.Add("camera", View.Center);
         ReportAnimation(state.AddGroup("animation"), Hero.Player);
 
         if (AnimationViewer is not null)
@@ -145,6 +152,12 @@ internal sealed class SpadeworkGame : Game
         {
             AnimationViewer = AnimationViewer is null ? CreateAnimationViewer(HeroAnimation.Stand) : null;
         }
+
+        if (input.WasPressed("next-level"))
+        {
+            levelIndex = (levelIndex + 1) % files.Levels.Count;
+            StartLevel();
+        }
     }
 
     private void PlayRoom(InputState input)
@@ -157,6 +170,7 @@ internal sealed class SpadeworkGame : Game
             IsJumpHeld: input.IsDown("jump"),
             Down: input.GetStrength("move-down")));
         Hero.Step(Room.Character, direction);
+        View.Step(input.ScreenSize);
     }
 
     private static void UseAnimationScreen(AnimationViewer viewer, InputState input)
@@ -194,9 +208,13 @@ internal sealed class SpadeworkGame : Game
         viewer.Step();
     }
 
-    private HeroAnimator CreateHero()
+    /// <summary>Puts the hero at the start of the chosen level.</summary>
+    [MemberNotNull(nameof(Room), nameof(Hero), nameof(View))]
+    private void StartLevel()
     {
-        return new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
+        Room = new RoomRun(files.Levels[levelIndex], files.Feel, stepsPerSecond);
+        Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
+        View = new LevelView(files.Look.View, files.Camera, Room, stepsPerSecond);
     }
 
     /// <param name="animation">The animation that shows first. When it is not there any more, another one does.</param>
@@ -215,16 +233,15 @@ internal sealed class SpadeworkGame : Game
         string fontName = newFiles.Look.Texts.Font;
         Font font = painters is not null && fontName == files.Look.Texts.Font ? painters.Font : Font.Load(data, fontName, loaded.Graphics);
 
-        RoomView view = new(newFiles.Look.View, newFiles.Level.Map);
         AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
 
         return new Painters(
-            view,
+            new BackgroundPainter(newFiles.Look.Background, newFiles.Look.Tiles.Pixels, loaded.Graphics),
             new RoomPainter(newFiles.Look.Tiles, loaded.Graphics),
             heroPicture,
             new HeroPainter(heroPicture),
-            new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, view),
-            new TextPainter(newFiles.Look.Texts, font, loaded.PlainSquare, view, isExported),
+            new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, newFiles.Look.View),
+            new TextPainter(newFiles.Look.Texts, newFiles.Look.View, font, loaded.PlainSquare, isExported),
             font);
     }
 
@@ -237,12 +254,15 @@ internal sealed class SpadeworkGame : Game
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
 
             Painters oldPainters = GetPainters();
+            oldPainters.Background.Dispose();
             oldPainters.Room.Dispose();
             oldPainters.HeroPicture.Dispose();
             painters = newPainters;
             files = newFiles;
-            Room = new RoomRun(files.Level, files.Feel, stepsPerSecond);
-            Hero = CreateHero();
+
+            // The list of levels can be shorter now.
+            levelIndex = Math.Min(levelIndex, files.Levels.Count - 1);
+            StartLevel();
             AnimationViewer = AnimationViewer is null ? null : CreateAnimationViewer(AnimationViewer.Name);
 
             int noticeSteps = (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond);
@@ -275,7 +295,7 @@ internal sealed class SpadeworkGame : Game
 
     /// <summary>What depends on the data files, so it is made again when they are read again.</summary>
     private sealed record Painters(
-        RoomView View,
+        BackgroundPainter Background,
         RoomPainter Room,
         AnimationPicture HeroPicture,
         HeroPainter Hero,

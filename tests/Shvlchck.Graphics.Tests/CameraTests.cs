@@ -171,6 +171,57 @@ public sealed class CameraTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Camera { View = (CameraView)7 });
     }
 
+    [Theory]
+    [InlineData(CameraView.Flat)]
+    [InlineData(CameraView.Perspective)]
+    public void TheViewSizeIsWhatFitsOnTheScreen(CameraView view)
+    {
+        Camera camera = new() { View = view, ViewHeight = 8f, MinimumViewWidth = 12f };
+
+        Assert.Equal(new Vector2(16f, 8f), camera.GetViewSize(Screen));
+        Assert.Equal(new Vector2(12f, 24f), camera.GetViewSize(new ScreenSize(600, 1200)));
+        Assert.Throws<ArgumentException>(() => camera.GetViewSize(default));
+    }
+
+    /// <summary>The view is wished to be 640 by 360 pixels of the art. The last number is how much each of them is enlarged.</summary>
+    [Theory]
+    [InlineData(1280, 720, 2)]
+    [InlineData(1920, 1080, 3)]
+    [InlineData(2560, 1440, 4)]
+    [InlineData(3840, 2160, 6)]
+    [InlineData(1920, 1009, 3)]
+    [InlineData(1366, 705, 2)]
+    [InlineData(3440, 1440, 4)]
+    [InlineData(1000, 1000, 1)]
+    [InlineData(801, 603, 1)]
+    [InlineData(320, 180, 1)]
+    public void PixelArtIsEnlargedByAWholeNumberAndFillsTheScreen(int width, int height, int enlargement)
+    {
+        Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth = 20f };
+        ScreenSize screen = new(width, height) { ArtPixelsPerUnit = 32 };
+
+        Vector2 artPixels = camera.GetViewSize(screen) * 32f;
+
+        AssertNear(new Vector2(width, height) / enlargement, artPixels);
+    }
+
+    [Fact]
+    public void PixelArtMovesTheViewByAtMostHalfAPixel()
+    {
+        ScreenSize screen = new(1281, 719) { ArtPixelsPerUnit = 32 };
+
+        for (int place = 0; place < 100; place++)
+        {
+            Camera camera = new() { Target = new Vector3(place * 0.0371f, place * -0.0293f, 0f), ViewHeight = 11.25f };
+            Vector2 target = camera.WorldToScreen(camera.Target, screen)!.Value;
+            Vector2 origin = camera.WorldToScreen(Vector3.Zero, screen)!.Value;
+
+            Assert.InRange(target.X, 640f - PixelTolerance, 641f + PixelTolerance);
+            Assert.InRange(target.Y, 359f - PixelTolerance, 360f + PixelTolerance);
+            AssertNear(new Vector2(MathF.Round(origin.X), MathF.Round(origin.Y)), origin);
+        }
+    }
+
     private static Camera CreateTiltedCamera(CameraView view)
     {
         return new Camera

@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/levels.schema.json",
+  "formatVersion": 1,
+  "levels": ["levels/long-level.json", "levels/test-room.json"]
+}

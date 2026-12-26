@@ -182,6 +182,24 @@ public sealed class HeadlessGameTests : IDisposable
         Assert.Equal(areSmooth, pixels.Any(pixel => pixel.Red is > 0f and < 1f));
     }
 
+    [Theory]
+    [InlineData("", null)]
+    [InlineData(", \"pixelArt\": { \"pixelsPerUnit\": 16 }", 16)]
+    public void TheGameFileDecidesWhetherTheGameIsPixelArt(string setting, int? artPixelsPerUnit)
+    {
+        files.WriteFile("game.json", File.ReadAllText(files.Folder.PathTo("game.json"))
+            .Replace("\"stepsPerSecond\": 30", "\"stepsPerSecond\": 30" + setting));
+        using HeadlessGame<RecordingGame> game = HeadlessGame.Start(
+            _ => new RecordingGame(), data: files.Data, screenSize: new ScreenSize(50, 30));
+
+        game.Play("wait 1 step");
+        game.DrawFrame();
+
+        ScreenSize expected = new(50, 30) { ArtPixelsPerUnit = artPixelsPerUnit };
+        Assert.Equal(expected, game.Game.SteppedSize);
+        Assert.Equal(expected, game.Game.DrawnSize);
+    }
+
     [Fact]
     public void AScreenshotShowsTheLastStep()
     {

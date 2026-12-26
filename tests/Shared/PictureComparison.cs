@@ -1,7 +1,7 @@
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Samples.Tests;
+namespace Shvlchck.Tests.Shared;
 
 /// <summary>Compares two pictures, and accepts the tiny differences between graphics cards.</summary>
 internal static class PictureComparison

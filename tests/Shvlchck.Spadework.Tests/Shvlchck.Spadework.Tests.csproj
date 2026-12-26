@@ -1,10 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <!-- Pictures that a person has checked, and the look, level and camera that they were made with. -->
+    <None Include="Pictures/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The recorded tour, and copies of the data files that it was made with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The copy has only the files that change a run. These belong to the real game, which cannot start without them. -->
-    <None Include="../../games/Spadework/src/data/game.json;../../games/Spadework/src/data/input.json;../../games/Spadework/src/data/look.json;../../games/Spadework/src/data/hero.json"
+    <None Include="../../games/Spadework/src/data/game.json;../../games/Spadework/src/data/input.json;../../games/Spadework/src/data/look.json;../../games/Spadework/src/data/camera.json;../../games/Spadework/src/data/hero.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Spadework/src/data/fonts/*"
@@ -19,6 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <ProjectReference Include="../../games/Spadework/art/Spadework.Art.csproj" />
     <ProjectReference Include="../../games/Spadework/src/Spadework.csproj" />

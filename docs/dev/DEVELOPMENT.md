@@ -268,6 +268,8 @@ dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests
 
 The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
 
+The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. So do those of Spadework in `tests/Shvlchck.Spadework.Tests/Pictures/`, which show a level at five window sizes. Both test projects share the code that compares pictures, in `tests/Shared/`.
+
 ## Export a program
 
 Exporting makes a program that runs on its own, without .NET or any other file. Windows programs are exported on Windows, and Mac programs on a Mac. It also needs:

@@ -1,7 +1,7 @@
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Samples.Tests;
+namespace Shvlchck.Tests.Shared;
 
 /// <summary>Compares what the graphics card draws with pictures that a person has checked.</summary>
 internal static class SavedPicture

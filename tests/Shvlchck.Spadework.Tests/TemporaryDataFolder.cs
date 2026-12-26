@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Shvlchck.Core;
 
 namespace Shvlchck.Spadework.Tests;
@@ -7,13 +8,14 @@ internal sealed class TemporaryDataFolder : IDisposable
 {
     private readonly string folder = Directory.CreateTempSubdirectory("shvlchck-spadework-").FullName;
 
-    public TemporaryDataFolder()
+    /// <param name="replacements">A folder with files that replace some of the copies, or null for none.</param>
+    public TemporaryDataFolder(string? replacements = null)
     {
-        foreach (string file in Directory.EnumerateFiles(TestData.Folder, "*", SearchOption.AllDirectories))
+        CopyFrom(TestData.Folder);
+
+        if (replacements is not null)
         {
-            string copy = Path.Combine(folder, Path.GetRelativePath(TestData.Folder, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
-            File.Copy(file, copy);
+            CopyFrom(replacements);
         }
 
         Data = GameData.OpenFolder(folder);
@@ -34,9 +36,27 @@ internal sealed class TemporaryDataFolder : IDisposable
         File.WriteAllText(GetPath(fileName), content.Replace(oldText, newText));
     }
 
+    /// <summary>Changes values in a file that are too long to be replaced as a text.</summary>
+    public void ChangeJson(string fileName, Action<JsonNode> change)
+    {
+        JsonNode content = JsonNode.Parse(File.ReadAllText(GetPath(fileName)))!;
+        change(content);
+        File.WriteAllText(GetPath(fileName), content.ToJsonString());
+    }
+
     public void Dispose()
     {
         Data.Dispose();
         Directory.Delete(folder, recursive: true);
+    }
+
+    private void CopyFrom(string source)
+    {
+        foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            string copy = Path.Combine(folder, Path.GetRelativePath(source, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy, overwrite: true);
+        }
     }
 }

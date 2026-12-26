@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "view": { "tilesWide": 20, "tilesHigh": 11.25 },
+  "background": [
+    {
+      "speed": 0.2,
+      "color": "#5a6d86",
+      "tilesWide": 24,
+      "groundHeight": 3.5,
+      "hills": [
+        { "middle": 5, "tilesWide": 13, "tilesHigh": 3.5 },
+        { "middle": 13, "tilesWide": 9, "tilesHigh": 2 },
+        { "middle": 19, "tilesWide": 11, "tilesHigh": 4.5 }
+      ]
+    },
+    {
+      "speed": 0.5,
+      "color": "#42566a",
+      "tilesWide": 20,
+      "groundHeight": 2,
+      "hills": [
+        { "middle": 3, "tilesWide": 9, "tilesHigh": 2 },
+        { "middle": 11, "tilesWide": 12, "tilesHigh": 3 }
+      ]
+    }
+  ],
+  "tiles": {
+    "pixels": 32,
+    "air": "#4d5f77",
+    "solid": "#8a6a4a",
+    "slope": "#b08a52",
+    "ledge": "#6fa36a",
+    "ledgeThickness": 0.2,
+    "grid": "#000000",
+    "gridStrength": 0.15,
+    "gridStrengthInAir": 0.06
+  },
+  "animationScreen": {
+    "background": "#5b7189",
+    "ground": "#6b5138",
+    "mark": "#c9a56a",
+    "groundHeight": 1.25,
+    "scale": 3,
+    "smallPictureRight": 7.5,
+    "slownesses": [1, 4, 12],
+    "secondsAfterEnd": 0.5,
+    "title": "{name}: frame {frame} of {last}, speed 1/{slowness}  {moments}",
+    "help": "Left and right: another animation.  Space: pause.  Comma and period: frame by frame.  Down: speed.  F6: back."
+  },
+  "texts": {
+    "font": "fonts/plain.json",
+    "lineHeight": 0.42,
+    "margin": 0.2,
+    "helpColor": "#eef2f8",
+    "noticeColor": "#d8f0c8",
+    "mistakeColor": "#ffc2b0",
+    "panel": "#10141e",
+    "help": "Run: arrows, or A and D.  Jump: Space, longer for higher.  Drop through a ledge: down and jump.  F1: licenses.",
+    "developmentHelp": "F5 reads the data files again.  F6 shows each animation.  F7 goes to the next level.",
+    "dataWasReadAgain": "The data files were read again.",
+    "noticeSeconds": 1.5
+  }
+}

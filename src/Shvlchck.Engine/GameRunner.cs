@@ -97,7 +97,7 @@ public static class GameRunner
             PlayerFiles.ForGame(data.ReadGameFile()),
             new RandomNumbers(ChooseSeed()),
             isExported: !DevelopmentOptions.AreIncluded);
-        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input));
+        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit));
     }
 
     /// <summary>Runs the game and writes down what the player does. The file is also written when an error ends the game.</summary>
@@ -115,7 +115,7 @@ public static class GameRunner
                 createGame(CreateRepeatableStart(data, seed)),
                 data,
                 settings,
-                window => new RecordingInput(new LiveInput(window, settings.Input), recorder));
+                window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder));
         }
         finally
         {
@@ -138,8 +138,16 @@ public static class GameRunner
 
         GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
         game.Load(new GameDevices(graphics, mixer, gameWindow));
-        WindowedGame windowedGame =
-            new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice, silentSpeakers);
+        WindowedGame windowedGame = new(
+            game,
+            window,
+            gameWindow,
+            createInput(window),
+            renderer,
+            new Frame(graphics),
+            soundDevice,
+            silentSpeakers,
+            settings.ArtPixelsPerUnit);
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 

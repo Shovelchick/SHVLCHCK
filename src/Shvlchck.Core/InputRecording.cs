@@ -124,7 +124,7 @@ public sealed class InputRecording
                 RecordedChange change = file.Changes[nextChange];
                 ApplyStrengths(change, input.ActionNames, strengths);
                 pointer = change.Pointer is RecordedPointer place ? new Vector2(place.X, place.Y) : pointer;
-                screen = change.Screen is WindowSize size ? new ScreenSize(size.Width, size.Height) : screen;
+                screen = change.Screen is WindowSize size ? screen with { Width = size.Width, Height = size.Height } : screen;
                 wasFocusLost = change.FocusLost ?? false;
                 droppedFiles = change.DroppedFiles is null ? null : [.. change.DroppedFiles.Select(path => new DroppedFile(path))];
                 nextChange++;

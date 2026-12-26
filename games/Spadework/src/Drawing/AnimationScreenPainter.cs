@@ -11,21 +11,24 @@ namespace Shvlchck.Games.Spadework.Drawing;
 /// <param name="look">The colors, sizes and words.</param>
 /// <param name="picture">The frames.</param>
 /// <param name="plainSquare">One white pixel, which becomes the ground.</param>
-/// <param name="view">The part of the world that the picture shows.</param>
+/// <param name="view">How much of the world should be visible.</param>
 internal sealed class AnimationScreenPainter(
-    AnimationScreenLook look, AnimationPicture picture, SpriteSheet plainSquare, RoomView view)
+    AnimationScreenLook look, AnimationPicture picture, SpriteSheet plainSquare, ViewLook view)
 {
     private const float MarkWidth = 1f / 16f;
+
+    private readonly Camera camera = new() { ViewHeight = view.TilesHigh, MinimumViewWidth = view.TilesWide };
 
     public Color Background => look.Background;
 
     public void Draw(Frame frame, AnimationViewer viewer)
     {
         int cell = viewer.Player.Cell;
-        Vector2 feet = new(view.TopCenter.X, look.GroundHeight);
+        Vector2 feet = new(0f, look.GroundHeight);
+        Vector2 viewSize = UseCamera(frame);
 
-        DrawRectangle(frame, new Vector2(feet.X, look.GroundHeight / 2f), new Vector2(view.Width, look.GroundHeight), look.Ground);
-        DrawMarks(frame, viewer.Distance);
+        DrawRectangle(frame, new Vector2(feet.X, look.GroundHeight / 2f), new Vector2(viewSize.X, look.GroundHeight), look.Ground);
+        DrawMarks(frame, viewer.Distance, viewSize.X);
         frame.Draw(picture.CreateSprite(cell, feet, isMirrored: false, look.Scale) with { Layer = DrawLayer.Character });
         frame.Draw(
             picture.CreateSprite(cell, feet + new Vector2(look.SmallPictureRight, 0f), isMirrored: true) with { Layer = DrawLayer.Character });
@@ -45,13 +48,24 @@ internal sealed class AnimationScreenPainter(
             .Replace("{moments}", string.Join(", ", moments), StringComparison.Ordinal);
     }
 
-    /// <summary>The marks go back under the large picture as fast as the ground does when she moves forward.</summary>
-    private void DrawMarks(Frame frame, double distance)
+    /// <summary>Shows the ground at the bottom of the picture, and gives how much of the world is visible.</summary>
+    private Vector2 UseCamera(Frame frame)
     {
-        float left = view.TopCenter.X - (view.Width / 2f);
+        Vector2 viewSize = camera.GetViewSize(frame.ScreenSize);
+        camera.Target = new Vector3(0f, viewSize.Y / 2f, 0f);
+        frame.UseCamera(camera);
+        return viewSize;
+    }
+
+    /// <summary>The marks go back under the large picture as fast as the ground does when she moves forward.</summary>
+    private void DrawMarks(Frame frame, double distance, float viewWidth)
+    {
         float shift = (float)(distance % 1d) * look.Scale;
 
-        for (float x = left - shift; x < left + view.Width + look.Scale; x += look.Scale)
+        // The marks are at whole steps from the middle, whatever the width of the window is.
+        float right = (viewWidth / 2f) + look.Scale;
+
+        for (float x = (MathF.Floor(-right / look.Scale) * look.Scale) - shift; x < right; x += look.Scale)
         {
             float height = look.GroundHeight / 2f;
             DrawRectangle(

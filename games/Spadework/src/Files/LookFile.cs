@@ -21,8 +21,11 @@ internal sealed record LookFile
             : look;
     }
 
-    [DataValue("How much of the room is visible. A larger room is always visible as a whole, so everything gets smaller.")]
+    [DataValue("How much of a level should be visible. Because pixel art is enlarged only by whole numbers, it can be up to a tenth less in some windows, and more in others.")]
     public required ViewLook View { get; init; }
+
+    [DataValue("The layers of hills behind the level, from the farthest one to the nearest.")]
+    public required IReadOnlyList<BackgroundLayerLook> Background { get; init; }
 
     [DataValue("The tiles.")]
     public required TilesLook Tiles { get; init; }
@@ -34,13 +37,49 @@ internal sealed record LookFile
     public required TextsLook Texts { get; init; }
 }
 
-/// <summary>How much of the room is visible.</summary>
+/// <summary>How much of a level should be visible.</summary>
 internal sealed record ViewLook
 {
-    [DataValue("The least number of tiles from the left to the right.", Minimum = 1, Maximum = 1000)]
+    [DataValue("The number of tiles from the left to the right.", Minimum = 1, Maximum = 1000)]
     public required float TilesWide { get; init; }
 
-    [DataValue("The least number of tiles from the bottom to the top.", Minimum = 1, Maximum = 1000)]
+    [DataValue("The number of tiles from the bottom to the top.", Minimum = 1, Maximum = 1000)]
+    public required float TilesHigh { get; init; }
+}
+
+/// <summary>One layer of plain hills behind the level.</summary>
+internal sealed record BackgroundLayerLook
+{
+    [DataValue(
+        "How fast the layer moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, "
+            + "and with 1 it moves like the level itself.",
+        Minimum = 0,
+        Maximum = 1)]
+    public required float Speed { get; init; }
+
+    [DataValue("The color of the hills. Farther ones look right when they are closer to the color of the air.")]
+    public required Color Color { get; init; }
+
+    [DataValue("The width of the picture in tiles. It is repeated from one side of the level to the other.", Minimum = 1, Maximum = 64)]
+    public required int TilesWide { get; init; }
+
+    [DataValue("The height of the ground between the hills, in tiles.", Minimum = 0, Maximum = 30)]
+    public required float GroundHeight { get; init; }
+
+    [DataValue("The hills. They can overlap.")]
+    public required IReadOnlyList<HillLook> Hills { get; init; }
+}
+
+/// <summary>One hill of a background layer.</summary>
+internal sealed record HillLook
+{
+    [DataValue("Where the middle of the hill is, in tiles from the left edge of the picture.", Minimum = 0, Maximum = 64)]
+    public required float Middle { get; init; }
+
+    [DataValue("The width of the hill, in tiles.", Minimum = 0.5, Maximum = 64)]
+    public required float TilesWide { get; init; }
+
+    [DataValue("The height of the hill above the ground of the layer, in tiles.", Minimum = 0, Maximum = 30)]
     public required float TilesHigh { get; init; }
 }
 
@@ -50,7 +89,7 @@ internal sealed record TilesLook
     [DataValue("How many pixels a tile is wide and high.", Minimum = 4, Maximum = 256)]
     public required int Pixels { get; init; }
 
-    [DataValue("The color of the air, and of everything around the room.")]
+    [DataValue("The color of the air behind everything, and of everything around the level.")]
     public required Color Air { get; init; }
 
     [DataValue("The color of solid ground.")]
@@ -68,8 +107,14 @@ internal sealed record TilesLook
     [DataValue("The color of the thin lines between the tiles, which help to measure jumps.")]
     public required Color Grid { get; init; }
 
-    [DataValue("How strong the thin lines are. With 0 there are none, and with 1 nothing shines through.", Minimum = 0, Maximum = 1)]
+    [DataValue(
+        "How strong the thin lines on the ground are. With 0 there are none, and with 1 nothing shines through.",
+        Minimum = 0,
+        Maximum = 1)]
     public required float GridStrength { get; init; }
+
+    [DataValue("How strong the thin lines in the air are.", Minimum = 0, Maximum = 1)]
+    public required float GridStrengthInAir { get; init; }
 }
 
 /// <summary>The screen that shows each animation on its own.</summary>

@@ -43,8 +43,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldPlan.Build(frame.DrawList, frame.CameraPose);
         screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
         worldCanvas.Prepare(target, targetSize);
-        worldSprites.Upload(commandBuffer, frame.DrawList.Sprites, worldPlan.SpriteOrder);
-        screenSprites.Upload(commandBuffer, frame.ScreenDrawList.Sprites, screenPlan.SpriteOrder);
+        worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
+        screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
         Scene world = new(frame.DrawList, worldPlan, worldSprites);
         LightRenderer? worldLight = PrepareLight(commandBuffer, frame, world);

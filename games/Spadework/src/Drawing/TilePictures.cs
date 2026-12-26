@@ -5,7 +5,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spadework.Drawing;
 
-/// <summary>Paints one plain square picture for each shape of tile, side by side.</summary>
+/// <summary>Paints one plain square picture for each shape of tile, side by side. The air is see-through.</summary>
 /// <remarks>It uses the same heights as the movement, so what the player sees is exactly what holds the character.</remarks>
 /// <param name="look">The colors and sizes.</param>
 internal sealed class TilePictures(TilesLook look)
@@ -31,6 +31,12 @@ internal sealed class TilePictures(TilesLook look)
         return new PixelRegion((int)shape * look.Pixels, 0, look.Pixels, look.Pixels);
     }
 
+    /// <summary>Says whether there is anything to see of a shape. Without lines in the air, an empty tile has nothing.</summary>
+    public bool IsVisible(TileShape shape)
+    {
+        return shape != TileShape.Empty || look.GridStrengthInAir > 0f;
+    }
+
     private void PaintShape(Image image, TileShape shape)
     {
         Color ground = ChooseGroundColor(shape);
@@ -39,12 +45,11 @@ internal sealed class TilePictures(TilesLook look)
         {
             for (int fromLeft = 0; fromLeft < look.Pixels; fromLeft++)
             {
-                Color color = IsGround(shape, fromLeft, fromTop) ? ground : look.Air;
                 bool isGrid = fromLeft == 0 || fromTop == 0;
-                image.SetPixel(
-                    ((int)shape * look.Pixels) + fromLeft,
-                    fromTop,
-                    isGrid ? Color.Blend(color, look.Grid, look.GridStrength) : color);
+                Color color = IsGround(shape, fromLeft, fromTop)
+                    ? Color.Blend(ground, look.Grid, isGrid ? look.GridStrength : 0f)
+                    : look.Grid with { Alpha = isGrid ? look.GridStrengthInAir : 0f };
+                image.SetPixel(((int)shape * look.Pixels) + fromLeft, fromTop, color);
             }
         }
     }
@@ -53,7 +58,6 @@ internal sealed class TilePictures(TilesLook look)
     {
         return shape switch
         {
-            TileShape.Empty => look.Air,
             TileShape.Solid => look.Solid,
             TileShape.Ledge => look.Ledge,
             _ => look.Slope,

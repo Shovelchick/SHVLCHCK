@@ -155,8 +155,11 @@ internal sealed class AnimationPlayer
     {
         for (int frame = firstFrame; frame <= lastFrame; frame++)
         {
-            foreach (MomentEntry moment in Animation.Moments)
+            // Going through the list with foreach would make garbage in nearly every step.
+            for (int index = 0; index < Animation.Moments.Count; index++)
             {
+                MomentEntry moment = Animation.Moments[index];
+
                 if (moment.Frame == frame % Animation.FrameCount)
                 {
                     moments.Add(moment.Name);

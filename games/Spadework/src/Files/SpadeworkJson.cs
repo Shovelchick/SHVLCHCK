@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Games.Spadework.Scrolling;
 
 namespace Shvlchck.Games.Spadework.Files;
 
@@ -11,5 +12,7 @@ namespace Shvlchck.Games.Spadework.Files;
 [JsonSerializable(typeof(CharacterFeel))]
 [JsonSerializable(typeof(HeroRules))]
 [JsonSerializable(typeof(LevelFile))]
+[JsonSerializable(typeof(LevelListFile))]
 [JsonSerializable(typeof(LookFile))]
+[JsonSerializable(typeof(ScrollingCameraSettings))]
 internal sealed partial class SpadeworkJson : JsonSerializerContext;

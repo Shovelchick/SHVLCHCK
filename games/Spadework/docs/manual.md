@@ -1,6 +1,6 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. So far, she runs and jumps through one test room. Digging and the levels come later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. So far, she runs and jumps through a long test level and a small test room. Digging and the real levels come later. [The roadmap](../../../docs/ROADMAP.md) says when.
 
 ## Controls
 
@@ -11,6 +11,7 @@ A small 2D platformer about a woman with a shovel. It is being built step by ste
 | Drop through a green ledge | Down arrow key or S, and jump | Left stick or direction button down, and jump |
 | Read the data files again and go back to the start | F5 | |
 | See each animation on its own, and go back | F6 | |
+| Go to the next level | F7 | |
 | Read the licenses | F1 | Back button |
 
 You can jump up through the green ledges. Everything else is solid.
@@ -44,6 +45,21 @@ Heights and distances are in tiles, and times in seconds. These are good ones to
 | `run.tilesPerSecond` | 7 | The full speed |
 | `run.onGround` and `run.inAir` | 0.06 to 0.2 | How long it takes to speed up, stop and turn. 0 is at once, and more feels like ice |
 
+## Change the camera
+
+The camera waits while she moves only a little, looks ahead to the side that she runs to, and stays calm while she jumps. It never shows anything outside the level. Its values are in [`camera.json`](../src/data/camera.json), and F5 reads them again:
+
+| Value | Now | What changes |
+|---|---|---|
+| `lookAhead.tiles` | 4 | How far the view goes ahead of her. 0 keeps her in the middle |
+| `lookAhead.secondsBehind` | 0.4 | More makes the view swing over more slowly when she turns |
+| `waitingArea.tilesWide` | 1.5 | How far she can go back and forth before the view moves |
+| `waitingArea.tilesUp` | 3.75 | How high she can jump before the view follows. Keep it above `jump.tilesHigh`, or the view moves with each high jump |
+| `waitingArea.tilesDown` | 0.5 | How far she can fall before the view follows |
+| `heightAboveFeet` | 1.5 | More shows more of what is above her |
+| `secondsBehind` and `secondsBehindInHeight` | 0.15 and 0.3 | More is softer, and 0 is stiff |
+| `edgeSpace` | 3 | How near she can come to the edge of the picture in a long fall |
+
 ## See each animation
 
 Press F6 while the game runs. The screen shows one animation enlarged, and the same picture in the size of the game, facing left. The marks in the ground move as fast as she runs, so a foot that slides would show. The line at the top names the animation, its frame, the speed, and moments such as `foot-down`.
@@ -55,7 +71,7 @@ Press F6 while the game runs. The screen shows one animation enlarged, and the s
 | Comma and period | One frame back or forward |
 | Down | Full speed, a quarter and a twelfth |
 | F5 | Read the pictures and all other data again |
-| F6 | Back to the room |
+| F6 | Back to the level |
 
 The digging and the being hit are only here so far. The game gets the rules for them later. An exported game does not have this screen.
 
@@ -96,9 +112,11 @@ A foot with `"planted": true` moves back exactly as fast as the ground. Keep the
 
 When which animation shows is in [`hero.json`](../src/data/hero.json). Nothing there changes how she moves.
 
-## Change the room
+## Change a level
 
-The room is a drawing made of text, in [`levels/test-room.json`](../src/data/levels/test-room.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` must be there once. F5 reads the room again too.
+[`levels.json`](../src/data/levels.json) lists the levels in their order. The game starts with the first one, and F7 goes to the next. An exported game does not have this key.
+
+A level is a drawing made of text, such as [`levels/long-level.json`](../src/data/levels/long-level.json) and [`levels/test-room.json`](../src/data/levels/test-room.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` must be there once. F5 reads the levels again too.
 
 | Character | Tile |
 |---|---|
@@ -109,7 +127,11 @@ The room is a drawing made of text, in [`levels/test-room.json`](../src/data/lev
 | `rR` and `Ll` | A gentle slope that goes up to the right, and one that goes up to the left. Each is two tiles long |
 | `S` | The start |
 
-The colors and the words are in [`look.json`](../src/data/look.json). Two commands find mistakes. The first one checks the values in all files, and the second one also reads the room as the game does, and names the line and the column of each mistake:
+The colors and the words are in [`look.json`](../src/data/look.json). So are the hills behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
+
+The game is drawn as [pixel art](../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
+
+Two commands find mistakes. The first one checks the values in all files, and the second one also reads the levels as the game does, and names the line and the column of each mistake:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- check games/Spadework

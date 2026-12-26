@@ -193,7 +193,7 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
             using GameData jukeboxData = OpenJukeboxData();
             AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
-            using MenuGameData folder = new();
+            using GuideGameData folder = new("menu-game");
             AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
@@ -216,7 +216,7 @@ public sealed class GuideTests
     [Fact]
     public void TheMenuStartsTheGameAndKeepsTheSettings()
     {
-        using MenuGameData folder = new();
+        using GuideGameData folder = new("menu-game");
         PlayerFiles playerFiles = PlayerFiles.InMemory();
 
         using (HeadlessGame<MenuGame> game = StartMenuGame(folder, playerFiles))
@@ -259,7 +259,7 @@ public sealed class GuideTests
     }
 
     private static HeadlessGame<MenuGame> StartMenuGame(
-        MenuGameData folder, PlayerFiles playerFiles, bool canTakeScreenshots = false)
+        GuideGameData folder, PlayerFiles playerFiles, bool canTakeScreenshots = false)
     {
         return HeadlessGame.Start(
             start => new MenuGame(start), canTakeScreenshots: canTakeScreenshots, data: folder.Data, playerFiles: playerFiles);

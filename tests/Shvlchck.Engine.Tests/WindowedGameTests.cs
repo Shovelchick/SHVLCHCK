@@ -73,6 +73,23 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     [Fact]
+    public void ThePictureOfAWindowCanBePixelArt()
+    {
+        LiveInput input = new(window, Input, artPixelsPerUnit: 16);
+
+        Assert.Equal(new ScreenSize(320, 200) { ArtPixelsPerUnit = 16 }, input.Next().ScreenSize);
+    }
+
+    [Fact]
+    public void TheGameDrawsForTheSizeOfTheWindow()
+    {
+        ScreenSize size = WindowScreenSize.Read(window, artPixelsPerUnit: null);
+
+        Assert.Equal(new ScreenSize(320, 200), size);
+        Assert.Null(size.ArtPixelsPerUnit);
+    }
+
+    [Fact]
     public void TheGameIsToldOnceThatTheWindowLostTheFocus()
     {
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);

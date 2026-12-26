@@ -37,6 +37,9 @@ internal sealed class RecordingGame(GameStart? start = null) : Game
 
     public ScreenSize DrawnSize { get; private set; }
 
+    /// <summary>The size of the picture that the last step was told.</summary>
+    public ScreenSize SteppedSize { get; private set; }
+
     protected internal override void Load(GameDevices devices)
     {
         Calls.Add("load");
@@ -48,6 +51,7 @@ internal sealed class RecordingGame(GameStart? start = null) : Game
 
     protected internal override void Update(StepTime time, InputState input)
     {
+        SteppedSize = input.ScreenSize;
         Calls.Add($"step {time.StepNumber} of {time.StepsPerSecond}");
         DroppedFiles.AddRange(input.DroppedFiles.Select(file => (FocusLosses.Count, file)));
         FocusLosses.Add(input.WasFocusLost);

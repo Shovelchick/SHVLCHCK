@@ -41,16 +41,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 24 | The [jukebox](../games/Jukebox/docs/manual.md) as a download, which plays any project of the Soundtrack Editor that is dragged onto its window. Any game can take files that way |
 | 25 | A plain box that [runs and jumps](../games/Spadework/docs/manual.md) through a test room with slopes and ledges, the first part of the platformer below |
 | 26 | The hero of the platformer, whom a program draws as pixel art from text files, with 22 animations that follow the controls |
+| 27 | [Pixel art](man/AI-Guide.md#pixel-art) that stays crisp in a window of any size, for any game, and a long level for the platformer with a camera that follows the hero |
 
 All of it was made and tried on Windows.
 
 ## Next: a platformer
 
-The next game is Spadework, a 2D platformer with a hero who digs. So far she runs and jumps through a test room.
+The next game is Spadework, a 2D platformer with a hero who digs. So far she runs and jumps through a long test level.
 
 | Step | What it will give |
 |---|---|
-| 27 | A large level with a camera and crisp pixels |
 | 28 | Ground, soft earth and backgrounds |
 | 29 | Digging, enemies, hazards, seeds and checkpoints |
 | 30 | Three levels to win |

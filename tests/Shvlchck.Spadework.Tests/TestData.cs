@@ -11,4 +11,7 @@ internal static class TestData
     /// tests that use it.
     /// </summary>
     public static string Folder { get; } = Path.Combine(Recordings, "data");
+
+    /// <summary>Gets the files that the saved pictures were made with, so that a new look of the real game does not change them.</summary>
+    public static string PictureFiles { get; } = Path.Combine(AppContext.BaseDirectory, "Pictures", "data");
 }

@@ -13,17 +13,17 @@
       "const": 1
     },
     "view": {
-      "description": "How much of the room is visible. A larger room is always visible as a whole, so everything gets smaller.",
+      "description": "How much of a level should be visible. Because pixel art is enlarged only by whole numbers, it can be up to a tenth less in some windows, and more in others.",
       "type": "object",
       "properties": {
         "tilesWide": {
-          "description": "The least number of tiles from the left to the right.",
+          "description": "The number of tiles from the left to the right.",
           "type": "number",
           "minimum": 1,
           "maximum": 1000
         },
         "tilesHigh": {
-          "description": "The least number of tiles from the bottom to the top.",
+          "description": "The number of tiles from the bottom to the top.",
           "type": "number",
           "minimum": 1,
           "maximum": 1000
@@ -34,6 +34,81 @@
         "tilesHigh"
       ],
       "additionalProperties": false
+    },
+    "background": {
+      "description": "The layers of hills behind the level, from the farthest one to the nearest.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "description": "How fast the layer moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, and with 1 it moves like the level itself.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "color": {
+            "description": "The color of the hills. Farther ones look right when they are closer to the color of the air.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "tilesWide": {
+            "description": "The width of the picture in tiles. It is repeated from one side of the level to the other.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "groundHeight": {
+            "description": "The height of the ground between the hills, in tiles.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "hills": {
+            "description": "The hills. They can overlap.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "middle": {
+                  "description": "Where the middle of the hill is, in tiles from the left edge of the picture.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 64
+                },
+                "tilesWide": {
+                  "description": "The width of the hill, in tiles.",
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 64
+                },
+                "tilesHigh": {
+                  "description": "The height of the hill above the ground of the layer, in tiles.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "middle",
+                "tilesWide",
+                "tilesHigh"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "speed",
+          "color",
+          "tilesWide",
+          "groundHeight",
+          "hills"
+        ],
+        "additionalProperties": false
+      }
     },
     "tiles": {
       "description": "The tiles.",
@@ -46,7 +121,7 @@
           "maximum": 256
         },
         "air": {
-          "description": "The color of the air, and of everything around the room.",
+          "description": "The color of the air behind everything, and of everything around the level.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -87,7 +162,13 @@
           "format": "color-hex"
         },
         "gridStrength": {
-          "description": "How strong the thin lines are. With 0 there are none, and with 1 nothing shines through.",
+          "description": "How strong the thin lines on the ground are. With 0 there are none, and with 1 nothing shines through.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gridStrengthInAir": {
+          "description": "How strong the thin lines in the air are.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -101,7 +182,8 @@
         "ledge",
         "ledgeThickness",
         "grid",
-        "gridStrength"
+        "gridStrength",
+        "gridStrengthInAir"
       ],
       "additionalProperties": false
     },
@@ -269,6 +351,7 @@
   "required": [
     "formatVersion",
     "view",
+    "background",
     "tiles",
     "animationScreen",
     "texts"

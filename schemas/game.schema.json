@@ -73,6 +73,22 @@
     "smoothEdges": {
       "description": "Whether the edges of 3D shapes are smooth instead of having small steps. The graphics card then works harder. Pictures, texts and menus look the same. false if it is left out.",
       "type": "boolean"
+    },
+    "pixelArt": {
+      "description": "Draws a flat view of the world as pixel art: each pixel of the pictures becomes a square of whole pixels in a window of any size. Texts and menus stay sharp. Leave it out to draw everything as usual.",
+      "type": "object",
+      "properties": {
+        "pixelsPerUnit": {
+          "description": "How many pixels of the game's pictures make one unit of the world. 32 suits tiles of 32 by 32 pixels that are one unit wide. Each of these pixels covers a whole number of the window's pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "pixelsPerUnit"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

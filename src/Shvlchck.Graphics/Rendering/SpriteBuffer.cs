@@ -16,9 +16,10 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
 
     /// <summary>Adds the command that copies the sprites to the graphics card. Do this before drawing starts.</summary>
     /// <param name="commandBuffer">The commands of the current frame.</param>
-    /// <param name="sprites">The sprites.</param>
-    /// <param name="order">The place of each sprite in <paramref name="sprites"/>, in the order in which to draw them.</param>
-    public void Upload(SdlGpuCommandBuffer* commandBuffer, ReadOnlySpan<SpriteInstance> sprites, ReadOnlySpan<int> order)
+    /// <param name="list">What has the sprites.</param>
+    /// <param name="order">The place of each sprite in <paramref name="list"/>, in the order in which to draw them.</param>
+    /// <param name="grid">What puts sprites on whole pixels, or null to leave them where they are.</param>
+    public void Upload(SdlGpuCommandBuffer* commandBuffer, DrawList list, ReadOnlySpan<int> order, PixelArtGrid? grid)
     {
         if (order.IsEmpty)
         {
@@ -32,9 +33,13 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
         Span<SpriteInstance> memory =
             MemoryMarshal.Cast<byte, SpriteInstance>(GpuUpload.Map(device, transferBuffer, length, cycle: true));
 
-        for (int index = 0; index < order.Length; index++)
+        if (grid is PixelArtGrid pixelArtGrid)
         {
-            memory[index] = sprites[order[index]];
+            CopyToGrid(list, order, pixelArtGrid, memory);
+        }
+        else
+        {
+            Copy(list, order, memory);
         }
 
         SdlGpu.UnmapTransferBuffer(device.Handle, transferBuffer);
@@ -48,6 +53,29 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
         Handle = null;
         transferBuffer = null;
         capacity = 0;
+    }
+
+    private static void Copy(DrawList list, ReadOnlySpan<int> order, Span<SpriteInstance> memory)
+    {
+        ReadOnlySpan<SpriteInstance> sprites = list.Sprites;
+
+        for (int index = 0; index < order.Length; index++)
+        {
+            memory[index] = sprites[order[index]];
+        }
+    }
+
+    private static void CopyToGrid(
+        DrawList list, ReadOnlySpan<int> order, in PixelArtGrid grid, Span<SpriteInstance> memory)
+    {
+        ReadOnlySpan<SpriteInstance> sprites = list.Sprites;
+        ReadOnlySpan<Texture> textures = list.SpriteTextures;
+
+        for (int index = 0; index < order.Length; index++)
+        {
+            int place = order[index];
+            memory[index] = grid.Place(sprites[place], textures[place]);
+        }
     }
 
     private void EnsureCapacity(int spriteCount)

@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "waitingArea": { "tilesWide": 1.5, "tilesUp": 3.75, "tilesDown": 0.5 },
+  "lookAhead": { "tiles": 4, "secondsBehind": 0.4 },
+  "heightAboveFeet": 1.5,
+  "secondsBehind": 0.15,
+  "secondsBehindInHeight": 0.3,
+  "edgeSpace": 3
+}

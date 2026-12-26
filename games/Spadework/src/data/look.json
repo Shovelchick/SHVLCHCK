@@ -2,6 +2,29 @@
   "$schema": "../schemas/look.schema.json",
   "formatVersion": 1,
   "view": { "tilesWide": 20, "tilesHigh": 11.25 },
+  "background": [
+    {
+      "speed": 0.2,
+      "color": "#5a6d86",
+      "tilesWide": 24,
+      "groundHeight": 3.5,
+      "hills": [
+        { "middle": 5, "tilesWide": 13, "tilesHigh": 3.5 },
+        { "middle": 13, "tilesWide": 9, "tilesHigh": 2 },
+        { "middle": 19, "tilesWide": 11, "tilesHigh": 4.5 }
+      ]
+    },
+    {
+      "speed": 0.5,
+      "color": "#42566a",
+      "tilesWide": 20,
+      "groundHeight": 2,
+      "hills": [
+        { "middle": 3, "tilesWide": 9, "tilesHigh": 2 },
+        { "middle": 11, "tilesWide": 12, "tilesHigh": 3 }
+      ]
+    }
+  ],
   "tiles": {
     "pixels": 32,
     "air": "#4d5f77",
@@ -10,7 +33,8 @@
     "ledge": "#6fa36a",
     "ledgeThickness": 0.2,
     "grid": "#000000",
-    "gridStrength": 0.15
+    "gridStrength": 0.15,
+    "gridStrengthInAir": 0.06
   },
   "animationScreen": {
     "background": "#5b7189",
@@ -33,7 +57,7 @@
     "mistakeColor": "#ffc2b0",
     "panel": "#10141e",
     "help": "Run: arrows, or A and D.  Jump: Space, longer for higher.  Drop through a ledge: down and jump.  F1: licenses.",
-    "developmentHelp": "F5 reads the data files again.  F6 shows each animation.",
+    "developmentHelp": "F5 reads the data files again.  F6 shows each animation.  F7 goes to the next level.",
     "dataWasReadAgain": "The data files were read again.",
     "noticeSeconds": 1.5
   }
