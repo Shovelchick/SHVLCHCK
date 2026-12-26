@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core.Data;
 using Shvlchck.Core.Input;
 
 namespace Shvlchck.Core;
@@ -52,19 +53,40 @@ public sealed class InputRecording
         }
     }
 
-    /// <summary>Writes the recording to a JSON file, and makes its folder if needed. A file that is already there is replaced.</summary>
+    /// <summary>
+    /// Writes the recording to a JSON file, and makes its folder if needed. A file that is already there is replaced only when the
+    /// new one is complete.
+    /// </summary>
     /// <param name="path">The path of the file.</param>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the file cannot be written.
+    /// Thrown when the file cannot be written. A file that was already there is still as it was.
     /// </exception>
     internal void Save(string path)
+    {
+        byte[] contents = RecordingFile.Format.Write(file);
+        UseFile(path, fullPath => FileReplacement.Write(fullPath, contents));
+    }
+
+    /// <summary>Finds out whether a recording can be saved there, and makes the folder if needed. A file that is there does not change.</summary>
+    /// <param name="path">The path of the file.</param>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the file could not be written.
+    /// </exception>
+    internal static void ThrowIfNotWritable(string path)
+    {
+        UseFile(path, FileReplacement.ThrowIfImpossible);
+    }
+
+    /// <summary>Makes the folder of the file, and explains what goes wrong with either.</summary>
+    private static void UseFile(string path, Action<string> use)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-            File.WriteAllBytes(path, RecordingFile.Format.Write(file));
+            string fullPath = Path.GetFullPath(path);
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+            use(fullPath);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

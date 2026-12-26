@@ -59,8 +59,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         solution = SolutionFile.AddProject(solution, "games", $"{sourceFolder}/{name.Code}.csproj");
         solution = SolutionFile.AddProject(solution, "tests", $"{testsFolder}/Shvlchck.{name.Code}.Tests.csproj");
 
-        StarterCopy.CopyFolder(
-            Path.Combine(repositoryFolder, StarterCopy.StarterFolder), Path.Combine(repositoryFolder, gameFolder), name);
+        StarterCopy.CopyGame(repositoryFolder, Path.Combine(repositoryFolder, gameFolder), name);
         StarterCopy.CopyFolder(
             Path.Combine(repositoryFolder, StarterCopy.StarterTestsFolder), Path.Combine(repositoryFolder, testsFolder), name);
         File.WriteAllText(solutionPath, solution);

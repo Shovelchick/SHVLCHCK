@@ -38,4 +38,18 @@ public sealed class GameRunnerTests
         Assert.Equal("SHV4002", error.Code);
         Assert.False(isCreated);
     }
+
+    [Fact]
+    public void AGameThatCannotStartKeepsTheOlderRecording()
+    {
+        using TestGameData files = new();
+        string path = files.WriteFile("recording.json", "an older recording");
+        InvalidOperationException expected = new("The game cannot start.");
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => GameRunner.Record(
+            files.Data, GameSettings.From(files.Data), _ => throw expected, path));
+
+        Assert.Same(expected, error);
+        Assert.Equal("an older recording", File.ReadAllText(path));
+    }
 }

@@ -77,6 +77,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
     private long currentStep;
 
+    private bool isDisposed;
+
     internal HeadlessGame(
         Func<GameStart, TGame> createGame, GameStart start, ScreenSize? screenSize, bool canTakeScreenshots, GameData? ownData)
     {
@@ -214,9 +216,15 @@ public sealed class HeadlessGame<TGame> : IDisposable
         return renderer.Draw(frame);
     }
 
-    /// <summary>Ends the game.</summary>
+    /// <summary>Ends the game. Calling it again does nothing.</summary>
     public void Dispose()
     {
+        if (isDisposed)
+        {
+            return;
+        }
+
+        isDisposed = true;
         CloseDevices();
         ownData?.Dispose();
     }

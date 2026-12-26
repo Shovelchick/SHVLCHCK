@@ -87,6 +87,26 @@ public sealed class NewCommandTests : IDisposable
     }
 
     [Fact]
+    public void TheCartridgeOfStarterStaysWithStarter()
+    {
+        string starterManualPath = folder.PathTo("games", "Starter", "docs", "manual.md");
+        string starterManual = File.ReadAllText(starterManualPath);
+
+        Run("SpaceRocks");
+
+        string gameFolder = folder.PathTo("games", "SpaceRocks");
+        Assert.DoesNotContain(
+            Directory.GetFiles(gameFolder, "*", SearchOption.AllDirectories),
+            file => file.Contains("Cartridge", StringComparison.OrdinalIgnoreCase));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        Assert.DoesNotContain("<div", manual);
+        Assert.DoesNotContain("<img", manual);
+        Assert.Contains("## Controls", manual);
+        Assert.Equal(starterManual, File.ReadAllText(starterManualPath));
+        Assert.True(File.Exists(folder.PathTo("games", "Starter", "img", "Starter-Cartridge.png")));
+    }
+
+    [Fact]
     public void ThePathsOfTheNewGameLeadToTheEngine()
     {
         Run("SpaceRocks");

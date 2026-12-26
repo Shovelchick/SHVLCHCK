@@ -110,6 +110,38 @@ public sealed class FreeingTests : IDisposable
         }
     }
 
+    /// <summary>The device here has SDL's checks, which end the program when something is released twice.</summary>
+    [Fact]
+    public void ARendererCanBeDisposedTwice()
+    {
+        GraphicsDevice device = graphicsCard.Device;
+        Frame frame = StartFrame(device);
+        frame.Clear(new Color(0f, 1f, 0f));
+        ImageRenderer renderer = new(device, Size);
+        renderer.Draw(frame);
+
+        renderer.Dispose();
+        renderer.Dispose();
+
+        using ImageRenderer nextRenderer = new(device, Size);
+        AssertPlain(new Color(0f, 1f, 0f), nextRenderer.Draw(frame));
+    }
+
+    [Fact]
+    public void ARendererCanBeDisposedAgainAfterItsDevice()
+    {
+        _ = graphicsCard.Device;
+        GraphicsDevice device = new(debugMode: true);
+        ImageRenderer renderer = new(device, Size);
+        renderer.Dispose();
+        ((IDisposable)device).Dispose();
+
+        renderer.Dispose();
+
+        using ImageRenderer nextRenderer = new(graphicsCard.Device, Size);
+        Assert.Equal(Size.Width, nextRenderer.Draw(StartFrame(graphicsCard.Device)).Width);
+    }
+
     [Fact]
     public void FreeingAfterTheGameEndedDoesNothing()
     {

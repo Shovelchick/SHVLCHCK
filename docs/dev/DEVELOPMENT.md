@@ -223,6 +223,8 @@ dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
 dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 ```
 
+A recording that is already there is replaced only when the new one is complete, so it stays when the game cannot start.
+
 A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
 
 ## Change the guide for AI models

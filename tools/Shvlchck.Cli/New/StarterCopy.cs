@@ -1,9 +1,10 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New;
 
 /// <summary>Copies files of games/Starter for a new game, and gives them its name.</summary>
-internal static class StarterCopy
+internal static partial class StarterCopy
 {
     public const string StarterName = "Starter";
     public const string StarterFolder = "games/Starter";
@@ -12,9 +13,30 @@ internal static class StarterCopy
     /// <summary>What a build and an export make. It belongs to Starter and not to the new game.</summary>
     private static readonly string[] OutputFolders = ["bin", "obj", "release"];
 
+    /// <summary>What a new game gets. The rest of Starter's folder is only for Starter, such as its cartridge picture in img.</summary>
+    private static readonly string[] GameFolders = ["docs", "src"];
+
     /// <summary>In these the name is replaced. Pictures and sounds are copied as they are.</summary>
     private static readonly string[] TextExtensions = [".cs", ".csproj", ".json", ".md", ".slnx", ".txt"];
 
+    /// <summary>Copies the game itself. Its manual begins with the title instead of Starter's cartridge picture.</summary>
+    /// <param name="engineFolder">The engine's repository.</param>
+    /// <param name="target">The full path of the new game's folder.</param>
+    /// <param name="name">The name of the new game.</param>
+    /// <param name="adapt">The same as for <see cref="CopyFolder"/>.</param>
+    public static void CopyGame(string engineFolder, string target, GameName name, Func<string, string, string>? adapt = null)
+    {
+        foreach (string folder in GameFolders)
+        {
+            CopyFolder(
+                Path.Combine(engineFolder, StarterFolder, folder),
+                Path.Combine(target, folder),
+                name,
+                (path, text) => ReplaceCartridge(path, adapt?.Invoke(path, text) ?? text));
+        }
+    }
+
+    /// <summary>Copies a folder with everything in it, except what a build or an export made.</summary>
     /// <param name="source">The full path of the folder to copy.</param>
     /// <param name="target">The full path of the new folder.</param>
     /// <param name="name">The name of the new game.</param>
@@ -65,4 +87,13 @@ internal static class StarterCopy
             .Replace(StarterName, name.Code)
             .ToString();
     }
+
+    private static string ReplaceCartridge(string path, string text)
+    {
+        return Path.GetExtension(path) == ".md" ? CartridgeAtTheTop().Replace(text, $"# {StarterName}") : text;
+    }
+
+    /// <summary>The centered block with the picture, but only when a page begins with it.</summary>
+    [GeneratedRegex(@"\A<div align=""center"">.*?</div>", RegexOptions.Singleline)]
+    private static partial Regex CartridgeAtTheTop();
 }

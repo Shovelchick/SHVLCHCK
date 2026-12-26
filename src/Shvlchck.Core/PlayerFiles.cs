@@ -10,7 +10,6 @@ namespace Shvlchck.Core;
 /// </remarks>
 public sealed class PlayerFiles
 {
-    private const string UnfinishedExtension = ".unfinished";
     private const string UnreadableExtension = ".unreadable";
 
     /// <summary>The files by name when they are only in memory, or null when they are on the disk.</summary>
@@ -139,7 +138,7 @@ public sealed class PlayerFiles
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             KeepUnreadableFile(path, format);
-            ReplaceFile(path, bytes);
+            FileReplacement.Write(path, bytes);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -149,21 +148,6 @@ public sealed class PlayerFiles
                     + "file, then try again.",
                 exception);
         }
-    }
-
-    /// <summary>Writes next to the old file first. Taking the old file's place is one step that cannot stop halfway.</summary>
-    private static void ReplaceFile(string path, byte[] contents)
-    {
-        string unfinishedPath = path + UnfinishedExtension;
-
-        using (FileStream file = new(unfinishedPath, FileMode.Create, FileAccess.Write, FileShare.None))
-        {
-            file.Write(contents);
-            // Without this, the system could rename the file before its contents are on the disk.
-            file.Flush(flushToDisk: true);
-        }
-
-        File.Move(unfinishedPath, path, overwrite: true);
     }
 
     /// <summary>Moves a file aside when it is damaged or from another version, because it may be the player's only save.</summary>

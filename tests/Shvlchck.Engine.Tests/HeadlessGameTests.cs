@@ -230,6 +230,34 @@ public sealed class HeadlessGameTests : IDisposable
         Assert.Equal(["load", "draw"], game.Game.Calls);
     }
 
+    [Fact]
+    public void EndingAGameTwiceDoesNothingMore()
+    {
+        HeadlessGame<RecordingGame> game = Start();
+        game.Play("wait 1 step");
+
+        game.Dispose();
+        game.Dispose();
+
+        // The data came from the test, so the game must not have closed it.
+        using HeadlessGame<RecordingGame> nextGame = Start();
+        nextGame.Play("wait 1 step");
+        Assert.Equal(1, nextGame.StepCount);
+    }
+
+    [Fact]
+    public void EndingAGameWithScreenshotsTwiceLeavesTheGraphicsCardUsable()
+    {
+        HeadlessGame<RecordingGame> game = StartWithScreenshots();
+        Image picture = game.TakeScreenshot();
+
+        game.Dispose();
+        game.Dispose();
+
+        using HeadlessGame<RecordingGame> nextGame = StartWithScreenshots();
+        Assert.Equal(picture.GetPixel(20, 10), nextGame.TakeScreenshot().GetPixel(20, 10));
+    }
+
     /// <summary>Four steps in which "jump" has the strengths 0, 1, a quarter and a quarter.</summary>
     private static InputRecording CreateRecording(int stepsPerSecond, int seed)
     {

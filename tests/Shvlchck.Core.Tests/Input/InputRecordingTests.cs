@@ -217,6 +217,88 @@ public sealed class InputRecordingTests : IDisposable
         Assert.Contains(RecordingPath, error.Message);
     }
 
+    [Fact]
+    public void ASavedRecordingTakesThePlaceOfAnOlderOne()
+    {
+        InputRecording older = Load(Good);
+        older.Save(RecordingPath);
+
+        older.TakeFirst(2).Save(RecordingPath);
+
+        Assert.Equal(2, InputRecording.Load(RecordingPath).StepCount);
+        Assert.Equal([RecordingPath], GetFilesBesideTheRecording());
+    }
+
+    [Fact]
+    public void ASaveThatFailsKeepsTheOlderRecording()
+    {
+        InputRecording recording = Load(Good);
+        recording.Save(RecordingPath);
+        byte[] older = File.ReadAllBytes(RecordingPath);
+
+        // A folder with the name of the temporary file makes the write fail on every system.
+        Directory.CreateDirectory(RecordingPath + ".unfinished");
+
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => recording.TakeFirst(2).Save(RecordingPath));
+
+        Assert.Equal("SHV4002", error.Code);
+        Assert.Contains(RecordingPath, error.Message);
+        Assert.Equal(older, File.ReadAllBytes(RecordingPath));
+    }
+
+    /// <summary>Here the new file is complete already, but it cannot take the place of the folder.</summary>
+    [Fact]
+    public void ASaveThatFailsAtTheEndLeavesNoTemporaryFile()
+    {
+        Directory.CreateDirectory(RecordingPath);
+
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Load(Good).Save(RecordingPath));
+
+        Assert.Equal("SHV4002", error.Code);
+        Assert.Equal([RecordingPath], GetFilesBesideTheRecording());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CheckingAPathChangesNoFile(bool hasOlderRecording)
+    {
+        if (hasOlderRecording)
+        {
+            Load(Good).Save(RecordingPath);
+        }
+
+        byte[]? older = hasOlderRecording ? File.ReadAllBytes(RecordingPath) : null;
+
+        InputRecording.ThrowIfNotWritable(RecordingPath);
+
+        Assert.Equal(older, File.Exists(RecordingPath) ? File.ReadAllBytes(RecordingPath) : null);
+        Assert.Equal(hasOlderRecording ? 1 : 0, GetFilesBesideTheRecording().Length);
+    }
+
+    [Fact]
+    public void ARecordingThatMayNotBeChangedIsNoticedByTheCheck()
+    {
+        Load(Good).Save(RecordingPath);
+        FileInfo file = new(RecordingPath) { IsReadOnly = true };
+
+        try
+        {
+            ShvlchckException error = Assert.Throws<ShvlchckException>(() => InputRecording.ThrowIfNotWritable(RecordingPath));
+            Assert.Equal("SHV4002", error.Code);
+        }
+        finally
+        {
+            // A read-only file cannot be deleted after the test.
+            file.IsReadOnly = false;
+        }
+    }
+
+    private string[] GetFilesBesideTheRecording()
+    {
+        return Directory.GetFileSystemEntries(Path.GetDirectoryName(RecordingPath)!);
+    }
+
     private string WriteDroppedFile(string name)
     {
         string path = folder.PathTo(name);

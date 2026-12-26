@@ -100,27 +100,17 @@ public static class GameRunner
         RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit));
     }
 
-    /// <summary>Runs the game and writes down what the player does. The file is also written when an error ends the game.</summary>
+    /// <summary>Runs the game and writes down what the player does.</summary>
     internal static void Record(GameData data, GameSettings settings, Func<GameStart, Game> createGame, string path)
     {
         int seed = ChooseSeed();
         InputRecorder recorder = new(settings.ActionNames, settings.StepsPerSecond, seed);
 
-        // A path that does not work must be noticed before someone plays for an hour.
-        recorder.Finish().Save(path);
-
-        try
-        {
-            RunInWindow(
-                createGame(CreateRepeatableStart(data, seed)),
-                data,
-                settings,
-                window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder));
-        }
-        finally
-        {
-            recorder.Finish().Save(path);
-        }
+        new RecordingSession(path, Console.Error).Run(recorder, () => RunInWindow(
+            createGame(CreateRepeatableStart(data, seed)),
+            data,
+            settings,
+            window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder)));
     }
 
     private static void RunInWindow(
