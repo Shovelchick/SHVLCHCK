@@ -68,7 +68,7 @@ If the window then takes very long to react, DirectInput hangs on that computer.
 
 On Windows, a game that was exported before 2026-12-26 can stay in the Task Manager for up to about 20 seconds after its window has closed, and then ends by itself. The game asks every connected keyboard and mouse for its name, and waits when one does not answer.
 
-Export the game again to cure it. If you only play the game, you can just wait. Unplugging the keyboard or mouse that does not answer and plugging it in again may help too, but nobody has tried it.
+The downloads in this repository were made again and do not have this problem. Get the new one, or export your own game again. If you keep an old copy, you can just wait. Unplugging the keyboard or mouse that does not answer and plugging it in again may help too, but nobody has tried it.
 
 ## Exit codes
 
