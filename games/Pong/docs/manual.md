@@ -1,4 +1,8 @@
-# Paddle Duel
+<div align="center">
+
+  <img src="../img/Pong-Cartridge.png" alt="Pong" width="346">
+
+</div>
 
 Play table tennis against the computer. You have the paddle on the left. Get the ball past the computer to score a point. The first to 7 points wins.
 

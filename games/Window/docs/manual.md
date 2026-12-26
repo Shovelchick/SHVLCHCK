@@ -1,4 +1,8 @@
-# Window
+<div align="center">
+
+  <img src="../img/Window-Cartridge.png" alt="Window" width="346">
+
+</div>
 
 This is a test program and not a game. It was the first thing the engine could do: open a window and slowly fade its background through four colors.
 

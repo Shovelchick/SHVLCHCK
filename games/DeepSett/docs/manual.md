@@ -1,4 +1,8 @@
-# Deep Sett
+<div align="center">
+
+  <img src="../img/DeepSett-Cartridge.png" alt="Deep Sett" width="346">
+
+</div>
 
 The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, there is no story, and there are no sounds.
 

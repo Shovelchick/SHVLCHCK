@@ -1,4 +1,8 @@
-# ManySprites
+<div align="center">
+
+  <img src="../img/ManySprites-Cartridge.png" alt="Many Sprites" width="346">
+
+</div>
 
 This is a test program and not a game. It moves 20,000 see-through dots around, to find out how many sprites the engine can draw smoothly.
 

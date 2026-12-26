@@ -1,13 +1,11 @@
-# SHVLCHCK
-
 <div align="center">
   <img src=".github/logo/SHVLCHCK-ENGN-Logo.jpeg" alt="SHVLCHCK engine logo" width="420">
 
   <br>
   <br>
 
-[![Release 26.12.3.0](https://img.shields.io/badge/Release-26.12.3.0-teal)](docs/CHANGELOG.md)
-[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
+[![Release 26.12.3.0](https://img.shields.io/badge/Release-26.12.3.0-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
 ---

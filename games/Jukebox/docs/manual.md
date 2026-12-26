@@ -1,4 +1,8 @@
-# Jukebox
+<div align="center">
+
+  <img src="../img/Jukebox-Cartridge.png" alt="Jukebox" width="346">
+
+</div>
 
 Listen to songs that were made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). The jukebox makes its sound from the notes while it plays, and it sounds exactly as in the editor. Buttons change the music while it plays, as a game would.
 

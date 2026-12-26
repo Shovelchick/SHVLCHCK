@@ -1,4 +1,8 @@
-# Starter
+<div align="center">
+
+  <img src="../img/Starter-Cartridge.png" alt="Starter" width="346">
+
+</div>
 
 A small game to start your own from. Steer a ball around a field until the time is up. At the end it says how often you ran into an edge. There is nothing to win yet.
 

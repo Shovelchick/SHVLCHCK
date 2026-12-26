@@ -1,4 +1,9 @@
-# MixedScene
+<div align="center">
+
+  <img src="../img/MixedScene-Cartridge.png" alt="Mixed Scene" width="346">
+
+</div>
+
 
 This is a test program and not a game. It shows that flat pictures and a 3D model share one world: a turning crate with sprites behind it, in front of it and passing through it. The star is behind the crate too, but on a higher layer, so the crate does not hide it.
 

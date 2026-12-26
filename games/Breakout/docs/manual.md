@@ -1,4 +1,8 @@
-# Fixin'
+<div align="center">
+
+  <img src="../img/Fixin-Cartridge.png" alt="Fixin'" width="346">
+
+</div>
 
 Break all the bricks with the ball, and do not lose it. There are three levels, and you have three balls for the whole game. Fixin' is the game formerly called Breakout.
 
