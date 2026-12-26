@@ -27,10 +27,10 @@ This page has a prompt that you can give to any AI model. It makes a game with S
 - **The engine.** Get it with [Git](https://git-scm.com), in a folder of your choice:
 
   ```sh
-  git clone https://github.com/Shovelchick/SHVLCHCK
+  git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
   ```
 
-  Without Git, choose **Code** and then **Download ZIP** on [the page of the engine](https://github.com/Shovelchick/SHVLCHCK), and unpack it.
+  Without Git, choose **Code** and then **Download ZIP** on [the page of the engine](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), and unpack it.
 - **An AI model in a program that can work on your computer:** it must be able to read and write files and run commands. Give it access to two folders, the one with the engine and the one for the game. A chat in a browser cannot do this.
 - Only to make a file for players: Visual Studio with **Desktop development with C++**. [Exporting a game](Exporting.md#what-you-need) has the details.
 
@@ -82,7 +82,7 @@ THE GAME: You steer a basket along the bottom of the screen and catch falling st
 
 Name: StarCatch
 Made by: Robin's Games
-Folder of the engine: C:\Games\SHVLCHCK
+Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\Star Catch
 ```
 

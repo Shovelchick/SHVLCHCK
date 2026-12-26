@@ -26,7 +26,7 @@ internal static partial class OutsideGame
     /// <summary>A new Git repository without any files is empty enough.</summary>
     private const string GitFolderName = ".git";
 
-    private const string DocumentsAddress = "https://github.com/Shovelchick/SHVLCHCK/blob/main/docs/";
+    private const string DocumentsAddress = "https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/";
 
     /// <param name="engineFolder">The engine's repository.</param>
     /// <param name="gameFolder">The full path of the new folder.</param>

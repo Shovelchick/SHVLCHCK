@@ -23,7 +23,7 @@
     <Error Condition="'$(IsEngineThere)' != 'true'"
            Code="SHV1006"
            File="$(EngineFolderFile)"
-           Text="$(EngineProblem) Write the path of the engine's folder, the one with Shvlchck.slnx, in the file '$(EngineFolderFile)'. Nothing else has to change. If you do not have the engine, or it is too old for this game, get it from https://github.com/Shovelchick/SHVLCHCK" />
+           Text="$(EngineProblem) Write the path of the engine's folder, the one with Shvlchck.slnx, in the file '$(EngineFolderFile)'. Nothing else has to change. If you do not have the engine, or it is too old for this game, get it from https://github.com/SHVLCHCK/SHVLCHCK_ENGN" />
   </Target>
 
 </Project>

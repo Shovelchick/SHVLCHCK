@@ -108,7 +108,7 @@ Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.js
 
 ## Change the music
 
-The song is [`spadework.song`](../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../src/data/music.json). F5 reads both again and starts the song anew.
+The song is [`spadework.song`](../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../src/data/music.json). F5 reads both again and starts the song anew.
 
 | When | State of the song |
 |---|---|

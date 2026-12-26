@@ -1,6 +1,6 @@
 # Jukebox
 
-Listen to songs that were made with the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR). The jukebox makes its sound from the notes while it plays, and it sounds exactly as in the editor. Buttons change the music while it plays, as a game would.
+Listen to songs that were made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). The jukebox makes its sound from the notes while it plays, and it sounds exactly as in the editor. Buttons change the music while it plays, as a game would.
 
 To play it, [download it for Windows](../release/Jukebox.zip), unpack the zip and start the program inside. Windows may warn you, because the program is not signed. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 

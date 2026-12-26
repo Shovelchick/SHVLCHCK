@@ -160,7 +160,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 
 ## song
 
-Turns a project file of the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.
+Turns a project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- song games/Jukebox/src/data/songs/test1.song

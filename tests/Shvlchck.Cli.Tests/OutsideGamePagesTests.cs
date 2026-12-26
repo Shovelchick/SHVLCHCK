@@ -38,6 +38,15 @@ public sealed partial class OutsideGamePagesTests
         Assert.Contains("AGENTS.md", prompt);
     }
 
+    [Fact]
+    public void ThePromptPageGetsTheEngineFromItsRepository()
+    {
+        string page = Read(PromptPage);
+
+        Assert.Contains("git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN", page);
+        Assert.DoesNotContain("github.com/Shovelchick/", page);
+    }
+
     private static string Read(string path)
     {
         return File.ReadAllText(Path.Combine(SavedSchema.FindRepository(), path));

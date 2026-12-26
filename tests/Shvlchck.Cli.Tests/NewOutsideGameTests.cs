@@ -146,6 +146,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
         string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md"));
         Assert.DoesNotContain("](..", manual);
         Assert.Contains("dotnet run --project src", manual);
+        Assert.Contains("](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/", manual);
     }
 
     [Fact]

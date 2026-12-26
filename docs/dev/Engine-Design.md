@@ -3022,7 +3022,7 @@ Done when a game made this way builds, passes its tests and is exported while th
 ```text
 Do step 39 of the SHVLCHCK game engine: several areas, and a game that can be continued.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 38 settled", "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett. Its four areas are not connected yet.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 38 settled", "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett. Its four areas are not connected yet.
 
 Each area is one JSON file with its map and what is in it. Edges and doors lead to a named place in another area, with a short fade. A missing target is an error with file, line and column (JsonPlaceFinder in Shvlchck.Core finds them), and check or a test finds it. Save by itself on entering an area and on resting at a campfire, in three slots: where she is, her hits, what was dug, opened and beaten, and a list of remembered facts. Saves have a format number, and a damaged one never stops the game. Keep areas and saving free of anything about this game, because they move into the engine in step 46.
 
@@ -3036,7 +3036,7 @@ Done when csb can walk between two areas, quit and continue on Windows. Tests sa
 ```text
 Do step 40 of the SHVLCHCK game engine: conversations.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Sound and text" and "Rules for every step". The game is games/DeepSett. For ideas only, look at how ink and Yarn Spinner write conversations.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Sound and text" and "Rules for every step". The game is games/DeepSett. For ideas only, look at how ink and Yarn Spinner write conversations.
 
 A conversation is a small JSON file that a person can read: who speaks, what they say, up to three choices, which remembered facts it needs and which it sets. JSON only asks whether a fact is set and sets facts; anything cleverer is C#. A text box types the words out, a button shows them all, long text scrolls or pages, and it works with gamepad and keyboard. check or tests find a missing conversation, a choice that leads nowhere, a fact that is asked for and never set, and a letter the font cannot draw. Keep conversations and the scrolling text free of anything about this game.
 
@@ -3050,7 +3050,7 @@ Done when csb can talk to two villagers who say new things afterwards. In your r
 ```text
 Do step 41 of the SHVLCHCK game engine: items and quests.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
 
 Items (keys and quest things, honey cakes that heal, golden combs that add a hit) are described in data. She finds them by digging soft ground, opening chests and talking. An inventory screen has a scrolling list; a quest page says what to do next, for one main quest and one side quest. Doors can need a key. Everything is saved. Keep the scrolling list free of anything about this game.
 
@@ -3066,7 +3066,7 @@ Done when csb can finish a small test quest on Windows.
 ```text
 Do step 42 of the SHVLCHCK game engine: the giant honey badger.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
 
 Build the boss in its own area: much larger than the hero, drawn and animated by the art program. It digs under and bursts up behind a moving mound; it charges and gets stuck in a pit she dug or in soft earth; blows bounce off unless it is stuck; late in the fight it leaves stink clouds. Three stages, each a little faster, with every warning long enough to react to. It is beaten and driven off, not killed. All values are in data files.
 
@@ -3082,7 +3082,7 @@ Done when csb can fight it on Windows from a development key. Ask csb whether it
 ```text
 Do step 43 of the SHVLCHCK game engine: build the whole adventure.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas.
 
 Build the village, two or three forest areas, the burrow and the badger's chamber, with the story, people, conversations, both quests and the honeyguide's hints, for about 20 minutes of play. Teach each thing somewhere safe first. Write plain, warm and short lines. An automatic player in the tests finishes the game from the start, with and without the side quest.
 
@@ -3096,7 +3096,7 @@ Done when csb can play from start to end on Windows and "check" passes. Put all 
 ```text
 Do step 44 of the SHVLCHCK game engine: menus, sounds and finishing touches for the RPG.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
 
 Build a title, continue and new game with three slots, pause, settings, licenses and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking and the badger, and add small effects such as dust. Texts, volumes, colors and timings are in data files.
 
@@ -3110,7 +3110,7 @@ Done when csb can start, play, quit, continue and finish. Tell csb which sounds 
 ```text
 Do step 45 of the SHVLCHCK game engine: music for the RPG.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers.
 
 csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask which they are, and ask before they go into the public repository. Build in the engine a short fade from one song to the next. A data file says which song plays where, which state means calm, fight and badger, and which stinger plays for an item, a finished quest and a hit. Change state only when it changes, and wait a little before going back to calm. The rules never depend on the music.
 
@@ -3124,7 +3124,7 @@ Done when tests show which songs, states and stingers a recorded game asks for, 
 ```text
 Do step 46 of the SHVLCHCK game engine: move the RPG's reusable parts into the engine, and release the game.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
 
 csb agreed that later games will use these, so they move now: top-down movement, moving between areas, saved games with slots, conversations, and scrolling lists and text (into Shvlchck.Menus). Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
 
@@ -3140,7 +3140,7 @@ Steps 47 to 53 are [the racing game](#the-racing-game). Their prompts are propos
 ```text
 Do step 47 of the SHVLCHCK game engine: start the 3D racing game with driving.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Physics", the sections on the marble game, and "Rules for every step". For ideas only, look at the vehicle code of joltphysics and box3d.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Physics", the sections on the marble game, and "Rules for every step". For ideas only, look at the vehicle code of joltphysics and box3d.
 
 Create the game games/Roadworks with the "new" command. Make a test area in gray shapes with flat ground, hills, a banked curve, walls and rough ground. Build one car as "How the cars drive" describes: a body, four wheels that look down for the ground, springs, grip with a limit, steering that eases off at speed, throttle, brake, reverse and a key that puts the car back. It cannot roll over. A camera follows behind and turns with the car, smoothly. In Shvlchck.Physics, add what a game cannot do itself, a fast look along a line against a surface and a body that is pushed at several points, without changing what Marble Run does. Keep the car model in the game, free of anything about tracks or races. One unit is one meter. All values are in data files, and a development key reads them again. Try the gamepad triggers as pedals, and extend the input if they cannot give a strength.
 
@@ -3156,7 +3156,7 @@ Done when csb can drive on Windows with keyboard and gamepad. In your report, gi
 ```text
 Do step 48 of the SHVLCHCK game engine: tracks, laps and the clock.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
 Build the format of "One track format": a closed middle line with heights and widths, smoothed into curves, from which the road, its edges, walls, the ground beside it and the checkpoints are built. Buildings are outlines with a height. Make three tracks of our own, each about a minute a lap: an easy one, a hilly one, and one through a town with tight corners. Add laps, a lap clock, checkpoints that stop shortcuts, a wrong-way notice and best times. Keep building a road from a line free of anything about this game.
 
@@ -3172,7 +3172,7 @@ Done when csb can drive laps on all three tracks on Windows. In your report, sho
 ```text
 Do step 49 of the SHVLCHCK game engine: computer drivers and the race.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
 Add three computer drivers that use the same car and physics as the player, only through steering and pedals. They follow the road a little to one side, brake before corners, go around slower cars and get back after a mistake. A data file sets how good each is, and a mild catch-up that is off at first. Cars push each other when they touch, without flying off. Add a countdown, places during the race, the finish and a result list, and keep a time trial alone.
 
@@ -3188,7 +3188,7 @@ Done when csb can race on Windows. Ask csb whether the drivers are too easy or t
 ```text
 Do step 50 of the SHVLCHCK game engine: give the racing game its look.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. csb's picture of the hero is docs/dev/platformer/hero-reference.png.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. csb's picture of the hero is docs/dev/platformer/hero-reference.png.
 
 The engine loads no model files, so build the shapes by code in games/Roadworks/art: an open buggy in four colors with turning and steering wheels, the hero at the wheel (ponytail, brown work shirt, shovel strapped on the back) who leans into corners, road markings, trees, barriers, signs, buildings from outlines, and dust. Add to the engine a sky and a haze in the distance, leaving every other game's pictures byte for byte the same. Nothing may hide the road ahead. Colors and sizes are in data files. Say what drawing costs, and check whether far edges flicker.
 
@@ -3202,7 +3202,7 @@ Done when all three tracks look finished on Windows. In your report, attach pict
 ```text
 Do step 51 of the SHVLCHCK game engine: menus, sounds and finishing touches for the racing game.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks.
 
 Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
 
@@ -3216,7 +3216,7 @@ Done when csb can start, race, quit and race again. Tell csb which sounds to lis
 ```text
 Do step 52 of the SHVLCHCK game engine: music for the racing game.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
 Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. If the song does not exist, use a copy of one that the repository already has, and say so.
 
@@ -3230,7 +3230,7 @@ Done when the music changes with the race on Windows. Tell csb what to listen fo
 ```text
 Do step 53 of the SHVLCHCK game engine: move what other games can use into the engine, and release the racing game.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
 Move the car, the chase camera and building a road from a middle line into the engine, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md.
 

@@ -1352,7 +1352,7 @@ Assert.Contains(
 
 ### Play a song of the Soundtrack Editor
 
-A project file of the [Soundtrack Editor](https://github.com/Shovelchick/SHVLCHCK_SNDTRKEDTR) can play as it is. The engine makes the sound from its notes, exactly as the editor does. Only games that ask for the library `Shvlchck.Music` have it, so add it to the project of the game:
+A project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play as it is. The engine makes the sound from its notes, exactly as the editor does. Only games that ask for the library `Shvlchck.Music` have it, so add it to the project of the game:
 
 <!-- from games/Jukebox/src/Jukebox.csproj -->
 ```xml
