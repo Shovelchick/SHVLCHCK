@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 14,
+  "fourSidesFrom": 4,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "next": { "motion": "stand", "frame": 0 },
+  "after": "walk",
+  "moments": [{ "name": "foot-down", "frame": 11 }],
+  "keys": [
+    { "at": 0, "copy": { "motion": "walk", "frame": 0 } },
+    { "at": 2, "copy": { "motion": "walk", "frame": 0, "only": ["rightFoot"] } },
+    { "at": 3, "leftFoot": { "x": -4, "y": 3, "side": 3, "tilt": -34, "out": 8 } },
+    { "at": 5, "hips": { "x": 1, "y": 29.4, "side": 0.5 }, "lean": 1, "curl": 3 },
+    { "at": 6.5, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "rightFoot": { "x": 5, "y": 1.8, "side": 3, "tilt": 2, "out": 8 } },
+    { "at": 10, "hips": { "x": -0.8, "y": 30.3, "side": 0 }, "lean": -1, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 16, "copy": { "motion": "stand", "frame": 1 } }
+  ]
+}

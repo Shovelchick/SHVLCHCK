@@ -14,6 +14,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../../tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
+    <Using Include="Shvlchck.PixelArt" />
     <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
   </ItemGroup>
 

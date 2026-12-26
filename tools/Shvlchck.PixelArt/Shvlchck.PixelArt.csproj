@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the art programs of several games share: round and flat parts that become pixels, colors, smooth ways between key poses,
+       and pictures with many frames. No game needs it to run. -->
+  <PropertyGroup>
+    <!-- It draws thousands of pictures, so it is fast in debug builds and tests too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <InternalsVisibleTo Include="DeepSett.Art" />
+    <InternalsVisibleTo Include="Spadework.Art" />
+    <InternalsVisibleTo Include="Shvlchck.DeepSett.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
+  </ItemGroup>
+
+</Project>

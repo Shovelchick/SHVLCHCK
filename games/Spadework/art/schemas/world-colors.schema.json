@@ -17,7 +17,7 @@
       "type": "object",
       "properties": {
         "x": {
-          "description": "How far it comes from the front, where the person looks. Below 0 it comes from behind.",
+          "description": "How far it comes from the right of the picture. Below 0 it comes from the left.",
           "type": "number",
           "minimum": -1,
           "maximum": 1

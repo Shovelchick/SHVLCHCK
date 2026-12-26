@@ -1,0 +1,65 @@
+namespace Shvlchck.Games.DeepSett.Art.Puppets;
+
+/// <summary>Every number that a pose consists of. Each one moves from key pose to key pose on its own.</summary>
+internal enum PoseChannel
+{
+    HipsX,
+    HipsY,
+    HipsSide,
+    Turn,
+    HipTwist,
+    ShoulderTwist,
+    HipDrop,
+    ShoulderDrop,
+    Lean,
+    LeanRight,
+    Curl,
+    Shrug,
+    HeadTilt,
+    HeadTurn,
+    HeadLean,
+    EyesClosed,
+    RightFootX,
+    RightFootY,
+    RightFootSide,
+    RightFootTilt,
+    RightFootOut,
+    LeftFootX,
+    LeftFootY,
+    LeftFootSide,
+    LeftFootTilt,
+    LeftFootOut,
+    RightArmSwing,
+    RightArmBend,
+    RightArmOut,
+    RightArmIn,
+    LeftArmSwing,
+    LeftArmBend,
+    LeftArmOut,
+    LeftArmIn,
+
+    /// <summary>The right hand on the shovel, from the right shoulder.</summary>
+    ShovelHandX,
+    ShovelHandY,
+    ShovelHandSide,
+
+    /// <summary>The tip of the shovel, from the ground between the feet.</summary>
+    ShovelTipX,
+    ShovelTipY,
+    ShovelTipSide,
+
+    /// <summary>Which of the two places counts: 0 for the hand and 1 for the tip.</summary>
+    ShovelIsPlacedByTip,
+    ShovelTurn,
+    ShovelLift,
+    ShovelAround,
+    RightGripAt,
+    RightGripHold,
+    LeftGripAt,
+    LeftGripHold,
+    AirX,
+    AirY,
+    AirSide,
+    Roll,
+    RollHeight,
+}

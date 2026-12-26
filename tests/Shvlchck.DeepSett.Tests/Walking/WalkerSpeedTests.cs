@@ -55,6 +55,34 @@ public sealed class WalkerSpeedTests
         Assert.Equal(TestFeel.Usual.TilesPerSecond, diagonal.Velocity.Length(), tolerance: 0.0001f);
     }
 
+    /// <summary>Keys know no half way, so there is one key for walking slowly.</summary>
+    [Fact]
+    public void WithTheKeyForWalkingSlowlyOnlyAShareOfTheSpeedIsLeft()
+    {
+        Walker walker = Create(TestFeel.AtOnce);
+
+        walker.Step(new Vector2(1f, 0f), isSlow: true);
+
+        Vector2 expected = new(TestFeel.AtOnce.TilesPerSecond * TestFeel.AtOnce.SlowShare, 0f);
+        Assert.Equal((expected, expected), (walker.Velocity, walker.WantedVelocity));
+    }
+
+    /// <summary>The pictures of the hero follow what the player wants, before the speed does.</summary>
+    [Fact]
+    public void TheWantedVelocityIsThereAtOnce()
+    {
+        Walker walker = Create(TestFeel.Usual);
+
+        walker.Step(new Vector2(0f, -1f));
+        Assert.Equal(new Vector2(0f, -TestFeel.Usual.TilesPerSecond), walker.WantedVelocity);
+        Assert.True(walker.Velocity.Length() < walker.WantedVelocity.Length());
+
+        Walk(walker, new Vector2(0f, -1f), TestFeel.StepsPerSecond);
+        walker.Step(Vector2.Zero);
+        Assert.Equal(Vector2.Zero, walker.WantedVelocity);
+        Assert.NotEqual(Vector2.Zero, walker.Velocity);
+    }
+
     [Fact]
     public void ItTakesTheGivenTimesToSpeedUpAndToStop()
     {

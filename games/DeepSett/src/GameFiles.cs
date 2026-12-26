@@ -1,4 +1,5 @@
 using Shvlchck.Core;
+using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
@@ -6,7 +7,14 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.DeepSett;
 
 /// <summary>Everything that the data files say, read and checked. A development key reads them again while the game runs.</summary>
-internal sealed record GameFiles(WalkFeel Walk, LevelCameraSettings Camera, LookFile Look, MenusFile Menus, Area Area)
+internal sealed record GameFiles(
+    WalkFeel Walk,
+    LevelCameraSettings Camera,
+    LookFile Look,
+    MenusFile Menus,
+    Area Area,
+    HeroFile Hero,
+    HeroAnimations HeroAnimations)
 {
     /// <summary>The only area until step 39 connects several.</summary>
     public const string AreaFileName = "areas/test-area.json";
@@ -26,7 +34,32 @@ internal sealed record GameFiles(WalkFeel Walk, LevelCameraSettings Camera, Look
                     + $"'{AreaMark.Start}' in {AreaFileName}.");
         }
 
+        CheckAnimationScreen(look.AnimationScreen);
+        HeroFile hero = data.Read(HeroFile.FileName, HeroFile.Format);
+
         return new GameFiles(
-            walk, data.Read(CameraFile.FileName, CameraFile.Format), look, data.Read(MenusFile.FileName, MenusFile.Format), area);
+            walk,
+            data.Read(CameraFile.FileName, CameraFile.Format),
+            look,
+            data.Read(MenusFile.FileName, MenusFile.Format),
+            area,
+            hero,
+            HeroAnimations.Load(data, hero));
+    }
+
+    private static void CheckAnimationScreen(AnimationScreenLook look)
+    {
+        if (look.SmallPictures.Count != SeenSide.Main.Count)
+        {
+            throw DataMistake.In(
+                LookFile.FileName,
+                $"'animationScreen.smallPictures' has {look.SmallPictures.Count} places, but there are {SeenSide.Main.Count} sides: down, right, up and "
+                    + "left. Name one place for each.");
+        }
+
+        if (look.Slownesses.Count == 0 || look.Slownesses.Any(slowness => slowness < 1))
+        {
+            throw DataMistake.In(LookFile.FileName, "'animationScreen.slownesses' needs at least one number, and none below 1. 1 is the usual speed.");
+        }
     }
 }

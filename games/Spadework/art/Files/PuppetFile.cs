@@ -51,22 +51,6 @@ internal sealed record PuppetFile
     public required ShovelPart Shovel { get; init; }
 }
 
-/// <summary>The size of every picture.</summary>
-internal sealed record FrameSize
-{
-    [DataValue("The width.", Minimum = 8, Maximum = 512)]
-    public required int Width { get; init; }
-
-    [DataValue("The height.", Minimum = 8, Maximum = 512)]
-    public required int Height { get; init; }
-
-    [DataValue("How far the middle between the feet is from the left.", Minimum = 0, Maximum = 512)]
-    public required int FeetX { get; init; }
-
-    [DataValue("How far the ground is from the top.", Minimum = 0, Maximum = 512)]
-    public required int FeetY { get; init; }
-}
-
 /// <summary>How long the bones are.</summary>
 internal sealed record BoneSizes
 {
@@ -112,24 +96,6 @@ internal sealed record BoneSizes
     public required float ShoulderDrop { get; init; }
 }
 
-/// <summary>A round part along one or more bones.</summary>
-internal sealed record TubePart
-{
-    [DataValue(
-        "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind], both from the bone to the "
-            + "edge.")]
-    public required IReadOnlyList<IReadOnlyList<float>> Thickness { get; init; }
-
-    [DataValue("What it is made of, from the start to the end.")]
-    public required IReadOnlyList<Band> Bands { get; init; }
-
-    [DataValue("Thin lines on it, such as folds.")]
-    public required IReadOnlyList<Mark> Marks { get; init; }
-
-    [DataValue("How far from its start it has no line around it, so that it grows out of the part below.", Minimum = 0, Maximum = 200)]
-    public required float OpenStart { get; init; }
-}
-
 /// <summary>The body, which is wider from the front than from the side.</summary>
 internal sealed record BodyPart
 {
@@ -143,83 +109,6 @@ internal sealed record BodyPart
         "Thin lines on it. The second number of each point is an angle around the body: 0 is the middle of the front, 90 is the "
             + "side that the viewer sees, and 180 is the middle of the back.")]
     public required IReadOnlyList<Mark> Marks { get; init; }
-}
-
-/// <summary>Where a material begins on a tube.</summary>
-internal sealed record Band
-{
-    [DataValue("The place along the bones where it begins.")]
-    public required float From { get; init; }
-
-    [DataValue("The name of the material in colors.json.")]
-    public required string Material { get; init; }
-}
-
-/// <summary>A line, one pixel wide, on a part.</summary>
-internal sealed record Mark
-{
-    [DataValue("The name of the material in colors.json.")]
-    public required string Material { get; init; }
-
-    [DataValue("How bright it is.")]
-    public required Tone Tone { get; init; }
-
-    [DataValue("The corners of the line. Each is [place along the bones, place across from -1 at the back to 1 at the front].")]
-    public required IReadOnlyList<IReadOnlyList<float>> Points { get; init; }
-
-    [DataValue("Whether only the arm or leg at the side of the viewer has it. Left out, both have it.")]
-    public bool? OnlyNear { get; init; }
-}
-
-/// <summary>A flat part, which is made of layers.</summary>
-internal sealed record PlatePart
-{
-    [DataValue("The layers. A later one covers the ones before it.")]
-    public required IReadOnlyList<PlateLayer> Layers { get; init; }
-}
-
-/// <summary>One shape with one color.</summary>
-internal sealed record PlateLayer
-{
-    [DataValue("The name of the material in colors.json.")]
-    public required string Material { get; init; }
-
-    [DataValue("How bright it is.")]
-    public required Tone Tone { get; init; }
-
-    [DataValue("What the points are.")]
-    public required LayerShape Shape { get; init; }
-
-    [DataValue("The points, each as [X, Y].")]
-    public required IReadOnlyList<IReadOnlyList<float>> Points { get; init; }
-
-    [DataValue("How thick a line is. Only a line needs it.", Minimum = 0.1, Maximum = 100)]
-    public float? Thickness { get; init; }
-
-    [DataValue("Whether it shows only with open or only with closed eyes. Left out, it always shows.")]
-    public EyesState? Eyes { get; init; }
-}
-
-/// <summary>What the points of a layer mean.</summary>
-[JsonConverter(typeof(DataEnumConverter<LayerShape>))]
-internal enum LayerShape
-{
-    /// <summary>The corners of an area.</summary>
-    Area,
-
-    /// <summary>The corners of a thick line.</summary>
-    Line,
-
-    /// <summary>Single pixels, which keep their places next to each other when the part turns.</summary>
-    Pixels,
-}
-
-/// <summary>Whether the eyes are open.</summary>
-[JsonConverter(typeof(DataEnumConverter<EyesState>))]
-internal enum EyesState
-{
-    Open,
-    Closed,
 }
 
 /// <summary>Hair that hangs from the head and swings.</summary>

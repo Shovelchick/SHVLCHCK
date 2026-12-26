@@ -1,5 +1,6 @@
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
@@ -13,26 +14,24 @@ internal sealed class AreaPainter : IDisposable
     private readonly LookFile look;
     private readonly SpriteSheet plainSquare;
     private readonly Dictionary<string, ShapePicture> things;
-    private readonly Dictionary<Facing, ShapePicture> hero;
+    private readonly HeroPicture hero;
+    private readonly BoxSize box;
     private readonly DrawOrder<StandingThing> standing = new();
     private readonly int mostTilesAround;
 
     /// <param name="look">The colors and shapes.</param>
+    /// <param name="hero">The pictures of the hero.</param>
+    /// <param name="box">The box around her feet.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
     /// <param name="plainSquare">One white pixel, one unit large.</param>
     /// <param name="graphics">The graphics card.</param>
-    public AreaPainter(LookFile look, int pixelsPerTile, SpriteSheet plainSquare, GraphicsDevice graphics)
+    public AreaPainter(LookFile look, HeroPicture hero, BoxSize box, int pixelsPerTile, SpriteSheet plainSquare, GraphicsDevice graphics)
     {
         this.look = look;
+        this.hero = hero;
+        this.box = box;
         this.plainSquare = plainSquare;
         things = look.Things.ToDictionary(thing => thing.Key, thing => new ShapePicture(thing.Value, pixelsPerTile, graphics));
-        hero = new Dictionary<Facing, ShapePicture>
-        {
-            [Facing.Down] = new(look.Hero.Down, pixelsPerTile, graphics),
-            [Facing.Up] = new(look.Hero.Up, pixelsPerTile, graphics),
-            [Facing.Left] = new(look.Hero.Left, pixelsPerTile, graphics),
-            [Facing.Right] = new(look.Hero.Right, pixelsPerTile, graphics),
-        };
         mostTilesAround = things.Values.Select(picture => picture.TilesAround)
             .Append((int)MathF.Ceiling(look.Wall.TilesHigh))
             .Max();
@@ -41,9 +40,10 @@ internal sealed class AreaPainter : IDisposable
     /// <param name="frame">The frame. It already uses the camera.</param>
     /// <param name="camera">The camera.</param>
     /// <param name="area">The area.</param>
-    /// <param name="walker">The hero.</param>
+    /// <param name="walker">Where the hero walks.</param>
+    /// <param name="animator">What she does.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, Camera camera, Area area, Walker walker, float blend)
+    public void Draw(Frame frame, Camera camera, Area area, Walker walker, HeroAnimator animator, float blend)
     {
         TileRange visible = FindVisibleTiles(frame, camera);
         DrawGround(frame, area, visible);
@@ -51,17 +51,25 @@ internal sealed class AreaPainter : IDisposable
         // Something below the picture can reach up into it.
         ListStandingThings(area, visible.Grow(mostTilesAround));
         Vector2 feet = Vector2.Lerp(walker.PreviousFeet, walker.Feet, blend);
-        standing.Add(new StandingThing(hero[walker.Facing], feet), feet.Y);
+        standing.Add(new StandingThing(ThingKind.Hero, Picture: null, feet), feet.Y);
         standing.Sort();
 
         for (int index = 0; index < standing.Count; index++)
         {
+            if (standing[index].Kind == ThingKind.Hero)
+            {
+                // The box is where her feet are, so the point between them is in its middle.
+                Vector2 ground = standing[index].Feet + new Vector2(0f, box.TilesHigh / 2f);
+                hero.Draw(frame, animator.Shown.Motion, animator.Player.GetCellBetweenSteps(blend), ground);
+                continue;
+            }
+
             DrawStandingThing(frame, standing[index]);
         }
     }
 
     /// <summary>Shows what stops the hero, for whoever makes the game.</summary>
-    public void DrawBoxes(Frame frame, Camera camera, Area area, Walker walker, BoxSize box, float blend)
+    public void DrawBoxes(Frame frame, Camera camera, Area area, Walker walker, float blend)
     {
         TileRange visible = FindVisibleTiles(frame, camera);
 
@@ -82,7 +90,7 @@ internal sealed class AreaPainter : IDisposable
 
     public void Dispose()
     {
-        foreach (ShapePicture picture in things.Values.Concat(hero.Values))
+        foreach (ShapePicture picture in things.Values)
         {
             picture.Dispose();
         }
@@ -141,11 +149,11 @@ internal sealed class AreaPainter : IDisposable
             {
                 if (area.IsWall(column, row))
                 {
-                    standing.Add(new StandingThing(Picture: null, new Vector2(column + 0.5f, row)), row);
+                    standing.Add(new StandingThing(ThingKind.Wall, Picture: null, new Vector2(column + 0.5f, row)), row);
                 }
                 else if (area.GetMark(column, row) is string mark && things.TryGetValue(mark, out ShapePicture? picture))
                 {
-                    standing.Add(new StandingThing(picture, new Vector2(column + 0.5f, row)), row);
+                    standing.Add(new StandingThing(ThingKind.Thing, picture, new Vector2(column + 0.5f, row)), row);
                 }
             }
         }
@@ -177,7 +185,15 @@ internal sealed class AreaPainter : IDisposable
     }
 
     /// <summary>Something that stands on the ground.</summary>
-    /// <param name="Picture">Its picture, or null for a wall, which is drawn from its height.</param>
+    /// <param name="Kind">What it is.</param>
+    /// <param name="Picture">The picture of a thing. A wall is drawn from its height, and the hero has many pictures.</param>
     /// <param name="Feet">The middle of its lower edge on the ground, in tiles.</param>
-    private readonly record struct StandingThing(ShapePicture? Picture, Vector2 Feet);
+    private readonly record struct StandingThing(ThingKind Kind, ShapePicture? Picture, Vector2 Feet);
+
+    private enum ThingKind
+    {
+        Wall,
+        Thing,
+        Hero,
+    }
 }

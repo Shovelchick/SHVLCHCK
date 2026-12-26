@@ -1,0 +1,1655 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "puppet",
+  "description": "The parts of a person who is seen from above at a slant. All sizes are in pixels. The parts are solid, so the program can draw them from every side. Three numbers are a place: forward, up and to her right.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "sheets": {
+      "description": "The size of the pictures of each sheet. The name is also the name of the picture that the game reads.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "The width.",
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 512
+          },
+          "height": {
+            "description": "The height.",
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 512
+          },
+          "feetX": {
+            "description": "How far the middle between the feet is from the left.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 512
+          },
+          "feetY": {
+            "description": "How far the ground is from the top.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 512
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "feetX",
+          "feetY"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "slant": {
+      "description": "How much of what is farther away shows higher up in the picture. At 0 she is seen exactly from the front, and at 1 as much from above as from the front. Her feet always move over the picture as far as the ground does.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "bones": {
+      "description": "The lengths of the bones.",
+      "type": "object",
+      "properties": {
+        "thigh": {
+          "description": "From the hip to the knee.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "shin": {
+          "description": "From the knee to the ankle.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "ankleBack": {
+          "description": "How far the ankle is behind the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "ankleHeight": {
+          "description": "How far the ankle is above the ground.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "heelBack": {
+          "description": "How far the end of the heel is behind the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "toesFront": {
+          "description": "How far the tip of the boot is in front of the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "spine": {
+          "description": "From the hips to the neck.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "neck": {
+          "description": "From the body to the head.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "upperArm": {
+          "description": "From the shoulder to the elbow.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "forearm": {
+          "description": "From the elbow to the hand.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "hipWidth": {
+          "description": "How far each hip is from the middle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "shoulderWidth": {
+          "description": "How far each shoulder is from the middle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "shoulderDrop": {
+          "description": "How far the shoulders are below the neck.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "thigh",
+        "shin",
+        "ankleBack",
+        "ankleHeight",
+        "heelBack",
+        "toesFront",
+        "spine",
+        "neck",
+        "upperArm",
+        "forearm",
+        "hipWidth",
+        "shoulderWidth",
+        "shoulderDrop"
+      ],
+      "additionalProperties": false
+    },
+    "leg": {
+      "description": "A leg from the hip (0) to the knee (1) and the ankle (2).",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind, thickness to the sides], all from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lines": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, angle around them in degrees]. At 0 it is in front, at 90 on the outer side of an arm or a leg and on the right side of the body, and at 180 behind.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "lines",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "arm": {
+      "description": "An arm from the shoulder (0) to the elbow (1) and the hand (2).",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind, thickness to the sides], all from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lines": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, angle around them in degrees]. At 0 it is in front, at 90 on the outer side of an arm or a leg and on the right side of the body, and at 180 behind.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "lines",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "body": {
+      "description": "The body from the neck (0) to the waist (1) and the hips (2).",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind, thickness to the sides], all from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lines": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, angle around them in degrees]. At 0 it is in front, at 90 on the outer side of an arm or a leg and on the right side of the body, and at 180 behind.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "lines",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "neck": {
+      "description": "The neck from the body (0) to the head (1).",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind, thickness to the sides], all from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lines": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, angle around them in degrees]. At 0 it is in front, at 90 on the outer side of an arm or a leg and on the right side of the body, and at 180 behind.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "lines",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "boot": {
+      "description": "The boot behind the ball of the foot. Its middle is the ball of the foot on the ground.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. Where they touch, the outer one shows.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright all of it is. Left out, that depends on how the light falls on it.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shade": {
+                "description": "How much darker it is than the light makes it. Left out, it is 0.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "blend": {
+                "description": "How far shapes that touch flow into each other.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "balls": {
+                "description": "Round shapes, such as the skull.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "cuts": {
+                "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "plates": {
+                "description": "Flat shapes, such as the blade of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "corners": {
+                      "description": "The corners: forward and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "height": {
+                      "description": "How high its underside and its upper side are.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "bentUp": {
+                      "description": "How far its long edges are bent up, in pixels for the corner that is farthest to the side.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "corners",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sticks": {
+                "description": "Round sticks, such as the handle of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "points": {
+                      "description": "The corners: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "thickness": {
+                      "description": "From its middle to its edge.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "points",
+                    "thickness"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pixels": {
+          "description": "Single pixels on the surface, such as the eyes. They show only from the sides from which their place can be seen.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright they are.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "at": {
+                "description": "The place, a little outside the surface: forward, up and to her right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pixels": {
+                "description": "The pixels, counted from that place to the right and up in the picture.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "eyes": {
+                "description": "Whether they show only with open or only with closed eyes. Left out, they always show.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "at",
+              "pixels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers",
+        "pixels"
+      ],
+      "additionalProperties": false
+    },
+    "bootTip": {
+      "description": "The front of the boot, which stays flat on the ground when the heel is up.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. Where they touch, the outer one shows.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright all of it is. Left out, that depends on how the light falls on it.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shade": {
+                "description": "How much darker it is than the light makes it. Left out, it is 0.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "blend": {
+                "description": "How far shapes that touch flow into each other.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "balls": {
+                "description": "Round shapes, such as the skull.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "cuts": {
+                "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "plates": {
+                "description": "Flat shapes, such as the blade of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "corners": {
+                      "description": "The corners: forward and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "height": {
+                      "description": "How high its underside and its upper side are.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "bentUp": {
+                      "description": "How far its long edges are bent up, in pixels for the corner that is farthest to the side.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "corners",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sticks": {
+                "description": "Round sticks, such as the handle of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "points": {
+                      "description": "The corners: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "thickness": {
+                      "description": "From its middle to its edge.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "points",
+                    "thickness"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pixels": {
+          "description": "Single pixels on the surface, such as the eyes. They show only from the sides from which their place can be seen.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright they are.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "at": {
+                "description": "The place, a little outside the surface: forward, up and to her right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pixels": {
+                "description": "The pixels, counted from that place to the right and up in the picture.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "eyes": {
+                "description": "Whether they show only with open or only with closed eyes. Left out, they always show.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "at",
+              "pixels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers",
+        "pixels"
+      ],
+      "additionalProperties": false
+    },
+    "head": {
+      "description": "The head. Its middle is where it sits on the neck.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. Where they touch, the outer one shows.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright all of it is. Left out, that depends on how the light falls on it.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shade": {
+                "description": "How much darker it is than the light makes it. Left out, it is 0.",
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "blend": {
+                "description": "How far shapes that touch flow into each other.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "balls": {
+                "description": "Round shapes, such as the skull.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "cuts": {
+                "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The middle: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "size": {
+                      "description": "From the middle to the edge: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "tilt": {
+                      "description": "How far its front is turned up, in degrees.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "plates": {
+                "description": "Flat shapes, such as the blade of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "corners": {
+                      "description": "The corners: forward and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "height": {
+                      "description": "How high its underside and its upper side are.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "bentUp": {
+                      "description": "How far its long edges are bent up, in pixels for the corner that is farthest to the side.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "corners",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sticks": {
+                "description": "Round sticks, such as the handle of the shovel.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "points": {
+                      "description": "The corners: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "thickness": {
+                      "description": "From its middle to its edge.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "points",
+                    "thickness"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pixels": {
+          "description": "Single pixels on the surface, such as the eyes. They show only from the sides from which their place can be seen.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright they are.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "at": {
+                "description": "The place, a little outside the surface: forward, up and to her right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pixels": {
+                "description": "The pixels, counted from that place to the right and up in the picture.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "eyes": {
+                "description": "Whether they show only with open or only with closed eyes. Left out, they always show.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "at",
+              "pixels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers",
+        "pixels"
+      ],
+      "additionalProperties": false
+    },
+    "hair": {
+      "description": "Hair that swings.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bands": {
+            "description": "What it is made of, from the head to the end. The place counts joints, so 1 is the second joint.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The place along the bones where it begins.",
+                  "type": "number"
+                },
+                "material": {
+                  "description": "The name of the material in colors.json.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "material"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tie": {
+            "description": "Where it is tied to the head: forward, up and to her right.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "direction": {
+            "description": "Where it wants to go from there: forward, up and to her right.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "jointDistance": {
+            "description": "The distance between two joints.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "thickness": {
+            "description": "How thick it is at each joint, from the middle to the edge. There are as many joints as numbers.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "stiffness": {
+            "description": "How strongly it goes back to its direction. A high number is stiff.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "mostBend": {
+            "description": "How far each joint can bend, in degrees.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "airDrag": {
+            "description": "How strongly the air holds it back.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "gravity": {
+            "description": "How strongly it falls, in pixels per second, each second.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "leastFall": {
+            "description": "How far each piece points down at least, in degrees. When she runs down, hair that flies level behind her would stick up above her head in the picture.",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "behindBack": {
+            "description": "How far it stays behind the middle of the shoulders, so that it does not go through her back.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "bands",
+          "tie",
+          "direction",
+          "jointDistance",
+          "thickness",
+          "stiffness",
+          "mostBend",
+          "airDrag",
+          "gravity",
+          "leastFall",
+          "behindBack"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shovel": {
+      "description": "The shovel. Forward is from the end of the grip to the blade, and up is the side of the blade that carries the earth.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "From the end of the grip to the tip of the blade.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "swingsPerSecond": {
+          "description": "How often it would swing in a second when it is let go.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "swingDamping": {
+          "description": "How fast the swinging ends. 1 stops it without swinging back.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "weight": {
+          "description": "How strongly the blade falls behind when the hand goes up or down.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "shape": {
+          "description": "What it looks like.",
+          "type": "object",
+          "properties": {
+            "layers": {
+              "description": "The layers. Where they touch, the outer one shows.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "material": {
+                    "description": "The name of the material in colors.json.",
+                    "type": "string"
+                  },
+                  "tone": {
+                    "description": "How bright all of it is. Left out, that depends on how the light falls on it.",
+                    "enum": [
+                      "line",
+                      "dark",
+                      "middle",
+                      "light"
+                    ]
+                  },
+                  "shade": {
+                    "description": "How much darker it is than the light makes it. Left out, it is 0.",
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  },
+                  "blend": {
+                    "description": "How far shapes that touch flow into each other.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20
+                  },
+                  "balls": {
+                    "description": "Round shapes, such as the skull.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "description": "The middle: forward, up and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "size": {
+                          "description": "From the middle to the edge: forward, up and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "tilt": {
+                          "description": "How far its front is turned up, in degrees.",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "cuts": {
+                    "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "description": "The middle: forward, up and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "size": {
+                          "description": "From the middle to the edge: forward, up and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "tilt": {
+                          "description": "How far its front is turned up, in degrees.",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "size"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "plates": {
+                    "description": "Flat shapes, such as the blade of the shovel.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "corners": {
+                          "description": "The corners: forward and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "height": {
+                          "description": "How high its underside and its upper side are.",
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "bentUp": {
+                          "description": "How far its long edges are bent up, in pixels for the corner that is farthest to the side.",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "corners",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sticks": {
+                    "description": "Round sticks, such as the handle of the shovel.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "points": {
+                          "description": "The corners: forward, up and to her right.",
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "thickness": {
+                          "description": "From its middle to its edge.",
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 20
+                        }
+                      },
+                      "required": [
+                        "points",
+                        "thickness"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "material"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "pixels": {
+              "description": "Single pixels on the surface, such as the eyes. They show only from the sides from which their place can be seen.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "material": {
+                    "description": "The name of the material in colors.json.",
+                    "type": "string"
+                  },
+                  "tone": {
+                    "description": "How bright they are.",
+                    "enum": [
+                      "line",
+                      "dark",
+                      "middle",
+                      "light"
+                    ]
+                  },
+                  "at": {
+                    "description": "The place, a little outside the surface: forward, up and to her right.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "pixels": {
+                    "description": "The pixels, counted from that place to the right and up in the picture.",
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "eyes": {
+                    "description": "Whether they show only with open or only with closed eyes. Left out, they always show.",
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                },
+                "required": [
+                  "material",
+                  "tone",
+                  "at",
+                  "pixels"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "layers",
+            "pixels"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "length",
+        "swingsPerSecond",
+        "swingDamping",
+        "weight",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    "streak": {
+      "description": "The curved streak behind a fast blade.",
+      "type": "object",
+      "properties": {
+        "material": {
+          "description": "The name of the material in colors.json.",
+          "type": "string"
+        },
+        "along": {
+          "description": "Where it begins and ends along the shovel, from the end of the grip.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "frames": {
+          "description": "The pictures over which it fades.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "leastSpeed": {
+          "description": "How many pixels the blade has to move with each picture to leave a streak.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "material",
+        "along",
+        "frames",
+        "leastSpeed"
+      ],
+      "additionalProperties": false
+    },
+    "farSideShade": {
+      "description": "How much darker the arm and the leg on the far side are when she is seen from the side.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "lineDepth": {
+      "description": "A part needs to be this much nearer than what is behind it to have a line at its edge.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    }
+  },
+  "required": [
+    "formatVersion",
+    "sheets",
+    "slant",
+    "bones",
+    "leg",
+    "arm",
+    "body",
+    "neck",
+    "boot",
+    "bootTip",
+    "head",
+    "hair",
+    "shovel",
+    "streak",
+    "farSideShade",
+    "lineDepth"
+  ],
+  "additionalProperties": false
+}

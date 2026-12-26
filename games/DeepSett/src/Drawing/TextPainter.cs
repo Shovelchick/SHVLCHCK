@@ -20,6 +20,12 @@ internal sealed class TextPainter(TextsLook look, ViewLook view, Font font, Spri
         Draw(frame, isExported ? look.Help : $"{look.Help}\n{look.DevelopmentHelp}", look.Color);
     }
 
+    /// <summary>Writes lines on the panel.</summary>
+    public void DrawLines(Frame frame, params ReadOnlySpan<string> lines)
+    {
+        Draw(frame, string.Join('\n', lines), look.Color);
+    }
+
     public void DrawNotice(Frame frame, Notice notice)
     {
         Draw(frame, notice.Text, notice.IsMistake ? look.MistakeColor : look.Color);

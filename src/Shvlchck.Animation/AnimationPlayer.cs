@@ -75,6 +75,42 @@ public sealed class AnimationPlayer
         isAtStart = true;
     }
 
+    /// <summary>
+    /// Goes on in another animation at the place where this one is, such as in the same movement seen from another side. A character
+    /// that turns while it walks then keeps its step.
+    /// </summary>
+    /// <remarks>Unlike with <see cref="Play"/>, the next <see cref="Step"/> already goes on, and no moment is reported again.</remarks>
+    /// <param name="name">The name. The animation must have the frame that shows, and the same timing.</param>
+    /// <exception cref="ArgumentException">Thrown when there is no such animation, or when it cannot go on there.</exception>
+    public void ContinueAs(string name)
+    {
+        SpriteAnimation other = sheet[name];
+
+        if (other == Animation)
+        {
+            return;
+        }
+
+        bool hasSameTiming = other.FramesPerSecond == Animation.FramesPerSecond
+            && other.FramesPerUnit == Animation.FramesPerUnit
+            && other.Repeats == Animation.Repeats;
+
+        if (!hasSameTiming || (other.Repeats && other.FrameCount != Animation.FrameCount))
+        {
+            throw new ArgumentException(
+                $"'{name}' does not have the same timing as '{Animation.Name}', so it cannot go on at the same place. Use {nameof(Play)}.",
+                nameof(name));
+        }
+
+        if (Frame >= other.FrameCount)
+        {
+            throw new ArgumentException(
+                $"'{name}' has only {other.FrameCount} frames, and '{Animation.Name}' is at frame {Frame}. Use {nameof(Play)}.", nameof(name));
+        }
+
+        Animation = other;
+    }
+
     /// <summary>Goes on by one step.</summary>
     /// <param name="stepDistance">
     /// How far the character moved over the ground in this step, in units of the world. Only animations with <c>framesPerUnit</c>

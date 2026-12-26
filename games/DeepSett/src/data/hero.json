@@ -1,0 +1,10 @@
+{
+  "$schema": "../schemas/hero.schema.json",
+  "formatVersion": 1,
+  "movingAnimations": "animations/hero.json",
+  "actionAnimations": "animations/hero-actions.json",
+  "runsFrom": 3.2,
+  "walksBelow": 2.8,
+  "secondsToTurnAround": 0.12,
+  "picturesToResume": 5
+}

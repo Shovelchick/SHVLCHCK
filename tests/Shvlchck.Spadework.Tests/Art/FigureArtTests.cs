@@ -8,6 +8,7 @@ using Shvlchck.Games.Spadework.Art.Puppets;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
+using Shvlchck.PixelArt;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Art;

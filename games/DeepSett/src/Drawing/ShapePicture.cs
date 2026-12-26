@@ -9,12 +9,13 @@ internal sealed class ShapePicture : IDisposable
 {
     private readonly SpriteSheet sheet;
     private readonly Vector2 middle;
+    private readonly Vector2 size;
 
     public ShapePicture(ShapesLook look, int pixelsPerTile, GraphicsDevice graphics)
     {
         (Image picture, middle) = ShapePainter.Paint(look, pixelsPerTile);
         sheet = new SpriteSheet(graphics.CreateTexture(picture, TextureFilter.Pixelated), pixelsPerTile);
-        Vector2 size = new Vector2(picture.Width, picture.Height) / pixelsPerTile;
+        size = new Vector2(picture.Width, picture.Height) / pixelsPerTile;
         TilesAround = (int)MathF.Ceiling(MathF.Max(MathF.Abs(middle.X) + (size.X / 2f), MathF.Abs(middle.Y) + (size.Y / 2f)));
     }
 
@@ -23,9 +24,15 @@ internal sealed class ShapePicture : IDisposable
 
     /// <param name="frame">The frame.</param>
     /// <param name="feet">Where the feet are, in tiles.</param>
-    public void Draw(Frame frame, Vector2 feet)
+    /// <param name="scale">How many times larger than usual it is.</param>
+    public void Draw(Frame frame, Vector2 feet, float scale = 1f)
     {
-        frame.Draw(new Sprite(sheet) { Position = new Vector3(feet + middle, 0f), Layer = DrawLayer.Standing });
+        frame.Draw(new Sprite(sheet)
+        {
+            Position = new Vector3(feet + (middle * scale), 0f),
+            Size = size * scale,
+            Layer = DrawLayer.Standing,
+        });
     }
 
     public void Dispose()

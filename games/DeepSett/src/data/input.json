@@ -6,6 +6,7 @@
     "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
     "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "walk-slowly": ["keyLeftShift", "keyRightShift"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
@@ -15,6 +16,11 @@
     "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
     "menu-click": ["mouseLeft"],
     "read-data-again": ["keyF5"],
-    "show-boxes": ["keyF6"]
+    "show-boxes": ["keyF6"],
+    "show-animations": ["keyF7"],
+    "next-frame": ["keyPeriod"],
+    "previous-frame": ["keyComma"],
+    "pause-animation": ["keySpace"],
+    "change-speed": ["keyTab"]
   }
 }

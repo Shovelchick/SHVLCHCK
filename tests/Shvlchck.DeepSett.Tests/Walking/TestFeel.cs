@@ -13,6 +13,7 @@ internal static class TestFeel
     {
         Box = new BoxSize { TilesWide = 0.625f, TilesHigh = 0.375f },
         TilesPerSecond = 6f,
+        SlowShare = 0.5f,
         SecondsToFullSpeed = 0.1f,
         SecondsToStop = 0.1f,
         SecondsToTurn = 0.05f,

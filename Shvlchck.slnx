@@ -13,6 +13,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
+    <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
   </Folder>
   <Folder Name="/games/">
     <Project Path="games/Breakout/src/Breakout.csproj" />
@@ -27,6 +28,7 @@
     <Project Path="games/Jukebox/src/Jukebox.csproj" />
     <Project Path="games/Spadework/art/Spadework.Art.csproj" />
     <Project Path="games/Spadework/src/Spadework.csproj" />
+    <Project Path="games/DeepSett/art/DeepSett.Art.csproj" />
     <Project Path="games/DeepSett/src/DeepSett.csproj" />
   </Folder>
   <Folder Name="/tests/">

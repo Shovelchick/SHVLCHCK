@@ -145,6 +145,54 @@ public sealed class AnimationPlayerTests
         Assert.Equal(101, player.GetCellBetweenSteps(0f));
     }
 
+    /// <summary>A character that turns while it walks must not begin a new step, or its feet would slide.</summary>
+    [Fact]
+    public void AnotherSideGoesOnAtTheSamePlace()
+    {
+        AnimationSheet sheet = TestAnimations.CreateSheet(
+            ("down", TestAnimations.Create(8, framesPerUnit: 10f, repeats: true, moments: ("foot-down", 2))),
+            ("right", TestAnimations.Create(8, framesPerUnit: 10f, repeats: true, moments: ("foot-down", 2))));
+        AnimationPlayer turning = new(sheet, "down", StepsPerSecond);
+        AnimationPlayer straight = new(sheet, "down", StepsPerSecond);
+
+        for (int step = 0; step < 200; step++)
+        {
+            turning.ContinueAs(step % 3 == 0 ? "right" : "down");
+            Assert.Equal(Step(straight, 0.07f), Step(turning, 0.07f));
+            Assert.Equal(straight.GetCellBetweenSteps(0.3f), turning.GetCellBetweenSteps(0.3f));
+            Assert.Equal(straight.Moments, turning.Moments);
+        }
+
+        turning.ContinueAs("right");
+        Assert.Equal("right", turning.Animation.Name);
+    }
+
+    [Fact]
+    public void AnAnimationWithOtherFramesOrTimingCannotGoOnAtTheSamePlace()
+    {
+        AnimationSheet sheet = TestAnimations.CreateSheet(
+            ("long", TestAnimations.Create(6)),
+            ("short", TestAnimations.Create(3)),
+            ("slow", TestAnimations.Create(6, framesPerSecond: 30f)),
+            ("loop", TestAnimations.Create(6, repeats: true)),
+            ("short-loop", TestAnimations.Create(5, repeats: true)));
+        AnimationPlayer player = new(sheet, "long", StepsPerSecond);
+        Step(player);
+        Step(player);
+        Step(player);
+        player.ContinueAs("short");
+        player.Play("long", 3);
+
+        Assert.Contains("frame 3", Assert.Throws<ArgumentException>(() => player.ContinueAs("short")).Message, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => player.ContinueAs("slow"));
+        Assert.Throws<ArgumentException>(() => player.ContinueAs("loop"));
+        Assert.Throws<ArgumentException>(() => player.ContinueAs("nothing"));
+        Assert.Equal(("long", 3), (player.Animation.Name, player.Frame));
+
+        player.Play("loop");
+        Assert.Throws<ArgumentException>(() => player.ContinueAs("short-loop"));
+    }
+
     [Fact]
     public void AWrongNameOrFrameIsAnError()
     {

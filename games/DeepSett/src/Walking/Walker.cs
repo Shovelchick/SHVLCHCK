@@ -42,6 +42,9 @@ internal sealed class Walker
     /// </summary>
     public Vector2 Velocity { get; private set; }
 
+    /// <summary>Gets how fast and to where the player steered in the last step, in tiles per second. The velocity follows it.</summary>
+    public Vector2 WantedVelocity { get; private set; }
+
     public Facing Facing { get; private set; } = Facing.Down;
 
     /// <summary>Gets whether there is room at the feet. Without room, no step moves the walker.</summary>
@@ -49,7 +52,8 @@ internal sealed class Walker
 
     /// <summary>Walks for one step.</summary>
     /// <param name="steering">Where the player steers. Each part is from -1 to 1, and Y points up. Less than 1 in all is slower.</param>
-    public void Step(Vector2 steering)
+    /// <param name="isSlow">Whether the player holds the key for walking slowly.</param>
+    public void Step(Vector2 steering, bool isSlow = false)
     {
         PreviousFeet = Feet;
         float length = GetLength(steering);
@@ -57,8 +61,8 @@ internal sealed class Walker
         // Two keys at once would be faster than one.
         Vector2 direction = length > 1f ? steering / length : steering;
         Turn(direction);
-
-        Go(ChangeVelocity(direction * feel.TilesPerSecond), direction);
+        WantedVelocity = direction * (isSlow ? feel.TilesPerSecond * feel.SlowShare : feel.TilesPerSecond);
+        Go(ChangeVelocity(WantedVelocity), direction);
     }
 
     private static float GetLength(Vector2 vector)

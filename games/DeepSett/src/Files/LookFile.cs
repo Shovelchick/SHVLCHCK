@@ -3,7 +3,7 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Games.DeepSett.Files;
 
-/// <summary>The contents of <c>look.json</c>: how everything looks. For now it is all made of plain colored shapes.</summary>
+/// <summary>The contents of <c>look.json</c>: how everything looks. Everything but the hero is made of plain colored shapes for now.</summary>
 internal sealed record LookFile
 {
     public const string FileName = "look.json";
@@ -29,11 +29,14 @@ internal sealed record LookFile
     [DataValue("Things that stand on a tile, such as a tree, by the mark of the tile.")]
     public required IReadOnlyDictionary<string, ShapesLook> Things { get; init; }
 
-    [DataValue("The hero.")]
-    public required HeroLook Hero { get; init; }
+    [DataValue("The shadow on the ground below the hero. Her pictures come from the art program.")]
+    public required ShapesLook HeroShadow { get; init; }
 
     [DataValue("The boxes that a development key shows.")]
     public required BoxesLook Boxes { get; init; }
+
+    [DataValue("The screen that shows every movement of the hero, for whoever makes the game.")]
+    public required AnimationScreenLook AnimationScreen { get; init; }
 
     [DataValue("The words that show while playing.")]
     public required TextsLook Texts { get; init; }
@@ -122,20 +125,51 @@ internal enum ShapeKind
     Oval,
 }
 
-/// <summary>The hero from each side.</summary>
-internal sealed record HeroLook
+/// <summary>The screen that shows each movement of the hero on its own.</summary>
+internal sealed record AnimationScreenLook
 {
-    [DataValue("When she walks down, toward the viewer.")]
-    public required ShapesLook Down { get; init; }
+    [DataValue("The color of the ground.")]
+    public required Color Ground { get; init; }
 
-    [DataValue("When she walks up. She shows her back.")]
-    public required ShapesLook Up { get; init; }
+    [DataValue("The color of the marks on the ground. They move back below her as she goes, so a foot that slides can be seen.")]
+    public required Color Mark { get; init; }
 
-    [DataValue("When she walks to the left.")]
-    public required ShapesLook Left { get; init; }
+    [DataValue("How large a mark is. They are one tile apart, and as much larger as the large picture.", Minimum = 0.03125, Maximum = 1)]
+    public required float MarkSize { get; init; }
 
-    [DataValue("When she walks to the right.")]
-    public required ShapesLook Right { get; init; }
+    [DataValue("How many marks there are to each side of the large picture.", Minimum = 0, Maximum = 20)]
+    public required int MarksAround { get; init; }
+
+    [DataValue("How many times larger than in the game the large picture is.", Minimum = 1, Maximum = 10)]
+    public required int Scale { get; init; }
+
+    [DataValue("Where she stands in the large picture.")]
+    public required PlaceLook Large { get; init; }
+
+    [DataValue("Where she stands in the four pictures that are as large as in the game: down, right, up and left.")]
+    public required IReadOnlyList<PlaceLook> SmallPictures { get; init; }
+
+    [DataValue("How many times slower than usual each speed is, in the order in which they come.")]
+    public required IReadOnlyList<int> Slownesses { get; init; }
+
+    [DataValue("How long the end of a movement shows before it begins again, in seconds.", Minimum = 0, Maximum = 10)]
+    public required float SecondsAfterEnd { get; init; }
+
+    [DataValue("The line that says what shows. {name}, {frame}, {last}, {slowness} and {moments} become what they are now.")]
+    public required string Title { get; init; }
+
+    [DataValue("The help below it.")]
+    public required string Help { get; init; }
+}
+
+/// <summary>A place on the screen, in tiles from its middle.</summary>
+internal sealed record PlaceLook
+{
+    [DataValue("How far it is to the right. To the left it is below 0.", Minimum = -20, Maximum = 20)]
+    public required float Right { get; init; }
+
+    [DataValue("How far it is up. Below the middle it is below 0.", Minimum = -20, Maximum = 20)]
+    public required float Up { get; init; }
 }
 
 /// <summary>The boxes that decide where she can walk.</summary>

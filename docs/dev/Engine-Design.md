@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 35 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already walks around a test area.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 36 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs around a test area, drawn from 16 sides.
 
 | CONTENTS |
 |---|
@@ -1330,7 +1330,7 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 - **Wrong numbers are refused where they come in,** such as a distance below 0 for `MoveUp`, with what to use instead.
 - **Subpixels stay inside.** The public types speak only of tiles, and `TileBox.SmallestMove` says how small a move can be.
 
-**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), running and jumping (`src/Platforming`) and the screen that shows all animations (`AnimationViewer`). Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
+**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), and running and jumping (`src/Platforming`). The part that steps through all animations for a person who judges them (`AnimationViewer`) stayed too, until [step 36](#what-step-36-settled) needed it for a second game. Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
 
 **What these parts cannot do**
 
@@ -1404,12 +1404,60 @@ Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's
 
 **What only csb can say** is whether walking feels right, whether the help around corners is welcome, and whether a wall should be higher than one tile.
 
+### What step 36 settled
+
+Step 36 drew the hero of Deep Sett on 2026-12-26 and put her into the test area. [The manual](../../games/DeepSett/docs/manual.md#how-she-is-drawn) says how to change a color, a pose or a movement.
+
+**A person with volume** (`games/DeepSett/art`)
+
+- **Her parts are round solids, and the program looks at them pixel by pixel** from the side to which she is turned. The flat plates of Spadework look right only from the side. What is nearer covers what is farther, and a dark line goes between two parts and around her.
+- **Movements are still key poses in text files,** with the same words as in Spadework, and one more direction, `side`. One file makes the pictures from every side. Where a step toward the viewer would look too long, `keysFromFront` has other poses for it.
+- **People are seen at a slant, but the ground from straight above.** Nobody could recognize her from straight above. So her legs are stretched toward the ground until a foot moves over the picture exactly as far as the ground does, from every side.
+- **The shovel lies on her right shoulder** when she does nothing with it. It then shows from every side, and both the swing and the dig start from there.
+- **Both games share the tools that are the same,** in `tools/Shvlchck.PixelArt`: colors, curves between key poses, plates and tubes, sheets, and writing the animation file. The two puppets stay apart. Spadework's pictures and animation files are byte for byte what they were.
+
+**16 sides**
+
+- **She is drawn from 16 sides wherever she can turn:** walking, running, starting, stopping and turning. Eight are the directions of the keys, and the others make turning smooth. Everything else is drawn from four.
+- **The pictures turn at their own speed,** 0.12 seconds for the other side, and always past the side that shows her face. She already moves the other way meanwhile.
+- **Stopping goes on from where she is in her step.** There are four endings for running and four for walking, one for each quarter of a round.
+
+**Which picture shows** (`src/Animating` in the game)
+
+- **It only watches her walk.** `HeroAnimator` reads the place, the wanted velocity and the side of `Walker`, and changes nothing. So no animation can delay the controls, and the recorded walk is the same in every digit.
+- **While she goes, pictures follow the way over the ground and not the time.** Feet stay in place at every speed that csb may choose later, also against a wall and while she speeds up.
+- **Running is what she does at full stick.** Between 2.8 and 3.2 tiles in a second she keeps doing what she did. For keys, Shift is the key for walking.
+- **The numbers are in `hero.json`,** and none of them changes where she goes.
+
+**In the engine** (`Shvlchck.Animation`)
+
+- **`AnimationPlayer.ContinueAs` goes on at the same place in another animation,** such as the same step from another side. `Play` would begin a new step and make her feet slide.
+- **`AnimationViewer` moved here from Spadework,** with one new method that keeps the frame when a person looks at another side. The painters of both screens stay in the games, because they show different things.
+
+**What it costs:** the two sheets are 1.8 MB, and loading them takes up to a third of a second. The art program needs about 11 seconds.
+
+**Where she is not perfect yet**
+
+- When she changes between walking and running, one foot can jump by up to 20 pixels in one picture, most of all when she goes up.
+- When she stops, she goes on from the nearest of four places in her step, which can be up to four pictures away.
+- From the side, the arm that swings looks thin while she runs, and her near eye is close to the strand of hair.
+- Single pixels at her hip and on the rim of the blade come and go.
+- The ponytail swings far when she stops from a run.
+
+**What step 37 has to know**
+
+- `swing`, `roll`, `dig`, `hurt` and `beaten` are drawn from four sides and only show on the screen with all movements (F7). They are in the sheet `hero-actions`, which has larger pictures. `HeroPicture` draws from either sheet.
+- They have no `next`, because the way back to standing is in the other sheet. The game starts `stand` when `HasEnded` is true.
+- The moments are in the file: `swing` at picture 3 of the swing, `ground` and `foot-down` in the roll, `dig` and `throw` in the dig, and `ground` in `beaten`. The streak of the blade is part of the pictures.
+- The tip of the blade is about 23 pixels in front of her while she digs, so a hole that is a whole tile away is out of reach. Let her dig at her feet, or make her step forward.
+
+**What only csb can say** is whether she looks like the woman of Spadework, whether she moves well from all sides, and whether running at full stick and walking with Shift is right.
 
 ***
 
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 35 its hero, still made of plain shapes, [walks around a test area](#what-step-35-settled).
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 36 its hero, [drawn from 16 sides](#what-step-36-settled), runs around [a test area](#what-step-35-settled) of plain shapes.
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1469,7 +1517,7 @@ It ends with the badger beaten and driven off, not killed.
 
 #### How she looks from above
 
-The view is slanted, as in many classic RPGs: the ground is seen from above, and people are seen from the front, side and back. She stays the woman in [csb's picture](platformer/hero-reference.png). The puppet of Spadework already works with depth and can turn, so it should be able to draw her from four sides. Her face, hair and back still need new shapes, and this is a guess until step 36 tries it. Step 36 exists so that csb judges it early.
+The view is slanted, as in many classic RPGs: the ground is seen from above, and people are seen from the front, side and back. She stays the woman in [csb's picture](platformer/hero-reference.png). Spadework's puppet could not draw her from the front and from behind, because its parts are flat plates that are placed in depth. So [step 36](#what-step-36-settled) gave her a body with real volume, and kept her sizes, her colors and the way in which movements are written down. csb has yet to judge her.
 
 Because csb wants very fluid animation: walking and running keep 24 or more frames, her feet do not slide, the ponytail and shovel swing behind, and no animation delays the controls.
 
@@ -1635,8 +1683,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high |
 | [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high |
 | [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high |
-| [36. Draw her from above](#step-36-draw-her-from-above) | Next | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
-| [37. Fight](#step-37-fight) | Waiting | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
+| [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
+| [37. Fight](#step-37-fight) | Next | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
 | [38. Draw the world](#step-38-draw-the-world) | Waiting | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
 | [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
 | [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
@@ -2638,6 +2686,8 @@ In games/DeepSett/art, draw her facing down, up, left and right in the slanted v
 
 Done when csb can walk her around the test area on Windows. In your report, show enlarged pictures of each direction, say how to change a color and a pose, and say honestly where she looks stiff or wrong. Ask csb to judge before step 37 starts.
 ```
+
+**Result:** done on 2026-12-26, except that csb has yet to judge her. She stands, walks, runs, starts, stops and turns in [Deep Sett](../../games/DeepSett/docs/manual.md), drawn from 16 sides, and her feet do not slide. The swing, the roll, digging, being hit and being beaten are drawn from four sides and wait for step 37 on a screen that F7 opens. All tests pass, and Spadework's pictures did not change by a single byte. [What step 36 settled](#what-step-36-settled) has the decisions and says where she is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 37: Fight
 

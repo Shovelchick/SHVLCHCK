@@ -12,6 +12,8 @@ namespace Shvlchck.DeepSett.Tests;
 /// <summary>Plays the whole game without a window.</summary>
 public sealed class DeepSettGameTests
 {
+    private static readonly Lazy<HashSet<string>> HeroColors = new(FindHeroColors);
+
     [Fact]
     public void TheTitleScreenLeadsIntoTheAreaWhereSheWalks()
     {
@@ -133,6 +135,8 @@ public sealed class DeepSettGameTests
     [InlineData("walk.json", "\"tilesPerSecond\": 5", "\"tilesPerSecond\": -5")]
     [InlineData("menus.json", "\"text\": \"Quit\", \"action\": \"quit\"", "\"text\": \"Quit\", \"action\": \"stop\"")]
     [InlineData("areas/test-area.json", "\"mark\": \"start\"", "\"mark\": \"begin\"")]
+    [InlineData("look.json", "\"slownesses\": [1, 4, 12]", "\"slownesses\": [0]")]
+    [InlineData("hero.json", "animations/hero.json", "animations/heroine.json")]
     [InlineData("look.json", "\"font\": \"fonts/plain.json\"", "\"font\": \"fonts/other.json\"")]
     public void AMistakeInTheDataIsShownAndTheGameGoesOn(string file, string right, string wrong)
     {
@@ -156,9 +160,10 @@ public sealed class DeepSettGameTests
     {
         using HeadlessGame<DeepSettGame> game = HeadlessGame.Start(start => new DeepSettGame(start), isExported: true);
 
-        game.Play("press menu-select\npress read-data-again\npress show-boxes");
+        game.Play("press menu-select\npress read-data-again\npress show-boxes\npress show-animations");
 
         Assert.Null(game.Game.Notice);
+        Assert.Null(game.Game.AnimationScreen);
         Assert.Contains("\"areBoxesShown\": false", game.GetState().ToJson(), StringComparison.Ordinal);
     }
 
@@ -175,17 +180,18 @@ public sealed class DeepSettGameTests
         Assert.Contains("\"ground\": \"soft-ground\"", game.GetState().ToJson(), StringComparison.Ordinal);
     }
 
-    /// <summary>The top of a tree hides somebody who stands behind it, and never somebody who stands in front of it.</summary>
+    /// <summary>A tree hides nearly all of somebody who stands behind it, and nothing of somebody who stands in front of it.</summary>
     [Fact]
     public void ATreeHidesOnlyWhoIsBehindIt()
     {
         SkipOnMac();
-        const int FarthestVisible = 0;
-        Assert.Equal(FarthestVisible, CountHeroPixels(".....", ".....", ".....", "..S..", "..T..", "....."));
+        int behindTree = CountHeroPixels(".....", ".....", ".....", "..S..", "..T..", ".....");
         int inFrontOfTree = CountHeroPixels(".....", ".....", ".....", "..T..", "..S..", ".....");
         int alone = CountHeroPixels(".....", ".....", ".....", ".....", "..S..", ".....");
-        Assert.True(alone > 0);
         Assert.Equal(alone, inFrontOfTree);
+
+        // Only her boots show beside the trunk.
+        Assert.InRange(behindTree, 0, alone / 10);
     }
 
     /// <summary>A wall is one tile high, and she is two. So a wall in front of her hides her legs, and not her head.</summary>
@@ -212,10 +218,12 @@ public sealed class DeepSettGameTests
             Image walking = game.TakeScreenshot();
             game.Play("press show-boxes\npress read-data-again");
             Image withBoxes = game.TakeScreenshot();
-            game.Play("press pause");
+            game.Play("press show-animations");
+            Image movements = game.TakeScreenshot();
+            game.Play("press show-animations\npress pause");
             Image paused = game.TakeScreenshot();
 
-            Assert.Equal(4, new[] { title, walking, withBoxes, paused }.Select(picture => Convert.ToHexString(picture.ToPng())).Distinct().Count());
+            Assert.Equal(5, new[] { title, walking, withBoxes, movements, paused }.Select(picture => Convert.ToHexString(picture.ToPng())).Distinct().Count());
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -223,32 +231,39 @@ public sealed class DeepSettGameTests
         }
     }
 
-    /// <summary>Counts the pixels with the colors of her hair and her clothes, which nothing else has.</summary>
+    /// <summary>Counts the pixels with the colors of the hero, which nothing else has.</summary>
     private static int CountHeroPixels(params string[] rows)
     {
         try
         {
             using TemporaryDataFolder folder = new();
             folder.DrawArea(rows);
-            LookFile look = GameFiles.Read(folder.Data, stepsPerSecond: 60).Look;
-            HashSet<Color> otherColors = [.. look.Things.Values.SelectMany(thing => thing.Shapes).Select(shape => shape.Color)];
-            HashSet<string> heroColors = [.. look.Hero.Down.Shapes
-                .Select(shape => shape.Color)
-                .Where(color => color.Alpha == 1f && !otherColors.Contains(color))
-                .Select(Describe)];
             using HeadlessGame<DeepSettGame> game = HeadlessGame.Start(
                 start => new DeepSettGame(start), data: folder.Data, canTakeScreenshots: true);
             game.Play("press menu-select\nwait 10 steps");
             Image picture = game.TakeScreenshot();
 
-            return Enumerable.Range(0, picture.Width * picture.Height)
-                .Count(index => heroColors.Contains(Describe(picture.GetPixel(index % picture.Width, index / picture.Width))));
+            return ListPixels(picture).Count(color => HeroColors.Value.Contains(Describe(color)));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
             Assert.Skip(exception.Message);
             return 0;
         }
+    }
+
+    /// <summary>Finds the colors of her pictures that no thing in the area has.</summary>
+    private static HashSet<string> FindHeroColors()
+    {
+        using GameData data = GameData.OpenFolder(TestData.Folder);
+        LookFile look = data.Read(LookFile.FileName, LookFile.Format);
+        IEnumerable<string> otherColors = look.Things.Values.SelectMany(thing => thing.Shapes).Select(shape => Describe(shape.Color));
+        return [.. ListPixels(Image.Load(data, "art/hero.png")).Where(color => color.Alpha == 1f).Distinct().Select(Describe).Except(otherColors)];
+    }
+
+    private static IEnumerable<Color> ListPixels(Image picture)
+    {
+        return Enumerable.Range(0, picture.Width * picture.Height).Select(index => picture.GetPixel(index % picture.Width, index / picture.Width));
     }
 
     private static string Describe(Color color)

@@ -49,6 +49,8 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `JUKEBOX1` | A data file of the jukebox has a mistake that the check command cannot find, such as a `music.json` without songs | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `SPADEWORK1` | A data file of Spadework has a mistake that the check command cannot find, such as a level without an exit or spikes in the air | The message names the file and says how to correct it. For a map, it also has the line and the column. The error comes from the game and not from the engine |
 | `SPADEWORK2` | A text file of the hero, the creatures or the world has a mistake that no schema can find, such as key poses in the wrong order or a material without colors. It comes from the program in `games/Spadework/art` | The message names the file and says how to correct it |
+| `DEEPSETT1` | A data file of Deep Sett has a mistake that the check command cannot find, such as an area without a start | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `DEEPSETT2` | A text file of the hero of Deep Sett has a mistake that no schema can find, such as key poses in the wrong order or a movement that copies a pose from one that does not exist. It comes from the program in `games/DeepSett/art` | The message names the file and says how to correct it |
 
 ## A gamepad does not work
 

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero-actions",
+  "sides": "four",
+  "frames": 60,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "moments": [{ "name": "ground", "frame": 32 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "eyesClosed": 1, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    {
+      "at": 4, "hips": { "x": -3, "y": 27.6, "side": 0.6 }, "lean": -16, "curl": -4, "headTilt": 24, "shoulderTwist": -14,
+      "leftArm": { "swing": 50, "bend": 40, "out": 40 }, "shovel": { "from": "shoulder", "x": 9, "y": -2, "side": 4, "turn": 110, "lift": 40 },
+      "rightGrip": { "at": 8, "hold": 1 }
+    },
+    { "at": 8, "rightFoot": { "x": -5, "y": 0, "side": 4, "tilt": 0, "out": 14 } },
+    { "at": 14, "hips": { "x": -1, "y": 27, "side": -0.6 }, "lean": 10, "curl": 14, "headTilt": -10, "eyesClosed": 0, "shoulderTwist": 6, "shovel": { "from": "ground", "x": 21, "y": 6, "side": 6, "turn": 12, "lift": -66 }, "rightGrip": { "at": 5, "hold": 1 } },
+    { "at": 20, "shovel": { "from": "ground", "x": 20, "y": -4, "side": 5, "turn": 12, "lift": -80 }, "leftArm": { "swing": 20, "bend": 30, "out": 16 }, "leftFoot": { "x": 2, "y": 0, "side": 3.6, "tilt": -20, "out": 6 }, "leftGrip": { "at": 9, "hold": 0 }, "eyesClosed": 0 },
+    { "at": 32, "hips": { "x": -1, "y": 16.4, "side": 0 }, "lean": 14, "curl": 16, "headTilt": -22, "rightFoot": { "x": -11, "y": 0, "side": 4.4, "tilt": -70, "out": 0 }, "leftFoot": { "x": -9, "y": 0, "side": 4, "tilt": -70, "out": 0 }, "shoulderTwist": 0, "leftGrip": { "at": 9, "hold": 1 } },
+    { "at": 37, "hips": { "x": -1, "y": 17.2, "side": 0 }, "shovel": { "from": "ground", "x": 20, "y": -4, "side": 3, "turn": 8, "lift": -80 } },
+    { "at": 48, "hips": { "x": -1, "y": 16.4, "side": 0 }, "lean": 18, "curl": 26, "headTilt": -44, "eyesClosed": 1 },
+    { "at": 59, "hips": { "x": -1, "y": 16.2, "side": 0 }, "lean": 18, "curl": 28, "headTilt": -48 }
+  ]
+}

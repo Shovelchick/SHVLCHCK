@@ -11,6 +11,13 @@ internal sealed record WalkFeel
     [DataValue("The speed, in tiles per second. It is the same in every direction.", Minimum = 0.1, Maximum = 100)]
     public required float TilesPerSecond { get; init; }
 
+    [DataValue(
+        "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a "
+            + "little is slow without it.",
+        Minimum = 0.05,
+        Maximum = 1)]
+    public required float SlowShare { get; init; }
+
     [DataValue("How long it takes to get from standing to the full speed. With 0 it happens at once.", Minimum = 0, Maximum = 5)]
     public required float SecondsToFullSpeed { get; init; }
 
