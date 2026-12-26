@@ -25,15 +25,20 @@ internal sealed class PlatformerCharacter
     private bool isFirstStepOfJump;
     private bool isJumpCutShort;
 
+    /// <summary>Whether something threw the character up, so the jump button does not change how high it gets.</summary>
+    private bool isThrown;
+
     /// <param name="map">The map.</param>
     /// <param name="feel">How the character moves. <see cref="FindMistake"/> must have found nothing wrong with it.</param>
     /// <param name="feet">Where the feet are, in tiles from the lower left corner of the map. There must be room.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    public PlatformerCharacter(TileMap map, CharacterFeel feel, Vector2 feet, int stepsPerSecond)
+    /// <param name="movingLedges">Ledges that move and carry the character, or null for none. Move them before each step.</param>
+    public PlatformerCharacter(
+        TileMap map, CharacterFeel feel, Vector2 feet, int stepsPerSecond, IReadOnlyList<MovingLedge>? movingLedges = null)
     {
         this.feel = feel;
         stepSeconds = 1f / stepsPerSecond;
-        box = new TileBox(map, feel.Size.TilesWide, feel.Size.TilesHigh, feet);
+        box = new TileBox(map, feel.Size.TilesWide, feel.Size.TilesHigh, feet, movingLedges);
         jumpCurve = new JumpCurve(feel.Jump, stepSeconds);
         stepsToJumpAfterEdge = CountSteps(feel.Helps.SecondsToJumpAfterEdge, stepsPerSecond);
         stepsToJumpBeforeLanding = CountSteps(feel.Helps.SecondsToJumpBeforeLanding, stepsPerSecond);
@@ -54,6 +59,15 @@ internal sealed class PlatformerCharacter
 
     public bool FacesRight { get; private set; } = true;
 
+    /// <summary>Gets how far the last step went to the side, in tiles, without the way that a moving ledge carried the character.</summary>
+    public float WalkedDistance { get; private set; }
+
+    /// <summary>Gets whether a jump began in the last step.</summary>
+    public bool HasJumped { get; private set; }
+
+    /// <summary>Gets whether the character went from the air to the ground in the last step.</summary>
+    public bool HasLanded { get; private set; }
+
     /// <summary>Finds values that do not fit together.</summary>
     /// <param name="feel">The values.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
@@ -66,6 +80,10 @@ internal sealed class PlatformerCharacter
     public void Step(CharacterInput input)
     {
         PreviousFeet = Feet;
+        HasJumped = false;
+        HasLanded = false;
+        FollowMovingLedges();
+
         stepsSinceJumpPress = input.IsJumpPressed ? 0 : CountOn(stepsSinceJumpPress, stepsToJumpBeforeLanding);
         stepsSinceEdge = IsOnGround ? null : CountOn(stepsSinceEdge, stepsToJumpAfterEdge);
 
@@ -86,6 +104,29 @@ internal sealed class PlatformerCharacter
         }
     }
 
+    /// <summary>Throws the character up and to the side, whatever it was doing.</summary>
+    /// <param name="tilesHigh">How high the feet get, in tiles.</param>
+    /// <param name="speedToTheRight">The speed to the side, in tiles per second. To the left it is below 0.</param>
+    /// <param name="canBeCutShort">Whether letting go of the jump button ends the way up early, as in a jump.</param>
+    public void Throw(float tilesHigh, float speedToTheRight, bool canBeCutShort = false)
+    {
+        IsOnGround = false;
+        stepsSinceEdge = null;
+        stepsSinceJumpPress = null;
+        speedRight = speedToTheRight;
+        speedUp = jumpCurve.GetSpeedForHeight(tilesHigh);
+        isThrown = !canBeCutShort;
+        isFirstStepOfJump = false;
+        isJumpCutShort = false;
+    }
+
+    /// <summary>Moves the character a little to the side, without a change of its speed. A wall stops it as always.</summary>
+    /// <param name="distance">How far, in tiles. To the left it is below 0.</param>
+    public void Shift(float distance)
+    {
+        box.MoveSideways(distance, staysOnGround: IsOnGround);
+    }
+
     private static int CountSteps(float seconds, int stepsPerSecond)
     {
         return (int)MathF.Round(seconds * stepsPerSecond);
@@ -95,6 +136,20 @@ internal sealed class PlatformerCharacter
     private static int? CountOn(int? steps, int most)
     {
         return steps < most ? steps + 1 : null;
+    }
+
+    /// <summary>The ledges have moved already, so this comes before everything that the character does.</summary>
+    private void FollowMovingLedges()
+    {
+        if (IsOnGround)
+        {
+            box.RideMovingLedge();
+        }
+
+        if (speedUp <= 0f)
+        {
+            box.LiftOntoMovingLedge();
+        }
     }
 
     private void TryToJumpOrDrop(bool wantsToDrop)
@@ -109,9 +164,11 @@ internal sealed class PlatformerCharacter
             IsOnGround = false;
             stepsSinceJumpPress = null;
             stepsSinceEdge = null;
+            HasJumped = true;
             speedUp = jumpCurve.StartSpeed;
             isFirstStepOfJump = true;
             isJumpCutShort = false;
+            isThrown = false;
         }
     }
 
@@ -124,7 +181,9 @@ internal sealed class PlatformerCharacter
 
         float nextSpeed = GetNextSpeed(direction * feel.Run.TilesPerSecond);
         float distance = (speedRight + nextSpeed) / 2f * stepSeconds;
+        float startX = Feet.X;
         speedRight = box.MoveSideways(distance, staysOnGround: IsOnGround) ? nextSpeed : 0f;
+        WalkedDistance = Feet.X - startX;
     }
 
     private float GetNextSpeed(float wantedSpeed)
@@ -163,7 +222,7 @@ internal sealed class PlatformerCharacter
     private void RiseOrFall(bool isJumpHeld)
     {
         // A jump that was pressed before landing can begin after the button was let go. It still counts as a tap.
-        isJumpCutShort |= !isJumpHeld && !isFirstStepOfJump;
+        isJumpCutShort |= !isJumpHeld && !isFirstStepOfJump && !isThrown;
         isFirstStepOfJump = false;
 
         JumpStep step = jumpCurve.Advance(speedUp, isJumpCutShort);
@@ -180,6 +239,7 @@ internal sealed class PlatformerCharacter
         {
             speedUp = 0f;
             IsOnGround = true;
+            HasLanded = true;
         }
     }
 }

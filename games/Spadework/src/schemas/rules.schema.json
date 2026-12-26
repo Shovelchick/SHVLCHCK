@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rules",
+  "description": "Digging, being hurt, jumping on creatures and touching things. How she runs and jumps is in feel.json, and the creatures are in creatures.json.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "digging": {
+      "description": "How the shovel digs loose earth.",
+      "type": "object",
+      "properties": {
+        "secondsUntilHitInFront": {
+          "description": "How long it takes until the blade hits the earth in front of her, in seconds. She stands still until then. The moment 'dig' of the animation 'dig-front' must be at the same time.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsUntilHitBelow": {
+          "description": "The same for the earth below her and the animation 'dig-below'.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsAfterHit": {
+          "description": "How long after the hit the next digging can begin, in seconds. She can already run and jump during this time.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "reachTiles": {
+          "description": "How far in front of the middle of her box the blade reaches, in tiles. It must reach out of the box.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "downToDigBelow": {
+          "description": "How far down the stick must point to dig below her, where 1 is all the way. A key or a button is always 1.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "secondsUntilHitInFront",
+        "secondsUntilHitBelow",
+        "secondsAfterHit",
+        "reachTiles",
+        "downToDigBelow"
+      ],
+      "additionalProperties": false
+    },
+    "hits": {
+      "description": "What happens when something hurts the hero.",
+      "type": "object",
+      "properties": {
+        "mostHits": {
+          "description": "How many hits lead back to the last checkpoint.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "secondsSafe": {
+          "description": "How long nothing hurts her after a hit, and after going back to a checkpoint, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsWithoutControl": {
+          "description": "How long she cannot be steered after a hit, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "thrownTilesHigh": {
+          "description": "How high a hit throws her, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "thrownTilesPerSecond": {
+          "description": "How fast a hit throws her away from what hurt her, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "mostHits",
+        "secondsSafe",
+        "secondsWithoutControl",
+        "thrownTilesHigh",
+        "thrownTilesPerSecond"
+      ],
+      "additionalProperties": false
+    },
+    "stomping": {
+      "description": "How she jumps on a creature.",
+      "type": "object",
+      "properties": {
+        "bounceTilesHigh": {
+          "description": "How high she bounces off a creature, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "bounceTilesHighWithJump": {
+          "description": "How high she bounces while the jump button is held, in tiles. Letting go ends it early, as in a jump.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "tilesBelowTop": {
+          "description": "How far below the top of a creature her feet can already be so that it still counts as jumping on it, in tiles. More is easier.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "bounceTilesHigh",
+        "bounceTilesHighWithJump",
+        "tilesBelowTop"
+      ],
+      "additionalProperties": false
+    },
+    "touching": {
+      "description": "How large the things are that she can touch. Each one stands in the middle of its tile, at the bottom.",
+      "type": "object",
+      "properties": {
+        "spikes": {
+          "description": "The part of a tile with spikes that hurts. A little less than the picture is fair.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "seed": {
+          "description": "A seed. A little more than the picture makes it easy to collect.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "goldenEgg": {
+          "description": "The golden egg.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "checkpoint": {
+          "description": "A checkpoint.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "exit": {
+          "description": "The exit. She must stand on the ground in it.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "spikes",
+        "seed",
+        "goldenEgg",
+        "checkpoint",
+        "exit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "digging",
+    "hits",
+    "stomping",
+    "touching"
+  ],
+  "additionalProperties": false
+}

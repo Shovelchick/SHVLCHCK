@@ -24,11 +24,15 @@ internal static class HeroAnimation
     public const string Fall = "fall";
     public const string Land = "land";
     public const string LandRunning = "land-running";
+    public const string DigInFront = "dig-front";
+    public const string DigBelow = "dig-below";
+    public const string Hurt = "hurt";
 
     private static readonly string[] Names =
     [
         Stand, StartWalking, Walk, Start, Run, StopWithNearFoot, StopWithFarFoot, Turn, TurnToRun, TurnWhileRunning, TurnInAir,
         TakeOffFromNearFoot, TakeOffFromFarFoot, Rise, Top, StepOff, Fall, Land, LandRunning,
+        DigInFront, DigBelow, Hurt,
     ];
 
     /// <summary>Finds an animation that the game needs and that is not there.</summary>
@@ -55,6 +59,9 @@ internal static class HeroMoment
 
     /// <summary>She faces the viewer, in the middle of turning around.</summary>
     public const string Front = "front";
+
+    /// <summary>The blade hits the earth. The rules for digging must have the same time.</summary>
+    public const string Dig = "dig";
 
     /// <summary>The hardest part of stopping or landing is over.</summary>
     public const string Settling = "settling";

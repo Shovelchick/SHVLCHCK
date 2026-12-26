@@ -45,8 +45,8 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `JUKEBOX1` | A data file of the jukebox has a mistake that the check command cannot find, such as a `music.json` without songs | The message names the file and says how to correct it. The error comes from the game and not from the engine |
-| `SPADEWORK1` | A data file of Spadework has a mistake that the check command cannot find, such as a map with a row that is too short | The message names the file and says how to correct it. For a map, it also has the line and the column. The error comes from the game and not from the engine |
-| `SPADEWORK2` | A text file of the hero or the world has a mistake that no schema can find, such as key poses in the wrong order or a material without colors. It comes from the program in `games/Spadework/art` | The message names the file and says how to correct it |
+| `SPADEWORK1` | A data file of Spadework has a mistake that the check command cannot find, such as a map with a row that is too short or spikes in the air | The message names the file and says how to correct it. For a map, it also has the line and the column. The error comes from the game and not from the engine |
+| `SPADEWORK2` | A text file of the hero, the creatures or the world has a mistake that no schema can find, such as key poses in the wrong order or a material without colors. It comes from the program in `games/Spadework/art` | The message names the file and says how to correct it |
 
 ## A gamepad does not work
 

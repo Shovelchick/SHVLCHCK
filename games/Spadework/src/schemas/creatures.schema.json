@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "creatures",
+  "description": "The creatures: how large they are, how they move and which animations they have. Where they are is in each level.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "falling": {
+      "description": "How fast a creature falls that nothing holds.",
+      "type": "object",
+      "properties": {
+        "tilesPerSecondSquared": {
+          "description": "How much faster it gets in each second, in tiles per second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "mostTilesPerSecond": {
+          "description": "The highest speed, in tiles per second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "tilesPerSecondSquared",
+        "mostTilesPerSecond"
+      ],
+      "additionalProperties": false
+    },
+    "secondsSquashed": {
+      "description": "How long a creature can still be seen after the hero jumped on it, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "beetle": {
+      "description": "The beetle walks to and fro. It turns around at walls and at the edge of its ground.",
+      "type": "object",
+      "properties": {
+        "tilesPerSecond": {
+          "description": "How fast it walks.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "animations": {
+          "description": "The file with its animations.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "size": {
+          "description": "How large it is, for touching the hero and the ground. It can be at most one tile wide.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "secondsToTurn": {
+          "description": "How long it takes to turn around, in seconds. Its animation 'turn' should take as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "tilesPerSecond",
+        "animations",
+        "size",
+        "secondsToTurn"
+      ],
+      "additionalProperties": false
+    },
+    "frog": {
+      "description": "The frog waits, crouches and hops. It never hops into a wall or a pit.",
+      "type": "object",
+      "properties": {
+        "secondsSitting": {
+          "description": "How long it sits between two hops, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "secondsCrouching": {
+          "description": "How long it crouches before a hop, in seconds, so that the player can see it coming. Its animation 'crouch' should take as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hopTilesHigh": {
+          "description": "How high it hops, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "hopTilesFar": {
+          "description": "How far it hops on flat ground, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "hopsOneWay": {
+          "description": "After how many hops in one direction it turns around, so that it stays near its place.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "animations": {
+          "description": "The file with its animations.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "size": {
+          "description": "How large it is, for touching the hero and the ground. It can be at most one tile wide.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "secondsToTurn": {
+          "description": "How long it takes to turn around, in seconds. Its animation 'turn' should take as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "secondsSitting",
+        "secondsCrouching",
+        "hopTilesHigh",
+        "hopTilesFar",
+        "hopsOneWay",
+        "animations",
+        "size",
+        "secondsToTurn"
+      ],
+      "additionalProperties": false
+    },
+    "bee": {
+      "description": "The bee flies to and fro around its place, and up and down a little.",
+      "type": "object",
+      "properties": {
+        "tilesToEachSide": {
+          "description": "How far it flies away from its place to each side, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 50
+        },
+        "secondsForRound": {
+          "description": "How long it takes to fly to the other end and back, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "tilesUpAndDown": {
+          "description": "How far it flies up and down from its place, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "wavesInRound": {
+          "description": "How often it goes up and down in one round.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "animations": {
+          "description": "The file with its animations.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "size": {
+          "description": "How large it is, for touching the hero and the ground. It can be at most one tile wide.",
+          "type": "object",
+          "properties": {
+            "tilesWide": {
+              "description": "The width in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            },
+            "tilesHigh": {
+              "description": "The height in tiles.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "tilesWide",
+            "tilesHigh"
+          ],
+          "additionalProperties": false
+        },
+        "secondsToTurn": {
+          "description": "How long it takes to turn around, in seconds. Its animation 'turn' should take as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "tilesToEachSide",
+        "secondsForRound",
+        "tilesUpAndDown",
+        "wavesInRound",
+        "animations",
+        "size",
+        "secondsToTurn"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "falling",
+    "secondsSquashed",
+    "beetle",
+    "frog",
+    "bee"
+  ],
+  "additionalProperties": false
+}

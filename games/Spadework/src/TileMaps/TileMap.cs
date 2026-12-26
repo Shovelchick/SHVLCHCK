@@ -17,6 +17,12 @@ internal sealed class TileMap
         Marks = marks;
     }
 
+    /// <summary>Makes a map that can change without changing this one.</summary>
+    public TileMap Copy()
+    {
+        return new TileMap((TileShape[,])shapes.Clone(), Marks);
+    }
+
     public int Columns => shapes.GetLength(0);
 
     public int Rows => shapes.GetLength(1);
@@ -31,5 +37,14 @@ internal sealed class TileMap
         }
 
         return row >= 0 && row < Rows ? shapes[column, row] : TileShape.Empty;
+    }
+
+    /// <summary>Takes a tile away, so that nothing is there. Every box in the map notices it in its next move.</summary>
+    /// <remarks>Only taking away is possible, because a new tile could be where a box is.</remarks>
+    /// <param name="column">The column of the tile, which must be in the map.</param>
+    /// <param name="row">The row of the tile, which must be in the map.</param>
+    public void Clear(int column, int row)
+    {
+        shapes[column, row] = TileShape.Empty;
     }
 }

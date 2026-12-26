@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Shvlchck.Games.Spadework.Art.Files;
-using Shvlchck.Games.Spadework.Art.Puppets;
 
 namespace Shvlchck.Games.Spadework.Art;
 
@@ -11,26 +10,28 @@ internal static class AnimationText
     /// <summary>How many pixels one tile of the game is wide.</summary>
     private const int PixelsPerTile = 32;
 
-    public static string Write(PuppetSheet sheet)
+    /// <param name="sheet">The pictures.</param>
+    /// <param name="pictureName">The name of the file with them, without its folder and extension.</param>
+    public static string Write(MotionSheet sheet, string pictureName)
     {
-        FrameSize frame = sheet.Puppet.Frame;
+        FrameSize frame = sheet.Frame;
         StringBuilder text = new();
         text.Append("{\n");
         text.Append("  \"$schema\": \"../../schemas/animations.schema.json\",\n");
         text.Append("  \"formatVersion\": 1,\n");
-        text.Append("  \"picture\": \"art/hero.png\",\n");
+        text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"art/{pictureName}.png\",\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {PixelsPerTile},\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"frame\": {{ \"width\": {frame.Width}, \"height\": {frame.Height}, ");
         text.Append(CultureInfo.InvariantCulture, $"\"originX\": {frame.FeetX}, \"originY\": {frame.FeetY} }},\n");
         text.Append("  \"animations\": {\n");
-        text.AppendJoin(",\n", sheet.Cells.Select(pair => WriteAnimation(sheet.Motions[pair.Key], pair.Value)));
+        text.AppendJoin(",\n", sheet.Motions.Select(WriteAnimation));
         text.Append("\n  }\n}\n");
         return text.ToString();
     }
 
-    private static string WriteAnimation(Motion motion, IReadOnlyList<int> cells)
+    private static string WriteAnimation(SheetMotion motion)
     {
-        MotionFile file = motion.File;
+        IMotionTiming file = motion.Timing;
         List<string> values =
         [
             file.PixelsPerFrame is float pixels
@@ -50,7 +51,7 @@ internal static class AnimationText
         }
 
         values.Add($"\"moments\": [{string.Join(", ", file.Moments.Select(moment => $"{{ \"name\": \"{moment.Name}\", \"frame\": {moment.Frame} }}"))}]");
-        values.Add($"\"cells\": [{string.Join(", ", cells)}]");
+        values.Add($"\"cells\": [{string.Join(", ", motion.Cells)}]");
         return $"    \"{motion.Name}\": {{\n      {string.Join(",\n      ", values)}\n    }}";
     }
 }

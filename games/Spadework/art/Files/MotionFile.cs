@@ -4,7 +4,7 @@ using Shvlchck.Core;
 namespace Shvlchck.Games.Spadework.Art.Files;
 
 /// <summary>The contents of a file in <c>motions/</c>: a few key poses, from which the program makes every picture.</summary>
-internal sealed record MotionFile
+internal sealed record MotionFile : IMotionTiming
 {
     public const string Folder = "motions/";
 

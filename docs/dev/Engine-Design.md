@@ -928,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 28, its hero runs and jumps through a long test level with drawn ground, plants and hills. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, and [What step 28 settled](#what-step-28-settled) about the world around her.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 29, its hero digs, rides platforms, jumps on creatures and collects seeds on the way to the exit of a long test level. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, and [What step 29 settled](#what-step-29-settled) about the rules.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -1022,7 +1022,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The 
 | She catches on corners, seams and the tops of slopes | Tests walk and jump her over every kind of join, from both sides |
 | Pixel art shimmers or shows thin gaps between tiles while the camera moves | Solved in the engine by step 27, as [Pixel art](#pixel-art) explains. Tests look for gaps in every picture of a run, and saved pictures cover five window sizes |
 | A level cannot be finished | An automatic player in the tests finishes each one |
-| Digging lets the player get stuck | A level can always be restarted, and tests dig every soft block and check the way back |
+| Digging lets the player get stuck | One button starts the level again. Tests dig every soft block of each level and check that she is never inside a block. A hole can still be too deep to jump out of, and the button is for that |
 
 ### What step 25 settled
 
@@ -1086,7 +1086,7 @@ Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual]
 - **The animations only watch.** `HeroAnimator` looks at the character after each step and chooses. It changes nothing, so it cannot delay the controls, and the picture answers in the same step as the character. The recorded tour of step 25 ends at the same places.
 - **Feet decide what fits.** Moments name the foot that is in front, and braking, taking off and running on begin with the right one. All ways to turn have the same frame for the view from the front, so a turn can become another or go back in the middle.
 - **`hero.json` has when which animation shows,** such as how fast a landing must be to bend the knees.
-- **F6 opens the development screen** and F5 also reads the pictures again. Like F5, F6 does not exist in an exported game. Digging and being hit are only in this screen until step 29.
+- **F6 opens the development screen** and F5 also reads the pictures again. Like F5, F6 does not exist in an exported game. Digging and being hit were only in this screen until step 29.
 - **The air of the test room is lighter now,** because her hair and outline were hard to see before the dark one.
 - **Pictures load faster.** Her picture took more than a second to load during development. The decoder now copies rows that are already in the engine's own format, and her frames have less empty space, so it takes a tenth of that.
 
@@ -1157,11 +1157,54 @@ Step 28 drew the world on 2026-12-25. [The manual](../../games/Spadework/docs/ma
 - **The help has a shadow,** because it now stands in front of a bright sky.
 - `TilePictures` and `HillPicture` are gone, with their numbers in `look.json`.
 
-**What step 29 has to know:** hard ground that is uncovered by digging gets grass on top, like all other ground. If that looks wrong, it needs an upper edge without grass. `Level.LooseEarth` says which tiles can be dug, and it never changes yet.
+**What step 29 has to know:** hard ground that is uncovered by digging gets grass on top, like all other ground. If that looks wrong, it needs an upper edge without grass. `Level.LooseEarth` says which tiles can be dug. Step 29 kept the grass, which looks right in the pictures.
 
 **How it was tested:** tests draw all pictures again and compare them with the saved ones, look for seams in the backgrounds and the ground, and compare the drawn slopes with the ground that holds her. Each case of the edges has a small map. The saved pictures at five window sizes are new, and the tour of step 25 and the run of the automatic player end as before.
 
 **What only csb can say** is whether the world looks good.
+
+### What step 29 settled
+
+Step 29 gave her things to do on 2026-12-26. [The manual](../../games/Spadework/docs/manual.md#what-there-is) says what each thing does and which numbers to change.
+
+**Digging** (`Digger` in `src/Rules`)
+
+- **Digging only takes tiles away,** one at a time, from a copy of the level's map. So it can never leave her inside a block. The level itself never changes, and starting again makes a new copy.
+- **In front of her, the tile at her chest goes first, then the one at her feet.** Two swings open a way that she can walk through.
+- **Until the blade hits, she stands still, and a jump calls the swing off.** After the hit she can run at once. So digging has weight, but never holds her when she must get away.
+- **While she digs below her, she moves toward the middle of the tile.** Otherwise she would often hang on the edge of the hole.
+- **A hole can be too deep to jump out of.** R, or the start button, begins the level again. Step 31 can put the same into the pause menu.
+- Hard ground that digging uncovers gets grass on top. The edges change by themselves, as step 28 planned.
+
+**Platforms** (`MovingLedge` and `TileBox` in `src/TileMaps`, `MovingPlatform` in `src/Rules`)
+
+- **A moving platform is a ledge.** It holds only what comes from above and never pushes. When a wall or a ceiling stops her, the platform goes on without her. So it cannot crush her or push her into the ground, whatever its way is.
+- **It moves before she does, and carries her with the same looks at the map as her own steps.**
+- **She does not take its speed with her when she jumps off.** A jump is always as wide as the same jump from the ground, which is easier to judge.
+- **Its place follows from the step alone,** so nothing adds up, and two platforms never drift apart.
+
+**Hits, falls and checkpoints**
+
+- **Three hits or one fall** bring her back to the last checkpoint with all her hits. What she dug, collected and removed stays, so nothing has to be done twice.
+- **After a hit** she is thrown back for 0.3 seconds and blinks for 1.3. Nothing hurts her while she blinks, but she can still jump on creatures. She blinks about three times a second, which is meant to be gentle on the eyes.
+- **A creature counts as jumped on when she comes down on it.** How both moved in the last step decides, because a frog can also come up from below.
+
+**Creatures** (`src/Creatures`)
+
+- **There are three:** a beetle that walks to and fro and turns at edges and walls, a frog that hops and shows it before each hop, and a bee that flies in a flat loop. None of them uses chance or looks at the hero, so a player can learn them.
+- **`games/Spadework/art` draws them** from parts and a few keys for each movement, in text files in `art/pieces`. It is a simpler way than the puppet of the hero, without bones. The seeds, the egg, the spikes, the platforms, the checkpoint and the exit are made the same way. The beetle's walk has 24 frames, and the bee's flight 48.
+
+**The rules and the picture are apart**
+
+- **`RoomRun` has all rules and knows nothing of pictures.** `RoomAnimator` and the painters only watch it.
+- **`RoomEvents` lists what happened in each step,** with its place: a jump, a landing, the start of a swing, earth dug, hard ground hit, a creature jumped on, a hit, being beaten, a fall, a seed, the egg, a checkpoint and the exit. Sounds and effects of step 31 and the music of step 32 can follow it.
+- **`ReportState` has everything that the picture shows:** what she does, her hits, every seed, checkpoint, creature and platform that is left with its place, the last 12 events, and a small map of the surroundings made of characters.
+- **A level file says where everything is,** with characters in the map. Mistakes such as spikes in the air, a platform that would go through the ground or a second golden egg are errors with file, line and column.
+- **`rules.json` and `creatures.json` have the numbers.** The time until the blade hits is there and also in the hero's motions. A test compares the two.
+
+**How it was tested:** tests cover each rule, dig every loose tile of both levels, and move platforms through walls, ceilings and the ground to look for her inside solid tiles. The automatic player rides both platforms, jumps over spikes and creatures and reaches the exit of the long level. The recorded tour of step 25 and the saved pictures of step 28 did not change.
+
+**What only csb can say** is whether digging feels good, whether the hits are fair, and whether the creatures look as fluid as the hero.
 
 ***
 
@@ -1256,7 +1299,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
 | [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high |
 | [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium |
-| [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
+| [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Waiting | Music that reacts to danger | Opus 5.6 | medium |
@@ -2120,6 +2163,8 @@ Keep the rules apart from drawing. Extend the long test level, data/levels/long-
 Done when csb can try all of it on Windows, and tests cover each rule, among them: every soft block can be dug without her getting stuck in a block, and no platform ever leaves her inside solid ground.
 ```
 
+**Result:** done on 2026-12-26, except that csb has yet to try it. She digs, rides two platforms, and meets spikes, a beetle, a frog and a bee on the way to the exit of the long test level, with seeds, a buried golden egg and three checkpoints. All tests pass. [What step 29 settled](#what-step-29-settled) has the decisions.
+
 ### Step 30: Build the levels
 
 **Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** the pieces work by now, so this is level design and tests.
@@ -2127,11 +2172,11 @@ Done when csb can try all of it on Windows, and tests cover each rule, among the
 ```text
 Do step 30 of the SHVLCHCK game engine: build the platformer's three levels.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a long test level.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a long test level. "What step 29 settled" and "Change a level" in the game's docs/manual.md say what the pieces do and how a level file places them.
 
-Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. data/levels.json lists the levels. Players no longer get the two test levels, but F7 still reaches them during development. Show the seeds and hits left on the screen.
+Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. Until now, she stops at the exit and R plays the level again. data/levels.json lists the levels. Players no longer get the two test levels, but F7 still reaches them during development. The hits left, the seeds and the golden egg are already on the screen. All loose earth must be reachable, and a hole that is too deep to leave should be hard to dig by accident.
 
-Tests need an automatic player that follows a route through each level and reaches the exit (AutomaticPlayer already runs and jumps to the right), to prove that each can be won, and one that collects the egg. Also find a level without a start or an exit.
+Tests need an automatic player that follows a route through each level and reaches the exit (AutomaticPlayer already runs to the right, jumps and rides platforms, but does not dig), to prove that each can be won, and one that collects the egg. A level without a start is already an error. Make one without an exit an error too.
 
 Done when csb can play all three on Windows and "check" passes. In your report, give the command, the times of the automatic player, and one small change in a level file that csb could try. Ask csb to play them.
 ```
@@ -2146,9 +2191,9 @@ Do step 31 of the SHVLCHCK game engine: give the platformer menus, sounds and fi
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The platformer" and "Rules for every step". games/MarbleRun shows how a finished game does menus, saving, sounds and small effects. The platformer is games/Spadework.
 
 Build in the game:
-- Title, choice of level, pause, results, settings and licenses, with Shvlchck.Menus. A level opens when the one before it is finished.
+- Title, choice of level, pause, results, settings and licenses, with Shvlchck.Menus. The pause has "start again", which R and the start button do now. A level opens when the one before it is finished.
 - Finished levels, most seeds and eggs found, kept for the player.
-- Sounds for steps, jumping, landing, digging, seeds, the egg, hits, enemies, checkpoints and the exit, made with the "sounds" command.
+- Sounds for steps, jumping, landing, digging, seeds, the egg, hits, enemies, checkpoints and the exit, made with the "sounds" command. RoomEvents lists all of these but the steps, which are moments of her animations.
 - Small effects such as dust and flying earth.
 Texts, volumes, colors and timings are in data files.
 

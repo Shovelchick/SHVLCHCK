@@ -46,9 +46,14 @@ internal sealed class RoomPainter : IDisposable
         return TileRange.Find(new Vector2(lowerLeft.X, lowerLeft.Y), new Vector2(upperRight.X, upperRight.Y));
     }
 
-    public void Draw(Frame frame, Camera camera, Level level)
+    /// <param name="frame">The picture on the screen.</param>
+    /// <param name="camera">The camera of the picture.</param>
+    /// <param name="level">The level as it was at the start.</param>
+    /// <param name="map">Its ground as it is now.</param>
+    public void Draw(Frame frame, Camera camera, Level level, TileMap map)
     {
-        Terrain terrain = new(level);
+        Terrain start = new(level);
+        Terrain terrain = new(map, level.LooseEarth);
         TileRange visible = FindVisibleTiles(camera, frame.ScreenSize);
 
         // Edges reach a little into the next tile. Decorations reach farther, and a tree would appear all at once without this.
@@ -59,7 +64,7 @@ internal sealed class RoomPainter : IDisposable
         {
             for (int column = tiles.FirstColumn; column <= tiles.LastColumn; column++)
             {
-                DrawTile(frame, terrain, column, row);
+                DrawTile(frame, terrain, start, column, row);
             }
         }
 
@@ -67,7 +72,8 @@ internal sealed class RoomPainter : IDisposable
         {
             for (int column = decorated.FirstColumn; column <= decorated.LastColumn; column++)
             {
-                DrawDecoration(frame, terrain, column, row);
+                // Digging makes room, but a tree must not appear in it at once.
+                DrawDecoration(frame, start, column, row);
             }
         }
     }
@@ -77,7 +83,7 @@ internal sealed class RoomPainter : IDisposable
         sheet.Texture.Dispose();
     }
 
-    private void DrawTile(Frame frame, Terrain terrain, int column, int row)
+    private void DrawTile(Frame frame, Terrain terrain, Terrain start, int column, int row)
     {
         TileMaterial material = terrain.GetMaterial(column, row);
 
@@ -94,7 +100,10 @@ internal sealed class RoomPainter : IDisposable
         };
 
         DrawPiece(frame, pieces.GetBody(terrain.GetShape(column, row)), column, row, DrawLayer.Tiles);
-        DrawEdges(frame, pieces, terrain, column, row);
+
+        // Grass does not grow at once where the earth above hard ground was dug away.
+        bool isFreshlyBare = material == TileMaterial.Ground && start.GetMaterial(column, row + 1) == TileMaterial.LooseEarth;
+        DrawEdges(frame, pieces, terrain, column, row, isFreshlyBare);
     }
 
     private void DrawDecoration(Frame frame, Terrain terrain, int column, int row)
@@ -106,7 +115,7 @@ internal sealed class RoomPainter : IDisposable
         }
     }
 
-    private void DrawEdges(Frame frame, TileMaterialPieces pieces, Terrain terrain, int column, int row)
+    private void DrawEdges(Frame frame, TileMaterialPieces pieces, Terrain terrain, int column, int row, bool isFreshlyBare)
     {
         TileShape shape = terrain.GetShape(column, row);
         TileMaterialEntry entry = pieces.Entry;
@@ -119,6 +128,11 @@ internal sealed class RoomPainter : IDisposable
         DrawIf(edges.Bottom, pieces.GetBottom(shape));
         DrawIf(edges.Left, entry.Left);
         DrawIf(edges.Right, entry.Right);
+
+        if (isFreshlyBare)
+        {
+            return;
+        }
 
         if (edges.Top)
         {

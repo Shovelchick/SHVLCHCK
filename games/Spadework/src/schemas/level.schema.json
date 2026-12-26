@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "level",
-  "description": "One level: its name and its map.",
+  "description": "One level: its name, its map and how its platforms move.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -17,7 +17,7 @@
       "type": "string"
     },
     "map": {
-      "description": "The tiles of the level. The game knows two marks. 'start' is the tile that the character stands in at first, and the map needs exactly one. 'loose-earth' is a solid tile that a shovel can dig.",
+      "description": "The tiles of the level, with everything that is in it. These marks are for tiles with the shape 'empty'. 'start' is the tile that the hero stands in at first, and the map needs exactly one. 'seed' is something to collect, and 'golden-egg' the hidden thing of which there is at most one. 'spikes' hurt. 'checkpoint' is where she comes back to, and 'exit' is where the level ends. 'beetle', 'frog' and 'bee' are creatures. The name of a platform in 'platforms' is a mark too: draw it as often side by side as the platform is wide, at the place where it begins. These marks are for tiles with the shape 'solid'. 'loose-earth' can be dug, and 'buried-seed' and 'buried-golden-egg' are loose earth with something in it.",
       "type": "object",
       "properties": {
         "legend": {
@@ -66,6 +66,46 @@
         "rows"
       ],
       "additionalProperties": false
+    },
+    "platforms": {
+      "description": "How the platforms move, by the name that their tiles have as a mark. Leave it out when the level has none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "tilesRight": {
+            "description": "How far it goes to the right, in tiles. Below 0 it goes to the left.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "tilesUp": {
+            "description": "How far it goes up, in tiles. Below 0 it goes down.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "secondsOneWay": {
+            "description": "How long it takes to get to the other end, in seconds. It starts and stops softly.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 120
+          },
+          "secondsWaiting": {
+            "description": "How long it waits at each end, in seconds.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "tilesRight",
+          "tilesUp",
+          "secondsOneWay",
+          "secondsWaiting"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

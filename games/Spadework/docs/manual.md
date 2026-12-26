@@ -1,6 +1,6 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. So far, she runs and jumps through a long test level and a small test room. Digging and the real levels come later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. So far, there is a long test level and a small test room with everything that the game has: loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, a hidden golden egg, checkpoints and an exit. The real levels, menus and sounds come later. [The roadmap](../../../docs/ROADMAP.md) says when.
 
 ## Controls
 
@@ -8,19 +8,46 @@ A small 2D platformer about a woman with a shovel. It is being built step by ste
 |---|---|---|
 | Run | Left and right arrow keys, or A and D | Left stick or direction buttons |
 | Jump. Hold the button longer to jump higher | Space, up arrow key or W | Bottom button |
-| Drop through a wooden ledge | Down arrow key or S, and jump | Left stick or direction button down, and jump |
+| Dig in front of her | X or J | Left button |
+| Dig below her | Down arrow key or S, and dig | Left stick or direction button down, and dig |
+| Drop through a wooden ledge or platform | Down arrow key or S, and jump | Left stick or direction button down, and jump |
+| Start the level again | R | Start button |
 | Read the data files again and go back to the start | F5 | |
 | See each animation on its own, and go back | F6 | |
 | Go to the next level | F7 | |
 | Read the licenses | F1 | Back button |
 
-You can jump up through the wooden ledges. The brown ground with grass on it and the light, loose earth are solid. Trees, bushes and other plants are only there to look nice. Later, her shovel will dig the loose earth.
+You can jump up through the wooden ledges. The brown ground with grass on it and the light, loose earth are solid. Trees, bushes and other plants are only there to look nice.
 
 Three small helps make jumps work that you only just missed:
 
 - You can still jump a moment after you ran off an edge.
 - A jump that you press a moment before landing still counts.
 - When your head only just hits a corner, you slip past it.
+
+## What there is
+
+Reach the door at the end of the level. The line at the bottom says how many hits you have left, how many seeds you have, and whether you found the golden egg.
+
+| Thing | What it does |
+|---|---|
+| Loose earth, light and full of clods | Her shovel removes one tile at a time, in front of her or below her. In front, she takes the tile at her chest first, and then the one at her feet. It stays away until the level starts again |
+| Hard ground | Never breaks |
+| Seeds | Collect them by touching them. Some are inside loose earth |
+| Golden egg | Each level hides one |
+| Moving platforms | They carry her. Like a ledge, they hold only what comes from above, so they never push or crush her |
+| Spikes | Hurt |
+| Beetle | Walks to and fro and turns at edges and walls |
+| Frog | Sits, crouches and hops to and fro. When it crouches, it is about to hop |
+| Bee | Flies in a flat loop |
+| Pole with a flag | A checkpoint. The flag goes up when she touches it, and she comes back to the last one that she touched |
+| Door | The exit. The level is finished |
+
+- **Jump on a creature** to remove it. She bounces off it, and higher when you hold jump. Touching it in any other way hurts.
+- **After a hit** she is thrown back and blinks. While she blinks, nothing else hurts her.
+- **After three hits or one fall** she is back at the last checkpoint with all her hits. What she dug, collected and removed stays that way.
+- **Digging takes a moment.** Until the blade hits, a jump calls it off. When you hold the button, she digs on.
+- **If you dig a hole that is too deep to jump out of,** press R. The level starts again, with all its earth and seeds.
 
 ## Start the game
 
@@ -44,6 +71,22 @@ Heights and distances are in tiles, and times in seconds. These are good ones to
 | `jump.shortestTilesHigh` | 1 | How high a tap jumps |
 | `run.tilesPerSecond` | 7 | The full speed |
 | `run.onGround` and `run.inAir` | 0.06 to 0.2 | How long it takes to speed up, stop and turn. 0 is at once, and more feels like ice |
+
+## Change the rules
+
+The numbers for digging, hits and touching things are in [`rules.json`](../src/data/rules.json). F5 reads them again:
+
+| Value | Now | What changes |
+|---|---|---|
+| `digging.secondsUntilHitInFront` and `secondsUntilHitBelow` | 0.2 and 0.23 | Less makes digging quicker. The moment `dig` in `dig-front.json` and `dig-below.json` of the hero's motions should then be at the same time, or the earth breaks before the blade reaches it in the picture |
+| `digging.secondsAfterHit` | 0.18 | How long it takes until she can dig again |
+| `digging.reachTiles` | 0.85 | How far in front of her the shovel reaches |
+| `hits.mostHits` | 3 | How many hits send her back |
+| `hits.secondsSafe` | 1.3 | How long nothing hurts after a hit |
+| `stomping.bounceTilesHigh` and `bounceTilesHighWithJump` | 1.4 and 3.25 | How high she bounces off a creature, and how high when jump is held |
+| `touching` | | How large each thing is for touching. The area of the spikes is smaller than their picture, which is kinder |
+
+The creatures are in [`creatures.json`](../src/data/creatures.json): their sizes and speeds, how high and far the frog hops, and how large the loop of the bee is. For example, `beetle.tilesPerSecond` is 1.5, and 3 makes the beetles twice as fast. Their legs keep up by themselves.
 
 ## Change the camera
 
@@ -73,7 +116,7 @@ Press F6 while the game runs. The screen shows one animation enlarged, and the s
 | F5 | Read the pictures and all other data again |
 | F6 | Back to the level |
 
-The digging and the being hit are only here so far. The game gets the rules for them later. An exported game does not have this screen.
+An exported game does not have this screen.
 
 ## Change how she looks and moves
 
@@ -112,6 +155,10 @@ A foot with `"planted": true` moves back exactly as fast as the ground. Keep the
 
 When which animation shows is in [`hero.json`](../src/data/hero.json). Nothing there changes how she moves.
 
+## Change the creatures and things
+
+The beetle, the frog, the bee, the seeds, the golden egg, the spikes, the platforms, the checkpoint and the door are in [`games/Spadework/art/pieces`](../art/pieces). `colors.json` has their colors, such as `shell` for the beetle. In the other files, `parts` has the shapes that a figure is made of, in pixels, and `motions` says how each part moves, with a few keys. Run the same command as for the hero, and press F5 in the game.
+
 ## Change how the world looks
 
 A program draws the ground, the plants and the background too, from text files in [`games/Spadework/art/world`](../art/world):
@@ -144,7 +191,6 @@ The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data
 
 The game chooses the edges of each tile from its neighbors, and where the plants grow. How often each plant grows is under `decorations` in [`look.json`](../src/data/look.json), where a `chance` of 0.1 is one in ten places. F5 is enough for that.
 
-
 ## Change a level
 
 [`levels.json`](../src/data/levels.json) lists the levels in their order. The game starts with the first one, and F7 goes to the next. An exported game does not have this key.
@@ -160,6 +206,16 @@ A level is a drawing made of text, such as [`levels/long-level.json`](../src/dat
 | `d` and `b` | A steep slope that goes up to the right, and one that goes up to the left |
 | `rR` and `Ll` | A gentle slope that goes up to the right, and one that goes up to the left. Each is two tiles long |
 | `S` | The start |
+| `o` | A seed |
+| `s` | Loose earth with a seed in it |
+| `G` | Loose earth with the golden egg in it. A level can have only one egg |
+| `^` | Spikes, on solid ground |
+| `C` | A checkpoint |
+| `E` | The exit |
+| `B`, `F` and `V` | A beetle, a frog and a bee |
+| `H` and `U` | The two moving platforms of the long level, called `ferry` and `lift` in `platforms` |
+
+Draw a moving platform where it begins, with its character as often side by side as it is wide. The part `platforms` of the file says how each one moves: `tilesRight` and `tilesUp` are the way to the other end, and `secondsOneWay` and `secondsWaiting` the times. For another platform, give a new character a mark in `legend`, such as `"W": { "shape": "empty", "mark": "raft" }`, and add `raft` to `platforms`. The whole way must be in the air and inside the map. If not, the game names the platform and its place in the file.
 
 The words on the screen and their colors are in [`look.json`](../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
 

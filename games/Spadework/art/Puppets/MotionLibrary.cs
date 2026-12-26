@@ -76,19 +76,10 @@ internal static class MotionLibrary
 
     private static string? FindMistake(MotionFile file, Dictionary<string, MotionFile> files)
     {
-        return FindMistakeInSpeed(file) ?? FindMistakeInKeys(file) ?? FindMistakeInNames(file, files) ?? FindMistakeInFrames(file);
-    }
-
-    private static string? FindMistakeInSpeed(MotionFile file)
-    {
-        if (file.FramesPerSecond is null == file.PixelsPerFrame is null)
-        {
-            return "It needs either 'framesPerSecond' or 'pixelsPerFrame', and not both.";
-        }
-
-        return file.PixelsPerFrame is null == file.PixelsPerSecond is null
-            ? null
-            : "'pixelsPerFrame' and 'pixelsPerSecond' belong together. Name both, or neither.";
+        return FindMistakeInKeys(file)
+            ?? MotionTimingCheck.FindMistake(file, files.Keys)
+            ?? FindMistakeInCopiedNames(file, files)
+            ?? FindMistakeInFarLeg(file);
     }
 
     private static string? FindMistakeInKeys(MotionFile file)
@@ -109,21 +100,16 @@ internal static class MotionLibrary
         return null;
     }
 
-    private static string? FindMistakeInNames(MotionFile file, Dictionary<string, MotionFile> files)
+    private static string? FindMistakeInCopiedNames(MotionFile file, Dictionary<string, MotionFile> files)
     {
-        IEnumerable<string?> names = [file.Next?.Motion, file.After, .. file.Keys.Select(key => key.Copy?.Motion)];
-        return names.OfType<string>().FirstOrDefault(name => !files.ContainsKey(name)) is string unknown
-            ? $"There is no movement '{unknown}'. The movements are {string.Join(", ", files.Keys)}."
-            : null;
+        IEnumerable<string?> names = [file.After, .. file.Keys.Select(key => key.Copy?.Motion)];
+        return names
+            .Select(name => MotionTimingCheck.FindUnknownName(name, files.Keys))
+            .FirstOrDefault(mistake => mistake is not null);
     }
 
-    private static string? FindMistakeInFrames(MotionFile file)
+    private static string? FindMistakeInFarLeg(MotionFile file)
     {
-        if (file.Moments.FirstOrDefault(moment => moment.Frame >= file.Frames) is Moment late)
-        {
-            return $"The moment '{late.Name}' is at picture {late.Frame}, but the last one is {file.Frames - 1}.";
-        }
-
         return file.FarLegFollowsAfterFrames is not null && !file.Repeats
             ? "'farLegFollowsAfterFrames' works only in a movement that repeats."
             : null;

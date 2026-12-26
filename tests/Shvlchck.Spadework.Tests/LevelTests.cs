@@ -2,7 +2,6 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
@@ -12,8 +11,6 @@ public sealed class LevelTests : IDisposable
 {
     private const string FileName = "levels/test-room.json";
     private const string StartRow = ".S.rR#Ll.d#b..d##...";
-
-    private static readonly CharacterSize Size = new() { TilesWide = 0.625f, TilesHigh = 1.875f };
 
     private readonly TemporaryDataFolder files = new();
 
@@ -25,7 +22,7 @@ public sealed class LevelTests : IDisposable
     [Fact]
     public void TheStartIsInTheMiddleOfItsTile()
     {
-        Level level = Level.Read(files.Data, FileName, Size);
+        Level level = Level.Read(files.Data, FileName, TestData.ReadRules(files.Data));
 
         Assert.Equal(("Test room", new Vector2(1.5f, 1f)), (level.Name, level.Start));
         Assert.Equal((20, 11), (level.Map.Columns, level.Map.Rows));
@@ -36,8 +33,7 @@ public sealed class LevelTests : IDisposable
     public void TheRealRoomHasEveryKindOfTile()
     {
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
-        CharacterFeel feel = FeelFile.Read(data, data.ReadGameFile().StepsPerSecond);
-        TileMap map = Level.Read(data, FileName, feel.Size).Map;
+        TileMap map = Level.Read(data, FileName, TestData.ReadRules(data)).Map;
 
         IEnumerable<TileShape> shapes = Enumerable.Range(0, map.Columns)
             .SelectMany(column => Enumerable.Range(0, map.Rows).Select(row => map.GetShape(column, row)));
@@ -47,7 +43,7 @@ public sealed class LevelTests : IDisposable
 
     [Theory]
     [InlineData("...rR#Ll.d#b..d##...", 17, 13, "The map has no start.")]
-    [InlineData(".S.rR#LlSd#b..d##...", 27, 16, "The map already has a start in line 27, column 9.")]
+    [InlineData(".S.rR#LlSd#b..d##...", 27, 16, "The map can have only one 'start', and it is already in line 27, column 9.")]
     [InlineData("S..rR#Ll.d#b..d##..q", 27, 27, "The legend does not explain 'q'.")]
     public void AMistakeInTheMapNamesItsPlace(string row, int line, int column, string expected)
     {
@@ -67,9 +63,9 @@ public sealed class LevelTests : IDisposable
     [Fact]
     public void AnUnknownMarkNamesItsPlace()
     {
-        files.Change(FileName, "{ \"shape\": \"ledge\" }", "{ \"shape\": \"ledge\", \"mark\": \"seed\" }");
+        files.Change(FileName, "{ \"shape\": \"ledge\" }", "{ \"shape\": \"ledge\", \"mark\": \"treasure\" }");
 
-        AssertMistake($"SPADEWORK1: {FileName}, line 22, column 10: The game does not know the mark 'seed'.");
+        AssertMistake($"SPADEWORK1: {FileName}, line 22, column 10: The game does not know the mark 'treasure'.");
     }
 
     [Fact]
@@ -77,7 +73,7 @@ public sealed class LevelTests : IDisposable
     {
         files.Change(FileName, "\"#\": { \"shape\": \"solid\" }", "\"#\": { \"shape\": \"solid\", \"mark\": \"loose-earth\" }");
 
-        Level level = Level.Read(files.Data, FileName, Size);
+        Level level = Level.Read(files.Data, FileName, TestData.ReadRules(files.Data));
 
         Assert.True(level.LooseEarth.Contains(0, 0));
         Assert.False(level.LooseEarth.Contains(0, 1));
@@ -92,16 +88,15 @@ public sealed class LevelTests : IDisposable
         AssertMistake($"SPADEWORK1: {FileName}, line 22, column 10: The mark 'loose-earth' is only for tiles with the shape 'solid'");
     }
 
-    /// <summary>The next steps need something to dig in both levels that players have.</summary>
+    /// <summary>There is something to dig in both levels that players have.</summary>
     [Theory]
     [InlineData("levels/long-level.json")]
     [InlineData(FileName)]
     public void TheRealLevelsHaveLooseEarth(string fileName)
     {
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
-        CharacterFeel feel = FeelFile.Read(data, data.ReadGameFile().StepsPerSecond);
 
-        Assert.Contains(Level.Read(data, fileName, feel.Size).Map.Marks, mark => mark.Name == "loose-earth");
+        Assert.Contains(Level.Read(data, fileName, TestData.ReadRules(data)).Map.Marks, mark => mark.Name == "loose-earth");
     }
 
     [Fact]
@@ -133,7 +128,7 @@ public sealed class LevelTests : IDisposable
 
     private ShvlchckException Read()
     {
-        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Level.Read(files.Data, FileName, Size));
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Level.Read(files.Data, FileName, TestData.ReadRules(files.Data)));
         Assert.Equal(DataMistake.ErrorCode, error.Code);
         return error;
     }

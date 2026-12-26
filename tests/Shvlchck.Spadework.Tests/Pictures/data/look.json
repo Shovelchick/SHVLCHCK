@@ -23,6 +23,8 @@
       { "name": "roots", "chance": 0.3 }
     ]
   },
+  "pieces": "animations/pieces.json",
+  "safeTime": { "blinkSeconds": 0.17, "tint": "#ffffff66" },
   "animationScreen": {
     "background": "#5b7189",
     "ground": "#6b5138",
@@ -47,6 +49,10 @@
     "panel": "#10141e",
     "help": "Run: arrows, or A and D.  Jump: Space, longer for higher.  Drop through a ledge: down and jump.  F1: licenses.",
     "developmentHelp": "F5 reads the data files again.  F6 shows each animation.  F7 goes to the next level.",
+    "status": "",
+    "finished": "",
+    "goldenEggFound": "",
+    "goldenEggMissing": "",
     "dataWasReadAgain": "The data files were read again.",
     "noticeSeconds": 1.5
   }

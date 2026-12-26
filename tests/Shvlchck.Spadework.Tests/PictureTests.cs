@@ -42,6 +42,18 @@ public sealed class PictureTests : IDisposable
         SavedPicture.AssertLooksLike($"Scrolling-{width}x{height}.png", picture);
     }
 
+    /// <summary>Everything that a level can have is here, and she has just dug a hole into the earth.</summary>
+    [Fact]
+    public void EveryPieceOfALevelLooksLikeInTheSavedPicture()
+    {
+        UseLevelWithPieces();
+        files.ChangeJson("look.json", look => look["texts"]!["status"] = "Seeds: {seeds} of {allSeeds}");
+
+        Image picture = Draw(new ScreenSize(1280, 720), "wait 20 steps\nhold dig for 14 steps");
+
+        SavedPicture.AssertLooksLike("Pieces-1280x720.png", picture);
+    }
+
     [Fact]
     public void TheAnimationScreenFitsAnyWindow()
     {
@@ -112,9 +124,17 @@ public sealed class PictureTests : IDisposable
         Assert.All(Enumerable.Range(200, 300), y => Assert.Equal(sky, picture.GetPixel(5, y)));
     }
 
-    [Fact]
-    public void PlayingAndDrawingMakeNoGarbage()
+    [Theory]
+    [InlineData(false, "hold move-right for 60 steps")]
+    [InlineData(true, "hold move-right and dig for 60 steps")]
+    public void PlayingAndDrawingMakeNoGarbage(bool hasPieces, string script)
     {
+        // The line at the bottom is empty in this look. In the game it is a new text each time when something in it changes.
+        if (hasPieces)
+        {
+            UseLevelWithPieces();
+        }
+
         ScreenSize screen = new(640, 360);
         List<long> allocated = new(capacity: 100);
 
@@ -122,7 +142,7 @@ public sealed class PictureTests : IDisposable
         {
             using HeadlessGame<SpadeworkGame> game = Start(screen, canTakeScreenshots: true);
             long allocatedBefore = 0;
-            game.Play("hold move-right for 60 steps", afterStep: () =>
+            game.Play(script, afterStep: () =>
             {
                 game.TakeScreenshot();
                 long allocatedNow = GC.GetAllocatedBytesForCurrentThread();
@@ -139,6 +159,11 @@ public sealed class PictureTests : IDisposable
 
         // The first pictures make the lists and buffers large enough.
         Assert.All(allocated.Skip(30), bytes => Assert.InRange(bytes, 0, allocatedByImage));
+    }
+
+    private void UseLevelWithPieces()
+    {
+        files.ChangeJson("levels.json", list => list["levels"] = new JsonArray("levels/pieces.json"));
     }
 
     private void SavePlainPicture(int width, int height, Color color, Color upperLeft)

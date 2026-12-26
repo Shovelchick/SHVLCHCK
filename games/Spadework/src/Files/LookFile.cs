@@ -39,6 +39,15 @@ internal sealed record LookFile
     [DataValue("The plants and other things that only look nice.")]
     public required DecorationsLook Decorations { get; init; }
 
+    [DataValue(
+        "The animations of everything in a level that is neither ground nor alive: seeds, the golden egg, spikes, checkpoints, the exit "
+            + "and platforms.",
+        FileExtension = ".json")]
+    public required string Pieces { get; init; }
+
+    [DataValue("How the picture shows that nothing can hurt the hero for a moment.")]
+    public required SafeTimeLook SafeTime { get; init; }
+
     [DataValue("The screen that shows each animation on its own, while the game is being made.")]
     public required AnimationScreenLook AnimationScreen { get; init; }
 
@@ -90,6 +99,16 @@ internal sealed record DecorationChance
 
     [DataValue("On how many of the tiles it wants to grow, from 0 for none to 1 for all.", Minimum = 0, Maximum = 1)]
     public required float Chance { get; init; }
+}
+
+/// <summary>How the hero blinks while nothing can hurt her.</summary>
+internal sealed record SafeTimeLook
+{
+    [DataValue("How long she is faint, and then as usual, in seconds. Below 0.17 it would be more than three flashes in a second.", Minimum = 0.02, Maximum = 5)]
+    public required float BlinkSeconds { get; init; }
+
+    [DataValue("What her picture is multiplied with while she is faint. The last two digits are how much of her can be seen.")]
+    public required Color Tint { get; init; }
 }
 
 /// <summary>The screen that shows each animation on its own.</summary>
@@ -164,6 +183,20 @@ internal sealed record TextsLook
 
     [DataValue("Another line of help, only while the game is being made. An exported game does not have it.")]
     public required string DevelopmentHelp { get; init; }
+
+    [DataValue(
+        "The line at the bottom. {hits} becomes how many hits she can still take, {seeds} the seeds that she has, {allSeeds} all seeds of "
+            + "the level, and {goldenEgg} one of the two texts below. Leave the text empty for no line.")]
+    public required string Status { get; init; }
+
+    [DataValue("The line at the bottom after she reached the exit. It can have the same words in braces.")]
+    public required string Finished { get; init; }
+
+    [DataValue("What {goldenEgg} becomes when she has the golden egg.")]
+    public required string GoldenEggFound { get; init; }
+
+    [DataValue("What {goldenEgg} becomes before that.")]
+    public required string GoldenEggMissing { get; init; }
 
     [DataValue("The notice after the data files were read again.")]
     public required string DataWasReadAgain { get; init; }

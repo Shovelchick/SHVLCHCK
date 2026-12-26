@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/rules.schema.json",
+  "formatVersion": 1,
+  "digging": {
+    "secondsUntilHitInFront": 0.2,
+    "secondsUntilHitBelow": 0.2333333,
+    "secondsAfterHit": 0.18,
+    "reachTiles": 0.85,
+    "downToDigBelow": 0.6
+  },
+  "hits": {
+    "mostHits": 3,
+    "secondsSafe": 1.3,
+    "secondsWithoutControl": 0.3,
+    "thrownTilesHigh": 0.7,
+    "thrownTilesPerSecond": 5
+  },
+  "stomping": {
+    "bounceTilesHigh": 1.4,
+    "bounceTilesHighWithJump": 3.25,
+    "tilesBelowTop": 0.35
+  },
+  "touching": {
+    "spikes": { "tilesWide": 0.7, "tilesHigh": 0.35 },
+    "seed": { "tilesWide": 0.7, "tilesHigh": 0.9 },
+    "goldenEgg": { "tilesWide": 0.7, "tilesHigh": 0.9 },
+    "checkpoint": { "tilesWide": 0.6, "tilesHigh": 1.8 },
+    "exit": { "tilesWide": 0.5, "tilesHigh": 1.5 }
+  }
+}

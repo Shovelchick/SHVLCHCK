@@ -18,14 +18,23 @@ internal sealed record AnimationsFile(AnimationSheetEntry Entry, Image Picture, 
 
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file in the data folder.</param>
+    /// <param name="neededNames">The animations that must be there.</param>
     /// <exception cref="ShvlchckException">Thrown when the file or the picture has a mistake.</exception>
-    public static AnimationsFile Read(GameData data, string fileName)
+    public static AnimationsFile Read(GameData data, string fileName, params IReadOnlyList<string> neededNames)
     {
         AnimationSheetEntry entry = data.Read(fileName, Format);
         Image picture = Image.Load(data, entry.Picture);
 
-        return AnimationSet.FindMistake(entry, picture.Width, picture.Height) is string mistake
+        string? mistake = FindMissing(entry, neededNames) ?? AnimationSet.FindMistake(entry, picture.Width, picture.Height);
+        return mistake is not null
             ? throw DataMistake.In(fileName, mistake)
             : new AnimationsFile(entry, picture, new AnimationSet(entry));
+    }
+
+    private static string? FindMissing(AnimationSheetEntry entry, IReadOnlyList<string> neededNames)
+    {
+        return neededNames.FirstOrDefault(name => !entry.Animations.ContainsKey(name)) is string missing
+            ? $"The game needs an animation '{missing}'. It needs all of these: {string.Join(", ", neededNames)}."
+            : null;
     }
 }

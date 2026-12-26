@@ -28,6 +28,13 @@ internal sealed class JumpCurve
     /// <summary>Gets the speed at which a jump begins, in tiles per second.</summary>
     public float StartSpeed { get; }
 
+    /// <summary>Gives the speed that is needed to get up to a height, when nothing ends the way up early.</summary>
+    /// <param name="tilesHigh">The height in tiles.</param>
+    public float GetSpeedForHeight(float tilesHigh)
+    {
+        return MathF.Sqrt(2f * riseGravity * tilesHigh);
+    }
+
     /// <summary>Finds values that do not fit together.</summary>
     /// <param name="feel">The values.</param>
     /// <param name="stepSeconds">How long a step is.</param>

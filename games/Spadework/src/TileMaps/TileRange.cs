@@ -21,6 +21,13 @@ internal readonly record struct TileRange(int FirstColumn, int LastColumn, int F
             (int)MathF.Ceiling(upperRight.Y) - 1);
     }
 
+    /// <summary>Says whether a place is in one of the tiles.</summary>
+    /// <param name="place">The place in tiles.</param>
+    public bool Contains(Vector2 place)
+    {
+        return place.X >= FirstColumn && place.X < LastColumn + 1 && place.Y >= FirstRow && place.Y < LastRow + 1;
+    }
+
     /// <summary>Adds the same number of tiles on every side.</summary>
     public TileRange Grow(int tiles)
     {

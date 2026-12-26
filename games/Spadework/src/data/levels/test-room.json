@@ -8,6 +8,10 @@
       "S": { "shape": "empty", "mark": "start" },
       "#": { "shape": "solid" },
       "%": { "shape": "solid", "mark": "loose-earth" },
+      "G": { "shape": "solid", "mark": "buried-golden-egg" },
+      "o": { "shape": "empty", "mark": "seed" },
+      "C": { "shape": "empty", "mark": "checkpoint" },
+      "E": { "shape": "empty", "mark": "exit" },
       "=": { "shape": "ledge" },
       "d": { "shape": "steepUpRight" },
       "b": { "shape": "steepUpLeft" },
@@ -19,14 +23,14 @@
     "rows": [
       "....................",
       "....................",
-      "....................",
-      "...............rR###",
-      "..===..........##%%#",
+      "..................E.",
+      "..ooo..........rR%##",
+      "..===..........##G##",
       "...........#%#......",
       "....................",
       ".....===........d===",
       "...............d#...",
-      ".S.rR#Ll.d#b..d##...",
+      ".S.rR#LlCd#b..d##...",
       "############%%###%%#"
     ]
   }

@@ -26,7 +26,11 @@ internal sealed class TextPainter(TextsLook look, ViewLook view, Font font, Spri
 
     public void DrawHelp(Frame frame, string content)
     {
-        Text text = CreateText(frame.ScreenSize, content, look.HelpColor, look.Margin, DrawLayer.Help);
+        DrawWithShadow(frame, CreateText(frame.ScreenSize, content, look.HelpColor, look.Margin, DrawLayer.Help));
+    }
+
+    private void DrawWithShadow(Frame frame, Text text)
+    {
         float shadowDistance = look.HelpShadowDistance * FindTileSize(frame.ScreenSize);
 
         // The help stands in front of the bright sky as well as in front of dark ground.
@@ -37,6 +41,16 @@ internal sealed class TextPainter(TextsLook look, ViewLook view, Font font, Spri
             Layer = DrawLayer.HelpShadow,
         });
         frame.DrawOnScreen(text);
+    }
+
+    /// <summary>Draws a line at the bottom of the screen. Without words it draws nothing.</summary>
+    public void DrawStatus(Frame frame, string content)
+    {
+        if (content.Length > 0)
+        {
+            float tilesFromTop = (frame.ScreenSize.Height / FindTileSize(frame.ScreenSize)) - look.LineHeight - look.Margin;
+            DrawWithShadow(frame, CreateText(frame.ScreenSize, content, look.HelpColor, tilesFromTop, DrawLayer.Help));
+        }
     }
 
     public void DrawNotice(Frame frame, Notice notice)

@@ -18,4 +18,13 @@ public sealed class MarkedTilesTests
 
         Assert.Equal([(1, 0)], found);
     }
+
+    [Fact]
+    public void SeveralMarksCanBelongTogether()
+    {
+        TileMark[] marks = [new("loose-earth", 0, 0, default), new("buried-seed", 1, 0, default), new("start", 2, 0, default)];
+        MarkedTiles tiles = new(new TileMap(new TileShape[3, 1], marks), "loose-earth", "buried-seed");
+
+        Assert.Equal([true, true, false], Enumerable.Range(0, 3).Select(column => tiles.Contains(column, 0)));
+    }
 }

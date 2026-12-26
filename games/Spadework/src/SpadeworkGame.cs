@@ -6,6 +6,7 @@ using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spadework;
@@ -34,6 +35,9 @@ internal sealed class SpadeworkGame : Game
 
     /// <summary>Gets which picture of the hero shows in the room.</summary>
     public HeroAnimator Hero { get; private set; }
+
+    /// <summary>Gets which pictures of everything else show.</summary>
+    public RoomAnimator Pieces { get; private set; }
 
     /// <summary>Gets which part of the level the picture shows.</summary>
     public LevelView View { get; private set; }
@@ -89,8 +93,10 @@ internal sealed class SpadeworkGame : Game
             frame.UseCamera(camera);
             frame.Clear(loaded.Background.Air);
             loaded.Background.Draw(frame, camera);
-            loaded.Room.Draw(frame, camera, Room.Level);
-            loaded.Hero.Draw(frame, Room.Character, Hero.Player);
+            loaded.Room.Draw(frame, camera, Room.Level, Room.Map);
+            loaded.Pieces.Draw(frame, camera, Room, Pieces);
+            loaded.Hero.Draw(frame, Room.Character, Hero.Player, Room.Health.SafeStepsLeft);
+            loaded.Texts.DrawStatus(frame, loaded.Status.GetContent(Room));
         }
         else
         {
@@ -121,9 +127,9 @@ internal sealed class SpadeworkGame : Game
         state.Add("speed", character.Speed);
         state.Add("isOnGround", character.IsOnGround);
         state.Add("facesRight", character.FacesRight);
-        state.Add("falls", Room.FallCount);
         state.Add("camera", View.Center);
         ReportAnimation(state.AddGroup("animation"), Hero.Player);
+        RoomReport.Add(state, Room);
 
         if (AnimationViewer is not null)
         {
@@ -162,14 +168,21 @@ internal sealed class SpadeworkGame : Game
 
     private void PlayRoom(InputState input)
     {
-        float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
+        if (input.WasPressed("restart"))
+        {
+            StartLevel();
+        }
 
-        Room.Step(new CharacterInput(
+        float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
+        CharacterInput movement = new(
             direction,
             IsJumpPressed: input.WasPressed("jump"),
             IsJumpHeld: input.IsDown("jump"),
-            Down: input.GetStrength("move-down")));
-        Hero.Step(Room.Character, direction);
+            Down: input.GetStrength("move-down"));
+
+        Room.Step(new HeroInput(movement, IsDigPressed: input.WasPressed("dig"), IsDigHeld: input.IsDown("dig")));
+        Hero.Step(Room.Character, Room.IsFinished ? 0f : direction, Room.StartedAction, Room.IsHeld);
+        Pieces.Step();
         View.Step(input.ScreenSize);
     }
 
@@ -209,11 +222,12 @@ internal sealed class SpadeworkGame : Game
     }
 
     /// <summary>Puts the hero at the start of the chosen level.</summary>
-    [MemberNotNull(nameof(Room), nameof(Hero), nameof(View))]
+    [MemberNotNull(nameof(Room), nameof(Hero), nameof(Pieces), nameof(View))]
     private void StartLevel()
     {
-        Room = new RoomRun(files.Levels[levelIndex], files.Feel, stepsPerSecond);
+        Room = new RoomRun(files.Levels[levelIndex], files.Rules, stepsPerSecond);
         Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
+        Pieces = new RoomAnimator(Room, files, stepsPerSecond);
         View = new LevelView(files.Look.View, files.Camera, Room, stepsPerSecond);
     }
 
@@ -238,10 +252,12 @@ internal sealed class SpadeworkGame : Game
         return new Painters(
             new BackgroundPainter(newFiles.Background, newFiles.Tiles.Entry.PixelsPerTile, loaded.Graphics),
             new RoomPainter(newFiles.Tiles, newFiles.Look.Decorations, loaded.Graphics),
+            new PiecePainter(newFiles, loaded.Graphics),
             heroPicture,
-            new HeroPainter(heroPicture),
+            new HeroPainter(heroPicture, newFiles.Look.SafeTime, stepsPerSecond),
             new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, newFiles.Look.View),
             new TextPainter(newFiles.Look.Texts, newFiles.Look.View, font, loaded.PlainSquare, isExported),
+            new StatusLine(newFiles.Look.Texts),
             font);
     }
 
@@ -256,6 +272,7 @@ internal sealed class SpadeworkGame : Game
             Painters oldPainters = GetPainters();
             oldPainters.Background.Dispose();
             oldPainters.Room.Dispose();
+            oldPainters.Pieces.Dispose();
             oldPainters.HeroPicture.Dispose();
             painters = newPainters;
             files = newFiles;
@@ -297,9 +314,11 @@ internal sealed class SpadeworkGame : Game
     private sealed record Painters(
         BackgroundPainter Background,
         RoomPainter Room,
+        PiecePainter Pieces,
         AnimationPicture HeroPicture,
         HeroPainter Hero,
         AnimationScreenPainter AnimationScreen,
         TextPainter Texts,
+        StatusLine Status,
         Font Font);
 }

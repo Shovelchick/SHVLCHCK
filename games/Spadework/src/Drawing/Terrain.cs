@@ -16,12 +16,18 @@ internal enum TileMaterial
 /// A window can be larger than the level. The ground at the sides and at the bottom then goes on outside it, instead of ending
 /// where the map does. This is only what the player sees, and holds nobody.
 /// </remarks>
-/// <param name="level">The level.</param>
-internal readonly struct Terrain(Level level)
+/// <param name="map">The tiles.</param>
+/// <param name="looseEarth">Which of them are loose earth.</param>
+internal readonly struct Terrain(TileMap map, MarkedTiles looseEarth)
 {
+    /// <param name="level">A level, as it is at the start.</param>
+    public Terrain(Level level)
+        : this(level.Map, level.LooseEarth)
+    {
+    }
+
     public TileShape GetShape(int column, int row)
     {
-        TileMap map = level.Map;
         TileShape shape = map.GetShape(ClampColumn(column), Math.Max(row, 0));
 
         if (column >= 0 && column < map.Columns && row >= 0)
@@ -43,7 +49,7 @@ internal readonly struct Terrain(Level level)
         {
             TileShape.Empty => TileMaterial.Air,
             TileShape.Ledge => TileMaterial.Ledge,
-            _ => level.LooseEarth.Contains(ClampColumn(column), Math.Max(row, 0)) ? TileMaterial.LooseEarth : TileMaterial.Ground,
+            _ => looseEarth.Contains(ClampColumn(column), Math.Max(row, 0)) ? TileMaterial.LooseEarth : TileMaterial.Ground,
         };
     }
 
@@ -67,6 +73,6 @@ internal readonly struct Terrain(Level level)
 
     private int ClampColumn(int column)
     {
-        return Math.Clamp(column, 0, level.Map.Columns - 1);
+        return Math.Clamp(column, 0, map.Columns - 1);
     }
 }

@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
 using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Games.Spadework.Scrolling;
 
 namespace Shvlchck.Games.Spadework.Files;
@@ -10,10 +12,12 @@ namespace Shvlchck.Games.Spadework.Files;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(AnimationSheetEntry))]
 [JsonSerializable(typeof(CharacterFeel))]
+[JsonSerializable(typeof(CreatureRules))]
 [JsonSerializable(typeof(HeroRules))]
 [JsonSerializable(typeof(LevelFile))]
 [JsonSerializable(typeof(LevelListFile))]
 [JsonSerializable(typeof(LookFile))]
+[JsonSerializable(typeof(PlayRules))]
 [JsonSerializable(typeof(ScrollingCameraSettings))]
 [JsonSerializable(typeof(TilePicturesEntry))]
 internal sealed partial class SpadeworkJson : JsonSerializerContext;

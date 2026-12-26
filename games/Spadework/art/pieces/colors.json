@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.35, "y": 0.72, "z": 0.6, "lightAbove": 0.86, "darkBelow": 0.38 },
+  "materials": {
+    "shell": { "line": "#3d1018", "dark": "#7d2230", "middle": "#bf3a3c", "light": "#ef7a5c" },
+    "leg": { "line": "#0f0c14", "dark": "#1f1a26", "middle": "#352d3d", "light": "#5a4d60" },
+    "frog": { "line": "#12333f", "dark": "#1f5f70", "middle": "#3593a0", "light": "#7bd0c4" },
+    "belly": { "line": "#6a5a3a", "dark": "#b7a878", "middle": "#e2d6a4", "light": "#f8f2d0" },
+    "bee": { "line": "#5f3a12", "dark": "#c07a1e", "middle": "#f0b22e", "light": "#ffe07a" },
+    "stripe": { "line": "#0f0c14", "dark": "#1f1720", "middle": "#33262f", "light": "#5a4650" },
+    "wing": { "line": "#6f8fa8", "dark": "#a9c6d8", "middle": "#d3e6ef", "light": "#ffffff" },
+    "eye": { "line": "#0f0c14", "dark": "#c4c3d3", "middle": "#f1eef0", "light": "#ffffff" },
+    "seed": { "line": "#4a2a10", "dark": "#a8621f", "middle": "#e39a3a", "light": "#ffd98a" },
+    "leaf": { "line": "#1f3f2a", "dark": "#33683a", "middle": "#5fa04a", "light": "#a4d468" },
+    "gold": { "line": "#6b3f0c", "dark": "#c9861a", "middle": "#f7c632", "light": "#fff3a6" },
+    "iron": { "line": "#1a1a22", "dark": "#4a4f5e", "middle": "#838b9c", "light": "#d6dde6" },
+    "wood": { "line": "#2e1a14", "dark": "#6b4430", "middle": "#a06f45", "light": "#d3a469" },
+    "cloth": { "line": "#4a1a3c", "dark": "#8f2f5c", "middle": "#d44f74", "light": "#f590a0" },
+    "glow": { "line": "#c9861a", "dark": "#f0b84a", "middle": "#ffe08a", "light": "#fff8d8" }
+  }
+}

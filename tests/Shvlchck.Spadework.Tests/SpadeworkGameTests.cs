@@ -5,6 +5,7 @@ using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
+using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
 
@@ -51,6 +52,8 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("move-right")]
     [InlineData("move-down")]
     [InlineData("jump")]
+    [InlineData("dig")]
+    [InlineData("restart")]
     [InlineData("show-licenses")]
     public void EveryActionOfThePlayerIsOnTheKeyboardAndTheGamepad(string action)
     {
@@ -89,7 +92,7 @@ public sealed class SpadeworkGameTests : IDisposable
         game.Play("press read-data-again");
 
         RoomRun room = game.Game.Room;
-        Assert.Equal((3f, new Vector2(0.5f, 1f)), (room.Feel.Run.TilesPerSecond, room.Character.Feet));
+        Assert.Equal((3f, new Vector2(0.5f, 1f)), (room.Rules.Feel.Run.TilesPerSecond, room.Character.Feet));
         Assert.False(game.Game.Notice!.IsMistake);
 
         // The notice goes away after half a second, and the key itself took two steps.
@@ -97,6 +100,21 @@ public sealed class SpadeworkGameTests : IDisposable
         Assert.NotNull(game.Game.Notice);
         game.Play("wait 1 step");
         Assert.Null(game.Game.Notice);
+    }
+
+    [Fact]
+    public void AKeyRestartsTheLevelWithAllItsEarth()
+    {
+        files.Change("levels/test-room.json", "\"=\": {", "\"%\": { \"shape\": \"solid\", \"mark\": \"loose-earth\" }, \"=\": {");
+        files.Change("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S%rR#Ll.d#b..d##...");
+        using HeadlessGame<SpadeworkGame> game = Start();
+        game.Play("hold dig for 20 steps");
+        Assert.Equal(1, game.Game.Room.Digger.DugCount);
+
+        game.Play("press restart");
+
+        Assert.Equal((0, TileShape.Solid), (game.Game.Room.Digger.DugCount, game.Game.Room.Map.GetShape(2, 1)));
+        Assert.Equal(game.Game.Room.Level.Start, game.Game.Room.Character.Feet);
     }
 
     /// <summary>A test, and an assistant that cannot see the picture, can read which frame shows.</summary>
@@ -221,6 +239,10 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("tiles/world.json", "\"ledge\": { \"x\"", "\"shelf\": { \"x\"", "The 'bodies' of 'ledge' need a piece 'ledge'.")]
     [InlineData("hero.json", "animations/hero.json", "animations/none.json", "animations/none.json")]
     [InlineData("animations/hero.json", "\"step-off\": {", "\"step-out\": {", "needs an animation 'step-off'")]
+    [InlineData("rules.json", "\"mostHits\": 3", "\"mostHits\": 0", "SHV")]
+    [InlineData("creatures.json", "\"tilesPerSecond\": 1.5", "\"tilesPerSecond\": \"slow\"", "SHV")]
+    [InlineData("creatures.json", "animations/frog.json", "animations/pieces.json", "'sit'")]
+    [InlineData("look.json", "animations/pieces.json", "animations/bee.json", "'seed'")]
     [InlineData("animations/hero.json", "\"width\": 80", "\"width\": 81", "1280 x 4320")]
     public void AMistakeIsShownAndTheGameGoesOnWithTheOldData(string fileName, string oldText, string newText, string expected)
     {
@@ -420,10 +442,12 @@ public sealed class SpadeworkGameTests : IDisposable
             (AnimationsFile.Format.CreateSchema(), "games/Spadework/src/schemas/animations.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/Spadework/src/schemas/camera.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/Spadework/src/schemas/feel.schema.json"),
+            (CreaturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/creatures.schema.json"),
             (HeroFile.Format.CreateSchema(), "games/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
             (LevelListFile.Format.CreateSchema(), "games/Spadework/src/schemas/levels.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"),
+            (RulesFile.Format.CreateSchema(), "games/Spadework/src/schemas/rules.schema.json"),
             (TilePicturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/tiles.schema.json"));
     }
 

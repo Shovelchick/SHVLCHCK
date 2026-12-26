@@ -1,5 +1,6 @@
 using System.Numerics;
 using Shvlchck.Games.Spadework;
+using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Games.Spadework.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.TileMaps;
@@ -45,7 +46,7 @@ internal static class MapDrawing
     public static Level ReadLevel(params string[] rows)
     {
         TileMap map = Read(rows);
-        return new Level("Drawing", map, Vector2.Zero, new MarkedTiles(map, LooseEarthMark));
+        return new Level("Drawing", map, Vector2.Zero, new MarkedTiles(map, LooseEarthMark), new LevelContents());
     }
 
     private static IReadOnlyList<TileMark> FindLooseEarth(string[] rows)

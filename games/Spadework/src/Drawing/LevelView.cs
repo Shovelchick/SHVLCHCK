@@ -12,7 +12,7 @@ internal sealed class LevelView
     private readonly RoomRun room;
     private readonly Camera camera;
     private readonly ScrollingCamera scrollingCamera;
-    private int knownFallCount;
+    private int knownReturnCount;
 
     /// <param name="look">How much of the level should be visible.</param>
     /// <param name="settings">How the view follows the hero.</param>
@@ -33,10 +33,10 @@ internal sealed class LevelView
     /// <param name="screen">The size of the picture during this step.</param>
     public void Step(ScreenSize screen)
     {
-        if (room.FallCount != knownFallCount)
+        if (room.ReturnCount != knownReturnCount)
         {
-            // She starts again far away, and scrolling there would take long.
-            knownFallCount = room.FallCount;
+            // She goes on far away, and scrolling there would take long.
+            knownReturnCount = room.ReturnCount;
             scrollingCamera.JumpTo(room.Character.Feet);
         }
 

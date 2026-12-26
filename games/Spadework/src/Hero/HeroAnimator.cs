@@ -1,6 +1,7 @@
 using System.Numerics;
 using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Games.Spadework.Rules;
 
 namespace Shvlchck.Games.Spadework.Hero;
 
@@ -44,7 +45,10 @@ internal sealed class HeroAnimator
     /// <summary>Goes on by one step, after the character did.</summary>
     /// <param name="newCharacter">Whom to watch. After a fall out of the room it is another one, who begins by standing.</param>
     /// <param name="direction">Where the player wants to run, from -1 to 1.</param>
-    public void Step(PlatformerCharacter newCharacter, float direction)
+    /// <param name="startedAction">What she began in this step apart from moving.</param>
+    /// <param name="isHeld">Whether the player cannot steer her now, so what she began goes on.</param>
+    public void Step(
+        PlatformerCharacter newCharacter, float direction, HeroAction startedAction = HeroAction.None, bool isHeld = false)
     {
         if (character != newCharacter)
         {
@@ -56,17 +60,29 @@ internal sealed class HeroAnimator
         stepsInAir = character.IsOnGround ? 0 : stepsInAir + 1;
         stepsWithoutMoving = Math.Abs(character.Speed.X) < rules.StandsBelowTilesPerSecond ? stepsWithoutMoving + 1 : 0;
 
-        if (character.IsOnGround)
+        if (startedAction != HeroAction.None)
         {
-            ChooseOnGround(direction);
+            Player.Play(GetAnimation(startedAction));
         }
-        else
+        else if (!isHeld)
         {
-            ChooseInAir();
+            // Until she can run again, the blow of the shovel or being thrown back goes on.
+            Choose(direction);
         }
 
-        Player.Step(character.Feet.X - character.PreviousFeet.X);
+        Player.Step(character.WalkedDistance);
         Remember();
+    }
+
+    private static string GetAnimation(HeroAction action)
+    {
+        return action switch
+        {
+            HeroAction.DigInFront => HeroAnimation.DigInFront,
+            HeroAction.DigBelow => HeroAnimation.DigBelow,
+            HeroAction.Hurt => HeroAnimation.Hurt,
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, "It has no animation."),
+        };
     }
 
     private bool HasTurned => character.FacesRight != facedRight;
@@ -81,6 +97,18 @@ internal sealed class HeroAnimator
     private bool IsPlaying(params ReadOnlySpan<string> names)
     {
         return names.Contains(Player.Animation.Name);
+    }
+
+    private void Choose(float direction)
+    {
+        if (character.IsOnGround)
+        {
+            ChooseOnGround(direction);
+        }
+        else
+        {
+            ChooseInAir();
+        }
     }
 
     private void ChooseOnGround(float direction)

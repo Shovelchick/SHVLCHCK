@@ -1,0 +1,31 @@
+{
+  "$schema": "../schemas/creatures.schema.json",
+  "formatVersion": 1,
+  "falling": { "tilesPerSecondSquared": 40, "mostTilesPerSecond": 18 },
+  "secondsSquashed": 0.5,
+  "beetle": {
+    "animations": "animations/beetle.json",
+    "size": { "tilesWide": 0.8, "tilesHigh": 0.65 },
+    "secondsToTurn": 0.3,
+    "tilesPerSecond": 1.5
+  },
+  "frog": {
+    "animations": "animations/frog.json",
+    "size": { "tilesWide": 0.8, "tilesHigh": 0.7 },
+    "secondsToTurn": 0.3,
+    "secondsSitting": 0.9,
+    "secondsCrouching": 0.4,
+    "hopTilesHigh": 1.5,
+    "hopTilesFar": 2,
+    "hopsOneWay": 2
+  },
+  "bee": {
+    "animations": "animations/bee.json",
+    "size": { "tilesWide": 0.75, "tilesHigh": 0.65 },
+    "secondsToTurn": 0.4,
+    "tilesToEachSide": 2.5,
+    "secondsForRound": 5,
+    "tilesUpAndDown": 0.4,
+    "wavesInRound": 3
+  }
+}

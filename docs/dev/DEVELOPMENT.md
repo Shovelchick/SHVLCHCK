@@ -172,7 +172,7 @@ The icon of the jukebox has a program too, which shares the drawing code of Marb
 dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
 ```
 
-The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`, and the ground, plants and backgrounds are described in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
+The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. The creatures and everything to touch are in `games/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
 
 ```sh
 dotnet run --project games/Spadework/art -- games/Spadework
@@ -268,7 +268,7 @@ dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests
 
 The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
 
-The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. So do those of Spadework in `tests/Shvlchck.Spadework.Tests/Pictures/`, which show a level at five window sizes. They have their own copies of the world's pictures, so a new color in the game does not change them. Both test projects share the code that compares pictures, in `tests/Shared/`.
+The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. So do those of Spadework in `tests/Shvlchck.Spadework.Tests/Pictures/`, which show a level at five window sizes and one with every creature and thing. They have their own copies of the world's pictures, so a new color in the game does not change them. Both test projects share the code that compares pictures, in `tests/Shared/`.
 
 ## Export a program
 

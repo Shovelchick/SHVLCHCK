@@ -24,7 +24,7 @@ public sealed class HeroArtTests
     {
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
         Image saved = Image.Load(data, "art/hero.png");
-        Image drawn = Sheet.Value.Picture;
+        Image drawn = Sheet.Value.Sheet.Picture;
         Assert.True((drawn.Width, drawn.Height) == (saved.Width, saved.Height), $"The size of art/hero.png is old. Run:\n{Command}");
 
         int differentPixels = 0;
@@ -47,7 +47,7 @@ public sealed class HeroArtTests
         string path = Path.Combine(FindGameFolder(), "src", "data", "animations", "hero.json");
         string saved = File.ReadAllText(path).ReplaceLineEndings("\n");
 
-        Assert.True(AnimationText.Write(Sheet.Value) == saved, $"animations/hero.json does not match the text files. Run:\n{Command}");
+        Assert.True(AnimationText.Write(Sheet.Value.Sheet, "hero") == saved, $"animations/hero.json does not match the text files. Run:\n{Command}");
     }
 
     /// <summary>A shovel that is cut off at the edge of a frame looks broken.</summary>
@@ -55,7 +55,7 @@ public sealed class HeroArtTests
     public void NoFrameTouchesItsEdge()
     {
         FrameSize frame = Sheet.Value.Puppet.Frame;
-        Image picture = Sheet.Value.Picture;
+        Image picture = Sheet.Value.Sheet.Picture;
 
         for (int y = 0; y < picture.Height; y++)
         {
@@ -71,7 +71,7 @@ public sealed class HeroArtTests
     [Fact]
     public void EveryPixelIsEitherThereOrNot()
     {
-        Image picture = Sheet.Value.Picture;
+        Image picture = Sheet.Value.Sheet.Picture;
 
         for (int y = 0; y < picture.Height; y++)
         {
@@ -193,6 +193,7 @@ public sealed class HeroArtTests
     {
         SavedSchema.AssertAreCurrent(
             (ColorsFile.Format.CreateSchema(), "games/Spadework/art/schemas/colors.schema.json"),
+            (FigureFile.Format.CreateSchema(), "games/Spadework/art/schemas/figure.schema.json"),
             (PuppetFile.Format.CreateSchema(), "games/Spadework/art/schemas/puppet.schema.json"),
             (MotionFile.Format.CreateSchema(), "games/Spadework/art/schemas/motion.schema.json"));
     }

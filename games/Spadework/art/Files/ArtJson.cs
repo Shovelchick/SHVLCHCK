@@ -7,6 +7,7 @@ namespace Shvlchck.Games.Spadework.Art.Files;
 [JsonSerializable(typeof(BackgroundFile))]
 [JsonSerializable(typeof(ColorsFile))]
 [JsonSerializable(typeof(DecorationsFile))]
+[JsonSerializable(typeof(FigureFile))]
 [JsonSerializable(typeof(PuppetFile))]
 [JsonSerializable(typeof(MotionFile))]
 [JsonSerializable(typeof(TilesArtFile))]

@@ -1,5 +1,6 @@
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Art;
+using Shvlchck.Games.Spadework.Art.Figures;
 using Shvlchck.Games.Spadework.Art.Scenery;
 using Shvlchck.Graphics;
 
@@ -17,9 +18,14 @@ try
     Directory.CreateDirectory(pictureFolder);
 
     using GameData hero = GameData.OpenFolder(Path.Combine(gameFolder, "art", "hero"));
-    PuppetSheet sheet = PuppetSheet.Draw(hero);
-    sheet.Picture.SavePng(Path.Combine(pictureFolder, "hero.png"));
-    WriteText("animations", "hero.json", AnimationText.Write(sheet));
+    SaveSheet("hero", PuppetSheet.Draw(hero).Sheet);
+
+    using GameData pieces = GameData.OpenFolder(Path.Combine(gameFolder, "art", "pieces"));
+
+    foreach (FigureSheet figure in FigureSheet.DrawAll(pieces))
+    {
+        SaveSheet(figure.Name, figure.Sheet);
+    }
 
     using GameData world = GameData.OpenFolder(Path.Combine(gameFolder, "art", "world"));
     WorldArt art = WorldArt.Draw(world);
@@ -31,8 +37,14 @@ try
         picture.SavePng(Path.Combine(pictureFolder, $"{name}.png"));
     }
 
-    Console.WriteLine($"Saved the pictures of the hero and the world in {dataFolder}");
+    Console.WriteLine($"Saved the pictures of the hero, the pieces and the world in {dataFolder}");
     return 0;
+
+    void SaveSheet(string name, MotionSheet sheet)
+    {
+        sheet.Picture.SavePng(Path.Combine(pictureFolder, $"{name}.png"));
+        WriteText("animations", $"{name}.json", AnimationText.Write(sheet, name));
+    }
 
     void WriteText(string folder, string fileName, string text)
     {

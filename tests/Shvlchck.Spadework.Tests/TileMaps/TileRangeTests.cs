@@ -18,6 +18,18 @@ public sealed class TileRangeTests
         Assert.Equal(new TileRange(-3, 1, -1, 0), TileRange.Find(new Vector2(-2.5f, -0.5f), new Vector2(1.5f, 1f)));
     }
 
+    [Theory]
+    [InlineData(4f, 2f, true)]
+    [InlineData(9.9f, 6.9f, true)]
+    [InlineData(3.9f, 2f, false)]
+    [InlineData(10f, 2f, false)]
+    [InlineData(4f, 1.9f, false)]
+    [InlineData(4f, 7f, false)]
+    public void APlaceIsInItWhenItsTileIs(float x, float y, bool isInside)
+    {
+        Assert.Equal(isInside, new TileRange(4, 9, 2, 6).Contains(new Vector2(x, y)));
+    }
+
     [Fact]
     public void ItGrowsOnEverySide()
     {

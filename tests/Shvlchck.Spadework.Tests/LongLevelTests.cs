@@ -14,8 +14,8 @@ public sealed class LongLevelTests
 {
     private const string FileName = "levels/long-level.json";
 
-    /// <summary>A person needs about half a minute for the way.</summary>
-    private const int MostSteps = 60 * 60;
+    /// <summary>A person needs about a minute for the way.</summary>
+    private const int MostSteps = 90 * 60;
 
     [Fact]
     public void TheGameStartsInIt()
@@ -30,8 +30,7 @@ public sealed class LongLevelTests
     {
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
         ViewLook view = LookFile.Read(data).View;
-        CharacterFeel feel = FeelFile.Read(data, data.ReadGameFile().StepsPerSecond);
-        TileMap map = Level.Read(data, FileName, feel.Size).Map;
+        TileMap map = Level.Read(data, FileName, TestData.ReadRules(data)).Map;
 
         Assert.True(map.Columns > 5 * view.TilesWide);
         Assert.True(map.Rows > 2 * view.TilesHigh);
@@ -44,11 +43,11 @@ public sealed class LongLevelTests
     }
 
     /// <summary>
-    /// This shows that every gap and every step can be jumped, and that the camera does its work in a real run: the hero is always
+    /// This shows that every gap and every step can be jumped, that the platforms lead on to the exit, and that the camera does its work in a real run: the hero is always
     /// on the picture, and the picture never leaves the level.
     /// </summary>
     [Fact]
-    public void SomeoneCanRunFromTheStartToTheEnd()
+    public void SomeoneCanRunFromTheStartToTheExit()
     {
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
         SpadeworkGame spadework = game.Game;
@@ -56,7 +55,7 @@ public sealed class LongLevelTests
         Vector2 halfView = new(10f, 5.625f);
         AutomaticPlayer player = new(game);
 
-        while (spadework.Room.Character.Feet.X < map.Columns - 1 && game.StepCount < MostSteps)
+        while (!spadework.Room.IsFinished && game.StepCount < MostSteps)
         {
             player.Step();
 
@@ -67,7 +66,7 @@ public sealed class LongLevelTests
             Assert.InRange(center.Y, halfView.Y, map.Rows - halfView.Y);
         }
 
-        Assert.True(spadework.Room.Character.Feet.X >= map.Columns - 1, $"She did not get past {spadework.Room.Character.Feet}.");
-        Assert.Equal(0, spadework.Room.FallCount);
+        Assert.True(spadework.Room.IsFinished, $"She did not get past {spadework.Room.Character.Feet}.");
+        Assert.Equal((0, 0), (spadework.Room.FallCount, spadework.Room.BeatenCount));
     }
 }

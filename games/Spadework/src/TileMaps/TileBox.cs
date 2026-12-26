@@ -12,6 +12,7 @@ namespace Shvlchck.Games.Spadework.TileMaps;
 internal sealed class TileBox
 {
     private readonly TileMap map;
+    private readonly IReadOnlyList<MovingLedge> movingLedges;
     private readonly int halfWidth;
     private readonly int height;
 
@@ -23,11 +24,15 @@ internal sealed class TileBox
     private float remainderX;
     private float remainderY;
 
+    /// <summary>A moving ledge that the box drops through. It could go down as fast as the box, and must not catch it again.</summary>
+    private MovingLedge? droppedLedge;
+
     /// <param name="map">The map.</param>
     /// <param name="width">The width in tiles, at most 1.</param>
     /// <param name="height">The height in tiles.</param>
     /// <param name="bottomCenter">Where the middle of its lower side is, in tiles. It must fit there. See <see cref="Fits"/>.</param>
-    public TileBox(TileMap map, float width, float height, Vector2 bottomCenter)
+    /// <param name="movingLedges">Ledges that move and can carry the box, or null for none.</param>
+    public TileBox(TileMap map, float width, float height, Vector2 bottomCenter, IReadOnlyList<MovingLedge>? movingLedges = null)
     {
         // A wider box could reach over a whole tile beside a slope, and the rule for its corners looks only at the next one.
         if (!(width > 0f && width <= 1f))
@@ -41,6 +46,7 @@ internal sealed class TileBox
         }
 
         this.map = map;
+        this.movingLedges = movingLedges ?? [];
         halfWidth = Math.Max(1, Subpixels.FromTiles(width / 2f));
         this.height = Math.Max(1, Subpixels.FromTiles(height));
         centerX = Subpixels.FromTiles(bottomCenter.X);
@@ -54,7 +60,7 @@ internal sealed class TileBox
     public bool IsOnGround => IsHeldAt(centerX, bottomY);
 
     /// <summary>Gets whether only a ledge holds the box, so that it can drop down through it.</summary>
-    public bool IsOnlyOnLedge => IsOnLedgeAt(centerX, bottomY) && IsFreeAt(centerX, bottomY - 1);
+    public bool IsOnlyOnLedge => IsOnAnyLedgeAt(centerX, bottomY) && IsFreeAt(centerX, bottomY - 1);
 
     /// <summary>Gets whether no part of the box is inside the ground. It always is, unless it was put into the ground.</summary>
     public bool IsFree => IsFreeAt(centerX, bottomY);
@@ -67,6 +73,17 @@ internal sealed class TileBox
     public static bool Fits(TileMap map, float width, float height, Vector2 bottomCenter)
     {
         return new TileBox(map, width, height, bottomCenter).IsFree;
+    }
+
+    /// <summary>Puts the box somewhere else, whatever is on the way.</summary>
+    /// <param name="bottomCenter">Where the middle of its lower side is then, in tiles. It must fit there. See <see cref="Fits"/>.</param>
+    public void Place(Vector2 bottomCenter)
+    {
+        centerX = Subpixels.FromTiles(bottomCenter.X);
+        bottomY = Subpixels.FromTiles(bottomCenter.Y);
+        remainderX = 0f;
+        remainderY = 0f;
+        droppedLedge = null;
     }
 
     /// <summary>Moves to the left or the right, and up the slopes in the way.</summary>
@@ -140,9 +157,79 @@ internal sealed class TileBox
         }
 
         // A ledge holds only a box that is not below its top.
+        droppedLedge = FindMovingLedgeAt(centerX, bottomY);
         bottomY--;
         remainderY = 0f;
         return true;
+    }
+
+    /// <summary>
+    /// Goes along with the moving ledge that the box stood on. Call it after the ledges have moved, and only for a box that stands.
+    /// Where a wall, a ceiling or the ground is in the way, the box stays there and the ledge goes on without it.
+    /// </summary>
+    public void RideMovingLedge()
+    {
+        droppedLedge = null;
+
+        if (FindLedgeThatCarried() is not MovingLedge ledge)
+        {
+            return;
+        }
+
+        int wayX = ledge.Left - ledge.PreviousLeft;
+
+        for (int count = Math.Abs(wayX); count > 0 && TryStepSideways(Math.Sign(wayX), staysOnGround: false); count--)
+        {
+        }
+
+        int goalY = bottomY + ledge.Top - ledge.PreviousTop;
+        RiseTo(goalY);
+
+        while (bottomY > goalY && !IsOnGround)
+        {
+            bottomY--;
+        }
+    }
+
+    /// <summary>Lifts the box when a moving ledge came up through its lower side in this step. Do not call it for a box that rises.</summary>
+    public void LiftOntoMovingLedge()
+    {
+        // Going through a list with foreach would make garbage in every step.
+        for (int index = 0; index < movingLedges.Count; index++)
+        {
+            MovingLedge ledge = movingLedges[index];
+
+            if (ledge != droppedLedge
+                && ledge.PreviousTop <= bottomY
+                && ledge.Top > bottomY
+                && ledge.IsBetween(centerX - halfWidth, centerX + halfWidth))
+            {
+                RiseTo(ledge.Top);
+            }
+        }
+    }
+
+    /// <summary>Says whether the ground goes on at the side, so that something that walks does not have to turn around.</summary>
+    /// <param name="direction">-1 for the left and 1 for the right.</param>
+    /// <param name="distance">How far from the middle to look, in tiles. A slope can go up or down by as much.</param>
+    public bool HasGroundAhead(int direction, float distance)
+    {
+        int way = Subpixels.FromTiles(distance);
+        int x = centerX + (direction * way);
+        int column = Subpixels.GetTile(x);
+
+        for (int row = Subpixels.GetTile(bottomY + way); row >= Subpixels.GetTile(bottomY - way - 1); row--)
+        {
+            TileShape shape = map.GetShape(column, row);
+
+            if (shape != TileShape.Empty)
+            {
+                int left = column * Subpixels.PerTile;
+                return (row * Subpixels.PerTile) + TileSurface.Of(shape).GetHeight(x - left) >= bottomY - way;
+            }
+        }
+
+        return false;
     }
 
     private static int TakeWholeSubpixels(ref float remainder, float distance)
@@ -151,6 +238,51 @@ internal sealed class TileBox
         int whole = (int)exact;
         remainder = exact - whole;
         return whole;
+    }
+
+    /// <summary>Moves up to a height, or until something is in the way. When the box is already higher, nothing happens.</summary>
+    private void RiseTo(int height)
+    {
+        while (bottomY < height && IsFreeAt(centerX, bottomY + 1))
+        {
+            bottomY++;
+        }
+    }
+
+    /// <summary>Finds the moving ledge on which the box stood before the ledges moved.</summary>
+    private MovingLedge? FindLedgeThatCarried()
+    {
+        bool isHeldByMap = IsHeldByMapAt(centerX, bottomY);
+
+        for (int index = 0; index < movingLedges.Count; index++)
+        {
+            MovingLedge ledge = movingLedges[index];
+
+            // With one foot on the ground and the other one on a ledge, the middle of the box decides.
+            int reach = isHeldByMap ? 0 : halfWidth;
+
+            if (ledge.PreviousTop == bottomY && ledge.WasBetween(centerX - Math.Max(reach, 1), centerX + Math.Max(reach, 1)))
+            {
+                return ledge;
+            }
+        }
+
+        return null;
+    }
+
+    private MovingLedge? FindMovingLedgeAt(int x, int y)
+    {
+        for (int index = 0; index < movingLedges.Count; index++)
+        {
+            MovingLedge ledge = movingLedges[index];
+
+            if (ledge != droppedLedge && ledge.Top == y && ledge.IsBetween(x - halfWidth, x + halfWidth))
+            {
+                return ledge;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>No slope is steeper than one subpixel up for each one to the side, so one is always enough.</summary>
@@ -218,7 +350,17 @@ internal sealed class TileBox
 
     private bool IsHeldAt(int x, int y)
     {
+        return IsHeldByMapAt(x, y) || FindMovingLedgeAt(x, y) is not null;
+    }
+
+    private bool IsHeldByMapAt(int x, int y)
+    {
         return !IsFreeAt(x, y - 1) || IsOnLedgeAt(x, y);
+    }
+
+    private bool IsOnAnyLedgeAt(int x, int y)
+    {
+        return IsOnLedgeAt(x, y) || FindMovingLedgeAt(x, y) is not null;
     }
 
     private bool IsFreeAt(int x, int y)
