@@ -928,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, and [What step 30 settled](#what-step-30-settled) about the levels.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, [What step 30 settled](#what-step-30-settled) about the levels, and [What step 31 settled](#what-step-31-settled) about the menus and sounds.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -1228,6 +1228,31 @@ Step 30 built the levels on 2026-12-26. [The manual](../../games/Spadework/docs/
 
 **What only csb can say** is whether the levels are fun and fair, and whether a new player needs two to four minutes for each, which no test can tell. Meadow may be on the short side.
 
+### What step 31 settled
+
+Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/Spadework/docs/manual.md#the-menus) says how to use and change them.
+
+**The screens**
+
+- **They are those of Marble Run:** title, choice of level, pause, results, settings and licenses, with `Shvlchck.Menus`. A line of the level list says what was reached there, or that it is locked. Choosing a locked level plays no sound and says why.
+- **The level waits behind the title and the pause,** and goes on behind the results, so that she stands at the door while the creatures walk.
+- **The results come 1.2 seconds after the exit** and ignore the buttons for another 0.6 seconds, so that a late jump does not skip them. The line on the screen after the exit is gone.
+- **Start pauses on the gamepad now.** R still starts the level again on the keyboard, and the pause menu does it for both.
+- **There is no volume for music yet,** because there is none. `settings.json` already has it, and step 32 adds its line to the settings.
+- **A run without a window starts at the title,** so scripts choose a level first. The F7 key goes into a level from any screen.
+
+**What is kept**
+
+- `progress.json` has, for each finished level, the most seeds and whether the golden egg was ever among them. A level is known by the name of its file.
+- **Only reaching the door counts.** A level opens when the one before it is finished. The test levels are not kept.
+
+**Sounds and effects**
+
+- Sixteen sounds come from short descriptions in `src/sounds`. `RoomEvents` gives all of them but the footsteps, which come from the `foot-down` moments of her animations, with a little random pitch.
+- Dust, earth and sparks are small squares on a new layer between the hero and the texts. `effects.json` says what each event raises. Sounds and effects draw no random numbers of the game, so a run plays the same with and without them.
+
+**What only csb can say** is how the sounds and effects feel, since Claude cannot hear them or see them move.
+
 ***
 
 ## Risks
@@ -1323,7 +1348,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high |
-| [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
+| [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high |
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Waiting | Music that reacts to danger | Opus 5.6 | medium |
 | [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Waiting | A download, and 2D parts any game can use | Opus 5.6 | high |
 
@@ -2224,6 +2249,8 @@ Texts, volumes, colors and timings are in data files.
 Done when csb can start the game, choose a level, play, pause, finish and still see the progress after restarting. You cannot hear the result, so tell csb which sounds to listen for.
 ```
 
+**Result:** done on 2026-12-26, except that csb has yet to hear and see it. Tests go from the title through the levels, pause, results and settings, and find the progress again in a second start of the game. [What step 31 settled](#what-step-31-settled) has the decisions.
+
 ### Step 32: Let the music follow the game
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the first real use of the music library, where its names may need correcting.
@@ -2239,6 +2266,7 @@ csb's song for the game is a Soundtrack Editor project in D:\Repositories\SHVLCH
 - The game asks for a state only when it changes, and waits a short time before going back to calm, so the music does not flap when an enemy is at the edge.
 - The rules never depend on the music. A run without sound plays the same.
 - Sound effects must stay easy to hear over the music. Choose the starting volumes and say where to change them.
+- The settings menu has a line for the volume of the sounds only. Add one for the music, as in Marble Run.
 
 Done when tests show which state and stingers a recorded game asks for, and csb can hear it on Windows. In your report, say what csb should listen for, and what was awkward in the public types of Shvlchck.Music.
 ```

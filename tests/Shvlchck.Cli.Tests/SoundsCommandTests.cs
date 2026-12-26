@@ -92,6 +92,7 @@ public sealed class SoundsCommandTests : IDisposable
     /// <summary>A sound that was changed by hand, or whose description changed later, would be lost the next time.</summary>
     [Theory]
     [InlineData("games/MarbleRun")]
+    [InlineData("games/Spadework")]
     public void TheSoundsOfTheGamesMatchTheirDescriptions(string program)
     {
         IReadOnlyList<MadeSound> sounds = GameSounds.Make(Path.Combine(SavedSchema.FindRepository(), program));

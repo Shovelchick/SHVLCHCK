@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/sounds.schema.json",
+  "formatVersion": 1,
+  "step": { "file": "sounds/step.wav", "volume": 0.5 },
+  "stepPitchRange": 0.12,
+  "secondsBetweenSteps": 0.12,
+  "jump": { "file": "sounds/jump.wav", "volume": 0.6 },
+  "land": { "file": "sounds/land.wav", "volume": 0.7 },
+  "swing": { "file": "sounds/swing.wav", "volume": 0.6 },
+  "dig": { "file": "sounds/dig.wav", "volume": 0.9 },
+  "clank": { "file": "sounds/clank.wav", "volume": 0.7 },
+  "stomp": { "file": "sounds/stomp.wav", "volume": 0.8 },
+  "hurt": { "file": "sounds/hurt.wav", "volume": 0.9 },
+  "beaten": { "file": "sounds/beaten.wav", "volume": 0.9 },
+  "fall": { "file": "sounds/fall.wav", "volume": 0.8 },
+  "seed": { "file": "sounds/seed.wav", "volume": 0.7 },
+  "goldenEgg": { "file": "sounds/egg.wav", "volume": 1 },
+  "checkpoint": { "file": "sounds/checkpoint.wav", "volume": 0.8 },
+  "exit": { "file": "sounds/exit.wav", "volume": 1 },
+  "menuMove": { "file": "sounds/menu-move.wav", "volume": 0.6 },
+  "menuSelect": { "file": "sounds/menu-select.wav", "volume": 0.7 }
+}

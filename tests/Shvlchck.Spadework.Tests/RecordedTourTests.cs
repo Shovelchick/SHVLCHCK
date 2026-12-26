@@ -66,6 +66,7 @@ public sealed class RecordedTourTests
     {
         using GameData data = GameData.OpenFolder(TestData.Folder);
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start), data: data);
+        game.EnterFirstLevel();
         List<Moment> moments = [];
 
         game.Play(File.ReadAllText(Path.Combine(TestData.Recordings, "tour.txt")), afterStep: () =>

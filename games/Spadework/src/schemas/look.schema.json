@@ -286,20 +286,6 @@
           "description": "The line at the bottom. {hits} becomes how many hits she can still take, {seeds} the seeds that she has, {allSeeds} all seeds of the level, and {goldenEgg} one of the two texts below. Leave the text empty for no line.",
           "type": "string"
         },
-        "finished": {
-          "description": "The line at the bottom after she reached the exit. It can have the same words in braces.",
-          "type": "string"
-        },
-        "finishedLast": {
-          "description": "The same line in the last level.",
-          "type": "string"
-        },
-        "secondsBeforeGoingOn": {
-          "description": "How long after reaching the exit a jump leads to the next level, in seconds.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 60
-        },
         "goldenEggFound": {
           "description": "What {goldenEgg} becomes when she has the golden egg.",
           "type": "string"
@@ -332,9 +318,6 @@
         "help",
         "developmentHelp",
         "status",
-        "finished",
-        "finishedLast",
-        "secondsBeforeGoingOn",
         "goldenEggFound",
         "goldenEggMissing",
         "dataWasReadAgain",

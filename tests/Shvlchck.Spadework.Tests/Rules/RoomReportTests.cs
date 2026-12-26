@@ -69,6 +69,7 @@ public sealed class RoomReportTests
     public void TheStateOfTheGameHasEverythingInTheLevel()
     {
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
+        game.EnterFirstLevel();
         game.Play("wait 5 steps\npress dig");
 
         JsonNode state = JsonNode.Parse(game.GetState().ToJson())!;

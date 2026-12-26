@@ -6,8 +6,11 @@
     <!-- The recorded tour, and copies of the data files that it was made with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The copy has only the files that change a run. These belong to the real game, which cannot start without them. -->
-    <None Include="../../games/Spadework/src/data/game.json;../../games/Spadework/src/data/input.json;../../games/Spadework/src/data/look.json;../../games/Spadework/src/data/camera.json;../../games/Spadework/src/data/hero.json;../../games/Spadework/src/data/rules.json;../../games/Spadework/src/data/creatures.json"
+    <None Include="../../games/Spadework/src/data/game.json;../../games/Spadework/src/data/input.json;../../games/Spadework/src/data/look.json;../../games/Spadework/src/data/camera.json;../../games/Spadework/src/data/hero.json;../../games/Spadework/src/data/rules.json;../../games/Spadework/src/data/creatures.json;../../games/Spadework/src/data/menus.json;../../games/Spadework/src/data/settings.json;../../games/Spadework/src/data/effects.json"
           Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Spadework/src/data/sounds/*"
+          Link="Recordings/data/sounds/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Spadework/src/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"

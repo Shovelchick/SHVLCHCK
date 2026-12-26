@@ -142,11 +142,19 @@ public sealed class PictureTests : IDisposable
         {
             using HeadlessGame<SpadeworkGame> game = Start(screen, canTakeScreenshots: true);
             long allocatedBefore = 0;
+            int soundsBefore = 0;
             game.Play(script, afterStep: () =>
             {
                 game.TakeScreenshot();
                 long allocatedNow = GC.GetAllocatedBytesForCurrentThread();
-                allocated.Add(allocatedNow - allocatedBefore);
+
+                // Without a window every sound is written down for the test, which the game itself does not do.
+                if (game.PlayedSounds.Count == soundsBefore)
+                {
+                    allocated.Add(allocatedNow - allocatedBefore);
+                }
+
+                soundsBefore = game.PlayedSounds.Count;
                 allocatedBefore = allocatedNow;
             });
             return game.TakeScreenshot();
@@ -197,10 +205,13 @@ public sealed class PictureTests : IDisposable
         return count;
     }
 
+    /// <summary>Starts the game and goes into the level, which the pictures are of.</summary>
     private HeadlessGame<SpadeworkGame> Start(ScreenSize screen, bool canTakeScreenshots)
     {
-        return HeadlessGame.Start(
+        HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(
             start => new SpadeworkGame(start), canTakeScreenshots: canTakeScreenshots, screenSize: screen, data: files.Data);
+        game.EnterFirstLevel();
+        return game;
     }
 
     private Image Draw(ScreenSize screen, string script)

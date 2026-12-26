@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "mostAtOnce": 0,
+  "dustFromTilesPerSecond": 5.5,
+  "step": { "color": "#d9c49ac0", "count": 3, "pixels": 3, "seconds": 0.35, "spread": 0.15, "speed": 0.8, "upwardSpeed": 0.9, "gravity": 2 },
+  "jump": { "color": "#d9c49ad0", "count": 8, "pixels": 3, "seconds": 0.4, "spread": 0.3, "speed": 1.6, "upwardSpeed": 1.2, "gravity": 4 },
+  "landing": { "color": "#d9c49ae0", "otherColor": "#b59a72e0", "count": 12, "pixels": 3, "seconds": 0.45, "spread": 0.35, "speed": 2.6, "upwardSpeed": 1.4, "gravity": 6 },
+  "earth": { "color": "#c79a63", "otherColor": "#8a6440", "count": 22, "pixels": 4, "seconds": 0.7, "spread": 0.4, "speed": 3.5, "upwardSpeed": 7, "gravity": 22 },
+  "sparks": { "color": "#fff3c4", "otherColor": "#ffb648", "count": 10, "pixels": 2, "seconds": 0.3, "spread": 0.05, "speed": 4.5, "upwardSpeed": 4, "gravity": 14 },
+  "stomp": { "color": "#ffffffd0", "count": 14, "pixels": 3, "seconds": 0.35, "spread": 0.35, "speed": 3, "upwardSpeed": 2.5, "gravity": 8 },
+  "hurt": { "color": "#ff8f6b", "otherColor": "#ffd0b8", "count": 12, "pixels": 3, "seconds": 0.4, "spread": 0.2, "speed": 3, "upwardSpeed": 3, "gravity": 9 },
+  "seed": { "color": "#ffe36b", "otherColor": "#ffffff", "count": 7, "pixels": 2, "seconds": 0.45, "spread": 0.25, "speed": 1.2, "upwardSpeed": 2.2, "gravity": 2 },
+  "goldenEgg": { "color": "#ffcf33", "otherColor": "#fff6c9", "count": 36, "pixels": 3, "seconds": 1.1, "spread": 0.4, "speed": 3, "upwardSpeed": 5, "gravity": 6 },
+  "checkpoint": { "color": "#9fe8ff", "otherColor": "#ffffff", "count": 18, "pixels": 3, "seconds": 0.8, "spread": 0.4, "speed": 1.6, "upwardSpeed": 4, "gravity": 4 },
+  "exit": { "color": "#ffe36b", "otherColor": "#9be37c", "count": 48, "pixels": 3, "seconds": 1.3, "spread": 0.8, "speed": 3.5, "upwardSpeed": 6, "gravity": 7 },
+  "return": { "color": "#ffffffc0", "count": 16, "pixels": 3, "seconds": 0.5, "spread": 0.4, "speed": 1.8, "upwardSpeed": 3, "gravity": 3 }
+}

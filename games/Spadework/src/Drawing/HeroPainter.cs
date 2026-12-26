@@ -19,12 +19,13 @@ internal sealed class HeroPainter(AnimationPicture picture, SafeTimeLook look, i
     /// <param name="character">Where she is.</param>
     /// <param name="player">What she does.</param>
     /// <param name="safeStepsLeft">For how many steps nothing can hurt her.</param>
-    public void Draw(Frame frame, PlatformerCharacter character, AnimationPlayer player, int safeStepsLeft)
+    /// <param name="blend">How far the picture is between the last two steps, or 1 while everything stands still.</param>
+    public void Draw(Frame frame, PlatformerCharacter character, AnimationPlayer player, int safeStepsLeft, float blend)
     {
         bool isFaint = safeStepsLeft / stepsPerBlink % 2 == 1;
         // The picture is between the last two steps, so it moves smoothly on a screen that is faster than the steps.
-        Vector2 feet = Vector2.Lerp(character.PreviousFeet, character.Feet, frame.Blend);
-        int cell = player.GetCellBetweenSteps(frame.Blend);
+        Vector2 feet = Vector2.Lerp(character.PreviousFeet, character.Feet, blend);
+        int cell = player.GetCellBetweenSteps(blend);
         frame.Draw(picture.CreateSprite(cell, feet, isMirrored: !character.FacesRight) with
         {
             Layer = DrawLayer.Character,

@@ -27,6 +27,7 @@ public sealed class SpadeworkGameTests : IDisposable
     public void TheRealGameStartsAndCanBePlayed()
     {
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
+        game.EnterFirstLevel();
         Vector2 start = game.Game.Room.Character.Feet;
 
         game.Play("wait 10 steps\nhold move-right for 30 steps\nhold jump for 5 steps");
@@ -41,10 +42,11 @@ public sealed class SpadeworkGameTests : IDisposable
     public void TheLicensesCanBeOpenedDuringTheGame()
     {
         using HeadlessGame<SpadeworkGame> game = Start();
+        long stepsBefore = game.StepCount;
 
         game.Play("press show-licenses\nwait 1 step");
 
-        Assert.Equal(3, game.StepCount);
+        Assert.Equal(stepsBefore + 3, game.StepCount);
     }
 
     [Theory]
@@ -53,7 +55,13 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("move-down")]
     [InlineData("jump")]
     [InlineData("dig")]
-    [InlineData("restart")]
+    [InlineData("pause")]
+    [InlineData("menu-up")]
+    [InlineData("menu-down")]
+    [InlineData("menu-left")]
+    [InlineData("menu-right")]
+    [InlineData("menu-select")]
+    [InlineData("menu-back")]
     [InlineData("show-licenses")]
     public void EveryActionOfThePlayerIsOnTheKeyboardAndTheGamepad(string action)
     {
@@ -137,6 +145,7 @@ public sealed class SpadeworkGameTests : IDisposable
     {
         using TemporaryDataFolder twoLevels = new(TestData.PictureFiles);
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start), data: twoLevels.Data);
+        game.EnterFirstLevel();
         game.Play("hold move-right for 30 steps");
         Assert.Equal("Scrolling level", game.Game.Room.Level.Name);
 
@@ -244,6 +253,9 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("creatures.json", "animations/frog.json", "animations/pieces.json", "'sit'")]
     [InlineData("look.json", "animations/pieces.json", "animations/bee.json", "'seed'")]
     [InlineData("animations/hero.json", "\"width\": 80", "\"width\": 81", "1280 x 4320")]
+    [InlineData("menus.json", "\"volumeStep\": 10", "\"volumeStep\": \"ten\"", "SHV")]
+    [InlineData("sounds/sounds.json", "sounds/dig.wav", "sounds/none.wav", "sounds/none.wav")]
+    [InlineData("effects.json", "\"mostAtOnce\": 240", "\"mostAtOnce\": -1", "SHV")]
     public void AMistakeIsShownAndTheGameGoesOnWithTheOldData(string fileName, string oldText, string newText, string expected)
     {
         using HeadlessGame<SpadeworkGame> game = Start();
@@ -446,7 +458,10 @@ public sealed class SpadeworkGameTests : IDisposable
             (HeroFile.Format.CreateSchema(), "games/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
             (LevelListFile.Format.CreateSchema(), "games/Spadework/src/schemas/levels.schema.json"),
+            (EffectsFile.Format.CreateSchema(), "games/Spadework/src/schemas/effects.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/Spadework/src/schemas/menus.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/Spadework/src/schemas/sounds.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/Spadework/src/schemas/rules.schema.json"),
             (TilePicturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/tiles.schema.json"));
     }
@@ -464,9 +479,12 @@ public sealed class SpadeworkGameTests : IDisposable
         picture.SavePng(files.GetPath(fileName));
     }
 
+    /// <summary>Starts the game and goes into the first level, which most tests here are about.</summary>
     private HeadlessGame<SpadeworkGame> Start(bool isExported = false)
     {
-        return HeadlessGame.Start(start => new SpadeworkGame(start), data: files.Data, isExported: isExported);
+        HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start), data: files.Data, isExported: isExported);
+        game.EnterFirstLevel();
+        return game;
     }
 
     private HeadlessGame<SpadeworkGame> StartWithScreenshots(bool isExported = false)
@@ -475,7 +493,10 @@ public sealed class SpadeworkGameTests : IDisposable
 
         try
         {
-            return HeadlessGame.Start(start => new SpadeworkGame(start), canTakeScreenshots: true, data: files.Data, isExported: isExported);
+            HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(
+                start => new SpadeworkGame(start), canTakeScreenshots: true, data: files.Data, isExported: isExported);
+            game.EnterFirstLevel();
+            return game;
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {

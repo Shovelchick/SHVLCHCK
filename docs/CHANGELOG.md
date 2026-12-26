@@ -37,7 +37,7 @@ This covers versions 26.12.0.1 to 26.12.0.8.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Breakout, Paddle Duel, Marble Run and Jukebox, the Starter game and three test programs.
-- Spadework, a 2D platformer that is not finished. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has no menus or sounds yet.
+- Spadework, a 2D platformer that is not finished. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects and kept progress, and no music yet.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

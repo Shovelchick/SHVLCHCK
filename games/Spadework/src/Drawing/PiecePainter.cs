@@ -36,13 +36,14 @@ internal sealed class PiecePainter : IDisposable
     /// <param name="camera">The camera of the picture.</param>
     /// <param name="room">The level.</param>
     /// <param name="animator">Which frames show.</param>
-    public void Draw(Frame frame, Camera camera, RoomRun room, RoomAnimator animator)
+    /// <param name="blend">How far the picture is between the last two steps, or 1 while everything stands still.</param>
+    public void Draw(Frame frame, Camera camera, RoomRun room, RoomAnimator animator, float blend)
     {
         TileRange visible = RoomPainter.FindVisibleTiles(camera, frame.ScreenSize).Grow(Reach);
         DrawFixedPieces(frame, visible, room.Level.Contents, animator);
         DrawCollectables(frame, visible, room, animator);
-        DrawPlatforms(frame, visible, room.Platforms);
-        DrawCreatures(frame, visible, room.Creatures, animator);
+        DrawPlatforms(frame, visible, room.Platforms, blend);
+        DrawCreatures(frame, visible, room.Creatures, animator, blend);
     }
 
     public void Dispose()
@@ -93,12 +94,12 @@ internal sealed class PiecePainter : IDisposable
         }
     }
 
-    private void DrawPlatforms(Frame frame, TileRange visible, IReadOnlyList<MovingPlatform> platforms)
+    private void DrawPlatforms(Frame frame, TileRange visible, IReadOnlyList<MovingPlatform> platforms, float blend)
     {
         for (int index = 0; index < platforms.Count; index++)
         {
             MovingPlatform platform = platforms[index];
-            Vector2 upperLeft = Vector2.Lerp(platform.Ledge.PreviousUpperLeft, platform.Ledge.UpperLeft, frame.Blend);
+            Vector2 upperLeft = Vector2.Lerp(platform.Ledge.PreviousUpperLeft, platform.Ledge.UpperLeft, blend);
 
             for (int tile = 0; tile < platform.TilesWide; tile++)
             {
@@ -117,16 +118,16 @@ internal sealed class PiecePainter : IDisposable
             : PieceAnimation.PlatformMiddle;
     }
 
-    private void DrawCreatures(Frame frame, TileRange visible, CreatureGroup group, RoomAnimator animator)
+    private void DrawCreatures(Frame frame, TileRange visible, CreatureGroup group, RoomAnimator animator, float blend)
     {
         for (int index = 0; index < group.All.Count; index++)
         {
             Creature creature = group.All[index];
-            Vector2 feet = Vector2.Lerp(creature.PreviousFeet, creature.Feet, frame.Blend);
+            Vector2 feet = Vector2.Lerp(creature.PreviousFeet, creature.Feet, blend);
 
             if (!creature.IsGone && visible.Contains(feet))
             {
-                int cell = animator.GetCreature(index).GetCellBetweenSteps(frame.Blend);
+                int cell = animator.GetCreature(index).GetCellBetweenSteps(blend);
                 frame.Draw(creatures[(int)creature.Kind].CreateSprite(cell, feet, isMirrored: !creature.FacesRight) with
                 {
                     Layer = DrawLayer.Creatures,

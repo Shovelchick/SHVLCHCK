@@ -122,6 +122,11 @@ public sealed class LevelRouteTests(ITestOutputHelper output)
     {
         using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start));
 
+        if (level == 0)
+        {
+            game.EnterFirstLevel();
+        }
+
         for (int next = 0; next < level; next++)
         {
             game.Play("press next-level");

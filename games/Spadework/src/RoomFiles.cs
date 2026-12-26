@@ -16,6 +16,10 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Background">The pictures behind the level, from the farthest one to the nearest.</param>
 /// <param name="Levels">All levels that can be reached. The first one starts the game.</param>
 /// <param name="PlayerLevelCount">How many of them, from the first one on, players go through. The others are for trying things out.</param>
+/// <param name="LevelFileNames">The file of each level, in the same order as <paramref name="Levels"/>.</param>
+/// <param name="Menus">The texts and lines of the menus.</param>
+/// <param name="Sounds">What is heard, and how loud.</param>
+/// <param name="Effects">The dust, earth and sparks.</param>
 internal sealed record RoomFiles(
     RoomRules Rules,
     ScrollingCameraSettings Camera,
@@ -26,8 +30,17 @@ internal sealed record RoomFiles(
     CreaturesFile Creatures,
     IReadOnlyList<BackgroundPicture> Background,
     IReadOnlyList<Level> Levels,
-    int PlayerLevelCount)
+    int PlayerLevelCount,
+    IReadOnlyList<string> LevelFileNames,
+    MenusFile Menus,
+    SoundsFile Sounds,
+    EffectsFile Effects)
 {
+    public IReadOnlyList<LevelSummary> GetLevelSummaries()
+    {
+        return [.. Levels.Select((level, index) => new LevelSummary(LevelFileNames[index], level.Name, level.Contents.Seeds.Count))];
+    }
+
     /// <param name="data">The game's data.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     /// <param name="withTestLevels">Whether the levels for trying things out are read too.</param>
@@ -40,6 +53,7 @@ internal sealed record RoomFiles(
         LookFile look = LookFile.Read(data);
         TilePicturesFile tiles = TilePicturesFile.Read(data, look.Tiles);
         CheckDecorations(look, tiles);
+        IReadOnlyList<string> levelFileNames = levelList.GetFileNames(withTestLevels);
 
         return new RoomFiles(
             rules,
@@ -50,8 +64,12 @@ internal sealed record RoomFiles(
             AnimationsFile.Read(data, look.Pieces, PieceAnimation.All),
             creatures,
             [.. look.Background.Select(layer => BackgroundPicture.Read(data, layer))],
-            [.. levelList.GetFileNames(withTestLevels).Select(fileName => Level.Read(data, fileName, rules))],
-            levelList.Levels.Count);
+            [.. levelFileNames.Select(fileName => Level.Read(data, fileName, rules))],
+            levelList.Levels.Count,
+            levelFileNames,
+            MenusFile.Read(data),
+            data.Read(SoundsFile.FileName, SoundsFile.Format),
+            data.Read(EffectsFile.FileName, EffectsFile.Format));
     }
 
     private static void CheckDecorations(LookFile look, TilePicturesFile tiles)

@@ -18,8 +18,9 @@ internal static class DrawLayer
     public const int Pieces = 4;
     public const int Creatures = 5;
     public const int Character = 6;
-    public const int HelpShadow = 7;
-    public const int Help = 8;
-    public const int Panel = 9;
-    public const int Notice = 10;
+    public const int Effects = 7;
+    public const int HelpShadow = 8;
+    public const int Help = 9;
+    public const int Panel = 10;
+    public const int Notice = 11;
 }

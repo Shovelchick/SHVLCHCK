@@ -1,0 +1,922 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "effects",
+  "description": "The dust, earth and sparks of Spadework. They never change the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "mostAtOnce": {
+      "description": "The most little squares at once. When there are that many, no new ones appear.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "dustFromTilesPerSecond": {
+      "description": "A step raises dust when she runs at least this fast, in tiles per second.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "step": {
+      "description": "A step while she runs.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "jump": {
+      "description": "She jumps off the ground.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "landing": {
+      "description": "She lands.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "earth": {
+      "description": "The blade takes loose earth away.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "sparks": {
+      "description": "The blade hits ground that never breaks.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "stomp": {
+      "description": "She jumps on a creature.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "hurt": {
+      "description": "Something hurts her.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "description": "She collects a seed.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "goldenEgg": {
+      "description": "She finds the golden egg.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "description": "She reaches a checkpoint.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "exit": {
+      "description": "She reaches the exit.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    },
+    "return": {
+      "description": "She is back at the checkpoint after a fall or her last hit.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "otherColor": {
+          "description": "A second color that every other square has. Leave it out for one color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pixels": {
+          "description": "The width and height of each square, in pixels of the art.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "seconds": {
+          "description": "The longest time that a square is seen, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "spread": {
+          "description": "How far from the place of the burst a square can start, to the left or right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speed": {
+          "description": "The fastest that they fly to the left or right, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "upwardSpeed": {
+          "description": "The fastest that they fly up, in tiles per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gravity": {
+          "description": "How strongly they are pulled down, in tiles per second for each second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "color",
+        "count",
+        "pixels",
+        "seconds",
+        "spread",
+        "speed",
+        "upwardSpeed",
+        "gravity"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "mostAtOnce",
+    "dustFromTilesPerSecond",
+    "step",
+    "jump",
+    "landing",
+    "earth",
+    "sparks",
+    "stomp",
+    "hurt",
+    "seed",
+    "goldenEgg",
+    "checkpoint",
+    "exit",
+    "return"
+  ],
+  "additionalProperties": false
+}

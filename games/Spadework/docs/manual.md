@@ -1,17 +1,21 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. Menus and sounds come later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects and kept progress. Music comes later. [The roadmap](../../../docs/ROADMAP.md) says when.
 
 ## Controls
 
 | | Keyboard | Gamepad |
 |---|---|---|
 | Run | Left and right arrow keys, or A and D | Left stick or direction buttons |
-| Jump. Hold the button longer to jump higher. After the exit, go on | Space, up arrow key or W | Bottom button |
+| Jump. Hold the button longer to jump higher | Space, up arrow key or W | Bottom button |
 | Dig in front of her | X or J | Left button |
 | Dig below her | Down arrow key or S, and dig | Left stick or direction button down, and dig |
 | Drop through a wooden ledge or platform | Down arrow key or S, and jump | Left stick or direction button down, and jump |
-| Start the level again | R | Start button |
+| Pause | Escape or P | Start button |
+| Start the level again | R | In the pause menu |
+| Choose in a menu | Arrow keys or WASD, or the mouse | Left stick or direction buttons |
+| Take the chosen line | Enter, Space or a click | Bottom button or Start button |
+| Go back in a menu | Escape or Backspace | Right button |
 | Read the data files again and go back to the start | F5 | |
 | See each animation on its own, and go back | F6 | |
 | Go to the next level, also to the two test levels | F7 | |
@@ -25,6 +29,14 @@ Three small helps make jumps work that you only just missed:
 - A jump that you press a moment before landing still counts.
 - When your head only just hits a corner, you slip past it.
 
+## The menus
+
+The game starts at the title screen. **Play** shows the levels. A level opens when the one before it is finished, and a level that you finished shows its most seeds and whether you ever had its golden egg.
+
+While you play, Escape, P or the Start button pauses, and so does switching to another window. The pause menu can go on, start the level again, open the settings, or leave to the levels or the title screen. **Settings** has the volume of the sounds, full screen and the licenses.
+
+Finished levels and settings are kept in `%APPDATA%\Shovelchick\spadework` on Windows and in `~/Library/Application Support/Shovelchick/spadework` on a Mac. Delete `progress.json` there to start the levels anew. A level counts as finished when she reaches its door, so seeds from a try that you leave early do not count.
+
 ## The levels
 
 | Level | What it is like |
@@ -33,7 +45,7 @@ Three small helps make jumps work that you only just missed:
 | Millrace | Moving platforms, spikes, beetles, frogs and bees |
 | Summit | The hard one, with a little of everything |
 
-Reach the door at the end of a level, and press jump for the next one. After Summit, Meadow comes again. To play a level again, press R instead.
+Reach the door at the end of a level. A moment later the results show, with the next level, this one again, or the list of levels. After Summit comes the list.
 
 ## What there is
 
@@ -57,7 +69,7 @@ The line at the bottom says how many hits you have left, how many seeds you have
 - **After a hit** she is thrown back and blinks. While she blinks, nothing else hurts her.
 - **After three hits or one fall** she is back at the last checkpoint with all her hits. What she dug, collected and removed stays that way.
 - **Digging takes a moment.** Until the blade hits, a jump calls it off. When you hold the button, she digs on.
-- **No hole in the three levels is too deep to leave.** In a level of your own that can happen, and R starts it again, with all its earth and seeds.
+- **No hole in the three levels is too deep to leave.** In a level of your own that can happen. R, or **Start again** in the pause menu, starts it again, with all its earth and seeds.
 
 ## Start the game
 
@@ -66,6 +78,35 @@ There is no download yet. Run this in the folder of the repository. [Build and r
 ```sh
 dotnet run --project games/Spadework/src
 ```
+
+## Change the menus
+
+The texts, colors and places of the menus are in [`menus.json`](../src/data/menus.json). `finishedLevel` is the line beside a finished level, and `{seeds}`, `{allSeeds}` and `{goldenEgg}` stand for its results. `secondsBeforeResults` is how long she stands at the door before the results show, and `secondsBeforeChoosing` how long they ignore the buttons, so that a late jump does not skip them. [`settings.json`](../src/data/settings.json) has the settings of a new player.
+
+## Change the sounds
+
+Each sound is made from a short text file in [`games/Spadework/src/sounds`](../src/sounds), such as [`dig.json`](../src/sounds/dig.json). After a change, run this in the folder of the repository:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/Spadework
+```
+
+Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.json`](../src/data/sounds/sounds.json). `secondsBetweenSteps` is the least time between two footsteps, and `stepPitchRange` how much they differ from each other.
+
+| When | File |
+|---|---|
+| A foot touches the ground while she walks or runs | `step` |
+| She jumps, and lands | `jump` and `land` |
+| She swings the shovel | `swing` |
+| Loose earth breaks, or the shovel hits hard ground | `dig` or `clank` |
+| She jumps on a creature | `stomp` |
+| A hit, the third hit, and a fall | `hurt`, `beaten` and `fall` |
+| A seed, the golden egg, a checkpoint and the door | `seed`, `egg`, `checkpoint` and `exit` |
+| Another line of a menu, and taking one | `menu-move` and `menu-select` |
+
+## Change the dust and sparks
+
+[`effects.json`](../src/data/effects.json) says what flies when something happens: how many little squares, their size in pixels of the art, their colors, how long they live, and how fast they fly and fall. `mostAtOnce` limits them all, and 0 turns them off. `dustFromTilesPerSecond` is how fast she must run to raise dust with her feet. F5 reads the file again.
 
 ## Change how it feels
 
@@ -229,7 +270,7 @@ Draw a moving platform where it begins, with its character as often side by side
 
 The tests play each of the three levels along a way of their own, in `LevelRouteTests`, and check that every seed, every egg and all loose earth can be reached. When you change a level a lot, its way there has to change too.
 
-The words on the screen and their colors are in [`look.json`](../src/data/look.json), and `secondsBeforeGoingOn` says how long the screen after the exit waits before jump leads on. So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
+The words on the screen while playing and their colors are in [`look.json`](../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
 
 The game is drawn as [pixel art](../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
 
@@ -241,4 +282,12 @@ dotnet run --project tools/Shvlchck.Cli -- check games/Spadework
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- run games/Spadework --steps 1
+```
+
+A run without a window starts at the title screen too. These three lines of an input file go from there into the first level:
+
+```text
+hold menu-select for 1 step
+wait 1 step
+hold menu-select for 1 step
 ```

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework.Animation;
@@ -6,20 +7,21 @@ using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Games.Spadework.Playback;
 using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Spadework;
 
-/// <summary>Someone runs and jumps through level after level. This class connects the level to the player and the picture.</summary>
+/// <summary>Someone digs through level after level. This class connects the level to the player, the picture and the sound.</summary>
 internal sealed class SpadeworkGame : Game
 {
     private readonly GameData data;
     private readonly bool isExported;
     private readonly int stepsPerSecond;
+    private readonly SafePlayerFiles playerFiles;
     private RoomFiles files;
-    private int levelIndex;
-    private int stepsSinceFinished;
     private Devices? devices;
     private Painters? painters;
 
@@ -29,13 +31,19 @@ internal sealed class SpadeworkGame : Game
         isExported = start.IsExported;
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         files = RoomFiles.Read(data, stepsPerSecond, withTestLevels: !isExported);
-        StartLevel();
+        playerFiles = new SafePlayerFiles(start.PlayerFiles);
+        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        Flow = new GameFlow(
+            files.Menus, files.GetLevelSummaries(), files.PlayerLevelCount, settings, new Progress(playerFiles), stepsPerSecond);
+        Effects = CreateEffects(files);
+        SetUpLevel();
     }
 
-    public RoomRun Room { get; private set; }
+    /// <summary>Gets the screens that lead through the game.</summary>
+    public GameFlow Flow { get; }
 
-    /// <summary>Gets whether the level is the last one that players go through.</summary>
-    public bool IsLastLevel => levelIndex == files.PlayerLevelCount - 1;
+    /// <summary>Gets the level that is played now. Behind the title screen it waits at its start.</summary>
+    public RoomRun Room { get; private set; }
 
     /// <summary>Gets which picture of the hero shows in the room.</summary>
     public HeroAnimator Hero { get; private set; }
@@ -46,7 +54,13 @@ internal sealed class SpadeworkGame : Game
     /// <summary>Gets which part of the level the picture shows.</summary>
     public LevelView View { get; private set; }
 
-    /// <summary>Gets the screen that shows each animation, or null while the room is played.</summary>
+    /// <summary>Gets the dust, earth and sparks.</summary>
+    public RoomEffects Effects { get; private set; }
+
+    /// <summary>Gets whether the level moved on in the last step. Behind most menus it stands still.</summary>
+    public bool IsLevelMoving { get; private set; }
+
+    /// <summary>Gets the screen that shows each animation, or null while the game is played.</summary>
     public AnimationViewer? AnimationViewer { get; private set; }
 
     /// <summary>Gets what happened when the data files were read again, for a short time.</summary>
@@ -58,8 +72,10 @@ internal sealed class SpadeworkGame : Game
         whitePixel.SetPixel(0, 0, Color.White);
         SpriteSheet plainSquare = new(gameDevices.Graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
 
-        devices = new Devices(gameDevices.Window, gameDevices.Graphics, plainSquare);
+        devices = new Devices(gameDevices.Window, gameDevices.Graphics, gameDevices.Mixer, plainSquare);
         painters = CreatePainters(devices, files);
+        ApplyVolumes();
+        gameDevices.Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -79,10 +95,11 @@ internal sealed class SpadeworkGame : Game
 
         if (AnimationViewer is null)
         {
-            PlayRoom(input);
+            Play(input);
         }
         else
         {
+            IsLevelMoving = false;
             UseAnimationScreen(AnimationViewer, input);
         }
     }
@@ -93,14 +110,7 @@ internal sealed class SpadeworkGame : Game
 
         if (AnimationViewer is null)
         {
-            Camera camera = View.GetCamera(frame.Blend, frame.ScreenSize);
-            frame.UseCamera(camera);
-            frame.Clear(loaded.Background.Air);
-            loaded.Background.Draw(frame, camera);
-            loaded.Room.Draw(frame, camera, Room.Level, Room.Map);
-            loaded.Pieces.Draw(frame, camera, Room, Pieces);
-            loaded.Hero.Draw(frame, Room.Character, Hero.Player, Room.Health.SafeStepsLeft);
-            loaded.Texts.DrawStatus(frame, loaded.Status.GetContent(Room, IsLastLevel));
+            DrawGame(frame, loaded);
         }
         else
         {
@@ -117,7 +127,7 @@ internal sealed class SpadeworkGame : Game
             string title = loaded.AnimationScreen.GetTitle(AnimationViewer);
             loaded.Texts.DrawHelp(frame, $"{title}\n{files.Look.AnimationScreen.Help}");
         }
-        else
+        else if (Flow.Menu is null)
         {
             loaded.Texts.DrawHelp(frame);
         }
@@ -125,6 +135,7 @@ internal sealed class SpadeworkGame : Game
 
     protected override void ReportState(GameState state)
     {
+        ReportScreen(state);
         PlatformerCharacter character = Room.Character;
         state.Add("room", Room.Level.Name);
         state.Add("feet", character.Feet);
@@ -134,6 +145,7 @@ internal sealed class SpadeworkGame : Game
         state.Add("camera", View.Center);
         ReportAnimation(state.AddGroup("animation"), Hero.Player);
         RoomReport.Add(state, Room);
+        state.Add("effects", Effects.Count);
 
         if (AnimationViewer is not null)
         {
@@ -141,6 +153,24 @@ internal sealed class SpadeworkGame : Game
         }
 
         state.Add("notice", Notice?.Text);
+    }
+
+    private void ReportScreen(GameState state)
+    {
+        state.Add("screen", Flow.Screen);
+        Flow.Menu?.ReportState(state);
+        state.Add("selectedMenuText", Flow.Menu?.SelectedItem.Text);
+        state.Add("note", Flow.GetNote());
+        Flow.Settings.Current.ReportState(state.AddGroup("settings"));
+        state.AddList("levels", files.GetLevelSummaries().Take(files.PlayerLevelCount).Index(), (group, level) =>
+        {
+            FinishedLevel? finished = Flow.FindFinished(level.Index);
+            group.Add("name", level.Item.Name);
+            group.Add("isOpen", Flow.IsOpen(level.Index));
+            group.Add("isFinished", finished is not null);
+            group.Add("mostSeeds", finished?.MostSeeds ?? 0);
+            group.Add("hasGoldenEgg", finished?.HasGoldenEgg ?? false);
+        });
     }
 
     private static void ReportAnimation(GameState state, AnimationPlayer player)
@@ -165,31 +195,50 @@ internal sealed class SpadeworkGame : Game
 
         if (input.WasPressed("next-level"))
         {
-            levelIndex = (levelIndex + 1) % files.Levels.Count;
-            StartLevel();
+            Flow.StartLevel((Flow.LevelIndex + 1) % files.Levels.Count);
+            SetUpLevel();
         }
     }
 
-    private void PlayRoom(InputState input)
+    private void Play(InputState input)
     {
-        if (Room.IsFinished)
+        PlayerSettings settingsBefore = Flow.Settings.Current;
+        bool wasRunning = Flow.IsLevelRunning;
+        Flow.Step(MenuInput.Read(input), input.WasPressed("restart"));
+        ApplySettings(settingsBefore);
+        IsLevelMoving = false;
+
+        // A button that leads from a menu into the level must not also do something there, and the other way around.
+        if (Flow.HasStartedLevel)
         {
-            stepsSinceFinished++;
+            SetUpLevel();
+        }
+        else if (wasRunning && Flow.IsLevelRunning)
+        {
+            StepLevel(input);
         }
 
-        if (input.WasPressed("restart"))
-        {
-            StartLevel();
-        }
-        else if (CanGoOn() && input.WasPressed("jump"))
-        {
-            levelIndex = FindLevelAfterThis();
-            StartLevel();
+        SoundPlayer sounds = GetPainters().Sounds;
+        sounds.PlayMenu(Flow.HasMovedInMenu, Flow.HasChosenInMenu);
 
-            // The press that leads on must not also be a jump in the new level.
-            return;
+        if (IsLevelMoving)
+        {
+            sounds.PlayRoom(Room, Hero.Player);
         }
 
+        if (Flow.AreLicensesRequested)
+        {
+            GetDevices().Window.ShowLicenses();
+        }
+
+        if (Flow.IsQuitRequested)
+        {
+            GetDevices().Window.Close();
+        }
+    }
+
+    private void StepLevel(InputState input)
+    {
         float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
         CharacterInput movement = new(
             direction,
@@ -197,22 +246,42 @@ internal sealed class SpadeworkGame : Game
             IsJumpHeld: input.IsDown("jump"),
             Down: input.GetStrength("move-down"));
 
+        bool wasFinished = Room.IsFinished;
         Room.Step(new HeroInput(movement, IsDigPressed: input.WasPressed("dig"), IsDigHeld: input.IsDown("dig")));
         Hero.Step(Room.Character, Room.IsFinished ? 0f : direction, Room.StartedAction, Room.IsHeld);
         Pieces.Step();
         View.Step(input.ScreenSize);
+        Effects.Step(Room, Hero.Player);
+        IsLevelMoving = true;
+
+        if (Room.IsFinished && !wasFinished)
+        {
+            Flow.FinishLevel(Room.Collectables.SeedCount, Room.Collectables.HasGoldenEgg);
+        }
     }
 
-    /// <summary>A jump that was pressed just as she reached the exit must not skip past what the screen says.</summary>
-    private bool CanGoOn()
+    private void DrawGame(Frame frame, Painters loaded)
     {
-        return Room.IsFinished && stepsSinceFinished > MathF.Round(files.Look.Texts.SecondsBeforeGoingOn * stepsPerSecond);
-    }
+        // Behind a menu everything would tremble between the last two steps.
+        float blend = IsLevelMoving ? frame.Blend : 1f;
+        Camera camera = View.GetCamera(blend, frame.ScreenSize);
+        frame.UseCamera(camera);
+        frame.Clear(loaded.Background.Air);
+        loaded.Background.Draw(frame, camera);
+        loaded.Room.Draw(frame, camera, Room.Level, Room.Map);
+        loaded.Pieces.Draw(frame, camera, Room, Pieces, blend);
+        loaded.Hero.Draw(frame, Room.Character, Hero.Player, Room.Health.SafeStepsLeft, blend);
+        Effects.Draw(frame, GetDevices().PlainSquare, blend);
 
-    /// <summary>After the last level of the players, and after a level for trying things out, the first one comes again.</summary>
-    private int FindLevelAfterThis()
-    {
-        return levelIndex + 1 < files.PlayerLevelCount ? levelIndex + 1 : 0;
+        if (Flow.Menu is Menu<MenuAction> menu)
+        {
+            loaded.Menus.Draw(frame, menu, Flow.GetNote());
+            loaded.Menus.DrawProblem(frame, playerFiles.Problem, files.Menus.PlayerFiles);
+        }
+        else
+        {
+            loaded.Texts.DrawStatus(frame, loaded.Status.GetContent(Room));
+        }
     }
 
     private static void UseAnimationScreen(AnimationViewer viewer, InputState input)
@@ -250,15 +319,20 @@ internal sealed class SpadeworkGame : Game
         viewer.Step();
     }
 
-    /// <summary>Puts the hero at the start of the chosen level.</summary>
+    /// <summary>Puts the hero at the start of the level that the screens have chosen.</summary>
     [MemberNotNull(nameof(Room), nameof(Hero), nameof(Pieces), nameof(View))]
-    private void StartLevel()
+    private void SetUpLevel()
     {
-        stepsSinceFinished = 0;
-        Room = new RoomRun(files.Levels[levelIndex], files.Rules, stepsPerSecond);
+        Room = new RoomRun(files.Levels[Flow.LevelIndex], files.Rules, stepsPerSecond);
         Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
         Pieces = new RoomAnimator(Room, files, stepsPerSecond);
         View = new LevelView(files.Look.View, files.Camera, Room, stepsPerSecond);
+        Effects.Clear();
+    }
+
+    private RoomEffects CreateEffects(RoomFiles from)
+    {
+        return new RoomEffects(from.Effects, stepsPerSecond, from.Tiles.Entry.PixelsPerTile);
     }
 
     /// <param name="animation">The animation that shows first. When it is not there any more, another one does.</param>
@@ -273,9 +347,13 @@ internal sealed class SpadeworkGame : Game
 
     private Painters CreatePainters(Devices loaded, RoomFiles newFiles)
     {
-        // The font comes first, because it is the only one that can fail. It stays when it is still the same one.
+        // The fonts and sounds come first, because they can fail. A font stays when it is still the same one.
         string fontName = newFiles.Look.Texts.Font;
         Font font = painters is not null && fontName == files.Look.Texts.Font ? painters.Font : Font.Load(data, fontName, loaded.Graphics);
+        string menuFontName = newFiles.Menus.Style.Font;
+        Font menuFont = menuFontName == fontName ? font : Font.Load(data, menuFontName, loaded.Graphics);
+        CheckMenuTexts(newFiles, menuFont);
+        SoundPlayer sounds = new(data, newFiles.Sounds, loaded.Mixer, stepsPerSecond);
 
         AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
 
@@ -288,7 +366,32 @@ internal sealed class SpadeworkGame : Game
             new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, newFiles.Look.View),
             new TextPainter(newFiles.Look.Texts, newFiles.Look.View, font, loaded.PlainSquare, isExported),
             new StatusLine(newFiles.Look.Texts),
+            new MenuPainter(newFiles.Menus.Style, menuFont, loaded.Graphics),
+            sounds,
             font);
+    }
+
+    /// <summary>A character that the font does not have would be an error only when it is drawn, long after the start.</summary>
+    private static void CheckMenuTexts(RoomFiles newFiles, Font menuFont)
+    {
+        MenusFile menus = newFiles.Menus;
+        IEnumerable<(string File, string Text)> texts = menus.Screens.All
+            .SelectMany(screen => screen.Items.Select(item => item.Text).Append(screen.Heading).Append(screen.Note ?? ""))
+            .Concat([
+                menus.Style.On, menus.Style.Off, menus.OpenLevel, menus.FinishedLevel, menus.LockedLevel, menus.LockedNote,
+                menus.GoldenEggFound, menus.GoldenEggMissing, menus.PlayerFiles.Unreadable, menus.PlayerFiles.NotSaved,
+            ])
+            .Select(text => (MenusFile.FileName, text))
+            .Concat(newFiles.Levels.Select((level, index) => (newFiles.LevelFileNames[index], level.Name)));
+
+        foreach ((string file, string text) in texts)
+        {
+            if (!menuFont.CanDraw(text))
+            {
+                throw DataMistake.In(
+                    file, $"The font does not have all characters of \"{text}\". Use only those on a US keyboard, without accents.");
+            }
+        }
     }
 
     /// <summary>Uses the data files as they are now. With a mistake in them, the game goes on with what it had.</summary>
@@ -307,9 +410,9 @@ internal sealed class SpadeworkGame : Game
             painters = newPainters;
             files = newFiles;
 
-            // The list of levels can be shorter now.
-            levelIndex = Math.Min(levelIndex, files.Levels.Count - 1);
-            StartLevel();
+            Effects = CreateEffects(files);
+            Flow.UseData(files.Menus, files.GetLevelSummaries(), files.PlayerLevelCount);
+            SetUpLevel();
             AnimationViewer = AnimationViewer is null ? null : CreateAnimationViewer(AnimationViewer.Name);
 
             int noticeSteps = (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond);
@@ -319,6 +422,25 @@ internal sealed class SpadeworkGame : Game
         {
             // An editor that is still saving a file can make it impossible to read for a moment.
             Notice = new Notice(exception.Message, IsMistake: true);
+        }
+    }
+
+    private void ApplyVolumes()
+    {
+        PlayerSettings settings = Flow.Settings.Current;
+        SoundMixer mixer = GetDevices().Mixer;
+        mixer.MusicVolume = settings.MusicLoudness;
+        mixer.EffectsVolume = settings.EffectsLoudness;
+    }
+
+    /// <summary>The volumes count at once. The window changes only when the player switches it, because it may refuse.</summary>
+    private void ApplySettings(PlayerSettings before)
+    {
+        ApplyVolumes();
+
+        if (Flow.Settings.Current.IsFullScreen != before.IsFullScreen)
+        {
+            GetDevices().Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
         }
     }
 
@@ -338,9 +460,9 @@ internal sealed class SpadeworkGame : Game
     }
 
     /// <summary>What exists only after loading, and stays until the end.</summary>
-    private sealed record Devices(GameWindow Window, GraphicsDevice Graphics, SpriteSheet PlainSquare);
+    private sealed record Devices(GameWindow Window, GraphicsDevice Graphics, SoundMixer Mixer, SpriteSheet PlainSquare);
 
-    /// <summary>What depends on the data files, so it is made again when they are read again.</summary>
+    /// <summary>What shows and sounds, which depends on the data files, so it is made again when they are read again.</summary>
     private sealed record Painters(
         BackgroundPainter Background,
         RoomPainter Room,
@@ -350,5 +472,7 @@ internal sealed class SpadeworkGame : Game
         AnimationScreenPainter AnimationScreen,
         TextPainter Texts,
         StatusLine Status,
+        MenuPainter Menus,
+        SoundPlayer Sounds,
         Font Font);
 }
