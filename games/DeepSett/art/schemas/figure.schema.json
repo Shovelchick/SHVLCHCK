@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "figure",
+  "description": "An animal or a villager made of solid parts, with all movements. All sizes are in pixels, and a tile of the game is 32 pixels wide. A place is [forward, up, to its right].",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "frame": {
+      "description": "The size of every picture. The game puts the point at the feet on the middle of the box on the ground.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "height": {
+          "description": "The height.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "feetX": {
+          "description": "How far the middle between the feet is from the left.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "feetY": {
+          "description": "How far the ground is from the top.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "feetX",
+        "feetY"
+      ],
+      "additionalProperties": false
+    },
+    "sides": {
+      "description": "How many sides it is drawn from.",
+      "enum": [
+        "four",
+        "sixteen"
+      ]
+    },
+    "slant": {
+      "description": "How much of what is farther away shows higher up. At 1 the feet of an animal stay in place on the ground whichever way it walks. The hero has 0.5, which makes standing people look less from above.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "lineDepth": {
+      "description": "How much nearer a part has to be than what is behind it, to have a line at its edge.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "farSideShade": {
+      "description": "How much darker legs and other pairs are on the side that is farther away.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "parts": {
+      "description": "The parts. A part comes after its parent.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The part that it belongs to and moves along with. Left out, it stands on the ground by itself, such as a foot.",
+            "type": "string"
+          },
+          "at": {
+            "description": "Its middle, around which it turns, counted from the middle of the parent or from the ground below the figure.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "isPair": {
+            "description": "Whether there is one on each side, as with ears. This is then the one on its right, 'right-ear', and the program adds 'left-ear'.",
+            "type": "boolean"
+          },
+          "hasLine": {
+            "description": "Whether a line separates it from what is behind it. Left out, it does.",
+            "type": "boolean"
+          },
+          "shape": {
+            "description": "Its shape. Left out, it has none, such as a joint, or only a limb.",
+            "type": "object",
+            "properties": {
+              "layers": {
+                "description": "The layers. Where they touch, the outer one shows.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "material": {
+                      "description": "The name of the material in colors.json.",
+                      "type": "string"
+                    },
+                    "tone": {
+                      "description": "How bright all of it is. Left out, that depends on how the light falls on it.",
+                      "enum": [
+                        "line",
+                        "dark",
+                        "middle",
+                        "light"
+                      ]
+                    },
+                    "shade": {
+                      "description": "How much darker it is than the light makes it. Left out, it is 0.",
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1
+                    },
+                    "blend": {
+                      "description": "How far shapes that touch flow into each other.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "balls": {
+                      "description": "Round shapes, such as the skull.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "description": "The middle: forward, up and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "size": {
+                            "description": "From the middle to the edge: forward, up and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "tilt": {
+                            "description": "How far its front is turned up, in degrees.",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cuts": {
+                      "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "description": "The middle: forward, up and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "size": {
+                            "description": "From the middle to the edge: forward, up and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "tilt": {
+                            "description": "How far its front is turned up, in degrees.",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "size"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "plates": {
+                      "description": "Flat shapes, such as the blade of the shovel.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "corners": {
+                            "description": "The corners: forward and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "height": {
+                            "description": "How high its underside and its upper side are.",
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "bentUp": {
+                            "description": "How far its long edges are bent up, in pixels for the corner that is farthest to the side.",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "corners",
+                          "height"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sticks": {
+                      "description": "Round sticks, such as the handle of the shovel.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "points": {
+                            "description": "The corners: forward, up and to her right.",
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "thickness": {
+                            "description": "From its middle to its edge.",
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 20
+                          }
+                        },
+                        "required": [
+                          "points",
+                          "thickness"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "material"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "pixels": {
+                "description": "Single pixels on the surface, such as the eyes. They show only from the sides from which their place can be seen.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "material": {
+                      "description": "The name of the material in colors.json.",
+                      "type": "string"
+                    },
+                    "tone": {
+                      "description": "How bright they are.",
+                      "enum": [
+                        "line",
+                        "dark",
+                        "middle",
+                        "light"
+                      ]
+                    },
+                    "at": {
+                      "description": "The place, a little outside the surface: forward, up and to her right.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "pixels": {
+                      "description": "The pixels, counted from that place to the right and up in the picture.",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "eyes": {
+                      "description": "Whether they show only with open or only with closed eyes. Left out, they always show.",
+                      "enum": [
+                        "open",
+                        "closed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "material",
+                    "tone",
+                    "at",
+                    "pixels"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "layers",
+              "pixels"
+            ],
+            "additionalProperties": false
+          },
+          "limb": {
+            "description": "A leg or an arm that begins here and ends at another part.",
+            "type": "object",
+            "properties": {
+              "to": {
+                "description": "The part where it ends, such as 'foot'. When both are pairs, each side ends at its own one.",
+                "type": "string"
+              },
+              "material": {
+                "description": "The material of the upper half.",
+                "type": "string"
+              },
+              "lowerMaterial": {
+                "description": "The material of the lower half. Left out, it is the same.",
+                "type": "string"
+              },
+              "thickness": {
+                "description": "How thick the upper and the lower half are, from the middle to the edge.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "length": {
+                "description": "How long both halves are together. When the end is farther away, it is stretched.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "bendsBack": {
+                "description": "Whether its joint goes back, like an elbow. Left out, it goes forward, like a knee.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "to",
+              "material",
+              "thickness",
+              "length"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "motions": {
+      "description": "The movements, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "frames": {
+            "description": "How many pictures it has.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "framesPerSecond": {
+            "description": "How many pictures are shown in a second. A movement has either this or 'pixelsPerFrame'.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "pixelsPerFrame": {
+            "description": "How far the figure moves over the ground with each picture. Its feet then stay in place at every speed.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 64
+          },
+          "pixelsPerSecond": {
+            "description": "The usual speed. Only a movement with 'pixelsPerFrame' needs it.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "repeats": {
+            "description": "Whether it starts again after the last picture.",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "The movement that goes on after the last picture. Left out, the last picture stays.",
+            "type": "object",
+            "properties": {
+              "motion": {
+                "description": "The name of the movement.",
+                "type": "string"
+              },
+              "frame": {
+                "description": "The picture with which it begins. Pictures count from 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "motion",
+              "frame"
+            ],
+            "additionalProperties": false
+          },
+          "moments": {
+            "description": "Names for moments, so that sounds and effects can follow them.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "The name.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "patternErrorMessage": "lowercase letters, digits and single hyphens, such as foot-down"
+                },
+                "frame": {
+                  "description": "The picture. Pictures count from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 600
+                }
+              },
+              "required": [
+                "name",
+                "frame"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "eyesClosed": {
+            "description": "The first and the last picture of each time when the eyes are closed. Left out, they stay open.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "moves": {
+            "description": "How the parts move, by their names. For a pair, 'ear' moves both, as in a mirror, and 'right-ear' only one. A part that is not named stays as it is.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "like": {
+                  "description": "Does the same as another part of this movement, which must have keys of its own. Use either this or 'keys'.",
+                  "type": "string"
+                },
+                "framesLater": {
+                  "description": "How many pictures later it does the same. Only a movement that repeats can have it.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 600
+                },
+                "keys": {
+                  "description": "The key poses, in their order. The program works out every picture between them.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "description": "The picture. Pictures count from 0.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1200
+                      },
+                      "move": {
+                        "description": "How far it is moved: forward, up and to its right.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "turn": {
+                        "description": "How far it is turned to its left, in degrees.",
+                        "type": "number"
+                      },
+                      "tilt": {
+                        "description": "How far its front is turned up, in degrees.",
+                        "type": "number"
+                      },
+                      "lean": {
+                        "description": "How far its upper side is turned to its right, in degrees.",
+                        "type": "number"
+                      },
+                      "size": {
+                        "description": "How many times larger it is. At 0 it cannot be seen.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "even": {
+                        "description": "Whether it moves evenly until the next key pose, such as a foot that stands on the ground. Left out, it does not.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "frames",
+          "repeats",
+          "moments",
+          "moves"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "frame",
+    "sides",
+    "slant",
+    "lineDepth",
+    "farSideShade",
+    "parts",
+    "motions"
+  ],
+  "additionalProperties": false
+}

@@ -130,7 +130,7 @@ For a game with 2D levels, seen from the side or from above, the engine has four
 - **A camera** that waits, looks ahead and stays inside the level.
 - **Backgrounds** that repeat and scroll more slowly than the level.
 
-The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has one test area with fights so far.
+The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has a village, a forest and a burrow with fights so far.
 
 ## Input
 

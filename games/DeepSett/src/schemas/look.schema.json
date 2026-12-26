@@ -42,207 +42,11 @@
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
-    "plainGround": {
-      "description": "The ground of every tile whose mark is not in 'grounds'.",
-      "type": "object",
-      "properties": {
-        "color": {
-          "description": "The color of every second tile, like the dark fields of a chessboard.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "otherColor": {
-          "description": "The color of the tiles between them.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "bank": {
-          "description": "The bank at the upper side of ground that is lower than the ground behind it, such as water. Leave it out for none.",
-          "type": "object",
-          "properties": {
-            "tilesHigh": {
-              "description": "How high it is on the picture.",
-              "type": "number",
-              "minimum": 0.03125,
-              "maximum": 1
-            },
-            "color": {
-              "description": "Its color.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            }
-          },
-          "required": [
-            "tilesHigh",
-            "color"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "color",
-        "otherColor"
-      ],
-      "additionalProperties": false
-    },
-    "grounds": {
-      "description": "Other kinds of flat ground, such as water, by the mark of their tiles.",
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "color": {
-            "description": "The color of every second tile, like the dark fields of a chessboard.",
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-            "format": "color-hex"
-          },
-          "otherColor": {
-            "description": "The color of the tiles between them.",
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-            "format": "color-hex"
-          },
-          "bank": {
-            "description": "The bank at the upper side of ground that is lower than the ground behind it, such as water. Leave it out for none.",
-            "type": "object",
-            "properties": {
-              "tilesHigh": {
-                "description": "How high it is on the picture.",
-                "type": "number",
-                "minimum": 0.03125,
-                "maximum": 1
-              },
-              "color": {
-                "description": "Its color.",
-                "type": "string",
-                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                "format": "color-hex"
-              }
-            },
-            "required": [
-              "tilesHigh",
-              "color"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "color",
-          "otherColor"
-        ],
-        "additionalProperties": false
-      }
-    },
-    "wall": {
-      "description": "The walls. They are the solid tiles without a mark.",
-      "type": "object",
-      "properties": {
-        "tilesHigh": {
-          "description": "How high they are. They cover what is behind them by as much.",
-          "type": "number",
-          "minimum": 0.03125,
-          "maximum": 10
-        },
-        "top": {
-          "description": "The color of the upper side.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "front": {
-          "description": "The color of the side that faces the viewer.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        }
-      },
-      "required": [
-        "tilesHigh",
-        "top",
-        "front"
-      ],
-      "additionalProperties": false
-    },
-    "things": {
-      "description": "Things that stand on a tile, such as a tree, by the mark of the tile.",
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "shapes": {
-            "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "description": "What it is.",
-                  "enum": [
-                    "box",
-                    "oval"
-                  ]
-                },
-                "right": {
-                  "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                  "type": "number",
-                  "minimum": -10,
-                  "maximum": 10
-                },
-                "up": {
-                  "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                  "type": "number",
-                  "minimum": -10,
-                  "maximum": 10
-                },
-                "width": {
-                  "description": "How wide it is.",
-                  "type": "number",
-                  "minimum": 0.03125,
-                  "maximum": 10
-                },
-                "height": {
-                  "description": "How high it is on the picture.",
-                  "type": "number",
-                  "minimum": 0.03125,
-                  "maximum": 10
-                },
-                "color": {
-                  "description": "Its color.",
-                  "type": "string",
-                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                  "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                  "format": "color-hex"
-                }
-              },
-              "required": [
-                "kind",
-                "right",
-                "up",
-                "width",
-                "height",
-                "color"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "shapes"
-        ],
-        "additionalProperties": false
-      }
+    "waterPicturesPerSecond": {
+      "description": "How many pictures of moving water show in one second.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60
     },
     "heroShadow": {
       "description": "The shadow on the ground below the hero. Her pictures come from the art program.",
@@ -318,8 +122,13 @@
           "description": "The rat.",
           "type": "object",
           "properties": {
+            "animations": {
+              "description": "Its animations. The art program makes this file.",
+              "type": "string",
+              "x-dataFile": ".json"
+            },
             "shadow": {
-              "description": "Its shadow on the ground.",
+              "description": "Its shadow on the ground, from the middle of the box at its feet.",
               "type": "object",
               "properties": {
                 "shapes": {
@@ -384,171 +193,24 @@
               ],
               "additionalProperties": false
             },
-            "body": {
-              "description": "Its body.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "head": {
-              "description": "Its head. It shows where the enemy looks, and where its attack will go.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "headTiles": {
-              "description": "How far the head goes from the middle of the body to the side where it looks.",
+            "secondsToTurnAround": {
+              "description": "How long its picture takes to turn to the other side, in seconds. The enemy itself already looks there.",
               "type": "number",
-              "minimum": 0,
-              "maximum": 10
+              "minimum": 0.01,
+              "maximum": 5
             },
             "signUp": {
               "description": "How high above the feet the signs show that it warns or is dazed.",
               "type": "number",
               "minimum": 0,
               "maximum": 10
-            },
-            "drawsBackTiles": {
-              "description": "How far it draws back until the end of its warning.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 5
-            },
-            "swellsTo": {
-              "description": "How many times larger it is at the end of its warning. 1 is no larger.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 5
             }
           },
           "required": [
+            "animations",
             "shadow",
-            "body",
-            "head",
-            "headTiles",
-            "signUp",
-            "drawsBackTiles",
-            "swellsTo"
+            "secondsToTurnAround",
+            "signUp"
           ],
           "additionalProperties": false
         },
@@ -556,8 +218,13 @@
           "description": "The boar.",
           "type": "object",
           "properties": {
+            "animations": {
+              "description": "Its animations. The art program makes this file.",
+              "type": "string",
+              "x-dataFile": ".json"
+            },
             "shadow": {
-              "description": "Its shadow on the ground.",
+              "description": "Its shadow on the ground, from the middle of the box at its feet.",
               "type": "object",
               "properties": {
                 "shapes": {
@@ -622,171 +289,24 @@
               ],
               "additionalProperties": false
             },
-            "body": {
-              "description": "Its body.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "head": {
-              "description": "Its head. It shows where the enemy looks, and where its attack will go.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "headTiles": {
-              "description": "How far the head goes from the middle of the body to the side where it looks.",
+            "secondsToTurnAround": {
+              "description": "How long its picture takes to turn to the other side, in seconds. The enemy itself already looks there.",
               "type": "number",
-              "minimum": 0,
-              "maximum": 10
+              "minimum": 0.01,
+              "maximum": 5
             },
             "signUp": {
               "description": "How high above the feet the signs show that it warns or is dazed.",
               "type": "number",
               "minimum": 0,
               "maximum": 10
-            },
-            "drawsBackTiles": {
-              "description": "How far it draws back until the end of its warning.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 5
-            },
-            "swellsTo": {
-              "description": "How many times larger it is at the end of its warning. 1 is no larger.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 5
             }
           },
           "required": [
+            "animations",
             "shadow",
-            "body",
-            "head",
-            "headTiles",
-            "signUp",
-            "drawsBackTiles",
-            "swellsTo"
+            "secondsToTurnAround",
+            "signUp"
           ],
           "additionalProperties": false
         },
@@ -794,8 +314,13 @@
           "description": "The toad.",
           "type": "object",
           "properties": {
+            "animations": {
+              "description": "Its animations. The art program makes this file.",
+              "type": "string",
+              "x-dataFile": ".json"
+            },
             "shadow": {
-              "description": "Its shadow on the ground.",
+              "description": "Its shadow on the ground, from the middle of the box at its feet.",
               "type": "object",
               "properties": {
                 "shapes": {
@@ -860,171 +385,24 @@
               ],
               "additionalProperties": false
             },
-            "body": {
-              "description": "Its body.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "head": {
-              "description": "Its head. It shows where the enemy looks, and where its attack will go.",
-              "type": "object",
-              "properties": {
-                "shapes": {
-                  "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "description": "What it is.",
-                        "enum": [
-                          "box",
-                          "oval"
-                        ]
-                      },
-                      "right": {
-                        "description": "How far its middle is to the right of the feet. To the left it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "up": {
-                        "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
-                        "type": "number",
-                        "minimum": -10,
-                        "maximum": 10
-                      },
-                      "width": {
-                        "description": "How wide it is.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "height": {
-                        "description": "How high it is on the picture.",
-                        "type": "number",
-                        "minimum": 0.03125,
-                        "maximum": 10
-                      },
-                      "color": {
-                        "description": "Its color.",
-                        "type": "string",
-                        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                        "format": "color-hex"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "right",
-                      "up",
-                      "width",
-                      "height",
-                      "color"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "shapes"
-              ],
-              "additionalProperties": false
-            },
-            "headTiles": {
-              "description": "How far the head goes from the middle of the body to the side where it looks.",
+            "secondsToTurnAround": {
+              "description": "How long its picture takes to turn to the other side, in seconds. The enemy itself already looks there.",
               "type": "number",
-              "minimum": 0,
-              "maximum": 10
+              "minimum": 0.01,
+              "maximum": 5
             },
             "signUp": {
               "description": "How high above the feet the signs show that it warns or is dazed.",
               "type": "number",
               "minimum": 0,
               "maximum": 10
-            },
-            "drawsBackTiles": {
-              "description": "How far it draws back until the end of its warning.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 5
-            },
-            "swellsTo": {
-              "description": "How many times larger it is at the end of its warning. 1 is no larger.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 5
             }
           },
           "required": [
+            "animations",
             "shadow",
-            "body",
-            "head",
-            "headTiles",
-            "signUp",
-            "drawsBackTiles",
-            "swellsTo"
+            "secondsToTurnAround",
+            "signUp"
           ],
           "additionalProperties": false
         }
@@ -1033,6 +411,229 @@
         "rat",
         "boar",
         "toad"
+      ],
+      "additionalProperties": false
+    },
+    "villagers": {
+      "description": "The people who stand around.",
+      "type": "object",
+      "properties": {
+        "animations": {
+          "description": "The animations of each villager, by the mark of the tile. The art program makes these files.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "shadow": {
+          "description": "The shadow on the ground below each of them.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "talksWithinTiles": {
+          "description": "How near the hero must be until they turn to her and talk, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "feetUp": {
+          "description": "How far above the lower edge of the tile their feet are, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "animations",
+        "shadow",
+        "talksWithinTiles",
+        "feetUp"
+      ],
+      "additionalProperties": false
+    },
+    "honeyguide": {
+      "description": "The bird that sits on its tile until the hero comes near.",
+      "type": "object",
+      "properties": {
+        "animations": {
+          "description": "Its animations. The art program makes this file.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "shadow": {
+          "description": "Its shadow. It stays on the ground when the bird flies.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "fliesWithinTiles": {
+          "description": "How near the hero must be until it flies up, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "tilesUp": {
+          "description": "How high it flies, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "tilesOfCircle": {
+          "description": "How far its circle is from its tile, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "secondsOfRound": {
+          "description": "How long one round takes, in seconds.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        },
+        "secondsToRise": {
+          "description": "How long it takes to fly up, and to land again, in seconds.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 10
+        },
+        "secondsToTurnAround": {
+          "description": "How long its picture takes to turn to the other side, in seconds.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "animations",
+        "shadow",
+        "fliesWithinTiles",
+        "tilesUp",
+        "tilesOfCircle",
+        "secondsOfRound",
+        "secondsToRise",
+        "secondsToTurnAround"
       ],
       "additionalProperties": false
     },
@@ -1717,12 +1318,11 @@
     "formatVersion",
     "view",
     "outside",
-    "plainGround",
-    "grounds",
-    "wall",
-    "things",
+    "waterPicturesPerSecond",
     "heroShadow",
     "enemies",
+    "villagers",
+    "honeyguide",
     "spit",
     "fight",
     "boxes",

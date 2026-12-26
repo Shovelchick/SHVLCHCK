@@ -1,4 +1,4 @@
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>Mixes two tones with a regular pattern of pixels, as old games did to get more colors.</summary>
 internal static class Dithering

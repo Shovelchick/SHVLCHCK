@@ -14,28 +14,37 @@ internal sealed class FighterPainter : IDisposable
     private readonly StepTimes times;
     private readonly BoxSize heroBox;
     private readonly HeroPicture hero;
-    private readonly EnemyPicture rat;
-    private readonly EnemyPicture boar;
-    private readonly EnemyPicture toad;
+    private readonly EnemyLooks enemyLooks;
+    private readonly Dictionary<EnemyKind, FigurePicture> enemies;
     private readonly ShapePicture spit;
     private readonly ShapePicture warningSign;
     private readonly ShapePicture dazedSign;
 
     /// <param name="look">The colors and shapes.</param>
+    /// <param name="figures">The animations of the enemies.</param>
     /// <param name="hero">The pictures of the hero. They belong to somebody else.</param>
     /// <param name="heroBox">The box around her feet.</param>
     /// <param name="times">How many steps make one second.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
     /// <param name="graphics">The graphics card.</param>
-    public FighterPainter(LookFile look, HeroPicture hero, BoxSize heroBox, StepTimes times, int pixelsPerTile, GraphicsDevice graphics)
+    public FighterPainter(
+        LookFile look,
+        FigureFiles figures,
+        HeroPicture hero,
+        BoxSize heroBox,
+        StepTimes times,
+        int pixelsPerTile,
+        GraphicsDevice graphics)
     {
         this.look = look.Fight;
         this.hero = hero;
         this.heroBox = heroBox;
         this.times = times;
-        rat = new EnemyPicture(look.Enemies.Rat, look.Fight.HitColor, pixelsPerTile, graphics);
-        boar = new EnemyPicture(look.Enemies.Boar, look.Fight.HitColor, pixelsPerTile, graphics);
-        toad = new EnemyPicture(look.Enemies.Toad, look.Fight.HitColor, pixelsPerTile, graphics);
+        enemyLooks = look.Enemies;
+        enemies = figures.Enemies.ToDictionary(
+            enemy => enemy.Key,
+            enemy => new FigurePicture(
+                enemy.Value.Sheet, look.Enemies.Get(enemy.Key).Shadow, look.Fight.HitColor, pixelsPerTile, graphics));
         spit = new ShapePicture(look.Spit, pixelsPerTile, graphics);
         warningSign = new ShapePicture(look.Fight.WarningSign, pixelsPerTile, graphics);
         dazedSign = new ShapePicture(look.Fight.DazedSign, pixelsPerTile, graphics);
@@ -67,18 +76,15 @@ internal sealed class FighterPainter : IDisposable
 
     /// <param name="frame">The frame.</param>
     /// <param name="enemy">The enemy.</param>
+    /// <param name="animator">Which picture of it shows.</param>
     /// <param name="feet">Where its feet are drawn.</param>
-    public void DrawEnemy(Frame frame, Enemy enemy, Vector2 feet)
+    /// <param name="blend">How far the picture is between the last two steps.</param>
+    public void DrawEnemy(Frame frame, Enemy enemy, EnemyAnimator animator, Vector2 feet, float blend)
     {
-        EnemyPicture picture = enemy.Kind switch
-        {
-            EnemyKind.Rat => rat,
-            EnemyKind.Boar => boar,
-            _ => toad,
-        };
         Vector2 ground = feet + new Vector2(0f, enemy.Box.Size.Y / 2f);
         bool isJustHit = enemy.StepsSinceHit < times.Count(look.SecondsOfHitColor);
-        picture.Draw(frame, ground, enemy, isJustHit);
+        int cell = animator.Player.GetCellBetweenSteps(blend);
+        enemies[enemy.Kind].Draw(frame, cell, ground, opacity: 1f - enemy.BeatenProgress, isJustHit: isJustHit);
 
         ShapePicture? sign = enemy.State switch
         {
@@ -86,7 +92,7 @@ internal sealed class FighterPainter : IDisposable
             EnemyState.Dazed => dazedSign,
             _ => null,
         };
-        sign?.Draw(frame, ground + new Vector2(0f, picture.SignUp), layer: DrawLayer.Signs);
+        sign?.Draw(frame, ground + new Vector2(0f, enemyLooks.Get(enemy.Kind).SignUp), layer: DrawLayer.Signs);
     }
 
     /// <param name="frame">The frame.</param>
@@ -98,9 +104,11 @@ internal sealed class FighterPainter : IDisposable
 
     public void Dispose()
     {
-        rat.Dispose();
-        boar.Dispose();
-        toad.Dispose();
+        foreach (FigurePicture picture in enemies.Values)
+        {
+            picture.Dispose();
+        }
+
         spit.Dispose();
         warningSign.Dispose();
         dazedSign.Dispose();

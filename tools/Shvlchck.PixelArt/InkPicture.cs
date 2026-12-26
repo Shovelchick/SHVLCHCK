@@ -1,8 +1,6 @@
-using Shvlchck.Games.Spadework.Art.Drawing;
-using Shvlchck.Games.Spadework.Art.Files;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>A picture made of materials and tones. X goes to the right and Y goes down.</summary>
 internal sealed class InkPicture(int width, int height)
@@ -70,7 +68,7 @@ internal sealed class InkPicture(int width, int height)
     }
 
     /// <summary>Copies the picture into an image.</summary>
-    public void Paint(Image image, int left, int top, WorldColorsFile colors)
+    public void Paint(Image image, int left, int top, IReadOnlyDictionary<string, MaterialColors> materials)
     {
         for (int y = 0; y < Height; y++)
         {
@@ -78,7 +76,7 @@ internal sealed class InkPicture(int width, int height)
             {
                 if (inks[x, y] is Ink ink)
                 {
-                    image.SetPixel(left + x, top + y, colors.Materials[ink.Material].Get(ink.Tone));
+                    image.SetPixel(left + x, top + y, materials[ink.Material].Get(ink.Tone));
                 }
             }
         }

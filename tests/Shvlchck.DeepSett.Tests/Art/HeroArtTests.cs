@@ -238,7 +238,10 @@ public sealed class HeroArtTests
         SavedSchema.AssertAreCurrent(
             (ColorsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/colors.schema.json"),
             (PuppetFile.Format.CreateSchema(), "games/DeepSett/art/schemas/puppet.schema.json"),
-            (MotionFile.Format.CreateSchema(), "games/DeepSett/art/schemas/motion.schema.json"));
+            (MotionFile.Format.CreateSchema(), "games/DeepSett/art/schemas/motion.schema.json"),
+            (FigureFile.Format.CreateSchema(), "games/DeepSett/art/schemas/figure.schema.json"),
+            (GroundsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/grounds.schema.json"),
+            (ThingsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/things.schema.json"));
     }
 
     private static (string Part, float Way) FindLongestWay(Skeleton from, Skeleton to)

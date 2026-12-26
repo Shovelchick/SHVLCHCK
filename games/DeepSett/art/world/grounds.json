@@ -1,0 +1,115 @@
+{
+  "$schema": "../schemas/grounds.schema.json",
+  "formatVersion": 1,
+  "seed": 7,
+  "patterns": {
+    "meadow": {
+      "material": "meadow", "darkSpots": 0.16, "lightSpots": 0.12, "spotSize": 32,
+      "stamps": [
+        { "material": "meadow", "count": 9, "rows": ["l...l.", ".l.l.l", ".lLlL."] },
+        { "material": "meadow", "count": 12, "rows": ["l.l", ".l."] },
+        { "material": "petal", "otherMaterial": "pollen", "count": 3, "rows": [".m.", "m3m", ".d."] }
+      ]
+    },
+    "forest-floor": {
+      "material": "forestFloor", "darkSpots": 0.22, "lightSpots": 0.1, "spotSize": 32,
+      "stamps": [
+        { "material": "forestFloor", "count": 10, "rows": ["l...l..", ".l.l.l.", "..lLl.L", ".L.l.L."] },
+        { "material": "forestFloor", "count": 10, "rows": ["l.l", ".l."] },
+        { "material": "bark", "count": 4, "rows": ["..mL", "dm.."] }
+      ]
+    },
+    "burrow-floor": {
+      "material": "burrowFloor", "darkSpots": 0.2, "lightSpots": 0.12, "spotSize": 32,
+      "stamps": [
+        { "material": "burrowFloor", "count": 9, "rows": [".LL.", "LmmL", "dddl", ".ll."] },
+        { "material": "burrowFloor", "count": 12, "rows": ["Ld", "dl"] }
+      ]
+    },
+    "village-path": {
+      "material": "sand", "darkSpots": 0.14, "lightSpots": 0.18, "spotSize": 16,
+      "stamps": [
+        { "material": "sand", "count": 12, "rows": [".LL.", "LmmL", "dddd"] },
+        { "material": "sand", "count": 14, "rows": ["Ld"] }
+      ],
+      "edge": { "inset": 2, "unevenness": 3, "roundness": 11, "rim": 1, "isRaised": false }
+    },
+    "forest-path": {
+      "material": "trail", "darkSpots": 0.2, "lightSpots": 0.14, "spotSize": 16,
+      "stamps": [
+        { "material": "trail", "count": 9, "rows": [".LL.", "LmmL", "dddd"] },
+        { "material": "bark", "count": 4, "rows": ["..mL", "dm.."] }
+      ],
+      "edge": { "inset": 2, "unevenness": 5, "roundness": 12, "rim": 1, "isRaised": false }
+    },
+    "burrow-path": {
+      "material": "burrowFloor", "darkSpots": 0, "lightSpots": 0, "spotSize": 16,
+      "cells": { "material": "slab", "width": 16, "height": 16, "visible": 1, "gap": 1.2, "gapTone": "line", "roundness": 0.35 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 2, "roundness": 6, "rim": 1, "isRaised": true }
+    },
+    "soft-ground": {
+      "material": "looseEarth", "darkSpots": 0, "lightSpots": 0, "spotSize": 16,
+      "cells": { "material": "looseEarth", "width": 8, "height": 8, "visible": 0.94, "gap": 0.8, "gapTone": "dark", "roundness": 0.85 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 3, "roundness": 12, "rim": 2, "isRaised": true }
+    },
+    "water": {
+      "material": "water", "darkSpots": 0.3, "lightSpots": 0, "spotSize": 32, "stamps": [],
+      "edge": { "inset": 0, "unevenness": 3, "roundness": 13, "rim": 1, "isRaised": false, "bank": { "material": "bank", "height": 7 } },
+      "shimmer": { "pictures": 8, "count": 26, "length": 12 }
+    },
+    "burrow-water": {
+      "material": "deepWater", "darkSpots": 0.3, "lightSpots": 0, "spotSize": 32, "stamps": [],
+      "edge": { "inset": 0, "unevenness": 3, "roundness": 13, "rim": 1, "isRaised": false, "bank": { "material": "earthFront", "height": 7 } },
+      "shimmer": { "pictures": 8, "count": 18, "length": 10 }
+    },
+    "wall-top": {
+      "material": "wallTop", "darkSpots": 0, "lightSpots": 0, "spotSize": 16,
+      "cells": { "material": "wallTop", "width": 16, "height": 16, "visible": 1, "gap": 0.9, "gapTone": "dark", "roundness": 0.3 },
+      "stamps": []
+    },
+    "wall-front": {
+      "material": "wallFront", "darkSpots": 0, "lightSpots": 0, "spotSize": 16,
+      "cells": { "material": "wallFront", "width": 16, "height": 8, "visible": 1, "gap": 1, "gapTone": "line", "roundness": 0.7 },
+      "stamps": []
+    },
+    "cliff-top": {
+      "material": "cliffTop", "darkSpots": 0.25, "lightSpots": 0.14, "spotSize": 16,
+      "stamps": [{ "material": "cliffTop", "count": 24, "rows": ["l..l.", ".lLlL"] }]
+    },
+    "cliff-front": {
+      "material": "cliffFront", "darkSpots": 0.2, "lightSpots": 0, "spotSize": 16,
+      "cells": { "material": "cliffFront", "width": 16, "height": 16, "visible": 1, "gap": 1, "gapTone": "line", "roundness": 0.8 },
+      "stamps": []
+    },
+    "earth-top": {
+      "material": "earthTop", "darkSpots": 0.25, "lightSpots": 0, "spotSize": 16,
+      "stamps": [{ "material": "earthTop", "count": 16, "rows": [".LL.", "LddL", ".ll."] }]
+    },
+    "earth-front": {
+      "material": "earthFront", "darkSpots": 0.3, "lightSpots": 0.12, "spotSize": 8,
+      "stamps": [
+        { "material": "stone", "count": 14, "rows": [".LL..", "Lmmmd", "mmddl", ".lll."] },
+        { "material": "root", "count": 7, "rows": ["m...", "mL..", ".mL.", "..m.", "..mL", "...d"] }
+      ]
+    }
+  },
+  "places": {
+    "village": {
+      "ground": "meadow",
+      "marks": { "path": "village-path", "soft-ground": "soft-ground", "water": "water" },
+      "wall": { "top": "wall-top", "front": "wall-front", "roundness": 5, "unevenness": 1 }
+    },
+    "forest": {
+      "ground": "forest-floor",
+      "marks": { "path": "forest-path", "soft-ground": "soft-ground", "water": "water" },
+      "wall": { "top": "cliff-top", "front": "cliff-front", "fringe": { "material": "cliffTop", "depth": 3, "strands": 9 }, "roundness": 11, "unevenness": 3 }
+    },
+    "burrow": {
+      "ground": "burrow-floor",
+      "marks": { "path": "burrow-path", "soft-ground": "soft-ground", "water": "burrow-water" },
+      "wall": { "top": "earth-top", "front": "earth-front", "roundness": 10, "unevenness": 3 }
+    }
+  }
+}

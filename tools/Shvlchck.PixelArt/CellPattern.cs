@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>A place in a pattern of cells.</summary>
 /// <param name="Cell">The number of the cell, for giving each one its own look.</param>

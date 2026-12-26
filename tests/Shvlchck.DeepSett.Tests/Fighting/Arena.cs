@@ -43,7 +43,7 @@ internal static class Arena
         }
 
         TileMap map = new(shapes, marks) { IsSolidAboveAndBelow = true };
-        return new Area("Arena", map, marks.Single(mark => mark.Name == "start").BottomCenter);
+        return new Area("Arena", "forest", map, marks.Single(mark => mark.Name == "start").BottomCenter);
     }
 
     /// <summary>Makes an empty field with the hero in its middle.</summary>

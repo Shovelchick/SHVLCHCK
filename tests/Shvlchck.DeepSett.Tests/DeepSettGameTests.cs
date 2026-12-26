@@ -117,6 +117,23 @@ public sealed class DeepSettGameTests
         Assert.Null(game.Game.Notice);
     }
 
+    /// <summary>The key goes through the list, and after the last area it begins with the first one again.</summary>
+    [Fact]
+    public void ADevelopmentKeyGoesToTheNextArea()
+    {
+        using HeadlessGame<DeepSettGame> game = StartWalking();
+        List<string> names = [];
+
+        for (int press = 0; press < 5; press++)
+        {
+            names.Add(game.Game.Area.Name);
+            game.Play("hold move-down for 10 steps\npress next-area");
+            Assert.Equal((game.Game.Area.Start, game.Game.Area.Name), (game.Game.Hero.Feet, game.Game.Notice!.Text));
+        }
+
+        Assert.Equal(["Village", "Forest", "Burrow", "Test area", "Village"], names);
+    }
+
     [Fact]
     public void WithoutRoomAfterReadingAgainSheGoesToTheStart()
     {
@@ -160,8 +177,9 @@ public sealed class DeepSettGameTests
     {
         using HeadlessGame<DeepSettGame> game = HeadlessGame.Start(start => new DeepSettGame(start), isExported: true);
 
-        game.Play("press menu-select\npress read-data-again\npress show-boxes\npress show-animations");
+        game.Play("press menu-select\npress read-data-again\npress show-boxes\npress show-animations\npress next-area");
 
+        Assert.Equal("Village", game.Game.Area.Name);
         Assert.Null(game.Game.Notice);
         Assert.Null(game.Game.AnimationScreen);
         Assert.Contains("\"areBoxesShown\": false", game.GetState().ToJson(), StringComparison.Ordinal);
@@ -256,8 +274,7 @@ public sealed class DeepSettGameTests
     private static HashSet<string> FindHeroColors()
     {
         using GameData data = GameData.OpenFolder(TestData.Folder);
-        LookFile look = data.Read(LookFile.FileName, LookFile.Format);
-        IEnumerable<string> otherColors = look.Things.Values.SelectMany(thing => thing.Shapes).Select(shape => Describe(shape.Color));
+        IEnumerable<string> otherColors = new[] { "art/things.png", "art/grounds.png" }.SelectMany(name => ListPixels(Image.Load(data, name))).Distinct().Select(Describe);
         return [.. ListPixels(Image.Load(data, "art/hero.png")).Where(color => color.Alpha == 1f).Distinct().Select(Describe).Except(otherColors)];
     }
 

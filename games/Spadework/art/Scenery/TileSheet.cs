@@ -86,7 +86,7 @@ internal sealed record TileSheet(
             pieces.Add(name, new TilePiece(x, y, art.Width, art.Height, ((art.TilesWide * TileSize) - art.Width) / 2, top, 1, 1));
         }
 
-        return new TileSheet(atlas.Paint(colors), materials, pieces, decorations.Decorations);
+        return new TileSheet(atlas.Paint(colors.Materials), materials, pieces, decorations.Decorations);
     }
 
     private static TileMaterialPieces AddMaterial(PictureAtlas atlas, ITileMaterial material, IReadOnlyList<GroundShape> shapes)

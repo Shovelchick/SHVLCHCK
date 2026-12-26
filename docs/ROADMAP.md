@@ -52,6 +52,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 35 | A woman made of plain shapes who [walks around a test area](../games/DeepSett/docs/manual.md) seen from above, the first part of the game below |
 | 36 | The same woman in finished pixel art. She runs, walks and turns smoothly, seen from [16 sides](../games/DeepSett/docs/manual.md#how-she-is-drawn) |
 | 37 | [Fighting](../games/DeepSett/docs/manual.md#fighting): she swings the shovel and rolls away from rats, boars and toads, each with a warning before it attacks |
+| 38 | [A village, a forest and a burrow](../games/DeepSett/docs/manual.md#the-areas) in pixel art, with animated enemies, five villagers and a small bird that will show the way |
 
 All of it was made and tried on Windows.
 
@@ -61,7 +62,7 @@ The next game is Deep Sett. The hero of Spadework, now seen from above, saves th
 
 | Step | What it will give |
 |---|---|
-| 38 | The village, the forest and the burrow, with people and enemies |
+| 38b | Games that are made in a folder of their own, without touching the engine, and a prompt for AI models that make them |
 | 39 | Several areas, and a game that can be continued |
 | 40 | Conversations with choices |
 | 41 | Items, quests and things to dig up |
@@ -70,6 +71,8 @@ The next game is Deep Sett. The hero of Spadework, now seen from above, saves th
 | 44 | Menus and sounds |
 | 45 | Music for each place and fight |
 | 46 | A download, and more parts that any game can use |
+
+After it comes Roadworks, a 3D racing game with three courses of our own, in steps 47 to 53. [Its plan](dev/Engine-Design.md#the-racing-game) is still a proposal, except for its name, the courses, and that it has no split screen.
 
 [The engine design](dev/Engine-Design.md#the-honey-badger-rpg) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 

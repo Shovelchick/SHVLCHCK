@@ -3,36 +3,7 @@
   "formatVersion": 1,
   "view": { "tilesWide": 20, "tilesHigh": 11.25 },
   "outside": "#14181c",
-  "plainGround": { "color": "#7fa65a", "otherColor": "#79a055" },
-  "grounds": {
-    "water": { "color": "#3f7fa8", "otherColor": "#3b79a1", "bank": { "tilesHigh": 0.25, "color": "#5b7a3c" } },
-    "soft-ground": { "color": "#a07a4e", "otherColor": "#99744a" }
-  },
-  "wall": { "tilesHigh": 1, "top": "#a39c90", "front": "#6f6960" },
-  "things": {
-    "tree": {
-      "shapes": [
-        { "kind": "oval", "right": 0, "up": -0.0625, "width": 1.5, "height": 0.75, "color": "#00000055" },
-        { "kind": "box", "right": 0, "up": 0.125, "width": 0.5, "height": 1.5, "color": "#6b4a33" },
-        { "kind": "oval", "right": 0, "up": 1.0625, "width": 2.5, "height": 2.25, "color": "#2f6b3c" },
-        { "kind": "oval", "right": -0.1875, "up": 1.75, "width": 1.75, "height": 1.375, "color": "#3f8549" }
-      ]
-    },
-    "stone": {
-      "shapes": [
-        { "kind": "oval", "right": 0, "up": -0.03125, "width": 1, "height": 0.625, "color": "#00000055" },
-        { "kind": "oval", "right": 0, "up": 0.0625, "width": 0.9375, "height": 1.125, "color": "#7c7f88" },
-        { "kind": "oval", "right": -0.09375, "up": 0.5, "width": 0.625, "height": 0.5625, "color": "#9a9da6" }
-      ]
-    },
-    "post": {
-      "shapes": [
-        { "kind": "oval", "right": 0, "up": 0.0625, "width": 0.875, "height": 0.5, "color": "#00000055" },
-        { "kind": "box", "right": 0, "up": 0.1875, "width": 0.5, "height": 1.5, "color": "#8a6a45" },
-        { "kind": "oval", "right": 0, "up": 1.5, "width": 0.5, "height": 0.375, "color": "#b08c60" }
-      ]
-    }
-  },
+  "waterPicturesPerSecond": 6,
   "heroShadow": {
     "shapes": [
       { "kind": "oval", "right": 0, "up": -0.15625, "width": 0.8125, "height": 0.375, "color": "#00000055" }
@@ -40,79 +11,45 @@
   },
   "enemies": {
     "rat": {
+      "animations": "animations/rat.json",
       "shadow": { "shapes": [{ "kind": "oval", "right": 0, "up": -0.1875, "width": 0.75, "height": 0.375, "color": "#00000055" }] },
-      "body": {
-        "shapes": [
-          { "kind": "oval", "right": 0, "up": -0.09375, "width": 0.6875, "height": 0.5625, "color": "#3b343f" },
-          { "kind": "oval", "right": 0, "up": -0.0625, "width": 0.625, "height": 0.5, "color": "#6d6474" }
-        ]
-      },
-      "head": {
-        "shapes": [
-          { "kind": "oval", "right": -0.15625, "up": 0.28125, "width": 0.1875, "height": 0.1875, "color": "#3b343f" },
-          { "kind": "oval", "right": 0.15625, "up": 0.28125, "width": 0.1875, "height": 0.1875, "color": "#3b343f" },
-          { "kind": "oval", "right": 0, "up": 0, "width": 0.4375, "height": 0.40625, "color": "#3b343f" },
-          { "kind": "oval", "right": 0, "up": 0.03125, "width": 0.375, "height": 0.34375, "color": "#94899c" },
-          { "kind": "box", "right": -0.09375, "up": 0.1875, "width": 0.0625, "height": 0.0625, "color": "#ff5a4a" },
-          { "kind": "box", "right": 0.09375, "up": 0.1875, "width": 0.0625, "height": 0.0625, "color": "#ff5a4a" }
-        ]
-      },
-      "headTiles": 0.28125,
-      "signUp": 0.8125,
-      "drawsBackTiles": 0.25,
-      "swellsTo": 0.9
+      "secondsToTurnAround": 0.15,
+      "signUp": 0.9375
     },
     "boar": {
+      "animations": "animations/boar.json",
       "shadow": { "shapes": [{ "kind": "oval", "right": 0, "up": -0.28125, "width": 1.375, "height": 0.625, "color": "#00000055" }] },
-      "body": {
-        "shapes": [
-          { "kind": "oval", "right": 0, "up": -0.1875, "width": 1.3125, "height": 1.125, "color": "#2c1c17" },
-          { "kind": "oval", "right": 0, "up": -0.15625, "width": 1.25, "height": 1.0625, "color": "#59392c" },
-          { "kind": "oval", "right": 0, "up": 0.40625, "width": 0.75, "height": 0.5, "color": "#3f271f" }
-        ]
-      },
-      "head": {
-        "shapes": [
-          { "kind": "oval", "right": 0, "up": -0.0625, "width": 0.75, "height": 0.6875, "color": "#2c1c17" },
-          { "kind": "oval", "right": 0, "up": -0.03125, "width": 0.6875, "height": 0.625, "color": "#7b5140" },
-          { "kind": "oval", "right": 0, "up": 0, "width": 0.34375, "height": 0.25, "color": "#c08a78" },
-          { "kind": "box", "right": -0.25, "up": 0.03125, "width": 0.09375, "height": 0.1875, "color": "#f4ead2" },
-          { "kind": "box", "right": 0.25, "up": 0.03125, "width": 0.09375, "height": 0.1875, "color": "#f4ead2" },
-          { "kind": "box", "right": -0.15625, "up": 0.34375, "width": 0.0625, "height": 0.0625, "color": "#ffdd55" },
-          { "kind": "box", "right": 0.15625, "up": 0.34375, "width": 0.0625, "height": 0.0625, "color": "#ffdd55" }
-        ]
-      },
-      "headTiles": 0.5,
-      "signUp": 1.25,
-      "drawsBackTiles": 0.375,
-      "swellsTo": 1
+      "secondsToTurnAround": 0.3,
+      "signUp": 1.25
     },
     "toad": {
+      "animations": "animations/toad.json",
       "shadow": { "shapes": [{ "kind": "oval", "right": 0, "up": -0.21875, "width": 1, "height": 0.4375, "color": "#00000055" }] },
-      "body": {
-        "shapes": [
-          { "kind": "oval", "right": 0, "up": -0.125, "width": 0.9375, "height": 0.6875, "color": "#24331f" },
-          { "kind": "oval", "right": 0, "up": -0.09375, "width": 0.875, "height": 0.625, "color": "#4f6f8f" },
-          { "kind": "oval", "right": -0.1875, "up": 0.25, "width": 0.1875, "height": 0.125, "color": "#6d92b5" },
-          { "kind": "oval", "right": 0.15625, "up": 0.125, "width": 0.21875, "height": 0.15625, "color": "#6d92b5" }
-        ]
-      },
-      "head": {
-        "shapes": [
-          { "kind": "oval", "right": -0.1875, "up": 0.28125, "width": 0.25, "height": 0.25, "color": "#24331f" },
-          { "kind": "oval", "right": 0.1875, "up": 0.28125, "width": 0.25, "height": 0.25, "color": "#24331f" },
-          { "kind": "oval", "right": 0, "up": 0, "width": 0.625, "height": 0.4375, "color": "#24331f" },
-          { "kind": "oval", "right": 0, "up": 0.03125, "width": 0.5625, "height": 0.375, "color": "#7fa6c9" },
-          { "kind": "oval", "right": 0, "up": 0.03125, "width": 0.40625, "height": 0.15625, "color": "#e6d98a" },
-          { "kind": "box", "right": -0.1875, "up": 0.375, "width": 0.125, "height": 0.09375, "color": "#ffe98a" },
-          { "kind": "box", "right": 0.1875, "up": 0.375, "width": 0.125, "height": 0.09375, "color": "#ffe98a" }
-        ]
-      },
-      "headTiles": 0.25,
-      "signUp": 0.9375,
-      "drawsBackTiles": 0,
-      "swellsTo": 1.3
+      "secondsToTurnAround": 0.3,
+      "signUp": 0.9375
     }
+  },
+  "villagers": {
+    "animations": {
+      "beekeeper": "animations/beekeeper.json",
+      "baker": "animations/baker.json",
+      "child": "animations/child.json",
+      "smith": "animations/smith.json",
+      "grandmother": "animations/grandmother.json"
+    },
+    "shadow": { "shapes": [{ "kind": "oval", "right": 0, "up": -0.15625, "width": 0.8125, "height": 0.375, "color": "#00000055" }] },
+    "talksWithinTiles": 2.5,
+    "feetUp": 0.3125
+  },
+  "honeyguide": {
+    "animations": "animations/honeyguide.json",
+    "shadow": { "shapes": [{ "kind": "oval", "right": 0, "up": -0.125, "width": 0.5, "height": 0.25, "color": "#00000055" }] },
+    "fliesWithinTiles": 3,
+    "tilesUp": 1.5,
+    "tilesOfCircle": 1.25,
+    "secondsOfRound": 2.4,
+    "secondsToRise": 0.7,
+    "secondsToTurnAround": 0.25
   },
   "spit": {
     "shapes": [
@@ -206,7 +143,7 @@
     "color": "#ffffff",
     "mistakeColor": "#ffc2b0",
     "help": "Run: arrow keys, W A S D or the left stick.  Swing: X or J.  Roll: Space or K.  Pause: Esc.",
-    "developmentHelp": "F5 reads the data files again.  F6 shows the boxes.  F7 shows her movements.  F8 starts again.",
+    "developmentHelp": "F5: read the data again.  F6: boxes.  F7: her movements.  F8: start again.  F9: next area.",
     "beaten": "You were beaten. The area starts again.",
     "allEnemiesBeaten": "You beat them all. To fight again, pause and go to the title screen.",
     "dataWasReadAgain": "The data files were read again.",

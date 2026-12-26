@@ -1,7 +1,6 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.Art.Drawing;
 
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>Draws round clumps of leaves with an uneven edge.</summary>
 internal static class Leaves

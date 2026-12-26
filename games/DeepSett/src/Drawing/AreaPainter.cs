@@ -1,7 +1,6 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
-using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
@@ -12,27 +11,29 @@ namespace Shvlchck.Games.DeepSett.Drawing;
 /// <summary>Draws an area in a slanted view: the ground from above, and everything that stands on it from the front.</summary>
 internal sealed class AreaPainter : IDisposable
 {
-    private readonly LookFile look;
-    private readonly PlainRectangles rectangles;
-    private readonly Dictionary<string, ShapePicture> things;
-    private readonly FighterPainter fighters;
-    private readonly DrawOrder<StandingThing> standing = new();
-    private readonly int mostTilesAround;
+    /// <summary>A wall is one tile high, so it reaches as far up.</summary>
+    private const int TilesOfWall = 1;
 
-    /// <param name="look">The colors and shapes.</param>
+    private readonly Area area;
+    private readonly GroundPainter ground;
+    private readonly ThingPainter things;
+    private readonly FighterPainter fighters;
+    private readonly BystanderPainter bystanders;
+    private readonly DrawOrder<StandingThing> standing = new();
+
+    /// <param name="data">The game's data.</param>
+    /// <param name="files">The area, and how everything looks.</param>
     /// <param name="fighters">What draws the hero and the enemies. It belongs to somebody else.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
-    /// <param name="rectangles">What draws the plain tiles.</param>
     /// <param name="graphics">The graphics card.</param>
-    public AreaPainter(LookFile look, FighterPainter fighters, int pixelsPerTile, PlainRectangles rectangles, GraphicsDevice graphics)
+    /// <exception cref="ShvlchckException">Thrown when a picture has a mistake.</exception>
+    public AreaPainter(GameData data, GameFiles files, FighterPainter fighters, int pixelsPerTile, GraphicsDevice graphics)
     {
-        this.look = look;
+        area = files.Area;
         this.fighters = fighters;
-        this.rectangles = rectangles;
-        things = look.Things.ToDictionary(thing => thing.Key, thing => new ShapePicture(thing.Value, pixelsPerTile, graphics));
-        mostTilesAround = things.Values.Select(picture => picture.TilesAround)
-            .Append((int)MathF.Ceiling(look.Wall.TilesHigh))
-            .Max();
+        ground = new GroundPainter(data, files.Pictures.Grounds, area, pixelsPerTile, graphics);
+        things = new ThingPainter(data, files.Pictures.Things, pixelsPerTile, graphics);
+        bystanders = new BystanderPainter(files.Look, files.Figures, pixelsPerTile, graphics);
     }
 
     /// <summary>Finds the tiles that a picture shows.</summary>
@@ -48,16 +49,19 @@ internal sealed class AreaPainter : IDisposable
     /// <param name="frame">The frame. It already uses the camera.</param>
     /// <param name="visible">The tiles that the picture shows.</param>
     /// <param name="run">Who is where.</param>
-    /// <param name="animator">What the hero does.</param>
+    /// <param name="hero">What the hero does.</param>
+    /// <param name="others">What everybody else does.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, TileRange visible, AreaRun run, HeroAnimator animator, float blend)
+    public void Draw(Frame frame, TileRange visible, AreaRun run, HeroAnimator hero, AreaAnimator others, float blend)
     {
-        DrawGround(frame, run.Area, visible);
+        ground.DrawGround(frame, visible, others.WaterPicture);
         standing.Clear();
 
         // Something below the picture can reach up into it.
-        ListTiles(run.Area, visible.Grow(mostTilesAround));
+        ListWalls(visible.Grow(TilesOfWall));
+        ListThings(frame, visible.Grow(things.MostTilesAround));
         ListFighters(run, blend);
+        ListBystanders(others, blend);
         standing.Sort();
 
         for (int index = 0; index < standing.Count; index++)
@@ -67,23 +71,32 @@ internal sealed class AreaPainter : IDisposable
             switch (thing.Kind)
             {
                 case ThingKind.Wall:
-                    DrawWall(frame, thing.Feet);
+                    ground.DrawWall(frame, thing.Column, thing.Row);
                     break;
 
                 case ThingKind.Thing:
-                    thing.Picture!.Draw(frame, thing.Feet);
+                    things.DrawStanding(frame, area.GetMark(thing.Column, thing.Row)!, thing.Column, thing.Row);
                     break;
 
                 case ThingKind.Hero:
-                    fighters.DrawHero(frame, run.Hero, animator, thing.Feet, blend);
+                    fighters.DrawHero(frame, run.Hero, hero, thing.Feet, blend);
                     break;
 
                 case ThingKind.Enemy:
-                    fighters.DrawEnemy(frame, run.Enemies.All[thing.Index], thing.Feet);
+                    Enemy enemy = run.Enemies.All[thing.Index];
+                    fighters.DrawEnemy(frame, enemy, others.Get(enemy), thing.Feet, blend);
                     break;
 
                 case ThingKind.Spit:
                     fighters.DrawSpit(frame, thing.Feet);
+                    break;
+
+                case ThingKind.Villager:
+                    bystanders.DrawVillager(frame, others.Villagers[thing.Index]);
+                    break;
+
+                case ThingKind.Honeyguide:
+                    bystanders.DrawHoneyguide(frame, others.Honeyguides[thing.Index], blend);
                     break;
             }
         }
@@ -91,59 +104,44 @@ internal sealed class AreaPainter : IDisposable
 
     public void Dispose()
     {
-        foreach (ShapePicture picture in things.Values)
-        {
-            picture.Dispose();
-        }
+        ground.Dispose();
+        things.Dispose();
+        bystanders.Dispose();
     }
 
-    private void DrawGround(Frame frame, Area area, TileRange visible)
-    {
-        for (int column = visible.FirstColumn; column <= visible.LastColumn; column++)
-        {
-            for (int row = visible.FirstRow; row <= visible.LastRow; row++)
-            {
-                if (area.Map.Contains(column, row))
-                {
-                    DrawGroundTile(frame, area, column, row);
-                }
-            }
-        }
-    }
-
-    private void DrawGroundTile(Frame frame, Area area, int column, int row)
-    {
-        GroundLook ground = FindGround(area, column, row);
-        Color color = (column + row) % 2 == 0 ? ground.Color : ground.OtherColor;
-        rectangles.Fill(frame, new Vector2(column, row), Vector2.One, color, DrawLayer.Ground);
-
-        if (ground.Bank is BankLook bank && FindGround(area, column, row + 1) != ground)
-        {
-            Vector2 lowerLeft = new(column, row + 1f - bank.TilesHigh);
-            rectangles.Fill(frame, lowerLeft, new Vector2(1f, bank.TilesHigh), bank.Color, DrawLayer.Ground);
-        }
-    }
-
-    private GroundLook FindGround(Area area, int column, int row)
-    {
-        return area.GetMark(column, row) is string mark && look.Grounds.TryGetValue(mark, out GroundLook? ground)
-            ? ground
-            : look.PlainGround;
-    }
-
-    private void ListTiles(Area area, TileRange range)
+    private void ListWalls(TileRange range)
     {
         for (int column = range.FirstColumn; column <= range.LastColumn; column++)
         {
             for (int row = range.FirstRow; row <= range.LastRow; row++)
             {
-                if (area.IsWall(column, row))
+                if (ground.IsWall(column, row))
                 {
-                    standing.Add(new StandingThing(ThingKind.Wall, Picture: null, new Vector2(column + 0.5f, row)), row);
+                    standing.Add(StandingThing.OfTile(ThingKind.Wall, column, row), row);
                 }
-                else if (area.GetMark(column, row) is string mark && things.TryGetValue(mark, out ShapePicture? picture))
+            }
+        }
+    }
+
+    /// <summary>Lists what stands there. What lies flat is drawn right away, because it covers only the ground.</summary>
+    private void ListThings(Frame frame, TileRange range)
+    {
+        for (int column = range.FirstColumn; column <= range.LastColumn; column++)
+        {
+            for (int row = range.FirstRow; row <= range.LastRow; row++)
+            {
+                if (area.GetMark(column, row) is not string mark)
                 {
-                    standing.Add(new StandingThing(ThingKind.Thing, picture, new Vector2(column + 0.5f, row)), row);
+                    continue;
+                }
+
+                if (things.IsStanding(mark))
+                {
+                    standing.Add(StandingThing.OfTile(ThingKind.Thing, column, row), row);
+                }
+                else
+                {
+                    things.DrawFlat(frame, mark, column, row);
                 }
             }
         }
@@ -161,31 +159,47 @@ internal sealed class AreaPainter : IDisposable
         for (int index = 0; index < run.Spits.All.Count; index++)
         {
             Spit spit = run.Spits.All[index];
-            Vector2 place = Vector2.Lerp(spit.PreviousPlace, spit.Place, blend);
-            standing.Add(new StandingThing(ThingKind.Spit, Picture: null, place), place.Y);
+            Add(ThingKind.Spit, index, Vector2.Lerp(spit.PreviousPlace, spit.Place, blend));
+        }
+    }
+
+    private void ListBystanders(AreaAnimator others, float blend)
+    {
+        for (int index = 0; index < others.Villagers.Count; index++)
+        {
+            Add(ThingKind.Villager, index, others.Villagers[index].Ground);
+        }
+
+        for (int index = 0; index < others.Honeyguides.Count; index++)
+        {
+            HoneyguideAnimator bird = others.Honeyguides[index];
+            Add(ThingKind.Honeyguide, index, BirdPlace.Lerp(bird.PreviousPlace, bird.Place, blend).Ground);
         }
     }
 
     private void AddFighter(ThingKind kind, Walker walker, int index, float blend)
     {
-        Vector2 feet = Vector2.Lerp(walker.PreviousFeet, walker.Feet, blend);
-        standing.Add(new StandingThing(kind, Picture: null, feet, index), feet.Y);
+        Add(kind, index, Vector2.Lerp(walker.PreviousFeet, walker.Feet, blend));
     }
 
-    private void DrawWall(Frame frame, Vector2 feet)
+    private void Add(ThingKind kind, int index, Vector2 feet)
     {
-        Vector2 lowerLeft = feet - new Vector2(0.5f, 0f);
-        Vector2 up = new(0f, look.Wall.TilesHigh);
-        rectangles.Fill(frame, lowerLeft, new Vector2(1f, look.Wall.TilesHigh), look.Wall.Front, DrawLayer.Standing);
-        rectangles.Fill(frame, lowerLeft + up, Vector2.One, look.Wall.Top, DrawLayer.Standing);
+        standing.Add(new StandingThing(kind, index, feet, Column: 0, Row: 0), feet.Y);
     }
 
     /// <summary>Something that stands on the ground.</summary>
     /// <param name="Kind">What it is.</param>
-    /// <param name="Picture">The picture of a thing. The others are drawn in their own way.</param>
-    /// <param name="Feet">The middle of its lower edge on the ground, in tiles.</param>
-    /// <param name="Index">Which enemy it is.</param>
-    private readonly record struct StandingThing(ThingKind Kind, ShapePicture? Picture, Vector2 Feet, int Index = 0);
+    /// <param name="Index">Which one of its kind it is. A wall and a thing have a tile instead.</param>
+    /// <param name="Feet">Where its feet are, in tiles.</param>
+    /// <param name="Column">The tile of a wall or a thing.</param>
+    /// <param name="Row">The row of that tile.</param>
+    private readonly record struct StandingThing(ThingKind Kind, int Index, Vector2 Feet, int Column, int Row)
+    {
+        public static StandingThing OfTile(ThingKind kind, int column, int row)
+        {
+            return new StandingThing(kind, Index: 0, Feet: default, column, row);
+        }
+    }
 
     private enum ThingKind
     {
@@ -194,5 +208,7 @@ internal sealed class AreaPainter : IDisposable
         Hero,
         Enemy,
         Spit,
+        Villager,
+        Honeyguide,
     }
 }

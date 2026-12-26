@@ -1,12 +1,12 @@
-using Shvlchck.Games.Spadework.Art.Files;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>Puts many small pictures into one large one, row by row.</summary>
-internal sealed class PictureAtlas
+/// <param name="width">The width of the large one.</param>
+internal sealed class PictureAtlas(int width = PictureAtlas.UsualWidth)
 {
-    private const int Width = 512;
+    private const int UsualWidth = 512;
 
     /// <summary>The empty space between two pictures, so that a person can tell them apart.</summary>
     private const int Gap = 4;
@@ -19,7 +19,7 @@ internal sealed class PictureAtlas
     /// <summary>Adds a picture and gives the place of its upper left corner.</summary>
     public (int X, int Y) Add(InkPicture picture)
     {
-        if (nextX > 0 && nextX + picture.Width > Width)
+        if (nextX > 0 && nextX + picture.Width > width)
         {
             StartRow();
         }
@@ -38,13 +38,13 @@ internal sealed class PictureAtlas
         rowTop = rowBottom;
     }
 
-    public Image Paint(WorldColorsFile colors)
+    public Image Paint(IReadOnlyDictionary<string, MaterialColors> materials)
     {
-        Image image = new(Width, rowBottom);
+        Image image = new(width, rowBottom);
 
         foreach ((InkPicture picture, int x, int y) in pictures)
         {
-            picture.Paint(image, x, y, colors);
+            picture.Paint(image, x, y, materials);
         }
 
         return image;

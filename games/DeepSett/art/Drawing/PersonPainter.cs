@@ -13,6 +13,7 @@ internal sealed class PersonPainter
     private readonly ColorsFile colors;
     private readonly PixelGrid grid;
     private readonly SolidPainter painter;
+    private readonly SurfacePixelPainter pixelPainter;
     private readonly PartShape boot;
     private readonly PartShape bootTip;
     private readonly PartShape head;
@@ -32,6 +33,7 @@ internal sealed class PersonPainter
         this.colors = colors;
         grid = new PixelGrid(frame);
         painter = new SolidPainter(grid, puppet.Slant, colors.Light);
+        pixelPainter = new SurfacePixelPainter(grid, painter);
         boot = new PartShape(puppet.Boot);
         bootTip = new PartShape(puppet.BootTip);
         head = new PartShape(puppet.Head);
@@ -96,12 +98,10 @@ internal sealed class PersonPainter
     private SeenPart DrawHead(Axes axes, bool hasClosedEyes)
     {
         SeenPart part = new(grid);
-        Vector2 seen = painter.Project(axes.Place);
-        Vector3 toWholePixel = new(MathF.Round(seen.X) - seen.X, MathF.Round(seen.Y) - seen.Y, 0f);
-        axes = axes with { Place = axes.Place + toWholePixel };
+        axes = pixelPainter.MoveToWholePixel(axes);
         painter.Draw(part, new LayeredSolid(head, axes), shade: 0f);
         part.CleanEdges();
-        DrawPixels(part, head, axes, hasClosedEyes);
+        pixelPainter.Draw(part, head, axes, hasClosedEyes);
         return part;
     }
 
@@ -118,8 +118,8 @@ internal sealed class PersonPainter
         painter.Draw(part, new LayeredSolid(boot, joints.Boot), shade);
         painter.Draw(part, new LayeredSolid(bootTip, joints.BootTip), shade);
         part.CleanEdges();
-        DrawPixels(part, boot, joints.Boot, hasClosedEyes: false);
-        DrawPixels(part, bootTip, joints.BootTip, hasClosedEyes: false);
+        pixelPainter.Draw(part, boot, joints.Boot, hasClosedEyes: false);
+        pixelPainter.Draw(part, bootTip, joints.BootTip, hasClosedEyes: false);
         return part;
     }
 
@@ -184,31 +184,6 @@ internal sealed class PersonPainter
             return painter.IsTowardViewer(surface.FromMiddle)
                 ? painter.Project(solid.GetMiddle(point[0]) + (surface.FromMiddle * InsideEdge))
                 : null;
-        }
-    }
-
-    private void DrawPixels(SeenPart part, PartShape shape, Axes axes, bool hasClosedEyes)
-    {
-        const float SurfaceTolerance = 1f;
-        EyesState hiddenState = hasClosedEyes ? EyesState.Open : EyesState.Closed;
-
-        foreach (SurfacePixels pixels in shape.Pixels.Where(pixels => pixels.Eyes != hiddenState))
-        {
-            Vector3 place = axes.GetPlace(PartShape.ReadPlace(pixels.At));
-            (int x, int y) = grid.FindPixel(painter.Project(place));
-
-            if (part.GetNearness(x, y) < place.Z + SurfaceTolerance)
-            {
-                foreach (IReadOnlyList<float> pixel in pixels.Pixels)
-                {
-                    (int pixelX, int pixelY) = (x + (int)pixel[0], y - (int)pixel[1]);
-
-                    if (part.Picture[pixelX, pixelY] is not null)
-                    {
-                        part.Picture.SetPixel(pixelX, pixelY, new Ink(pixels.Material, pixels.Tone));
-                    }
-                }
-            }
         }
     }
 }

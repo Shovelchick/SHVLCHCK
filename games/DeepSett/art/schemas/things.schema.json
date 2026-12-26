@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "things",
+  "description": "Houses, trees and other things. All sizes are in pixels. A point is [right, up], counted from the middle of the lower edge of the ground that the thing covers.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "seed": {
+      "description": "Another number gives other leaves.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "things": {
+      "description": "The things, by the mark of their tile in an area.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "The width of its picture. Use an even number.",
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 512
+          },
+          "height": {
+            "description": "The height of its picture.",
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 512
+          },
+          "below": {
+            "description": "How much of the picture is below the lower edge of its ground, such as a shadow.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "tilesWide": {
+            "description": "How many tiles of ground it covers from the left to the right.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "tilesDeep": {
+            "description": "How many tiles of ground it covers from the front to the back.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "isFlat": {
+            "description": "Whether it lies flat, such as flowers. Everybody then walks over it and is never hidden by it.",
+            "type": "boolean"
+          },
+          "hasLine": {
+            "description": "Whether a dark line goes around it, as around the hero.",
+            "type": "boolean"
+          },
+          "shadow": {
+            "description": "Its shadow on the ground, as [right, up, half its width, half its height]. Left out, it has none.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "layers": {
+            "description": "Its shapes. A later one covers the ones before it.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "description": "The material in colors.json.",
+                  "type": "string"
+                },
+                "shape": {
+                  "description": "What the points are.",
+                  "enum": [
+                    "area",
+                    "line",
+                    "balls",
+                    "leaves",
+                    "letters"
+                  ]
+                },
+                "points": {
+                  "description": "The points. For 'area' and 'line' they are corners. For 'balls' they are [right, up, half the width, half the height], and for 'leaves' [right, up, radius]. For 'letters' there is one point, the upper left corner.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "tone": {
+                  "description": "How bright it is. An area and a line without it are 'middle'. Balls and leaves get their light by themselves.",
+                  "enum": [
+                    "line",
+                    "dark",
+                    "middle",
+                    "light"
+                  ]
+                },
+                "thickness": {
+                  "description": "How thick a line is. Left out, it is 1.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "pattern": {
+                  "description": "What an area is covered with. Left out, it has one color.",
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "description": "The kind.",
+                      "enum": [
+                        "shingles",
+                        "bricks",
+                        "boards",
+                        "planks",
+                        "strands",
+                        "stones"
+                      ]
+                    },
+                    "width": {
+                      "description": "The width of one piece, such as a brick.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 64
+                    },
+                    "height": {
+                      "description": "The height of one piece.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 64
+                    },
+                    "unevenness": {
+                      "description": "How many pieces are brighter or darker than the others.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "width",
+                    "height",
+                    "unevenness"
+                  ],
+                  "additionalProperties": false
+                },
+                "isRound": {
+                  "description": "Whether an area is round like a trunk, with light on its left and shadow on its right. Left out, it is flat.",
+                  "type": "boolean"
+                },
+                "rows": {
+                  "description": "The rows of 'letters' from the top. l, d, m and L are line, dark, middle and light, and a dot is nothing.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "isMirrored": {
+                  "description": "Whether it is there again on the other side, as in a mirror. Left out, it is not.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "material",
+                "shape",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "below",
+          "tilesWide",
+          "tilesDeep",
+          "isFlat",
+          "hasLine",
+          "layers"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "seed",
+    "things"
+  ],
+  "additionalProperties": false
+}

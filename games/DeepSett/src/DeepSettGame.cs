@@ -61,6 +61,9 @@ internal sealed class DeepSettGame : Game
     /// <summary>Gets what decides which picture of the hero shows.</summary>
     public HeroAnimator Animator { get; private set; }
 
+    /// <summary>Gets what moves the pictures of everything else.</summary>
+    public AreaAnimator AreaAnimator { get; private set; }
+
     /// <summary>Gets the screen that shows every movement of the hero, or null while the game is played.</summary>
     public AnimationScreen? AnimationScreen { get; private set; }
 
@@ -150,7 +153,7 @@ internal sealed class DeepSettGame : Game
         frame.UseCamera(view);
         frame.Clear(files.Look.Outside);
         TileRange visible = AreaPainter.FindVisibleTiles(frame, view);
-        loaded.Area.Draw(frame, visible, Run, Animator, blend);
+        loaded.Area.Draw(frame, visible, Run, Animator, AreaAnimator, blend);
 
         if (areBoxesShown)
         {
@@ -225,11 +228,12 @@ internal sealed class DeepSettGame : Game
     {
         if (Run.HasStartedAgain)
         {
-            Animator = CreateAnimator();
+            CreateAnimators();
             camera.JumpTo(Hero.Feet);
         }
 
         Animator.Step(Hero.Walker, Hero.Moment);
+        AreaAnimator.Step(Run);
         camera.Follow(Hero.Feet, screen);
     }
 
@@ -295,6 +299,11 @@ internal sealed class DeepSettGame : Game
         {
             StartRun();
         }
+
+        if (input.WasPressed("next-area"))
+        {
+            GoToNextArea();
+        }
     }
 
     private void FollowMenus(GameWindow window, bool wasFullScreen)
@@ -325,15 +334,8 @@ internal sealed class DeepSettGame : Game
     /// <summary>Uses the data files as they are now. With a mistake in them, the game goes on with what it had.</summary>
     private void ReadDataAgain()
     {
-        try
+        UseFiles(files.AreaFileName, () =>
         {
-            GameFiles newFiles = GameFiles.Read(data, stepsPerSecond);
-            Painters newPainters = CreatePainters(GetDevices(), newFiles);
-            Flow.UseMenus(newFiles.Menus);
-
-            GetPainters().DisposePictures();
-            painters = newPainters;
-            files = newFiles;
             StartRun(Hero.Feet);
 
             if (!Hero.Walker.HasRoom)
@@ -342,10 +344,39 @@ internal sealed class DeepSettGame : Game
                 StartRun();
             }
 
+            return files.Look.Texts.DataWasReadAgain;
+        });
+    }
+
+    /// <summary>Goes to the area that comes next in the list, to look at it.</summary>
+    private void GoToNextArea()
+    {
+        UseFiles(files.NextAreaFileName, () =>
+        {
+            StartRun();
+            return Area.Name;
+        });
+    }
+
+    /// <summary>Reads the data files and goes on with them, or shows what is wrong with them.</summary>
+    /// <param name="areaFileName">The area to be in.</param>
+    /// <param name="start">Starts there and gives the text of the notice.</param>
+    private void UseFiles(string areaFileName, Func<string> start)
+    {
+        try
+        {
+            GameFiles newFiles = GameFiles.Read(data, stepsPerSecond, areaFileName);
+            Painters newPainters = CreatePainters(GetDevices(), newFiles);
+            Flow.UseMenus(newFiles.Menus);
+
+            GetPainters().DisposePictures();
+            painters = newPainters;
+            files = newFiles;
+            string text = start();
             AnimationScreen = AnimationScreen is null ? null : CreateAnimationScreen(new SeenMotion(AnimationScreen.Motion, AnimationScreen.Side));
 
             int noticeSteps = (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond);
-            Notice = new Notice(files.Look.Texts.DataWasReadAgain, IsMistake: false, noticeSteps);
+            Notice = new Notice(text, IsMistake: false, noticeSteps);
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {
@@ -356,18 +387,20 @@ internal sealed class DeepSettGame : Game
 
     /// <summary>Begins with all hits and all enemies.</summary>
     /// <param name="feet">Where the hero begins, or null for the start of the area.</param>
-    [MemberNotNull(nameof(Run), nameof(Animator), nameof(camera))]
+    [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera))]
     private void StartRun(Vector2? feet = null)
     {
         Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, feet);
-        Animator = CreateAnimator();
+        CreateAnimators();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
         camera = new LevelCamera(files.Camera, view, new Vector2(Area.Map.Columns, Area.Map.Rows), Hero.Feet, stepsPerSecond);
     }
 
-    private HeroAnimator CreateAnimator()
+    [MemberNotNull(nameof(Animator), nameof(AreaAnimator))]
+    private void CreateAnimators()
     {
-        return new HeroAnimator(files.HeroAnimations, files.Hero, Hero.Walker.Facing, stepsPerSecond);
+        Animator = new HeroAnimator(files.HeroAnimations, files.Hero, Hero.Walker.Facing, stepsPerSecond);
+        AreaAnimator = new AreaAnimator(Run, files.Figures, files.Look, stepsPerSecond);
     }
 
     private AnimationScreen CreateAnimationScreen(SeenMotion shown)
@@ -382,11 +415,12 @@ internal sealed class DeepSettGame : Game
         Font menuFont = LoadFont(from.Menus.Style.Font, files.Menus.Style.Font, painters?.MenuFont, loaded.Graphics);
 
         HeroPicture hero = new(from.HeroAnimations, from.Look.HeroShadow, pixelsPerTile, loaded.Graphics);
-        FighterPainter fighters = new(from.Look, hero, from.Rules.Walk.Box, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics);
+        FighterPainter fighters = new(
+            from.Look, from.Figures, hero, from.Rules.Walk.Box, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics);
         PlainRectangles rectangles = new(loaded.PlainSquare);
 
         return new Painters(
-            new AreaPainter(from.Look, fighters, pixelsPerTile, rectangles, loaded.Graphics),
+            new AreaPainter(data, from, fighters, pixelsPerTile, loaded.Graphics),
             hero,
             fighters,
             new HitsPainter(from.Look.Fight.Hits, from.Look.View, pixelsPerTile, loaded.Graphics),

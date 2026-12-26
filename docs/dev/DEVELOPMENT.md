@@ -178,7 +178,7 @@ The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. 
 dotnet run --project games/Spadework/art -- games/Spadework
 ```
 
-The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/DeepSett/docs/manual.md#how-she-is-drawn) explains them:
+The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/DeepSett/docs/manual.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/DeepSett/art/figures`, and the ground and all things in `games/DeepSett/art/world`:
 
 ```sh
 dotnet run --project games/DeepSett/art -- games/DeepSett

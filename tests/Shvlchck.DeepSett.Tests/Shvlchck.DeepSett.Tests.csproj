@@ -13,6 +13,9 @@
     <None Include="../../games/DeepSett/src/data/art/*"
           Link="Recordings/data/art/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/world/*"
+          Link="Recordings/data/world/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/DeepSett/src/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />

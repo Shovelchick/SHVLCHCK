@@ -35,6 +35,15 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
 
+## Choose the model and the effort
+
+For every task, step or prompt that another AI model will work on, and for the agents that you start:
+
+- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit, and do not shy away from it. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
+- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit, and without hesitation. Ask the user before you go above high.
+- Good reasons are a format or public name that others will rely on, something new in the engine, work that touches many parts, and results that are hard to check. Saving effort is never worth doing the work again.
+- Say in a few words why you chose the model and the effort, also when you did not choose Opus or high.
+
 ## Stage changes, never commit
 
 The user reviews, commits and pushes all work.

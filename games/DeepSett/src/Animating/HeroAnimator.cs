@@ -25,7 +25,7 @@ internal sealed class HeroAnimator
 
     private readonly HeroAnimations animations;
     private readonly HeroFile rules;
-    private readonly float sidesPerStep;
+    private readonly SideTurn turn;
 
     /// <summary>The two sheets have a player each.</summary>
     private readonly AnimationPlayer moving;
@@ -37,11 +37,6 @@ internal sealed class HeroAnimator
     /// <summary>The number of the action that showed last.</summary>
     private int actionNumber;
 
-    private SeenSide wantedSide;
-
-    /// <summary>How far around she has turned, where every side is 1 long.</summary>
-    private float turnedTo;
-
     private int stepsWithoutWay;
 
     /// <param name="animations">Her animations.</param>
@@ -50,14 +45,11 @@ internal sealed class HeroAnimator
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     public HeroAnimator(HeroAnimations animations, HeroFile rules, Facing facing, int stepsPerSecond)
     {
-        const float HalfWayAround = SeenSide.Count / 2f;
         this.animations = animations;
         this.rules = rules;
-        sidesPerStep = HalfWayAround / (rules.SecondsToTurnAround * stepsPerSecond);
-        wantedSide = SeenSide.From(facing);
-        turnedTo = wantedSide.Index;
-        moving = new AnimationPlayer(animations.Moving, animations.GetName(HeroMotion.Stand, wantedSide), stepsPerSecond);
-        acting = new AnimationPlayer(animations.Actions, animations.GetName(HeroMotion.Swing, wantedSide), stepsPerSecond);
+        turn = new SideTurn(SeenSide.From(facing), rules.SecondsToTurnAround, stepsPerSecond);
+        moving = new AnimationPlayer(animations.Moving, animations.GetName(HeroMotion.Stand, turn.Wanted), stepsPerSecond);
+        acting = new AnimationPlayer(animations.Actions, animations.GetName(HeroMotion.Swing, turn.Wanted), stepsPerSecond);
         moving.Step();
     }
 
@@ -93,8 +85,7 @@ internal sealed class HeroAnimator
 
         isActing = false;
         stepsWithoutWay = IsShort(way.X) && IsShort(way.Y) ? stepsWithoutWay + 1 : 0;
-        wantedSide = goingTo == Vector2.Zero ? SeenSide.From(walker.Facing) : SeenSide.From(goingTo, wantedSide);
-        TurnToWantedSide();
+        turn.StepTo(goingTo == Vector2.Zero ? SeenSide.From(walker.Facing) : SeenSide.From(goingTo, turn.Wanted));
         Player.Step(way.Length());
 
         if (goingTo != Vector2.Zero)
@@ -120,8 +111,7 @@ internal sealed class HeroAnimator
             acting.Play(name);
 
             // Afterward she goes on from standing, to the side to which she looks now.
-            wantedSide = side;
-            turnedTo = side.Index;
+            turn.JumpTo(side);
             moving.Play(animations.GetName(HeroMotion.Stand, side));
             moving.Step();
         }
@@ -188,23 +178,6 @@ internal sealed class HeroAnimator
         return isLedSideways ? wanted : new Vector2(goesSideways ? wanted.X : 0f, goesUpOrDown ? wanted.Y : 0f);
     }
 
-    private void TurnToWantedSide()
-    {
-        const float HalfWayAround = SeenSide.Count / 2f;
-        const float SmallestDifference = 0.01f;
-        float left = wantedSide.Index - turnedTo;
-        left -= MathF.Floor((left + HalfWayAround) / SeenSide.Count) * SeenSide.Count;
-
-        // Exactly to the other side, both ways are as long. She then turns toward the viewer, who sees her face.
-        if (left < SmallestDifference - HalfWayAround && turnedTo > HalfWayAround)
-        {
-            left = HalfWayAround;
-        }
-
-        turnedTo += Math.Clamp(left, -sidesPerStep, sidesPerStep);
-        turnedTo -= MathF.Floor(turnedTo / SeenSide.Count) * SeenSide.Count;
-    }
-
     private void GoOn(float speed)
     {
         (string motion, _) = Shown;
@@ -245,7 +218,7 @@ internal sealed class HeroAnimator
             int stop = (int)MathF.Round(FindPlaceInRound(gait, motion) * gait.Stops.Count) % gait.Stops.Count;
             Play(hasHardlyStarted ? HeroMotion.Stand : gait.Stops[stop]);
         }
-        else if (motion == HeroMotion.Stand && side != wantedSide)
+        else if (motion == HeroMotion.Stand && side != turn.Wanted)
         {
             Play(HeroMotion.Turn);
         }
@@ -261,7 +234,7 @@ internal sealed class HeroAnimator
     /// <summary>Goes on in the other movement from standing, as far as she has come. A stick needs a moment until it is pushed all the way.</summary>
     private void ChangeStart(Gait gait)
     {
-        SpriteAnimation start = animations.Moving[animations.GetName(gait.Start, wantedSide)];
+        SpriteAnimation start = animations.Moving[animations.GetName(gait.Start, turn.Wanted)];
         float unitsSoFar = Player.Frame / Player.Animation.FramesPerUnit!.Value;
         Play(gait.Start, Math.Min((int)MathF.Round(unitsSoFar * start.FramesPerUnit!.Value), start.FrameCount - 1));
     }
@@ -270,7 +243,7 @@ internal sealed class HeroAnimator
     private float FindPlaceInRound(Gait gait, string motion)
     {
         const float EndOfStart = 0.5f;
-        float framesInRound = animations.Moving[animations.GetName(gait.Name, wantedSide)].FrameCount;
+        float framesInRound = animations.Moving[animations.GetName(gait.Name, turn.Wanted)].FrameCount;
 
         // The movement from standing leads into the middle of a round.
         return motion == gait.Start
@@ -280,13 +253,13 @@ internal sealed class HeroAnimator
 
     private void PlayAt(Gait gait, float placeInRound)
     {
-        int frames = animations.Moving[animations.GetName(gait.Name, wantedSide)].FrameCount;
+        int frames = animations.Moving[animations.GetName(gait.Name, turn.Wanted)].FrameCount;
         Play(gait.Name, (int)MathF.Round(placeInRound * frames) % frames);
     }
 
     private void Play(string motion, int frame = 0)
     {
-        Player.Play(animations.GetName(motion, SeenSide.At(turnedTo), frame), frame);
+        Player.Play(animations.GetName(motion, turn.Shown, frame), frame);
 
         // The step that led here is over, so its picture shows at once.
         Player.Step();
@@ -295,6 +268,6 @@ internal sealed class HeroAnimator
     /// <summary>Goes on with the same movement as it is seen from the side to which she has turned.</summary>
     private void ShowSide()
     {
-        Player.ContinueAs(animations.GetName(Shown.Motion, SeenSide.At(turnedTo), Player.Frame));
+        Player.ContinueAs(animations.GetName(Shown.Motion, turn.Shown, Player.Frame));
     }
 }

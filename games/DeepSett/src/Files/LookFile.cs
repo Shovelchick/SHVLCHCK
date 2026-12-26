@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Games.DeepSett.Fighting;
 
 namespace Shvlchck.Games.DeepSett.Files;
 
-/// <summary>The contents of <c>look.json</c>: how everything looks. Everything but the hero is made of plain colored shapes for now.</summary>
+/// <summary>The contents of <c>look.json</c>: how everything looks. The pictures themselves come from the art program.</summary>
 internal sealed record LookFile
 {
     public const string FileName = "look.json";
@@ -17,23 +18,20 @@ internal sealed record LookFile
     [DataValue("The color outside the area.")]
     public required Color Outside { get; init; }
 
-    [DataValue("The ground of every tile whose mark is not in 'grounds'.")]
-    public required GroundLook PlainGround { get; init; }
-
-    [DataValue("Other kinds of flat ground, such as water, by the mark of their tiles.")]
-    public required IReadOnlyDictionary<string, GroundLook> Grounds { get; init; }
-
-    [DataValue("The walls. They are the solid tiles without a mark.")]
-    public required WallLook Wall { get; init; }
-
-    [DataValue("Things that stand on a tile, such as a tree, by the mark of the tile.")]
-    public required IReadOnlyDictionary<string, ShapesLook> Things { get; init; }
+    [DataValue("How many pictures of moving water show in one second.", Minimum = 0.1, Maximum = 60)]
+    public required float WaterPicturesPerSecond { get; init; }
 
     [DataValue("The shadow on the ground below the hero. Her pictures come from the art program.")]
     public required ShapesLook HeroShadow { get; init; }
 
     [DataValue("The enemies.")]
     public required EnemyLooks Enemies { get; init; }
+
+    [DataValue("The people who stand around.")]
+    public required VillagersLook Villagers { get; init; }
+
+    [DataValue("The bird that sits on its tile until the hero comes near.")]
+    public required HoneyguideLook Honeyguide { get; init; }
 
     [DataValue("What a toad spits, from the middle of its box on the ground.")]
     public required ShapesLook Spit { get; init; }
@@ -65,42 +63,6 @@ internal sealed record ViewLook
     {
         return MathF.Min(screen.Width / TilesWide, screen.Height / TilesHigh);
     }
-}
-
-/// <summary>A kind of flat ground.</summary>
-internal sealed record GroundLook
-{
-    [DataValue("The color of every second tile, like the dark fields of a chessboard.")]
-    public required Color Color { get; init; }
-
-    [DataValue("The color of the tiles between them.")]
-    public required Color OtherColor { get; init; }
-
-    [DataValue("The bank at the upper side of ground that is lower than the ground behind it, such as water. Leave it out for none.")]
-    public BankLook? Bank { get; init; }
-}
-
-/// <summary>The side of higher ground that shows at the edge of lower ground.</summary>
-internal sealed record BankLook
-{
-    [DataValue("How high it is on the picture.", Minimum = 0.03125, Maximum = 1)]
-    public required float TilesHigh { get; init; }
-
-    [DataValue("Its color.")]
-    public required Color Color { get; init; }
-}
-
-/// <summary>How walls look.</summary>
-internal sealed record WallLook
-{
-    [DataValue("How high they are. They cover what is behind them by as much.", Minimum = 0.03125, Maximum = 10)]
-    public required float TilesHigh { get; init; }
-
-    [DataValue("The color of the upper side.")]
-    public required Color Top { get; init; }
-
-    [DataValue("The color of the side that faces the viewer.")]
-    public required Color Front { get; init; }
 }
 
 /// <summary>A picture that is made of plain shapes.</summary>
@@ -143,31 +105,76 @@ internal sealed record EnemyLooks
 
     [DataValue("The toad.")]
     public required EnemyLook Toad { get; init; }
+
+    public EnemyLook Get(EnemyKind kind)
+    {
+        return kind switch
+        {
+            EnemyKind.Rat => Rat,
+            EnemyKind.Boar => Boar,
+            _ => Toad,
+        };
+    }
 }
 
-/// <summary>How one kind of enemy looks. Its shapes count from the middle of the box at its feet.</summary>
+/// <summary>How one kind of enemy looks.</summary>
 internal sealed record EnemyLook
 {
-    [DataValue("Its shadow on the ground.")]
+    [DataValue("Its animations. The art program makes this file.", FileExtension = ".json")]
+    public required string Animations { get; init; }
+
+    [DataValue("Its shadow on the ground, from the middle of the box at its feet.")]
     public required ShapesLook Shadow { get; init; }
 
-    [DataValue("Its body.")]
-    public required ShapesLook Body { get; init; }
-
-    [DataValue("Its head. It shows where the enemy looks, and where its attack will go.")]
-    public required ShapesLook Head { get; init; }
-
-    [DataValue("How far the head goes from the middle of the body to the side where it looks.", Minimum = 0, Maximum = 10)]
-    public required float HeadTiles { get; init; }
+    [DataValue("How long its picture takes to turn to the other side, in seconds. The enemy itself already looks there.", Minimum = 0.01, Maximum = 5)]
+    public required float SecondsToTurnAround { get; init; }
 
     [DataValue("How high above the feet the signs show that it warns or is dazed.", Minimum = 0, Maximum = 10)]
     public required float SignUp { get; init; }
+}
 
-    [DataValue("How far it draws back until the end of its warning.", Minimum = 0, Maximum = 5)]
-    public required float DrawsBackTiles { get; init; }
+/// <summary>How the villagers look, and when they talk.</summary>
+internal sealed record VillagersLook
+{
+    [DataValue("The animations of each villager, by the mark of the tile. The art program makes these files.", FileExtension = ".json")]
+    public required IReadOnlyDictionary<string, string> Animations { get; init; }
 
-    [DataValue("How many times larger it is at the end of its warning. 1 is no larger.", Minimum = 0.1, Maximum = 5)]
-    public required float SwellsTo { get; init; }
+    [DataValue("The shadow on the ground below each of them.")]
+    public required ShapesLook Shadow { get; init; }
+
+    [DataValue("How near the hero must be until they turn to her and talk, in tiles.", Minimum = 0, Maximum = 20)]
+    public required float TalksWithinTiles { get; init; }
+
+    [DataValue("How far above the lower edge of the tile their feet are, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float FeetUp { get; init; }
+}
+
+/// <summary>How the honeyguide looks and flies. It does not change what happens to anybody.</summary>
+internal sealed record HoneyguideLook
+{
+    [DataValue("Its animations. The art program makes this file.", FileExtension = ".json")]
+    public required string Animations { get; init; }
+
+    [DataValue("Its shadow. It stays on the ground when the bird flies.")]
+    public required ShapesLook Shadow { get; init; }
+
+    [DataValue("How near the hero must be until it flies up, in tiles.", Minimum = 0, Maximum = 20)]
+    public required float FliesWithinTiles { get; init; }
+
+    [DataValue("How high it flies, in tiles.", Minimum = 0, Maximum = 10)]
+    public required float TilesUp { get; init; }
+
+    [DataValue("How far its circle is from its tile, in tiles.", Minimum = 0.1, Maximum = 10)]
+    public required float TilesOfCircle { get; init; }
+
+    [DataValue("How long one round takes, in seconds.", Minimum = 0.1, Maximum = 60)]
+    public required float SecondsOfRound { get; init; }
+
+    [DataValue("How long it takes to fly up, and to land again, in seconds.", Minimum = 0.02, Maximum = 10)]
+    public required float SecondsToRise { get; init; }
+
+    [DataValue("How long its picture takes to turn to the other side, in seconds.", Minimum = 0.01, Maximum = 5)]
+    public required float SecondsToTurnAround { get; init; }
 }
 
 /// <summary>Everything that shows how a fight goes.</summary>

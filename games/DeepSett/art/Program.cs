@@ -1,5 +1,7 @@
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Art;
+using Shvlchck.Games.DeepSett.Art.Figures;
+using Shvlchck.Games.DeepSett.Art.Scenery;
 
 // The text files are in the folder art of the game, and the pictures belong in its data folder.
 if (args is not [string gameFolder])
@@ -16,14 +18,30 @@ try
 
     using GameData hero = GameData.OpenFolder(Path.Combine(gameFolder, "art", "hero"));
 
-    foreach ((string name, MotionSheet sheet) in PersonSheets.Draw(hero).Sheets)
-    {
-        sheet.Picture.SavePng(Path.Combine(dataFolder, "art", $"{name}.png"));
-        File.WriteAllText(Path.Combine(dataFolder, "animations", $"{name}.json"), AnimationText.Write(sheet, name));
-    }
+    Save(PersonSheets.Draw(hero).Sheets);
 
-    Console.WriteLine($"Saved the pictures of the hero in {dataFolder}");
+    using GameData figures = GameData.OpenFolder(Path.Combine(gameFolder, "art", "figures"));
+    Save(FigureSheets.Draw(figures));
+
+    Directory.CreateDirectory(Path.Combine(dataFolder, "world"));
+    using GameData world = GameData.OpenFolder(Path.Combine(gameFolder, "art", "world"));
+    WorldArt art = WorldArt.Draw(world);
+    art.Grounds.Picture.SavePng(Path.Combine(dataFolder, "art", "grounds.png"));
+    art.Things.Picture.SavePng(Path.Combine(dataFolder, "art", "things.png"));
+    File.WriteAllText(Path.Combine(dataFolder, "world", "grounds.json"), WorldText.Write(art.Grounds));
+    File.WriteAllText(Path.Combine(dataFolder, "world", "things.json"), WorldText.Write(art.Things));
+
+    Console.WriteLine($"Saved the pictures in {dataFolder}");
     return 0;
+
+    void Save(IReadOnlyDictionary<string, MotionSheet> sheets)
+    {
+        foreach ((string name, MotionSheet sheet) in sheets)
+        {
+            sheet.Picture.SavePng(Path.Combine(dataFolder, "art", $"{name}.png"));
+            File.WriteAllText(Path.Combine(dataFolder, "animations", $"{name}.json"), AnimationText.Write(sheet, name));
+        }
+    }
 }
 catch (ShvlchckException exception)
 {

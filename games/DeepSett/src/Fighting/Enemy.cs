@@ -83,6 +83,9 @@ internal abstract class Enemy
     /// <summary>Gets how much of the warning is over, from 0 to 1. It is 0 when it does not warn.</summary>
     public float WarningProgress => State == EnemyState.Warning ? 1f - ((float)stepsLeft / StepsOfWarning) : 0f;
 
+    /// <summary>Gets how much of the attack is over, from 0 to 1, or null when nobody can know when it ends. Only the pictures use it.</summary>
+    public virtual float? AttackProgress => null;
+
     /// <summary>Gets how many steps are left until the attack, or null when it does not warn.</summary>
     public int? StepsUntilAttack => State == EnemyState.Warning ? stepsLeft : null;
 

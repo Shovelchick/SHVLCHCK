@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/things.schema.json",
+  "formatVersion": 1,
+  "picture": "art/things.png",
+  "pixelsPerTile": 32,
+  "things": {
+    "barrel": { "x": 152, "y": 384, "width": 36, "height": 50, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "beehive": { "x": 108, "y": 384, "width": 40, "height": 52, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "blue-house": { "x": 0, "y": 0, "width": 196, "height": 190, "below": 8, "tilesWide": 5, "tilesDeep": 3, "isFlat": false },
+    "bones": { "x": 80, "y": 450, "width": 32, "height": 32, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "bush": { "x": 192, "y": 384, "width": 52, "height": 48, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "crate": { "x": 248, "y": 384, "width": 36, "height": 46, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "fence": { "x": 336, "y": 384, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "fern": { "x": 116, "y": 450, "width": 32, "height": 32, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "flowers": { "x": 152, "y": 450, "width": 32, "height": 32, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "glowing-mushrooms": { "x": 288, "y": 384, "width": 44, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "house": { "x": 200, "y": 0, "width": 196, "height": 190, "below": 8, "tilesWide": 5, "tilesDeep": 3, "isFlat": false },
+    "log": { "x": 0, "y": 450, "width": 76, "height": 38, "below": 6, "tilesWide": 2, "tilesDeep": 1, "isFlat": false },
+    "mushrooms": { "x": 188, "y": 450, "width": 32, "height": 32, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "old-tree": { "x": 0, "y": 194, "width": 168, "height": 186, "below": 10, "tilesWide": 2, "tilesDeep": 1, "isFlat": false },
+    "pillar": { "x": 428, "y": 194, "width": 44, "height": 86, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "pine": { "x": 172, "y": 194, "width": 76, "height": 142, "below": 8, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "post": { "x": 476, "y": 194, "width": 28, "height": 62, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "root": { "x": 52, "y": 384, "width": 52, "height": 60, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "signpost": { "x": 0, "y": 384, "width": 48, "height": 62, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "stone": { "x": 380, "y": 384, "width": 40, "height": 40, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "stump": { "x": 424, "y": 384, "width": 44, "height": 40, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "tree": { "x": 252, "y": 194, "width": 92, "height": 132, "below": 8, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "well": { "x": 348, "y": 194, "width": 76, "height": 92, "below": 8, "tilesWide": 2, "tilesDeep": 1, "isFlat": false }
+  }
+}

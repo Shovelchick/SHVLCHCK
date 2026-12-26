@@ -2,6 +2,7 @@
   "$schema": "../../schemas/area.schema.json",
   "formatVersion": 1,
   "name": "Test area",
+  "place": "forest",
   "map": {
     "legend": {
       ".": { "shape": "empty" },

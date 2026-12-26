@@ -2,6 +2,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
+using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.DeepSett.Tests;
@@ -53,7 +54,7 @@ public sealed class AreaTests
 
         Assert.Contains("line ", mistake.Message, StringComparison.Ordinal);
         Assert.Contains("'trea'", mistake.Message, StringComparison.Ordinal);
-        Assert.Contains("look.json", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains("world/things.json", mistake.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -98,6 +99,85 @@ public sealed class AreaTests
     }
 
     [Fact]
+    public void AnUnknownPlaceIsAMistakeThatListsAllPlaces()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.Change("areas/test-area.json", "\"place\": \"forest\"", "\"place\": \"desert\"");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
+
+        Assert.Contains("'desert'", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains("burrow, forest, village", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Whoever looks at the picture must be able to say where she can walk.</summary>
+    [Theory]
+    [InlineData("tree", "empty", "a thing that stands there")]
+    [InlineData("water", "empty", "water")]
+    [InlineData("flowers", "solid", "a thing that lies flat")]
+    [InlineData("soft-ground", "solid", "ground to walk on")]
+    [InlineData("baker", "empty", "a villager")]
+    [InlineData("honeyguide", "solid", "where a bird sits")]
+    public void ATileMustBeAsItLooks(string mark, string shape, string meaning)
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawArea("S.T");
+        folder.Change("areas/test-area.json", "{ \"shape\": \"solid\", \"mark\": \"tree\" }", $"{{ \"shape\": \"{shape}\", \"mark\": \"{mark}\" }}");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
+
+        Assert.Contains($"The mark '{mark}' is {meaning}", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The house is 5 tiles wide and 3 deep, and its mark is on the lower left one.</summary>
+    [Theory]
+    [InlineData(null, "ooooo", "ooooo", "Toooo", "S....")]
+    [InlineData("Put its mark on the lower left one", "ooooo", "oo.oo", "Toooo", "S....")]
+    [InlineData("Put its mark on the lower left one", "ooooo", "ooooo", "ooooT", "S....")]
+    [InlineData("no thing covers it", "oooooo", "ooooo.", "Toooo.", "S.....")]
+    public void AHouseCoversAllItsTiles(string? expected, params string[] rows)
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawArea(rows);
+        folder.Change("areas/test-area.json", "\"mark\": \"tree\"", "\"mark\": \"house\"");
+        folder.Change("areas/test-area.json", "\"mark\": \"stone\"", "\"mark\": \"covered\"");
+
+        if (expected is null)
+        {
+            Assert.False(Load(folder).IsWall(1, 2));
+            return;
+        }
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
+        Assert.Contains(expected, mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The game reads only the area that she is in, so a mistake in another one would show up late.</summary>
+    [Fact]
+    public void EveryAreaOfTheGameCanBeUsed()
+    {
+        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
+        IReadOnlyList<string> names = AreasFile.Read(data).Areas;
+        IEnumerable<string> files = data.FileNames.Where(name => name.StartsWith("areas/", StringComparison.Ordinal));
+        Assert.Equal(files.Order(StringComparer.Ordinal), names.Order(StringComparer.Ordinal));
+
+        Area[] areas = [.. names.Select(name => GameFiles.Read(data, stepsPerSecond: 60, name).Area)];
+
+        Assert.Superset(new HashSet<string> { "village", "forest", "burrow" }, areas.Select(area => area.Place).ToHashSet());
+    }
+
+    [Fact]
+    public void AListWithoutAreasIsAMistake()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.Change("areas.json", "\"areas/test-area.json\"", "");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60));
+
+        Assert.Contains("areas.json: 'areas' is empty", mistake.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ABoxThatHasNoRoomAtTheStartIsAMistake()
     {
         using TemporaryDataFolder folder = new();
@@ -111,6 +191,7 @@ public sealed class AreaTests
 
     private static Area Load(TemporaryDataFolder folder)
     {
-        return Area.Load(folder.Data, GameFiles.AreaFileName, ["water", "soft-ground", "tree", "stone", "post"]);
+        LookFile look = folder.Data.Read(LookFile.FileName, LookFile.Format);
+        return Area.Load(folder.Data, "areas/test-area.json", AreaPictures.Read(folder.Data, look));
     }
 }

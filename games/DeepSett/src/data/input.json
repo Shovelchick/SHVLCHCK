@@ -21,6 +21,7 @@
     "show-boxes": ["keyF6"],
     "show-animations": ["keyF7"],
     "start-again": ["keyF8"],
+    "next-area": ["keyF9"],
     "next-frame": ["keyPeriod"],
     "previous-frame": ["keyComma"],
     "pause-animation": ["keySpace"],

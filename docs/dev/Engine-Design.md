@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 37 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs around a test area, drawn from 16 sides.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 38 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -20,6 +20,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [The jukebox](#the-jukebox) |
 | [The platformer](#the-platformer) |
 | [The honey badger RPG](#the-honey-badger-rpg) |
+| [The racing game](#the-racing-game) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -78,6 +79,9 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A small platformer, Spadework, comes after the jukebox | Decided | Platformers, metroidvanias and RPGs all need tile maps, a camera that scrolls and animated sprites |
 | The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Done, step 33 | Later 2D games will use them |
 | A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
+| A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. [The rest of its plan](#the-racing-game) is proposed |
+| Games can also be made outside the engine's folder | Decided, step 38b | Other people and other AI models can then use the engine without changing it |
+| Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
 ***
 
@@ -1505,11 +1509,57 @@ Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, 
 
 **What only csb can say** is whether the fights feel fair and good, and which numbers should change.
 
+### What step 38 settled
+
+Step 38 drew the world of Deep Sett on 2026-12-26: a village, a forest and a burrow, the rat, the boar, the toad, the honeyguide and five villagers. [The manual](../../games/DeepSett/docs/manual.md#how-the-world-is-drawn) says how to change a color, a thing or an animal. The rules of walking and fighting did not change.
+
+**The ground**
+
+- **Tiles are put together from quarters.** The two neighbors at a quarter and the one across its corner decide which of five edges it has. So water, paths, soft ground and walls fit in every shape, and an area never names an edge. A test lays them in random shapes and looks for tears.
+- **A place decides what a mark looks like.** `"place": "forest"` in the file of an area gives the same marks other pictures than `"village"`. A new place is a few lines in `art/world/grounds.json`.
+- **The usual ground repeats only after 8 tiles,** and the other patterns after 4. With 4, one could see the repetition in the grass.
+- **What stands on a tile hides its ground mark,** because a tile has one mark. The ground below it comes from its neighbors on two sides. Soft ground is never assumed, because nobody could dig there.
+- **Soft ground is orange-brown clods, the same in every place.** A test measures that it differs clearly from all other ground, and another that the hero and the enemies do.
+
+**Things and walls**
+
+- **A thing can cover several tiles.** Its mark is at its lower left tile, and `covered` is on the others. The game refuses an area in which they do not fit the picture.
+- **Walls are still one tile high.** A front shows wherever the ground goes on below.
+
+**Animals and villagers** (`art/Figures`)
+
+- **They use the round solids of the hero with a simpler description:** parts that hang on each other, and movements that say how far each part turns. One file for each has everything.
+- **Animals are drawn from 16 sides, villagers from 4.** An animal turns its picture at its own speed, and a test checks that it looks at its goal when it attacks.
+- **The pictures follow the rules.** `EnemyAnimator` only watches. The warning always ends exactly when the attack begins, whatever times `enemies.json` has.
+- **Villagers turn to the hero and move their hands when she is near, and the honeyguide flies up and circles.** Both are only pictures. They do nothing yet.
+- **The game reads only the pictures of those who are in the area.**
+
+**In the engine:** `AnimationSheet.Picture` is public now, because the game makes a white copy of a picture for the flash of a hit.
+
+**What it costs:** the pictures of the world and everybody in it are 3.5 MB, and the art program takes about 25 seconds for everything.
+
+**Where it is not perfect yet**
+
+- An enemy that steps back shows its usual walk, so it seems to walk forward while it goes backward.
+- Ways and ponds follow the tiles, so slanted ones have steps.
+- All trees of a kind look the same.
+- The white copies double the memory that the pictures of the enemies need.
+
+**What step 39 and later steps have to know**
+
+- `data/areas.json` lists four areas: the village, in which the game begins, the forest, the burrow and the test area. Nothing connects them. F9 goes to the next one while making the game. An exported game shows only the village, which has no enemies.
+- The three new areas are there to show the art. Step 43 builds the real ones.
+- `GameFiles` holds what belongs to one area, and `DeepSettGame.UseFiles` changes to another. That is where moving between areas can begin.
+- A villager is a mark on a solid tile, such as `baker`. Step 40 needs to give each one a conversation.
+- Digging has to change marks while the game runs. `GroundLayout` reads them when an area starts, so it has to look again at the dug tile and its neighbors.
+
+**What only csb can say** is whether the places and the animals look right and fit the hero.
+
 ***
 
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 37 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a test area](#what-step-35-settled) of plain shapes.
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are not connected yet.
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1638,6 +1688,119 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ***
 
+## The racing game
+
+The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Nothing of it exists yet.
+
+**The game is called Roadworks**, after the shovel hero's line of work. A web search on 2026-12-26 showed no racing game with this name. It was not a trademark search.
+
+| Decided by csb on 2026-12-26 | |
+|---|---|
+| The name | Roadworks |
+| Courses | Three of our own design |
+| Real streets from OpenStreetMap | Not for now. [What is known about them](#real-streets-in-a-later-game) is kept |
+| Split screen for two players | Not in this game |
+
+**Everything else in this section and in steps 47 to 53 is proposed by Claude,** and csb can change it before step 47 starts.
+
+### The race
+
+| Part | Plan |
+|---|---|
+| Tracks | Three loops of our own design, each about a minute a lap: an easy one, a hilly one, and one through a town with tight corners |
+| Race | 3 laps against 3 computer drivers. Also a time trial alone against the best time |
+| Cars | One kind of small open buggy, in four colors. The shovel hero drives, with the shovel strapped on the back |
+| Driving | Arcade style: forgiving, with sliding in fast corners. The car cannot roll over |
+| Off the road | Slower. A key puts a stuck car back on the road |
+| View | Behind the car. A second, closer view on a key |
+| Look | Simple solid 3D shapes with light and shadows, like Marble Run |
+| Controls | Keyboard or gamepad. The triggers are tried as pedals |
+| Kept for the player | Best lap and race times, and settings |
+
+**Not in this game:** damage, car upgrades, money, traffic, weather, night, online play, split screen, a track editor, real map data, a city to drive around in, bridges, tunnels.
+
+**Why no split screen:** the engine draws one view, and all connected gamepads steer the same player. Both would have to change, and every view draws the world again. It suits a later step of its own, once one view runs well. The camera and the cars are written so that a second one can be added.
+
+### How the cars drive
+
+Marble Run's physics cannot carry a car as it is. Only balls move freely there, and it has no vehicles or boxes ([what the physics cannot do](#what-step-14-settled)). What can be reused: the triangle surfaces that the ground is made of, the exact number types that keep recordings repeatable, and the fixed small moves per step.
+
+The proposal is the usual method of arcade racers:
+
+- The car is one body with four wheels that are not separate objects. Each wheel looks straight down for the ground.
+- A spring at each wheel holds the body up, so it leans and bounces a little.
+- Each wheel grips sideways up to a limit. Past the limit the car slides.
+- Walls and other cars are touched by a few balls along the body.
+
+| Missing today | Where it is built |
+|---|---|
+| Looking along a line for the ground, fast, on a large surface | Engine at once, in `Shvlchck.Physics` |
+| A body that turns and is pushed at several points | Engine at once, in `Shvlchck.Physics` |
+| Engine, gears, steering, tire grip | Game, moves to the engine in step 53 |
+| A camera that turns with what it follows | Game, moves in step 53 |
+| Sky and haze in the distance | Engine at once, because games cannot add shaders |
+| Smaller copies of textures for far things | Only if the road flickers. Plain colors may be enough |
+
+The first step is only driving, on a test area with gray shapes, and csb judges it before anything else is built.
+
+### One track format
+
+A track is a JSON file that describes the road as a line down its middle. Street maps store roads the same way, so [real streets](#real-streets-in-a-later-game) could be added later without a new format.
+
+- A closed list of points. Each has a place, a height and a road width. One unit is one meter.
+- The game smooths the line into curves and builds the road, the edges and the ground beside it from it.
+- Stretches can say what the road is made of and whether there is a wall.
+- Checkpoints, the start, scenery and buildings (an outline and a height) are lists in the same file.
+- `check` or tests find corners too tight for the width, a road that crosses itself, and a car that could leave the world.
+
+### Computer drivers
+
+They drive the same car with the same physics, using only steering and pedals. Each follows the road's middle line, a little to one side, and brakes before corners by how sharp they are. A data file sets how good each one is. A mild catch-up can be turned on there, and is off at first.
+
+### What the engine gains from the racing game
+
+In step 53: the car (engine, gears, wheels, grip), the chase camera, and roads built from a middle line. Laps, computer drivers and buildings stay in the game until a second game needs them. csb has not been asked yet whether later games will use these parts.
+
+### The music for the racing game
+
+Optional until step 52: one racing song from the Soundtrack Editor, with a calm state for menus, a race state and a last-lap state. Until then a placeholder plays.
+
+### csb's part in the racing game
+
+- Driving after steps 47, 48 and 49, to say how it feels.
+- Judging the look after step 50.
+- Committing between steps.
+
+### Ideas from other projects for the racing game
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None has been read for this plan.
+
+| Source | What to look for |
+|---|---|
+| `Physic\joltphysics`, `Physic\box3d` | How wheels, springs and tire grip are calculated |
+| `Physic\jitterphysics2` | A turning body in C# |
+| `Extension\three.js` | A camera that follows, and distance haze |
+
+### Risks of the racing game
+
+| Risk | What we do about it |
+|---|---|
+| Driving does not feel good | Step 47 is only driving, with every value in data, and csb tries it first |
+| The car catches on seams or passes through walls at speed | Tests at every angle and at twice the top speed |
+| A large track makes drawing or physics slow | Step 48 measures it, and draws the world in parts |
+| Computer drivers get stuck | An automatic test runs many races, and a stuck car is put back on the road |
+
+### Real streets, in a later game
+
+Left out of this game by csb on 2026-12-26. Kept here so that it does not have to be looked up again. Checked that day; this is Claude's reading and not legal advice.
+
+- **What the map has:** good lines for streets. Road widths and building heights are often missing, and hills are not really in it, so they would need a separate elevation source (USGS 3DEP in the United States, Copernicus GLO-30 elsewhere).
+- **Getting it:** downloaded once while making the game, with the Export button on openstreetmap.org or one query to the Overpass service. The game itself would never use the network.
+- **License:** usable in a game that is sold, with the credit "© OpenStreetMap contributors" and a link to the Open Database License (ODbL). Track data made from the map stays under the ODbL, not Apache 2.0, and anyone who gets the game must be able to get that data free. The game's own code is not affected.
+- **Pages:** [copyright](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) sections 4.2 to 4.7, [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines), [downloading](https://wiki.openstreetmap.org/wiki/Downloading_data), [editing API policy](https://operations.osmfoundation.org/policies/api), [Copernicus license](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf), [USGS 3DEP](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services).
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
@@ -1676,10 +1839,16 @@ Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. 
 
 When a step is finished, say **"Start the next step on a new thread"** in the project chat. A new thread opens with the model, effort and prompt written here.
 
-- The models are Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`). Opus is Anthropic's suggested starting point for long coding work. Sonnet costs half as much and suits smaller, well-defined work.
-- Higher effort is for steps that later steps are built on, where a mistake is expensive. Medium is the normal setting for both models.
-- New plans go no higher than high effort, unless csb is asked first. csb agreed to this on 2026-12-26, because higher effort uses more of their Claude allowance, and nobody has compared whether it makes a step better. Step 42 went from xhigh to high the same day.
-- Claude Fable 5.2 (`claude-fable-5-2`) costs twice as much as Opus. Use it at high effort if a step fails twice on Opus. Claude Haiku 5.5 is not suggested for any of these steps.
+csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them for all other work.
+
+| | Start with | Use more when there is a reason | Ask csb first |
+|---|---|---|---|
+| **Model** | Claude Sonnet 5.6 (`claude-sonnet-5-6`) | Claude Opus 5.6 (`claude-opus-5-6`) | Claude Fable 5.2 (`claude-fable-5-2`), which costs twice as much as Opus. It is an option when a step fails twice on Opus |
+| **Effort** | Low | Medium or high | Anything above high |
+
+- **Use Opus, medium and high without hesitation wherever they help.** Good reasons are a format or public name that later games keep, something new in the engine, work that touches many parts, and results that are hard to check. Saving effort is not worth doing a step again.
+- **Claude Haiku 5.5** (`claude-haiku-5-5`) is for work where Sonnet and Opus are obviously too much, such as a typo or a new version number. No step here is that small.
+- **Every step that is still to come says why** it has its model and its effort, also where it does not have Opus or high.
 - The prompts give permission for the downloads they name. Starting a step gives that permission.
 
 ***
@@ -1739,15 +1908,23 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high |
 | [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
 | [37. Fight](#step-37-fight) | Done | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
-| [38. Draw the world](#step-38-draw-the-world) | Next | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
+| [38. Draw the world](#step-38-draw-the-world) | Done | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
+| [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Next | A game in a folder of its own that uses the engine | Opus 5.6 | high |
 | [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
 | [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
-| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Opus 5.6 | high |
+| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Sonnet 5.6 | high |
 | [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high |
 | [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high |
-| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
+| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium |
 | [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium |
 | [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high |
+| [47. Drive](#step-47-drive) | Waiting | A gray car on a test area with hills | Opus 5.6 | high |
+| [48. Lay the tracks](#step-48-lay-the-tracks) | Waiting | Three tracks of our own with laps and a clock | Opus 5.6 | high |
+| [49. Race](#step-49-race) | Waiting | Three computer drivers, countdown and places | Opus 5.6 | high |
+| [50. Draw the racing world](#step-50-draw-the-racing-world) | Waiting | Cars, the hero, scenery and sky | Opus 5.6 | high |
+| [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium |
+| [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Waiting | Music for menus, race and last lap | Sonnet 5.6 | low |
+| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -2775,14 +2952,53 @@ Draw with the program in art/, in the style of the hero and the slanted view: gr
 Done when csb can see it on Windows. In your report, show enlarged pictures and one screen of each place. csb judges the art.
 ```
 
+**Result:** done on 2026-12-26, except that csb has yet to judge the art. [Deep Sett](../../games/DeepSett/docs/manual.md) has a village, a forest and a burrow with edges that fit, 23 kinds of things, animated rats, boars and toads, a honeyguide and five villagers. All tests pass, and the recorded walk and fight are the same in every digit. [What step 38 settled](#what-step-38-settled) has the decisions and says where it is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+
+### Step 38b: Make games outside the engine's folder
+
+**Model:** `claude-opus-5-6`, because it changes how every game is built, tested, checked and exported · **Effort:** high, because a mistake would break all games at once
+
+```text
+Do step 38b of the SHVLCHCK game engine: make games in any folder, without ever changing the engine.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md, docs/man/Command-Line.md and docs/dev/Engine-Design.md, above all "Repository layout", "Exporting a game", "AI first" and "Rules for every step". csb wants other people and other AI models to use the engine for games of their own that live somewhere else.
+
+Today this does not work. NewCommand in tools/Shvlchck.Cli copies games/Starter into games/ and tests/ of the repository and adds both to Shvlchck.slnx. The projects point to ../../../src, their settings come from games/Directory.Build.props and .targets and from build/, and the guide says that all commands run in the engine's folder.
+
+Build:
+- "new" takes an optional folder, anywhere on the computer. It makes a folder that stands on its own there: the game, its test project, a solution and what they need to build. Without the option it does what it does today.
+- The game finds the engine through one value in one file, so that it can be moved, and so that another person can have the engine somewhere else. When the engine is not there, the build says so in plain words and names the file.
+- The engine's folder stays as it is. Building, testing, running, checking, making sounds and exporting such a game must write nothing into it, neither source nor build output. Look at bin and obj of the engine's projects, artifacts/, and the native libraries of the "setup" command, and decide where these go. Say what you chose and why.
+- run, check, export, sounds and the tests work for the game from its own folder, and mistakes name its files. Data schemas resolve in an editor. Look for every place that searches for the repository, in the tools and in the shared test code.
+- The game's folder has an AGENTS.md that an AI model finds by itself. It says where the engine and docs/man/AI-Guide.md are, that the engine is read-only, and the rules for games. It does not repeat the guide.
+- Games in games/ work exactly as before. Their tests, pictures and recordings do not change.
+
+Write docs/man/New-Game-Prompt.md, a page with the prompt that a person can copy and give to any AI model, with blanks for the idea and the name. Start from this text and replace its setup, which today needs a copy of the engine for each game:
+
+  Make a game with the SHVLCHCK game engine.
+  THE GAME: <what the player does, how you win or lose, 2D or 3D, how it should look and feel, and the controls>. Name: <GameName> (starts with a capital letter, only letters and digits, does not end in "Game").
+  SETUP: <how to get the engine, and the "new" command with a folder>. Read the game's AGENTS.md and all of docs/man/AI-Guide.md before writing code. Do not guess names from other engines. If the build says that SDL3 is missing, run the "setup" command.
+  RULES: The engine is read-only. If it lacks something or has a bug, do not work around it by changing the engine. Say what is missing, and suggest a simpler way for the game. Do not add packages or other libraries, and do not copy code or art from other projects. Keep speeds, sizes, colors and texts in the game's data files. Do not commit or push.
+  HOW TO WORK: Start with the smallest version that can be played, then add one thing at a time. After each change, use "run" with written input, and look at the screenshots and the state it prints. Write tests for the rules, and use "check" after changing data.
+  WHEN YOU ARE DONE: Run the game's tests and "check". Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
+
+Correct the guide, the command line page and the manual, so that both ways of making a game are clear.
+
+Tests make a game in a folder outside the repository, with a space in its path, build it, run its tests, "check" and "run", and show that no file in the engine's folder was added or changed. They also cover a missing engine and a folder that is not empty.
+
+Then try it: in an empty folder outside the repository, follow only the new page and make a very small game with one rule of its own, down to its export. Correct whatever was unclear. Delete the trial afterwards and say so.
+
+Done when a game made this way builds, passes its tests and is exported while the engine's folder does not change, and all games in games/ work as before. In your report, give csb the prompt, the command, what a game's folder contains, and what an AI model without access to the internet or to the engine's folder cannot do.
+```
+
 ### Step 39: Travel and save
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the save format is hard to change later.
+**Model:** `claude-opus-5-6`, because later games keep its save format, which is hard to change once players have saves · **Effort:** high, because saves are made at many different moments, and each one has to come back right
 
 ```text
 Do step 39 of the SHVLCHCK game engine: several areas, and a game that can be continued.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 38 settled", "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett. Its four areas are not connected yet.
 
 Each area is one JSON file with its map and what is in it. Edges and doors lead to a named place in another area, with a short fade. A missing target is an error with file, line and column (JsonPlaceFinder in Shvlchck.Core finds them), and check or a test finds it. Save by itself on entering an area and on resting at a campfire, in three slots: where she is, her hits, what was dug, opened and beaten, and a list of remembered facts. Saves have a format number, and a damaged one never stops the game. Keep areas and saving free of anything about this game, because they move into the engine in step 46.
 
@@ -2791,7 +3007,7 @@ Done when csb can walk between two areas, quit and continue on Windows. Tests sa
 
 ### Step 40: Talk
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this shapes how every later game writes conversations.
+**Model:** `claude-opus-5-6`, because its format shapes how every later game writes conversations · **Effort:** high, because it brings new text drawing, a new format and its checks together
 
 ```text
 Do step 40 of the SHVLCHCK game engine: conversations.
@@ -2805,7 +3021,7 @@ Done when csb can talk to two villagers who say new things afterwards. In your r
 
 ### Step 41: Carry items and quests
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** items and quests touch saving and talking.
+**Model:** `claude-sonnet-5-6`, because the prompt says exactly what to build, and saving and talking exist by then · **Effort:** high, because quest things can be found in any order, and none may get a quest stuck
 
 ```text
 Do step 41 of the SHVLCHCK game engine: items and quests.
@@ -2821,7 +3037,7 @@ Done when csb can finish a small test quest on Windows.
 
 ### Step 42: Fight the badger
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the one fight that everything leads to, and it builds on the fighting of step 37.
+**Model:** `claude-opus-5-6`, because the largest enemy needs new art, new rules and a new way of moving at the same time · **Effort:** high, because the whole game leads to this fight, and it must never become impossible to win
 
 ```text
 Do step 42 of the SHVLCHCK game engine: the giant honey badger.
@@ -2837,7 +3053,7 @@ Done when csb can fight it on Windows from a development key. Ask csb whether it
 
 ### Step 43: Build the adventure
 
-**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** the pieces work by now, so this is maps, words and tests.
+**Model:** `claude-sonnet-5-6`, because every piece works by then, and it built the levels of Spadework well · **Effort:** high, because it is the longest step, and 20 minutes of play have to fit together
 
 ```text
 Do step 43 of the SHVLCHCK game engine: build the whole adventure.
@@ -2851,7 +3067,7 @@ Done when csb can play from start to end on Windows and "check" passes. Put all 
 
 ### Step 44: Add menus and sounds
 
-**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** it follows Spadework's example.
+**Model:** `claude-sonnet-5-6`, because three finished games show how menus and sounds are made · **Effort:** medium, because nothing in it is new, but three save slots need some care
 
 ```text
 Do step 44 of the SHVLCHCK game engine: menus, sounds and finishing touches for the RPG.
@@ -2865,7 +3081,7 @@ Done when csb can start, play, quit, continue and finish. Tell csb which sounds 
 
 ### Step 45: Let the music follow
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** fading between songs is new in the engine.
+**Model:** `claude-opus-5-6`, because fading between two songs is new in the engine and runs on the sound thread, where mistakes crackle · **Effort:** medium, because the change is small, and Spadework already does the rest
 
 ```text
 Do step 45 of the SHVLCHCK game engine: music for the RPG.
@@ -2879,7 +3095,7 @@ Done when tests show which songs, states and stingers a recorded game asks for, 
 
 ### Step 46: Move shared code into the engine and release
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names are hard to change later.
+**Model:** `claude-opus-5-6`, because public names are hard to change, and somebody has to judge what other games need · **Effort:** high, because it touches the engine, the game and the guide at once
 
 ```text
 Do step 46 of the SHVLCHCK game engine: move the RPG's reusable parts into the engine, and release the game.
@@ -2889,6 +3105,112 @@ The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AG
 csb agreed that later games will use these, so they move now: top-down movement, moving between areas, saved games with slots, conversations, and scrolling lists and text (into Shvlchck.Menus). Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should check on a Mac.
+```
+
+Steps 47 to 53 are [the racing game](#the-racing-game). Their prompts are proposals until csb starts step 47.
+
+### Step 47: Drive
+
+**Model:** `claude-opus-5-6`, because a car is new physics in the engine, and there is no example to follow · **Effort:** high, because everything else in the game stands on how driving feels
+
+```text
+Do step 47 of the SHVLCHCK game engine: start the 3D racing game with driving.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Physics", the sections on the marble game, and "Rules for every step". For ideas only, look at the vehicle code of joltphysics and box3d.
+
+Create the game games/Roadworks with the "new" command. Make a test area in gray shapes with flat ground, hills, a banked curve, walls and rough ground. Build one car as "How the cars drive" describes: a body, four wheels that look down for the ground, springs, grip with a limit, steering that eases off at speed, throttle, brake, reverse and a key that puts the car back. It cannot roll over. A camera follows behind and turns with the car, smoothly. In Shvlchck.Physics, add what a game cannot do itself, a fast look along a line against a surface and a body that is pushed at several points, without changing what Marble Run does. Keep the car model in the game, free of anything about tracks or races. One unit is one meter. All values are in data files, and a development key reads them again. Try the gamepad triggers as pedals, and extend the input if they cannot give a strength.
+
+Tests show, without a window: no passing through ground or walls at twice top speed and at any angle; no catching on seams; a resting car stays still on a gentle slope; recordings end the same way; Marble Run's recorded runs are unchanged. Measure the time of one physics step for 4 cars on a large surface.
+
+Done when csb can drive on Windows with keyboard and gamepad. In your report, give the command, the five values that change the feel most, and what still feels wrong. Ask csb to drive before step 48.
+```
+
+### Step 48: Lay the tracks
+
+**Model:** `claude-opus-5-6`, because races, drivers and drawing all build on the track format, and building a road from a line is difficult geometry · **Effort:** high, because a hole or a seam in a road only shows in rare places
+
+```text
+Do step 48 of the SHVLCHCK game engine: tracks, laps and the clock.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+
+Build the format of "One track format": a closed middle line with heights and widths, smoothed into curves, from which the road, its edges, walls, the ground beside it and the checkpoints are built. Buildings are outlines with a height. Make three tracks of our own, each about a minute a lap: an easy one, a hilly one, and one through a town with tight corners. Add laps, a lap clock, checkpoints that stop shortcuts, a wrong-way notice and best times. Keep building a road from a line free of anything about this game.
+
+check or tests find a corner too tight for its width, a road that crosses itself and a hole in the ground. An automatic driver finishes a lap on each track in the tests. Measure drawing and physics on the largest track, and draw the world in parts if it needs it.
+
+Done when csb can drive laps on all three tracks on Windows. In your report, show part of a track file and how to move a corner.
+```
+
+### Step 49: Race
+
+**Model:** `claude-opus-5-6`, because drivers have to handle situations that nobody listed · **Effort:** high, because drivers that get stuck or cheat spoil a race, and only many test races show it
+
+```text
+Do step 49 of the SHVLCHCK game engine: computer drivers and the race.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+
+Add three computer drivers that use the same car and physics as the player, only through steering and pedals. They follow the road a little to one side, brake before corners, go around slower cars and get back after a mistake. A data file sets how good each is, and a mild catch-up that is off at first. Cars push each other when they touch, without flying off. Add a countdown, places during the race, the finish and a result list, and keep a time trial alone.
+
+Tests run many races without a window: every driver finishes, none stays stuck, results repeat for the same seed, and no car passes through another.
+
+Done when csb can race on Windows. Ask csb whether the drivers are too easy or too hard.
+```
+
+### Step 50: Draw the racing world
+
+**Model:** `claude-opus-5-6`, because 3D art made by code is new, and the sky and haze change the shaders of the engine · **Effort:** high, because the pictures of all other games must stay the same
+
+```text
+Do step 50 of the SHVLCHCK game engine: give the racing game its look.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. csb's picture of the hero is docs/dev/platformer/hero-reference.png.
+
+The engine loads no model files, so build the shapes by code in games/Roadworks/art: an open buggy in four colors with turning and steering wheels, the hero at the wheel (ponytail, brown work shirt, shovel strapped on the back) who leans into corners, road markings, trees, barriers, signs, buildings from outlines, and dust. Add to the engine a sky and a haze in the distance, leaving every other game's pictures byte for byte the same. Nothing may hide the road ahead. Colors and sizes are in data files. Say what drawing costs, and check whether far edges flicker.
+
+Done when all three tracks look finished on Windows. In your report, attach pictures, say how to change a color, and say honestly what looks poor. Ask csb to judge.
+```
+
+### Step 51: Add racing menus and sounds
+
+**Model:** `claude-sonnet-5-6`, because it follows the examples of four earlier games · **Effort:** medium, because the sound of an engine that follows speed and gear needs some trying
+
+```text
+Do step 51 of the SHVLCHCK game engine: menus, sounds and finishing touches for the racing game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks.
+
+Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
+
+Done when csb can start, race, quit and race again. Tell csb which sounds to listen for.
+```
+
+### Step 52: Let the music follow the race
+
+**Model:** `claude-sonnet-5-6`, because Spadework and Deep Sett already show how · **Effort:** low, because it is one song, one data file and code that exists. More effort would change nothing
+
+```text
+Do step 52 of the SHVLCHCK game engine: music for the racing game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+
+Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. If the song does not exist, use a copy of one that the repository already has, and say so.
+
+Done when the music changes with the race on Windows. Tell csb what to listen for.
+```
+
+### Step 53: Move the car into the engine and release
+
+**Model:** `claude-opus-5-6`, because what moves here stays for every later game · **Effort:** high, because it touches the engine, the game and the guide at once
+
+```text
+Do step 53 of the SHVLCHCK game engine: move what other games can use into the engine, and release the racing game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+
+Move the car, the chase camera and building a road from a middle line into the engine, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md.
+
+Done when the download starts on Windows. In your report, say what csb should try in it and on a Mac.
 ```
 
 ### Not in a step yet

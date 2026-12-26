@@ -13,26 +13,33 @@ internal sealed record GameFiles(
     LevelCameraSettings Camera,
     LookFile Look,
     MenusFile Menus,
+    AreaPictures Pictures,
+    string AreaFileName,
+    string NextAreaFileName,
     Area Area,
     HeroFile Hero,
-    HeroAnimations HeroAnimations)
+    HeroAnimations HeroAnimations,
+    FigureFiles Figures)
 {
-    /// <summary>The only area until step 39 connects several.</summary>
-    public const string AreaFileName = "areas/test-area.json";
-
+    /// <param name="data">The game's data.</param>
+    /// <param name="stepsPerSecond">How many steps make one second.</param>
+    /// <param name="areaFileName">The file of the area to be in, or null for the first one. When it is no longer there, it is the first one too.</param>
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake. The message says where, and how to correct it.</exception>
-    public static GameFiles Read(GameData data, int stepsPerSecond)
+    public static GameFiles Read(GameData data, int stepsPerSecond, string? areaFileName = null)
     {
         WalkFeel walk = data.Read(WalkFile.FileName, WalkFile.Format);
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
-        Area area = Area.Load(data, AreaFileName, [.. look.Grounds.Keys, .. look.Things.Keys]);
+        AreaPictures pictures = AreaPictures.Read(data, look);
+        IReadOnlyList<string> areaFiles = AreasFile.Read(data).Areas;
+        int areaIndex = areaFiles.TakeWhile(file => file != areaFileName).Count() % areaFiles.Count;
+        Area area = Area.Load(data, areaFiles[areaIndex], pictures);
 
         if (!new Walker(area.Map, walk, area.Start, stepsPerSecond).HasRoom)
         {
             throw DataMistake.In(
                 WalkFile.FileName,
                 $"The box is too large for the place where the hero starts. Make 'box' smaller, or make room around the mark "
-                    + $"'{AreaMark.Start}' in {AreaFileName}.");
+                    + $"'{AreaMark.Start}' in {areaFiles[areaIndex]}.");
         }
 
         CheckAnimationScreen(look.AnimationScreen);
@@ -43,9 +50,13 @@ internal sealed record GameFiles(
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
             data.Read(MenusFile.FileName, MenusFile.Format),
+            pictures,
+            areaFiles[areaIndex],
+            areaFiles[(areaIndex + 1) % areaFiles.Count],
             area,
             hero,
-            HeroAnimations.Load(data, hero));
+            HeroAnimations.Load(data, hero),
+            FigureFiles.Load(data, look, area.Map.Marks.Select(mark => mark.Name).ToHashSet()));
     }
 
     private static void CheckAnimationScreen(AnimationScreenLook look)

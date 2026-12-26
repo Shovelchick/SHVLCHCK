@@ -1,0 +1,85 @@
+{
+  "$schema": "../schemas/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 68, "height": 96, "feetX": 34, "feetY": 82 },
+  "sides": "four",
+  "slant": 0.5,
+  "lineDepth": 0.8,
+  "farSideShade": 0.3,
+  "parts": [
+    {
+      "name": "foot", "at": [0, 3, 4.62], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "shoe", "blend": 1.5, "balls": [{ "at": [-1.6, -0.2, 0], "size": [2.8, 2.8, 2.5] }, { "at": [2, -0.9, 0], "size": [3.6, 2.1, 2.4] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "hips", "at": [0, 28.5, 0],
+      "shape": {
+        "layers": [
+          { "material": "greyCloth", "blend": 2, "balls": [{ "at": [0, -1, 0], "size": [6.26, 4.4, 8.43] }] },
+          { "material": "leatherApron", "blend": 4, "balls": [{ "at": [2.6, 0, 0], "size": [5.17, 4.6, 7.07] }, { "at": [2.8, -6, 0], "size": [4.9, 6, 7.34] }, { "at": [3, -11, 0], "size": [4.9, 4, 7.62] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "torso", "parent": "hips", "at": [0, 3, 0],
+      "shape": {
+        "layers": [
+          { "material": "rustCloth", "blend": 4, "balls": [{ "at": [1, 3, 0], "size": [8.16, 6, 8.43] }, { "at": [0, 11, 0], "size": [6.53, 6.4, 9.52] }, { "at": [0, 15, 0], "size": [5.17, 3.4, 9.79] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "head", "parent": "torso", "at": [0.4, 18.5, 0],
+      "shape": {
+        "layers": [
+          { "material": "skin", "shade": -0.12, "blend": 1.5, "balls": [{ "at": [0.4, 5.4, 0], "size": [4.9, 5.4, 4.6] }, { "at": [1.6, 2.2, 0], "size": [3.4, 2.8, 3.2] }, { "at": [5.2, 4.5, 0], "size": [1, 1.1, 1] }, { "at": [-0.6, 4.8, 4.5], "size": [1.1, 1.6, 0.8] }, { "at": [-0.6, 4.8, -4.5], "size": [1.1, 1.6, 0.8] }, { "at": [-0.6, 8, 0], "size": [4.7, 3.6, 4.5] }], "sticks": [{ "points": [[0, -3, 0], [0.3, 1.5, 0]], "thickness": 2.2 }] },
+          { "material": "blackHair", "shade": 0.05, "blend": 1.6, "balls": [{ "at": [2.4, 0.4, 0], "size": [4, 3.8, 4.3] }, { "at": [3, -2.2, 0], "size": [2.8, 3.2, 3.2] }, { "at": [-0.2, 2.8, 0], "size": [2.2, 2.8, 4.9] }], "sticks": [{ "points": [[4.8, 2.6, -2], [5.6, 2.9, 0], [4.8, 2.6, 2]], "thickness": 0.8 }] }
+        ],
+        "pixels": [
+          { "material": "ink", "tone": "line", "at": [4.05, 5.4, 2.9], "pixels": [[0, 0], [0, 1]], "eyes": "open" },
+          { "material": "ink", "tone": "line", "at": [4.05, 5.4, -2.9], "pixels": [[0, 0], [0, 1]], "eyes": "open" },
+          { "material": "skin", "tone": "line", "at": [4.05, 5.4, 2.9], "pixels": [[-1, 0], [0, 0]], "eyes": "closed" },
+          { "material": "skin", "tone": "line", "at": [4.05, 5.4, -2.9], "pixels": [[0, 0], [1, 0]], "eyes": "closed" }
+        ]
+      }
+    },
+    {
+      "name": "hand", "parent": "torso", "at": [2.4, -2.4, 11.7], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "skin", "balls": [{ "at": [0, 0, 0], "size": [1.9, 2.1, 1.8] }] }
+        ],
+        "pixels": []
+      }
+    },
+    { "name": "arm", "parent": "torso", "at": [0, 14.6, 9.52], "isPair": true, "limb": { "to": "hand", "material": "rustCloth", "lowerMaterial": "skin", "thickness": [3.15, 2.33], "length": 17.7, "bendsBack": true } },
+    { "name": "leg", "parent": "hips", "at": [0, -1.5, 4.62], "isPair": true, "limb": { "to": "foot", "material": "greyCloth", "thickness": [4.2, 3.15], "length": 24.2 } }
+  ],
+  "motions": {
+    "stand": {
+      "frames": 64, "framesPerSecond": 16, "repeats": true, "moments": [], "eyesClosed": [[20, 22], [52, 54]],
+      "moves": {
+        "hips": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 24, "move": [0, -0.5, 0] }] },
+        "torso": { "keys": [{ "at": 0, "move": [0, 0, 0], "tilt": 0 }, { "at": 24, "move": [0, -0.6, 0], "tilt": -1 }] },
+        "head": { "keys": [{ "at": 0, "turn": 0, "tilt": 0 }, { "at": 30, "turn": 0 }, { "at": 36, "turn": 14 }, { "at": 50, "turn": 14 }, { "at": 56, "turn": 0, "tilt": 0 }] }
+      }
+    },
+    "talk": {
+      "frames": 32, "framesPerSecond": 20, "repeats": true, "moments": [], "eyesClosed": [[12, 14]],
+      "moves": {
+        "hips": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 16, "move": [0, -0.5, 0] }] },
+        "torso": { "keys": [{ "at": 0, "turn": 0, "tilt": 0 }, { "at": 10, "turn": 5, "tilt": -2 }, { "at": 22, "turn": -4, "tilt": 1 }] },
+        "head": { "keys": [{ "at": 0, "tilt": 0, "turn": 0 }, { "at": 5, "tilt": -7 }, { "at": 10, "tilt": 2, "turn": 4 }, { "at": 16, "tilt": -6 }, { "at": 22, "tilt": 3, "turn": -4 }, { "at": 27, "tilt": -4 }] },
+        "right-hand": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 7, "move": [8, 11, 1] }, { "at": 12, "move": [9, 8, 4] }, { "at": 17, "move": [8, 12, 1] }, { "at": 26, "move": [1, 1, 0] }] },
+        "left-hand": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 14, "move": [4, 5, -1] }, { "at": 28, "move": [0, 0, 0] }] }
+      }
+    }
+  }
+}

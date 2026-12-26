@@ -25,12 +25,16 @@ public sealed class AnimationSheet
     /// <summary>Gets the names of the animations in alphabetical order.</summary>
     public IReadOnlyList<string> Names { get; }
 
+    /// <summary>
+    /// Gets the picture with all frames, such as for making a copy of it in another color. <see cref="AnimationPicture"/> draws it, so most
+    /// games never need this.
+    /// </summary>
+    public Image Picture { get; }
+
     internal static DataFormat<AnimationSheetEntry> Format { get; } = new(
         "animations", version: 1, "The animations of one picture.", AnimationJson.Default.AnimationSheetEntry);
 
     internal AnimationSheetEntry Entry { get; }
-
-    internal Image Picture { get; }
 
     /// <summary>Gets an animation.</summary>
     /// <param name="name">Its name.</param>

@@ -52,6 +52,17 @@ public sealed class LoadingTests : IDisposable
         Assert.False(sheet.Contains("fly"));
     }
 
+    /// <summary>A game can make a copy of the picture in another color, such as a white one for somebody who is hit.</summary>
+    [Fact]
+    public void AGameCanReadThePicture()
+    {
+        AnimationSheet sheet = Load(Chick);
+        FrameEntry frame = sheet.Entry.Frame;
+
+        Assert.Equal((0, 0), (sheet.Picture.Width % frame.Width, sheet.Picture.Height % frame.Height));
+        Assert.Equal(6, sheet.Picture.Width / frame.Width * (sheet.Picture.Height / frame.Height));
+    }
+
     [Fact]
     public void AMissingAnimationIsNamedWithAllThatTheGameNeeds()
     {

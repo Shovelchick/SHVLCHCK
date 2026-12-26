@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "things",
+  "description": "Where houses, trees and other things are in their picture. The art program makes this file, so change its text files instead.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerTile": {
+      "description": "How many pixels a tile is wide and high.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256
+    },
+    "things": {
+      "description": "The things, by the mark of their tile in an area.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "How many pixels it is from the left edge of the picture.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "y": {
+            "description": "How many pixels it is from the upper edge of the picture.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "width": {
+            "description": "Its width in pixels.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "height": {
+            "description": "Its height in pixels.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "below": {
+            "description": "How many of its pixels are below the lower edge of the ground that it covers.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
+          },
+          "tilesWide": {
+            "description": "How many tiles it covers from the left to the right. Its mark is on the lower left one, and the others have the mark 'covered'.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "tilesDeep": {
+            "description": "How many tiles it covers from the front to the back.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "isFlat": {
+            "description": "Whether it lies flat on the ground, so that everybody walks over it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height",
+          "below",
+          "tilesWide",
+          "tilesDeep",
+          "isFlat"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pixelsPerTile",
+    "things"
+  ],
+  "additionalProperties": false
+}

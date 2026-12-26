@@ -1,7 +1,6 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.Art.Files;
 
-namespace Shvlchck.Games.Spadework.Art.Scenery;
+namespace Shvlchck.PixelArt;
 
 /// <summary>Finds how bright a round surface is.</summary>
 internal sealed class Shading(LightDirection light)

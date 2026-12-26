@@ -28,7 +28,7 @@ internal sealed record WorldArt(TileSheet Tiles, IReadOnlyDictionary<string, Ima
     private static Image PaintBackground(BackgroundArt art, WorldColorsFile colors)
     {
         Image image = new(art.Width, art.Height);
-        BackgroundPicture.Draw(art, new Shading(colors.Light)).Paint(image, 0, 0, colors);
+        BackgroundPicture.Draw(art, new Shading(colors.Light)).Paint(image, 0, 0, colors.Materials);
         return image;
     }
 }

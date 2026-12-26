@@ -16,11 +16,13 @@ internal sealed class Area
     private readonly string?[,] marks;
 
     /// <param name="name">The name of the area.</param>
+    /// <param name="place">What it looks like there, such as <c>forest</c>.</param>
     /// <param name="map">The tiles and their marks. It must be closed on all sides.</param>
     /// <param name="start">Where the hero's feet are at first, in tiles.</param>
-    public Area(string name, TileMap map, Vector2 start)
+    public Area(string name, string place, TileMap map, Vector2 start)
     {
         Name = name;
+        Place = place;
         Map = map;
         Start = start;
         marks = new string?[map.Columns, map.Rows];
@@ -37,6 +39,9 @@ internal sealed class Area
 
     public string Name { get; }
 
+    /// <summary>Gets the name of the place that says which ground and walls show.</summary>
+    public string Place { get; }
+
     public TileMap Map { get; }
 
     /// <summary>Gets where the hero's feet are at first, in tiles.</summary>
@@ -48,29 +53,22 @@ internal sealed class Area
     /// <summary>Reads an area and checks what its marks mean.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file, such as <c>areas/test-area.json</c>.</param>
-    /// <param name="knownMarks">The marks that have a picture.</param>
+    /// <param name="pictures">Everything that can be in an area.</param>
     /// <exception cref="ShvlchckException">Thrown when the area has mistakes. The message lists them with their places.</exception>
-    public static Area Load(GameData data, string fileName, IReadOnlyCollection<string> knownMarks)
+    public static Area Load(GameData data, string fileName, AreaPictures pictures)
     {
         AreaFile file = data.Read(fileName, AreaFile.Format);
         TileMap map = TileMap.Load(data, fileName, file.Map, AreaFile.MapPath);
         map.IsSolidAboveAndBelow = true;
 
-        List<string> mistakes = [.. FindUnknownMarks(map, knownMarks), .. FindTilesOfSideView(file.Map)];
-        mistakes.AddRange(FindSolidEnemies(map));
-        TileMark[] starts = [.. map.Marks.Where(mark => mark.Name == AreaMark.Start)];
-
-        if (starts.Length != 1)
-        {
-            mistakes.Add($"The map has {starts.Length} tiles with the mark '{AreaMark.Start}', but it needs exactly one.");
-        }
+        IReadOnlyList<string> mistakes = new AreaCheck(file, map, pictures).FindMistakes();
 
         if (mistakes.Count > 0)
         {
             throw DataMistake.In(fileName, mistakes);
         }
 
-        return new Area(file.Name, map, starts[0].BottomCenter);
+        return new Area(file.Name, file.Place, map, map.Marks.Single(mark => mark.Name == AreaMark.Start).BottomCenter);
     }
 
     /// <summary>Gives the mark of a tile, or null when it has none or is outside the area.</summary>
@@ -127,30 +125,5 @@ internal sealed class Area
         }
 
         return true;
-    }
-
-    private static IEnumerable<string> FindUnknownMarks(TileMap map, IReadOnlyCollection<string> knownMarks)
-    {
-        return map.Marks
-            .Where(mark => mark.Name != AreaMark.Start && !AreaMark.Enemies.ContainsKey(mark.Name) && !knownMarks.Contains(mark.Name))
-            .DistinctBy(mark => mark.Name)
-            .Select(mark => $"{mark.Place}: No picture is known for the mark '{mark.Name}'. Correct it in the legend, or add it to "
-                + $"'grounds' or 'things' in {LookFile.FileName}. The enemies are {string.Join(", ", AreaMark.Enemies.Keys.Order())}.");
-    }
-
-    private static IEnumerable<string> FindSolidEnemies(TileMap map)
-    {
-        return map.Marks
-            .Where(mark => AreaMark.Enemies.ContainsKey(mark.Name) && map.GetShape(mark.Column, mark.Row) != TileShape.Empty)
-            .DistinctBy(mark => mark.Name)
-            .Select(mark => $"{mark.Place}: The mark '{mark.Name}' is where an enemy lives, so its tile must have the shape 'empty'.");
-    }
-
-    /// <summary>A slope or a ledge would stop her at places that nobody can see from above.</summary>
-    private static IEnumerable<string> FindTilesOfSideView(TileMapEntry map)
-    {
-        return map.Legend
-            .Where(tile => tile.Value.Shape is not (TileShape.Empty or TileShape.Solid))
-            .Select(tile => $"The tile '{tile.Key}' of the legend is a slope or a ledge. Seen from above, use only 'empty' and 'solid'.");
     }
 }

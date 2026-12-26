@@ -9,6 +9,8 @@ internal sealed class Rat(
 {
     private Push leap;
 
+    public override float? AttackProgress => (float)(StepOfAttack - 1) / leap.Steps;
+
     protected override bool HurtsWithBody => true;
 
     protected override bool CanAttackReach()
