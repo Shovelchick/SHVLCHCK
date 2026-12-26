@@ -10,9 +10,13 @@
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
-</div>
+---
+
+[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Games and samples](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
 
 ---
+
+</div>
 
 ## About SHVLCHCK
 
