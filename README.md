@@ -10,7 +10,7 @@
   ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)&nbsp;
   ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey)&nbsp;
 
-  <h1>An AI-First Game Engine</h1>
+  <h1>A Game Engine</h1>
 
   [Manual](docs/man/README.md)&nbsp;&bull;&nbsp;[AI Guide](docs/man/AI-Guide.md)&nbsp;&bull;&nbsp;[Game demos](games/README.md)&nbsp;&bull;&nbsp;[Roadmap](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[Known issues](docs/KNOWN-ISSUES.md)
 
@@ -20,21 +20,15 @@
 
 ## About SHVLCHCK
 
-SHVLCHCK is an open source, code-first game engine for building 2D and 3D desktop games with C# and .NET 11.
+SHVLCHCK is an open source 2D/3D game engine that is:
 
-There is no editor to learn.
+- **Cross-platform**: Create/play games on Windows and MacOS, using .NET 11 and C# 15.
 
-A game is a C# program with its rules in code and its settings, levels, pictures and sounds in external data files. The engine handles common tasks such as the game loop, drawing, input, audio, data validation and packaging, while the game decides how it plays.
+- **Code first**: More of a "framework", there is no editor to learn.
 
-SHVLCHCK is designed for AI models to write and test games, as well as for programmers who prefer working in code.
+- **AI first**: Designed for AI models to write and test games - as well as for programmers who prefer working in code.
 
-<div align="center">
-
-  <img src=".github/readme/Breakout.png" alt="Breakout gameplay with colored bricks, a ball and paddle, and the score, level and remaining balls displayed at the top" width="640">
-
-  <p><em>Breakout, a playable game built with SHVLCHCK.</em></p>
-
-</div>
+- **Data driven**: Game settings, levels, images, sounds, and other game-related data are stored in external, user-modifiable data files.
 
 ## What makes it AI-first?
 
