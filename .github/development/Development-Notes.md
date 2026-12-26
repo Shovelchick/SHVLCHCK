@@ -79,29 +79,42 @@ Start a new thread to update the following documentation (if it needs to be upda
 
 ## 26.12.1.0 Jukebox
 
-## 26.12.2.0 Simple Platformer
+## 26.12.2.0 Spadeworks (Platformer)
 
-## 25.12.3.0 Simple RPG
+## 25.12.3.0 Deep Sett (RPG)
+
+## 25.12.4.0 Racing game
+
+## 25.12.X.0 Sixteen/One
+
+* Asteroids
+* Centipede
+* Defender
+* Dig Dug
+* Donkey Kong
+* Double Dragon
+* Galaga
+* Gauntlet
+* Joust
+* Mario Brothers
+* Missile Command
+* Pac Man
+* Qix
+* Rampage
+* Space Invaders
+* Spy Hunter
 
 
-## Racing game
 
 
-
----
-
-Classic Arcade
-
-- Space Invaders
-- Centipede
-- Donkey Kong
-- Defender
-- Asteroids
-- Missle Command
 
 - Animated intro of all of the games
 - Lots of special effects?
 - Lots of things going on at the same time?
+
+
+
+Can we do something like Dragon's Lair?
 
 ---
 
@@ -116,25 +129,3 @@ Game updates:
 - Super Fighting Fight II Turbo
 - Sanctum of Ashes III
 - The Lamp of Brinewick III
-
-## Using other AI models to create games
-
-- What prompt should I give to other AI models to create games using SHVLCHCK, with the following rules:
-  - Other AI models can only *read* `SHVLCHCK/*`, *not* make changes
-  - Other AI models must create/modify/update/export games they create in a folder/repository outside of `SHVLCHCK/*`
-  - When other AI models create games, they can only use existing SHVLCHCK functionality/features.
-  - Other AI models *can not* add functionality/features to SHVLCHCK.
-
-I will be using this project to make changes to SHVLCHCK.
-
-
-
-
-
-
-
-
-
-
-
-https://github.com/veloren/veloren
