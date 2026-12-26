@@ -3,6 +3,8 @@
 <div align="center">
   <img src=".github/logo/SHVLCHCK-ENGN-Logo.jpeg" alt="SHVLCHCK engine logo" width="420">
 
+  <br>
+
 [![Release 26.12.0.8](https://img.shields.io/badge/Release-26.12.0.8-teal)](docs/CHANGELOG.md)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
@@ -19,7 +21,7 @@ You can start with a game that already works, make it your own, and replay the s
 
 The engine draws [inspiration from other open-source projects](docs/dev/Inspiration.md).
 
-[Manual](docs/man/README.md) · [AI guide](docs/man/AI-Guide.md) · [Games and samples](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
+
 
 ## Play a game
 
