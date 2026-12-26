@@ -1,6 +1,9 @@
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Drawing;
+using Shvlchck.Games.Spadework.Files;
+using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Graphics;
 
@@ -23,9 +26,16 @@ internal sealed class SpadeworkGame : Game
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         files = RoomFiles.Read(data, stepsPerSecond);
         Room = new RoomRun(files.Level, files.Feel, stepsPerSecond);
+        Hero = CreateHero();
     }
 
     public RoomRun Room { get; private set; }
+
+    /// <summary>Gets which picture of the hero shows in the room.</summary>
+    public HeroAnimator Hero { get; private set; }
+
+    /// <summary>Gets the screen that shows each animation, or null while the room is played.</summary>
+    public AnimationViewer? AnimationViewer { get; private set; }
 
     /// <summary>Gets what happened when the data files were read again, for a short time.</summary>
     public Notice? Notice { get; private set; }
@@ -50,35 +60,50 @@ internal sealed class SpadeworkGame : Game
 
         Notice = Notice?.Step();
 
-        // This is only for tuning. The data of an exported game never changes.
-        if (!isExported && input.WasPressed("read-data-again"))
+        if (!isExported)
         {
-            ReadDataAgain();
+            UseDevelopmentKeys(input);
         }
 
-        Room.Step(new CharacterInput(
-            input.GetStrength("move-right") - input.GetStrength("move-left"),
-            IsJumpPressed: input.WasPressed("jump"),
-            IsJumpHeld: input.IsDown("jump"),
-            Down: input.GetStrength("move-down")));
+        if (AnimationViewer is null)
+        {
+            PlayRoom(input);
+        }
+        else
+        {
+            UseAnimationScreen(AnimationViewer, input);
+        }
     }
 
     protected override void Draw(Frame frame)
     {
         Painters loaded = GetPainters();
-
-        frame.Clear(files.Look.Tiles.Air);
         frame.UseCamera(loaded.View.Camera);
-        loaded.Room.Draw(frame, Room.Level.Map);
-        loaded.Character.Draw(frame, Room.Character);
 
-        if (Notice is null)
+        if (AnimationViewer is null)
         {
-            loaded.Texts.DrawHelp(frame);
+            frame.Clear(files.Look.Tiles.Air);
+            loaded.Room.Draw(frame, Room.Level.Map);
+            loaded.Hero.Draw(frame, Room.Character, Hero.Player);
         }
         else
         {
+            frame.Clear(loaded.AnimationScreen.Background);
+            loaded.AnimationScreen.Draw(frame, AnimationViewer);
+        }
+
+        if (Notice is not null)
+        {
             loaded.Texts.DrawNotice(frame, Notice);
+        }
+        else if (AnimationViewer is not null)
+        {
+            string title = loaded.AnimationScreen.GetTitle(AnimationViewer);
+            loaded.Texts.DrawHelp(frame, $"{title}\n{files.Look.AnimationScreen.Help}");
+        }
+        else
+        {
+            loaded.Texts.DrawHelp(frame);
         }
     }
 
@@ -91,7 +116,97 @@ internal sealed class SpadeworkGame : Game
         state.Add("isOnGround", character.IsOnGround);
         state.Add("facesRight", character.FacesRight);
         state.Add("falls", Room.FallCount);
+        ReportAnimation(state.AddGroup("animation"), Hero.Player);
+
+        if (AnimationViewer is not null)
+        {
+            ReportAnimation(state.AddGroup("animationScreen"), AnimationViewer.Player);
+        }
+
         state.Add("notice", Notice?.Text);
+    }
+
+    private static void ReportAnimation(GameState state, AnimationPlayer player)
+    {
+        state.Add("name", player.Animation.Name);
+        state.Add("frame", player.Frame);
+        state.Add("moments", string.Join(", ", player.Moments));
+    }
+
+    /// <summary>These are only for tuning. The data of an exported game never changes.</summary>
+    private void UseDevelopmentKeys(InputState input)
+    {
+        if (input.WasPressed("read-data-again"))
+        {
+            ReadDataAgain();
+        }
+
+        if (input.WasPressed("show-animations"))
+        {
+            AnimationViewer = AnimationViewer is null ? CreateAnimationViewer(HeroAnimation.Stand) : null;
+        }
+    }
+
+    private void PlayRoom(InputState input)
+    {
+        float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
+
+        Room.Step(new CharacterInput(
+            direction,
+            IsJumpPressed: input.WasPressed("jump"),
+            IsJumpHeld: input.IsDown("jump"),
+            Down: input.GetStrength("move-down")));
+        Hero.Step(Room.Character, direction);
+    }
+
+    private static void UseAnimationScreen(AnimationViewer viewer, InputState input)
+    {
+        if (input.WasPressed("move-right"))
+        {
+            viewer.Choose(1);
+        }
+
+        if (input.WasPressed("move-left"))
+        {
+            viewer.Choose(-1);
+        }
+
+        if (input.WasPressed("next-frame"))
+        {
+            viewer.MoveByFrame(1);
+        }
+
+        if (input.WasPressed("previous-frame"))
+        {
+            viewer.MoveByFrame(-1);
+        }
+
+        if (input.WasPressed("move-down"))
+        {
+            viewer.ChangeSpeed();
+        }
+
+        if (input.WasPressed("jump"))
+        {
+            viewer.TogglePause();
+        }
+
+        viewer.Step();
+    }
+
+    private HeroAnimator CreateHero()
+    {
+        return new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
+    }
+
+    /// <param name="animation">The animation that shows first. When it is not there any more, another one does.</param>
+    private AnimationViewer CreateAnimationViewer(string animation)
+    {
+        AnimationScreenLook look = files.Look.AnimationScreen;
+        int stepsAfterEnd = (int)MathF.Round(look.SecondsAfterEnd * stepsPerSecond);
+        AnimationViewer viewer = new(files.Hero.Sheet.Animations, look.Slownesses, stepsPerSecond, stepsAfterEnd);
+        viewer.Choose(animation);
+        return viewer;
     }
 
     private Painters CreatePainters(Devices loaded, RoomFiles newFiles)
@@ -101,11 +216,14 @@ internal sealed class SpadeworkGame : Game
         Font font = painters is not null && fontName == files.Look.Texts.Font ? painters.Font : Font.Load(data, fontName, loaded.Graphics);
 
         RoomView view = new(newFiles.Look.View, newFiles.Level.Map);
+        AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
 
         return new Painters(
             view,
             new RoomPainter(newFiles.Look.Tiles, loaded.Graphics),
-            new CharacterPainter(newFiles.Look.Character, newFiles.Feel.Size, loaded.PlainSquare),
+            heroPicture,
+            new HeroPainter(heroPicture),
+            new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, view),
             new TextPainter(newFiles.Look.Texts, font, loaded.PlainSquare, view, isExported),
             font);
     }
@@ -118,10 +236,14 @@ internal sealed class SpadeworkGame : Game
             RoomFiles newFiles = RoomFiles.Read(data, stepsPerSecond);
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
 
-            GetPainters().Room.Dispose();
+            Painters oldPainters = GetPainters();
+            oldPainters.Room.Dispose();
+            oldPainters.HeroPicture.Dispose();
             painters = newPainters;
             files = newFiles;
             Room = new RoomRun(files.Level, files.Feel, stepsPerSecond);
+            Hero = CreateHero();
+            AnimationViewer = AnimationViewer is null ? null : CreateAnimationViewer(AnimationViewer.Name);
 
             int noticeSteps = (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond);
             Notice = new Notice(files.Look.Texts.DataWasReadAgain, IsMistake: false, noticeSteps);
@@ -152,5 +274,12 @@ internal sealed class SpadeworkGame : Game
     private sealed record Devices(GameWindow Window, GraphicsDevice Graphics, SpriteSheet PlainSquare);
 
     /// <summary>What depends on the data files, so it is made again when they are read again.</summary>
-    private sealed record Painters(RoomView View, RoomPainter Room, CharacterPainter Character, TextPainter Texts, Font Font);
+    private sealed record Painters(
+        RoomView View,
+        RoomPainter Room,
+        AnimationPicture HeroPicture,
+        HeroPainter Hero,
+        AnimationScreenPainter AnimationScreen,
+        TextPainter Texts,
+        Font Font);
 }

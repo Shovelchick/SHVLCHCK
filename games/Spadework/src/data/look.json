@@ -4,31 +4,36 @@
   "view": { "tilesWide": 20, "tilesHigh": 11.25 },
   "tiles": {
     "pixels": 32,
-    "air": "#1d2433",
+    "air": "#4d5f77",
     "solid": "#8a6a4a",
     "slope": "#b08a52",
     "ledge": "#6fa36a",
     "ledgeThickness": 0.2,
     "grid": "#000000",
-    "gridStrength": 0.25
+    "gridStrength": 0.15
   },
-  "character": {
-    "body": "#d9774b",
-    "face": "#f7e6cf",
-    "faceWidth": 0.6,
-    "faceHeight": 0.2,
-    "faceTop": 0.1
+  "animationScreen": {
+    "background": "#5b7189",
+    "ground": "#6b5138",
+    "mark": "#c9a56a",
+    "groundHeight": 1.25,
+    "scale": 3,
+    "smallPictureRight": 7.5,
+    "slownesses": [1, 4, 12],
+    "secondsAfterEnd": 0.5,
+    "title": "{name}: frame {frame} of {last}, speed 1/{slowness}  {moments}",
+    "help": "Left and right: another animation.  Space: pause.  Comma and period: frame by frame.  Down: speed.  F6: back."
   },
   "texts": {
     "font": "fonts/plain.json",
     "lineHeight": 0.42,
     "margin": 0.2,
-    "helpColor": "#aab3c5",
+    "helpColor": "#eef2f8",
     "noticeColor": "#d8f0c8",
     "mistakeColor": "#ffc2b0",
     "panel": "#10141e",
     "help": "Run: arrows, or A and D.  Jump: Space, longer for higher.  Drop through a ledge: down and jump.  F1: licenses.",
-    "developmentHelp": "F5 reads feel.json, look.json and the room again.",
+    "developmentHelp": "F5 reads the data files again.  F6 shows each animation.",
     "dataWasReadAgain": "The data files were read again.",
     "noticeSeconds": 1.5
   }

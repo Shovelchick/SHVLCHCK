@@ -1045,7 +1045,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
 
 A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
 
-The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does.
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files. The code that plays its animations is in `games/Spadework/src/Animation`, and belongs to that game for now.
 
 ## Report the state
 

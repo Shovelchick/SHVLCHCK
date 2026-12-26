@@ -1,0 +1,11 @@
+{
+  "$schema": "../schemas/hero.schema.json",
+  "formatVersion": 1,
+  "animations": "animations/hero.json",
+  "runsFromStrength": 0.55,
+  "standsBelowTilesPerSecond": 0.3,
+  "brakesFromTilesPerSecond": 3,
+  "topBelowTilesPerSecond": 5,
+  "landsHardFromTilesPerSecond": 7,
+  "secondsBeforeFalling": 0.06
+}

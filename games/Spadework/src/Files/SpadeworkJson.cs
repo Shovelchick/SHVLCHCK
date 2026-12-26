@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
 
 namespace Shvlchck.Games.Spadework.Files;
 
 /// <summary>The code that .NET generates for reading the game's files. Add a line for each new kind of file.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(AnimationSheetEntry))]
 [JsonSerializable(typeof(CharacterFeel))]
+[JsonSerializable(typeof(HeroRules))]
 [JsonSerializable(typeof(LevelFile))]
 [JsonSerializable(typeof(LookFile))]
 internal sealed partial class SpadeworkJson : JsonSerializerContext;

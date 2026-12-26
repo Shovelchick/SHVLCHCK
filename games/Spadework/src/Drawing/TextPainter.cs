@@ -20,7 +20,12 @@ internal sealed class TextPainter(TextsLook look, Font font, SpriteSheet plainSq
 
     public void DrawHelp(Frame frame)
     {
-        frame.Draw(CreateText(help, look.HelpColor, look.Margin, DrawLayer.Help));
+        DrawHelp(frame, help);
+    }
+
+    public void DrawHelp(Frame frame, string content)
+    {
+        frame.Draw(CreateText(content, look.HelpColor, look.Margin, DrawLayer.Help));
     }
 
     public void DrawNotice(Frame frame, Notice notice)

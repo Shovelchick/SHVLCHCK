@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hero",
+  "description": "Which animations the hero has, and when each one shows. How she moves is in feel.json, and nothing here changes it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "animations": {
+      "description": "The file with her animations.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "runsFromStrength": {
+      "description": "From this strength of the stick on, she runs. Below it she walks. A key always has the full strength 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "standsBelowTilesPerSecond": {
+      "description": "Below this speed she counts as standing, for example against a wall.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "brakesFromTilesPerSecond": {
+      "description": "From this speed on, she brakes with a foot when she turns around. Below it she only turns.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "topBelowTilesPerSecond": {
+      "description": "When she rises more slowly than this, the picture for the top of a jump begins.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "landsHardFromTilesPerSecond": {
+      "description": "From this falling speed on, she goes down on her knees when she lands. Below it she lands softly.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "secondsBeforeFalling": {
+      "description": "How long she runs on in the air after an edge before she looks as if she falls. Small steps down then look calm.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "animations",
+    "runsFromStrength",
+    "standsBelowTilesPerSecond",
+    "brakesFromTilesPerSecond",
+    "topBelowTilesPerSecond",
+    "landsHardFromTilesPerSecond",
+    "secondsBeforeFalling"
+  ],
+  "additionalProperties": false
+}

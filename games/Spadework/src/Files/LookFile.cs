@@ -10,14 +10,25 @@ internal sealed record LookFile
     public static DataFormat<LookFile> Format { get; } = new(
         "look", version: 1, "The colors, sizes and texts of everything on the screen.", SpadeworkJson.Default.LookFile);
 
+    /// <exception cref="ShvlchckException">Thrown when the file has a mistake.</exception>
+    public static LookFile Read(GameData data)
+    {
+        LookFile look = data.Read(FileName, Format);
+        IReadOnlyList<int> slownesses = look.AnimationScreen.Slownesses;
+
+        return slownesses.Count == 0 || slownesses.Any(slowness => slowness < 1)
+            ? throw DataMistake.In(FileName, "'slownesses' needs at least one number, and each one must be 1 or more.")
+            : look;
+    }
+
     [DataValue("How much of the room is visible. A larger room is always visible as a whole, so everything gets smaller.")]
     public required ViewLook View { get; init; }
 
     [DataValue("The tiles.")]
     public required TilesLook Tiles { get; init; }
 
-    [DataValue("The character, which is a plain box with a face.")]
-    public required CharacterLook Character { get; init; }
+    [DataValue("The screen that shows each animation on its own, while the game is being made.")]
+    public required AnimationScreenLook AnimationScreen { get; init; }
 
     [DataValue("The texts.")]
     public required TextsLook Texts { get; init; }
@@ -61,23 +72,41 @@ internal sealed record TilesLook
     public required float GridStrength { get; init; }
 }
 
-/// <summary>The look of the character. Its size is in <c>feel.json</c>.</summary>
-internal sealed record CharacterLook
+/// <summary>The screen that shows each animation on its own.</summary>
+internal sealed record AnimationScreenLook
 {
-    [DataValue("The color of the box.")]
-    public required Color Body { get; init; }
+    [DataValue("The color behind everything.")]
+    public required Color Background { get; init; }
 
-    [DataValue("The color of the face, which shows where the character looks.")]
-    public required Color Face { get; init; }
+    [DataValue("The color of the ground.")]
+    public required Color Ground { get; init; }
 
-    [DataValue("The width of the face, as a part of the width of the box.", Minimum = 0.05, Maximum = 1)]
-    public required float FaceWidth { get; init; }
+    [DataValue("The color of the marks in the ground, one for each tile. A foot on the ground must move exactly as they do.")]
+    public required Color Mark { get; init; }
 
-    [DataValue("The height of the face, as a part of the height of the box.", Minimum = 0.05, Maximum = 1)]
-    public required float FaceHeight { get; init; }
+    [DataValue("The height of the ground, in tiles from the bottom of the picture.", Minimum = 0, Maximum = 20)]
+    public required float GroundHeight { get; init; }
 
-    [DataValue("How far the face is below the top of the box, as a part of its height.", Minimum = 0, Maximum = 0.95)]
-    public required float FaceTop { get; init; }
+    [DataValue("How many times larger than in the game the large picture is.", Minimum = 1, Maximum = 20)]
+    public required float Scale { get; init; }
+
+    [DataValue("Where the same picture stands in the size of the game, facing left, in tiles to the right of the large one.")]
+    public required float SmallPictureRight { get; init; }
+
+    [DataValue("The speeds to choose from, as how many times slower than in the game. The first one is there at the start.")]
+    public required IReadOnlyList<int> Slownesses { get; init; }
+
+    [DataValue(
+        "How long what comes after an animation shows, in seconds, before the animation begins again.", Minimum = 0, Maximum = 60)]
+    public required float SecondsAfterEnd { get; init; }
+
+    [DataValue(
+        "What the line at the top says. {name} becomes the animation, {frame} the frame, {last} its last frame, {moments} the names of "
+            + "the moments at this frame, and {slowness} how many times slower than in the game it plays.")]
+    public required string Title { get; init; }
+
+    [DataValue("What a person can press here.")]
+    public required string Help { get; init; }
 }
 
 /// <summary>The texts and how they look.</summary>

@@ -172,6 +172,12 @@ The icon of the jukebox has a program too, which shares the drawing code of Marb
 dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
 ```
 
+The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. Its program draws every frame of every movement into one picture, and writes the file that names the animations. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
+
+```sh
+dotnet run --project games/Spadework/art -- games/Spadework
+```
+
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
 ```csharp

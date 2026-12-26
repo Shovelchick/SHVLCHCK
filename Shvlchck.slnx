@@ -23,6 +23,7 @@
     <Project Path="games/MarbleRun/src/MarbleRun.csproj" />
     <Project Path="games/Jukebox/art/Jukebox.Art.csproj" />
     <Project Path="games/Jukebox/src/Jukebox.csproj" />
+    <Project Path="games/Spadework/art/Spadework.Art.csproj" />
     <Project Path="games/Spadework/src/Spadework.csproj" />
   </Folder>
   <Folder Name="/tests/">

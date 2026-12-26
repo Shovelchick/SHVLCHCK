@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 25 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, a plain box runs and jumps through a test room.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 26 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far, its hero runs and jumps through a test room.
 
 | CONTENTS |
 |---|
@@ -876,7 +876,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 25, a plain box runs and jumps through a test room, and [What step 25 settled](#what-step-25-settled) says how.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 26, its hero runs and jumps through a test room. [What step 25 settled](#what-step-25-settled) is about how she moves, and [What step 26 settled](#what-step-26-settled) about how she is drawn.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -950,7 +950,7 @@ The puppet program that draws the frames stays with the game's art. Enemies, dig
 
 ### Ideas from other projects
 
-Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Step 25 read two files of Nez and the article by Maddy Thorson. The guide by Rodrigo Monteiro could not be opened, because its page refuses programs. The others have not been read yet, so these are places to look.
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The folders are under `D:\Repositories\SHVLCHCK_DEV`. Step 25 read two files of Nez and the article by Maddy Thorson. The guide by Rodrigo Monteiro could not be opened, because its page refuses programs. Step 26 read parts of MonoGame.Aseprite, Aether.Extras and three.js. Of MonoGame.Extended, only a list of what it can do has been read.
 
 | Source | What to look for |
 |---|---|
@@ -1007,6 +1007,49 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 **How it was tested:** a box walks over every three pieces of ground in a row, in both directions and in three widths, and is compared with the line of the ground at every subpixel. More than 300,000 steps of random buttons in the test room and in 160 random maps never leave the character in the ground, according to a separate calculation. A recorded tour of 15 seconds uses every kind of tile and every help. The rules were then broken on purpose in 12 ways, and the tests noticed all that made a difference. One that they missed led to a stricter check, and one that changed nothing led to a simpler rule.
 
 **What only csb can say** is whether it feels good. The starting values are guesses from arithmetic. An exported Spadework has not been made yet.
+
+### What step 26 settled
+
+Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose.
+
+**The puppet** (`games/Spadework/art`)
+
+- **Text files say everything.** `hero/colors.json` has four tones for each material, `hero/puppet.json` the sizes and shapes, and `hero/motions/` one file for each movement. A key pose names only what it changes, and can copy a pose from another movement so that the two fit together.
+- **She has a little depth.** Every joint has a place to the front, up and to the side, and the program works out what is seen. So the shoulders and hips turn against each other while she runs, and she can turn around through a view from the front.
+- **Feet and hands are placed, and knees and elbows follow.** A foot that is marked as planted moves back exactly as fast as the ground. Between other keys, a curve goes on smoothly and never past a key.
+- **The ponytail and the shovel are springs.** They follow what the body does, so nobody has to pose them. A movement says what usually comes before it, so they already swing at its first frame.
+- **Pixels are decided at the final size.** Each part is a shape, and a pixel is in it or not. A pixel knows its material and tone, and gets its color last. A thin line separates parts that cover each other, and the outline goes around everything. Nothing is turned or shrunk as a picture.
+- **One frame for each step of the game.** She has 22 movements with 656 frames, 642 of them different. Running has 64, because its frames follow the distance: one for every 2 pixels. The picture has 1280 by 4320 pixels and is a file of about 360 KB.
+- **The blade is behind her.** In csb's picture it is in front and the grip is behind. With the blade behind, it does not hide her face, and running and digging can begin from the same grip.
+
+**The animations** (`src/Animation/` in the game)
+
+- **An animation is a list of frames in a picture,** with frames for each second or for each unit of distance, whether it repeats, what comes next, and named moments. The art program writes the file, but a person could too, for frames from an artist.
+- **A step always shows the same frame.** The player counts whole steps, so a test can ask for any of them. A step that goes over several frames reports every moment on its way.
+- **Between two steps the frame of the distance fits the place** where she is drawn, so a planted foot also stays in place on a screen with more than 60 pictures a second.
+- **The folder knows nothing about the game,** because it moves into the engine in step 33. The test that looks at the other folders covers it too.
+
+**In the game**
+
+- **The animations only watch.** `HeroAnimator` looks at the character after each step and chooses. It changes nothing, so it cannot delay the controls, and the picture answers in the same step as the character. The recorded tour of step 25 ends at the same places.
+- **Feet decide what fits.** Moments name the foot that is in front, and braking, taking off and running on begin with the right one. All ways to turn have the same frame for the view from the front, so a turn can become another or go back in the middle.
+- **`hero.json` has when which animation shows,** such as how fast a landing must be to bend the knees.
+- **F6 opens the development screen** and F5 also reads the pictures again. Like F5, F6 does not exist in an exported game. Digging and being hit are only in this screen until step 29.
+- **The air of the test room is lighter now,** because her hair and outline were hard to see before the dark one.
+- **Pictures load faster.** Her picture took more than a second to load during development. The decoder now copies rows that are already in the engine's own format, and her frames have less empty space, so it takes a tenth of that.
+
+**How it was tested:** tests draw all her frames again and compare them with the saved ones, check that a foot on the ground moves exactly with it, that no hand, foot, hip or head jumps between two frames or into the next movement, and that nothing is cut off. Others play every way to move with the real animations, and 4,000 random changes of the buttons. The code was then broken on purpose in 13 ways. The tests missed four, which led to three more tests.
+
+**Where she looks stiff**
+
+- On a slope her feet stay level, so one is in the ground a little and the other above it.
+- Braking, turning and taking off begin at once, so from some frames of the run a leg changes its place within one frame. That is the price of controls without delay.
+- The arm that holds the shovel hardly swings while she runs.
+- In the middle of a turn, the blade passes in front of her face for a few frames, on its way to the other shoulder.
+- The ponytail is lively, and can whip up more than real hair when she starts or falls.
+- While she rises, and in a long fall, she holds one pose, in which little more than the hair moves.
+
+**What only csb can say** is whether she moves well. Nobody has watched her in a window yet, only frame by frame in saved pictures.
 
 ***
 
@@ -1098,8 +1141,8 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [23. Add states and stingers](#step-23-add-states-and-stingers) | Done | Buttons that change the music while it plays | Opus 5.6 | high |
 | [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium |
 | [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh |
-| [26. Make her move](#step-26-make-her-move) | Next | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
-| [27. Scroll a level](#step-27-scroll-a-level) | Waiting | A large level with a camera and crisp pixels | Opus 5.6 | high |
+| [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
+| [27. Scroll a level](#step-27-scroll-a-level) | Next | A large level with a camera and crisp pixels | Opus 5.6 | high |
 | [28. Draw her world](#step-28-draw-her-world) | Waiting | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
@@ -1897,6 +1940,8 @@ No animation may delay the controls. The recordings of step 25 still end the sam
 Done when csb can play the test room with her in it on Windows. In your report, show enlarged pictures of each animation's frames, say how to change a color and a pose, and say honestly where she looks stiff. Ask csb to judge how she moves before step 27 starts.
 ```
 
+**Result:** done on 2026-12-25, except that csb has yet to judge how she moves. A program draws 22 movements from text files, and she stands, walks, runs, brakes, turns, jumps and lands in the test room. A development screen shows each movement enlarged, also slowly and frame by frame. The recorded tour still ends the same way, and all tests pass. [What step 26 settled](#what-step-26-settled) has the decisions, and says where she looks stiff.
+
 ### Step 27: Scroll a level
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it changes the renderer that all games share.
@@ -1945,7 +1990,7 @@ Do step 29 of the SHVLCHCK game engine: give the platformer things to do.
 The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework, with art and animations.
 
 Build in the game:
-- Digging loose earth in front of her, at her feet or chest, or below her. It takes a moment, shows in the animation and leaves the level changed until it restarts.
+- Digging loose earth in front of her, at her feet or chest, or below her. It takes a moment, shows in the animation and leaves the level changed until it restarts. Her animations dig-front, dig-below and hurt exist already, with a moment dig when the blade hits the earth. HeroAnimator does not choose them yet.
 - Moving platforms that carry her, and never crush her into a wall or push her into the ground.
 - Spikes and pits. A few hits or one fall return her to the last checkpoint. Getting hit gives a short time in which nothing else hurts.
 - Two or three simple kinds of enemy, such as one that walks to and fro and one that hops, animated as fluidly as the hero and drawn by the art program. Jumping on one removes it and bounces her. Touching it otherwise hurts.

@@ -2,6 +2,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
+using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
@@ -96,11 +97,87 @@ public sealed class SpadeworkGameTests : IDisposable
         Assert.Null(game.Game.Notice);
     }
 
+    /// <summary>A test, and an assistant that cannot see the picture, can read which frame shows.</summary>
+    [Fact]
+    public void TheStateSaysWhichFrameShows()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+
+        game.Play("wait 7 steps");
+        Assert.Matches("\"name\": \"stand\",\\s+\"frame\": 6,", game.GetState().ToJson());
+
+        // A moment such as a foot that touches the ground is there for exactly the step that reaches it.
+        int footsteps = 0;
+        game.Play("hold move-right for 60 steps", afterStep: () => footsteps += game.GetState().ToJson().Contains("\"moments\": \"foot-down\"") ? 1 : 0);
+        Assert.InRange(footsteps, 2, 5);
+    }
+
+    [Fact]
+    public void AKeyOpensTheAnimationScreenAndTheRoomWaits()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+        game.Play("hold move-right for 20 steps\npress show-animations");
+        Vector2 feet = game.Game.Room.Character.Feet;
+        AnimationViewer viewer = game.Game.AnimationViewer!;
+        Assert.Equal("stand", viewer.Name);
+
+        game.Play("press move-right");
+        Assert.NotEqual("stand", viewer.Name);
+        game.Play("press move-left\npress move-down");
+        Assert.Equal(("stand", 4), (viewer.Name, viewer.Slowness));
+        game.Play("press jump");
+        Assert.True(viewer.IsPaused);
+        int frame = viewer.Player.Frame;
+        game.Play("press next-frame");
+        Assert.Equal(frame + 1, viewer.Player.Frame);
+        game.Play("press previous-frame");
+        Assert.Equal(frame, viewer.Player.Frame);
+        Assert.Contains("\"animationScreen\"", game.GetState().ToJson());
+        Assert.Equal(feet, game.Game.Room.Character.Feet);
+
+        game.Play("press show-animations\nhold move-right for 10 steps");
+        Assert.Null(game.Game.AnimationViewer);
+        Assert.True(game.Game.Room.Character.Feet.X > feet.X);
+    }
+
+    [Fact]
+    public void ReadingTheDataAgainKeepsTheChosenAnimation()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+        game.Play("press show-animations\npress move-right\npress move-right");
+        string name = game.Game.AnimationViewer!.Name;
+
+        files.Change("look.json", "\"slownesses\": [1, 4, 12]", "\"slownesses\": [8]");
+        game.Play("press read-data-again");
+
+        Assert.Equal((name, 8), (game.Game.AnimationViewer.Name, game.Game.AnimationViewer.Slowness));
+    }
+
+    [Fact]
+    public void TheAnimationScreenShowsTheFrameThatItNames()
+    {
+        using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
+        byte[] room = game.TakeScreenshot().ToPng();
+
+        game.Play("press show-animations\npress next-frame");
+        byte[] first = game.TakeScreenshot().ToPng();
+        game.Play("wait 5 steps");
+        Assert.Equal(first, game.TakeScreenshot().ToPng());
+        game.Play("press next-frame");
+
+        Assert.NotEqual(room, first);
+        Assert.NotEqual(first, game.TakeScreenshot().ToPng());
+    }
+
     [Theory]
     [InlineData("feel.json", "\"tilesPerSecond\": 7", "\"tilesPerSecond\": \"fast\"", "SHV")]
     [InlineData("feel.json", "\"secondsToTop\": 0.38", "\"secondsToTop\": 0.38,,", "SHV")]
     [InlineData("levels/test-room.json", ".S.rR#Ll.d#b..d##...", ".S.rR#Ll.d#b..d##..ü", "line 27, column 27")]
     [InlineData("look.json", "fonts/plain.json", "fonts/none.json", "fonts/none.json")]
+    [InlineData("look.json", "\"slownesses\": [1, 4, 12]", "\"slownesses\": [1, 0]", "'slownesses' needs")]
+    [InlineData("hero.json", "animations/hero.json", "animations/none.json", "animations/none.json")]
+    [InlineData("animations/hero.json", "\"step-off\": {", "\"step-out\": {", "needs an animation 'step-off'")]
+    [InlineData("animations/hero.json", "\"width\": 80", "\"width\": 81", "1280 x 4320")]
     public void AMistakeIsShownAndTheGameGoesOnWithTheOldData(string fileName, string oldText, string newText, string expected)
     {
         using HeadlessGame<SpadeworkGame> game = Start();
@@ -135,14 +212,16 @@ public sealed class SpadeworkGameTests : IDisposable
     }
 
     [Fact]
-    public void AnExportedGameDoesNotReadTheDataAgain()
+    public void AnExportedGameHasNoDevelopmentKeys()
     {
         using HeadlessGame<SpadeworkGame> game = Start(isExported: true);
         game.Play("hold move-right for 30 steps");
         Vector2 feet = game.Game.Room.Character.Feet;
 
         game.Play("hold move-right and read-data-again for 5 steps");
+        game.Play("press show-animations");
 
+        Assert.Null(game.Game.AnimationViewer);
         Assert.Null(game.Game.Notice);
         Assert.True(game.Game.Room.Character.Feet.X > feet.X);
     }
@@ -151,10 +230,19 @@ public sealed class SpadeworkGameTests : IDisposable
     /// The pixels are in the middle of a tile, or a little below and above the line of a slope, so this also shows that the
     /// picture and the ground are the same.
     /// </summary>
-    [Fact]
-    public void ThePictureShowsTheRoomAndTheCharacter()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ThePictureShowsTheRoomAndTheCharacter(bool facesRight)
     {
         using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
+
+        if (!facesRight)
+        {
+            game.Play("press move-left\nwait 60 steps");
+        }
+
+        Assert.Equal(facesRight, game.Game.Room.Character.FacesRight);
         LookFile look = files.Data.Read(LookFile.FileName, LookFile.Format);
 
         Image picture = game.TakeScreenshot();
@@ -167,8 +255,39 @@ public sealed class SpadeworkGameTests : IDisposable
         AssertColor(look.Tiles.Air, 4f + 0.5f, 1.8f);
         AssertColor(look.Tiles.Slope, 9.5f, 1.45f);
         AssertColor(look.Tiles.Air, 9.5f, 1.55f);
-        AssertColor(look.Character.Body, 1.5f, 1.2f);
-        AssertColor(look.Character.Face, 1.7f, 2.6f);
+        AssertShowsTheHero();
+
+        // Her frame is compared pixel by pixel, where it covers the air.
+        void AssertShowsTheHero()
+        {
+            HeroFile hero = HeroFile.Read(files.Data);
+            FrameEntry frame = hero.Sheet.Entry.Frame;
+            Vector2 feet = game.Game.Room.Character.Feet;
+            int cell = game.Game.Hero.Player.Cell;
+            float side = facesRight ? 1f : -1f;
+            int columns = hero.Sheet.Picture.Width / frame.Width;
+            int comparedPixels = 0;
+
+            for (int y = 0; y < frame.OriginY; y++)
+            {
+                for (int x = 0; x < frame.Width; x++)
+                {
+                    Color expected = hero.Sheet.Picture.GetPixel((cell % columns * frame.Width) + x, (cell / columns * frame.Height) + y);
+
+                    if (expected.Alpha > 0f)
+                    {
+                        float pixelsPerTile = hero.Sheet.Entry.PixelsPerUnit;
+                        AssertColor(
+                            expected,
+                            feet.X + (side * (x + 0.5f - frame.OriginX) / pixelsPerTile),
+                            feet.Y + ((frame.OriginY - y - 0.5f) / pixelsPerTile));
+                        comparedPixels++;
+                    }
+                }
+            }
+
+            Assert.True(comparedPixels > 500);
+        }
 
         void AssertColor(Color expected, float x, float y)
         {
@@ -180,7 +299,7 @@ public sealed class SpadeworkGameTests : IDisposable
         }
     }
 
-    /// <summary>The key does nothing for them, so the picture must not name it.</summary>
+    /// <summary>The keys do nothing for them, so the picture must not name them.</summary>
     [Fact]
     public void PlayersSeeNoHelpForChangingTheData()
     {
@@ -195,7 +314,7 @@ public sealed class SpadeworkGameTests : IDisposable
 
         HeadlessGame<SpadeworkGame> StartWithoutDevelopmentHelp()
         {
-            files.Change("look.json", "F5 reads feel.json, look.json and the room again.", "");
+            files.Change("look.json", "F5 reads the data files again.  F6 shows each animation.", "");
             return StartWithScreenshots();
         }
     }
@@ -226,7 +345,9 @@ public sealed class SpadeworkGameTests : IDisposable
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
+            (AnimationsFile.Format.CreateSchema(), "games/Spadework/src/schemas/animations.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/Spadework/src/schemas/feel.schema.json"),
+            (HeroFile.Format.CreateSchema(), "games/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"));
     }

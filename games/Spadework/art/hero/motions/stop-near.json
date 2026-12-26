@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 24,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "run",
+  "next": { "motion": "stand", "frame": 0 },
+  "moments": [{ "name": "near-foot-leads", "frame": 0 }, { "name": "foot-down", "frame": 1 }, { "name": "settling", "frame": 9 }],
+  "keys": [
+    { "at": -3, "copy": { "motion": "run", "frame": 60 } },
+    {
+      "at": 3,
+      "hips": { "x": -5, "y": 26.5 }, "turn": 24, "hipTwist": -8, "shoulderTwist": 4, "lean": -9, "curl": 6, "headTilt": -4,
+      "nearFoot": { "x": 14, "y": 0, "tilt": 14 }, "farFoot": { "x": -10, "y": 0, "tilt": -34 },
+      "farArm": { "swing": 60, "bend": 40, "out": 14 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -3, "angle": 140 }
+    },
+    { "at": 9, "hips": { "x": 2, "y": 28 }, "lean": 7, "nearFoot": { "x": 12, "y": 0, "tilt": 0 }, "farFoot": { "x": -2, "y": 5, "tilt": -36 }, "farArm": { "swing": 14, "bend": 30, "out": 8 } },
+    { "at": 14, "farFoot": { "x": 8, "y": 0.6, "tilt": 0 }, "nearFoot": { "x": 7, "y": 0, "tilt": -12 } },
+    { "at": 18, "nearFoot": { "x": 0, "y": 3, "tilt": -16 }, "hips": { "x": 0, "y": 29.6 } },
+    { "at": 24, "copy": { "motion": "stand", "frame": 0 } }
+  ]
+}

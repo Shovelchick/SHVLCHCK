@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 28,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "next": { "motion": "stand", "frame": 0 },
+  "moments": [{ "name": "foot-down", "frame": 12 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 1, "eyesClosed": 1 },
+    { "at": 4, "hips": { "x": -5, "y": 29.5 }, "turn": 34, "lean": -20, "curl": -10, "headTilt": 24, "nearFoot": { "x": -10, "y": 0, "tilt": 0 }, "farFoot": { "x": 9, "y": 7, "tilt": 26 }, "farArm": { "swing": 86, "bend": 20, "out": 30 }, "shovel": { "from": "shoulder", "x": 6, "y": 0, "angle": 124 } },
+    { "at": 12, "hips": { "x": -6, "y": 25.5 }, "lean": 12, "curl": 14, "headTilt": -14, "nearFoot": { "x": -12, "y": 0, "tilt": 0 }, "farFoot": { "x": 6, "y": 0, "tilt": 0 }, "farArm": { "swing": 20, "bend": 50, "out": 20 }, "shovel": { "from": "shoulder", "x": 6, "y": -5, "angle": 160 } },
+    { "at": 17, "eyesClosed": 1 },
+    { "at": 19, "eyesClosed": 0 },
+    { "at": 28, "copy": { "motion": "stand", "frame": 0 } }
+  ]
+}

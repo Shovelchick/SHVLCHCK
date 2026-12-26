@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 64,
+  "pixelsPerFrame": 2,
+  "pixelsPerSecond": 224,
+  "repeats": true,
+  "farLegFollowsAfterFrames": 32,
+  "moments": [{ "name": "foot-down", "frame": 0 }, { "name": "far-foot-leads", "frame": 7 }, { "name": "foot-down", "frame": 32 }, { "name": "near-foot-leads", "frame": 39 }],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": 0, "y": 29.6 }, "turn": 18, "hipTwist": -10, "shoulderTwist": 12, "lean": 14, "curl": 4, "headTilt": -2,
+      "nearFoot": { "x": 14, "y": 0, "tilt": 6, "planted": true },
+      "farArm": { "swing": 40, "bend": 95, "out": 0 }, "nearArm": { "swing": 10, "bend": 90, "out": 0 },
+      "shovel": { "from": "shoulder", "x": 7, "y": -4, "angle": 158 },
+      "nearGrip": { "at": 9, "hold": 1 }, "farGrip": { "at": 20, "hold": 0 }
+    },
+    { "at": 3, "nearFoot": { "x": 8, "y": 0, "tilt": 0, "planted": true } },
+    { "at": 6, "hips": { "x": 0, "y": 28.2 } },
+    { "at": 9, "nearFoot": { "x": -4, "y": 0, "tilt": -8, "planted": true } },
+    { "at": 17, "nearFoot": { "x": -20, "y": 0, "tilt": -58 }, "hips": { "x": 0, "y": 30.6 } },
+    { "at": 22, "nearFoot": { "x": -25, "y": 8, "tilt": -88 }, "hips": { "x": 0, "y": 31.8 } },
+    { "at": 29, "nearFoot": { "x": -18, "y": 18, "tilt": -92 } },
+    { "at": 32, "hips": { "x": 0, "y": 29.6 }, "hipTwist": 10, "shoulderTwist": -12, "farArm": { "swing": -48, "bend": 80, "out": 0 } },
+    { "at": 36, "nearFoot": { "x": -4, "y": 17, "tilt": -58 } },
+    { "at": 38, "hips": { "x": 0, "y": 28.2 } },
+    { "at": 43, "nearFoot": { "x": 10, "y": 13, "tilt": -20 } },
+    { "at": 49, "hips": { "x": 0, "y": 30.6 } },
+    { "at": 51, "nearFoot": { "x": 20, "y": 9, "tilt": 6 } },
+    { "at": 54, "hips": { "x": 0, "y": 31.8 } },
+    { "at": 58, "nearFoot": { "x": 20.5, "y": 4, "tilt": 12 } }
+  ]
+}

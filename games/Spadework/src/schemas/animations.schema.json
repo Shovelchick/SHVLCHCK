@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "animations",
+  "description": "The animations of one picture. The program in the folder art of the game writes this file and the picture.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture with all frames. They stand in rows, all have the same size, and there is nothing between them.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerUnit": {
+      "description": "How many pixels of the picture are as wide as one unit of the world.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "frame": {
+      "description": "The size of one frame.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "height": {
+          "description": "The height in pixels.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "originX": {
+          "description": "The point between the feet, in pixels from the left edge. A mirrored frame turns around it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "originY": {
+          "description": "The point between the feet, in pixels from the top edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "originX",
+        "originY"
+      ],
+      "additionalProperties": false
+    },
+    "animations": {
+      "description": "The animations, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "framesPerSecond": {
+            "description": "How many frames are shown in a second. An animation has either this or 'framesPerUnit'.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000
+          },
+          "framesPerUnit": {
+            "description": "How many frames are shown while the character moves one unit over the ground. Its feet then do not slide, at any speed.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000
+          },
+          "usualUnitsPerSecond": {
+            "description": "The speed at which an animation with 'framesPerUnit' is usually seen. Only a screen that shows it on its own needs this.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1000
+          },
+          "repeats": {
+            "description": "Whether it begins again after the last frame.",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "What goes on after the last frame. Left out, the last frame stays. An animation that repeats has none.",
+            "type": "object",
+            "properties": {
+              "animation": {
+                "description": "The name of the animation.",
+                "type": "string"
+              },
+              "frame": {
+                "description": "The frame with which it begins. The first one is 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "animation",
+              "frame"
+            ],
+            "additionalProperties": false
+          },
+          "moments": {
+            "description": "Names for frames, such as 'foot-down', so that sounds, effects and rules can follow the animation.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "The name.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "patternErrorMessage": "lowercase letters, digits and single hyphens, such as foot-down"
+                },
+                "frame": {
+                  "description": "The frame. The first one is 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "name",
+                "frame"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cells": {
+            "description": "The frames in the order in which they are shown. Each number is a place in the picture, counted from 0 at the top left, row by row. A frame that stays longer is named several times.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "repeats",
+          "moments",
+          "cells"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pixelsPerUnit",
+    "frame",
+    "animations"
+  ],
+  "additionalProperties": false
+}

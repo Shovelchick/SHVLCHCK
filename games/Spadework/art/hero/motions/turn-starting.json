@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 12,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "next": { "motion": "run", "frame": 47 },
+  "moments": [{ "name": "far-foot-leads", "frame": 0 }, { "name": "front", "frame": 4 }, { "name": "near-foot-leads", "frame": 8 }],
+  "keys": [
+    { "at": -2, "mirrored": true, "copy": { "motion": "stand", "frame": 0 } },
+    {
+      "at": 4,
+      "hips": { "x": 1, "y": 27.4 }, "turn": 90, "hipTwist": 0, "shoulderTwist": 0, "lean": 0, "curl": 2, "headTilt": 0, "headTurn": 0,
+      "nearFoot": { "x": -6, "y": 0, "tilt": 0 }, "farFoot": { "x": 5, "y": 0, "tilt": 0 },
+      "farArm": { "swing": 24, "bend": 56, "out": 28 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -9, "angle": 90 }
+    },
+    { "at": 8, "hips": { "x": 3, "y": 27 }, "lean": 16, "nearFoot": { "x": -11, "y": 0, "tilt": -44 }, "farFoot": { "x": 1, "y": 0, "tilt": 0 } },
+    { "at": 12, "copy": { "motion": "run", "frame": 47 } }
+  ]
+}

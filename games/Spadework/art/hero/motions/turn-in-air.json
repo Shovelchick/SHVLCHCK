@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 12,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "top",
+  "next": { "motion": "fall", "frame": 0 },
+  "moments": [{ "name": "front", "frame": 4 }],
+  "keys": [
+    { "at": -2, "mirrored": true, "copy": { "motion": "top", "frame": 6 } },
+    {
+      "at": 4,
+      "hips": { "x": 0, "y": 32 }, "turn": 90, "hipTwist": 0, "shoulderTwist": 0, "lean": 0, "curl": 6, "headTilt": -4, "headTurn": 0,
+      "nearFoot": { "x": -6, "y": 11, "tilt": -20 }, "farFoot": { "x": 6, "y": 9, "tilt": -10 },
+      "farArm": { "swing": 60, "bend": 50, "out": 40 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -8, "angle": 90 }
+    },
+    { "at": 12, "copy": { "motion": "fall", "frame": 0 } }
+  ]
+}

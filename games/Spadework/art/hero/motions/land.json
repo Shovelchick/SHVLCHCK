@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 20,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "fall",
+  "next": { "motion": "stand", "frame": 0 },
+  "moments": [{ "name": "foot-down", "frame": 0 }, { "name": "settling", "frame": 9 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "fall", "frame": 0 }, "air": { "x": 0, "y": 0 } },
+    { "at": 0, "nearFoot": { "x": -7, "y": 0, "tilt": 0 }, "farFoot": { "x": 9, "y": 0, "tilt": 0 } },
+    { "at": 4, "hips": { "x": -4, "y": 20 }, "lean": 26, "curl": 10, "headTilt": -8, "nearFoot": { "x": -7, "y": 0, "tilt": 0 }, "farFoot": { "x": 9, "y": 0, "tilt": 0 }, "farArm": { "swing": 10, "bend": 40, "out": 30 }, "shovel": { "from": "shoulder", "x": 7, "y": -5, "angle": 164 } },
+    { "at": 11, "hips": { "x": -1, "y": 27 }, "lean": 9, "nearFoot": { "x": -6, "y": 0, "tilt": 0 }, "farArm": { "swing": -8, "bend": 24, "out": 10 } },
+    { "at": 20, "copy": { "motion": "stand", "frame": 0 } }
+  ]
+}

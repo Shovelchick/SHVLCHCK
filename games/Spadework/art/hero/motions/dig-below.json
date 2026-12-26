@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 42,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "next": { "motion": "stand", "frame": 0 },
+  "moments": [{ "name": "dig", "frame": 14 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 4, "hips": { "x": -2, "y": 30 }, "lean": -2, "shovel": { "from": "shoulder", "x": 10, "y": 1, "angle": 196 }, "nearGrip": { "at": 5, "hold": 1 } },
+    { "at": 10, "hips": { "x": -2, "y": 31 }, "turn": 34, "lean": -4, "headTilt": -10, "nearFoot": { "x": -6, "y": 0, "tilt": -14 }, "farFoot": { "x": 8, "y": 0, "tilt": -14 }, "shovel": { "from": "shoulder", "x": 9, "y": 6, "angle": 265 }, "nearGrip": { "at": 2, "hold": 1 }, "farGrip": { "at": 14, "hold": 1 } },
+    { "at": 14, "hips": { "x": -4, "y": 23.5 }, "lean": 20, "curl": 10, "headTilt": -22, "nearFoot": { "x": -6, "y": 0, "tilt": 0 }, "farFoot": { "x": 9, "y": 0, "tilt": 0 }, "shovel": { "from": "ground", "x": 9, "y": -6, "angle": 271 } },
+    { "at": 18, "hips": { "x": -4, "y": 23 }, "lean": 21, "shovel": { "from": "ground", "x": 9, "y": -7, "angle": 271 } },
+    { "at": 25, "hips": { "x": -5, "y": 26 }, "lean": 8, "curl": 4, "headTilt": -14, "shovel": { "from": "ground", "x": 13, "y": 4, "angle": 287 }, "nearGrip": { "at": 3, "hold": 1 }, "farGrip": { "at": 15, "hold": 1 } },
+    { "at": 33, "hips": { "x": -2, "y": 29.5 }, "turn": 28, "lean": -2, "headTilt": 0, "shovel": { "from": "shoulder", "x": 10, "y": 0, "angle": 215 }, "nearGrip": { "at": 5, "hold": 1 }, "farGrip": { "at": 18, "hold": 0 } },
+    { "at": 42, "copy": { "motion": "stand", "frame": 0 } }
+  ]
+}

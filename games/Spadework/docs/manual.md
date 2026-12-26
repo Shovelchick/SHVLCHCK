@@ -1,6 +1,6 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step, and this is its first part: one test room in which a plain box runs and jumps. The hero, digging and the levels come later. [The roadmap](../../../docs/ROADMAP.md) says when.
+A small 2D platformer about a woman with a shovel. It is being built step by step. So far, she runs and jumps through one test room. Digging and the levels come later. [The roadmap](../../../docs/ROADMAP.md) says when.
 
 ## Controls
 
@@ -10,6 +10,7 @@ A small 2D platformer about a woman with a shovel. It is being built step by ste
 | Jump. Hold the button longer to jump higher | Space, up arrow key or W | Bottom button |
 | Drop through a green ledge | Down arrow key or S, and jump | Left stick or direction button down, and jump |
 | Read the data files again and go back to the start | F5 | |
+| See each animation on its own, and go back | F6 | |
 | Read the licenses | F1 | Back button |
 
 You can jump up through the green ledges. Everything else is solid.
@@ -30,7 +31,7 @@ dotnet run --project games/Spadework/src
 
 ## Change how it feels
 
-Everything that changes how moving feels is in [`feel.json`](../src/data/feel.json). Leave the game running, change a number, save the file and press F5. The game tells you when something is wrong, and goes on with the old numbers until you correct it. F5 works only while the game is being made, and not in an exported game.
+The pictures of the hero only follow what the controls do, so they never delay a jump or a turn. Everything that changes how moving feels is in [`feel.json`](../src/data/feel.json). Leave the game running, change a number, save the file and press F5. The game tells you when something is wrong, and goes on with the old numbers until you correct it. F5 works only while the game is being made, and not in an exported game.
 
 Heights and distances are in tiles, and times in seconds. These are good ones to try first:
 
@@ -42,6 +43,58 @@ Heights and distances are in tiles, and times in seconds. These are good ones to
 | `jump.shortestTilesHigh` | 1 | How high a tap jumps |
 | `run.tilesPerSecond` | 7 | The full speed |
 | `run.onGround` and `run.inAir` | 0.06 to 0.2 | How long it takes to speed up, stop and turn. 0 is at once, and more feels like ice |
+
+## See each animation
+
+Press F6 while the game runs. The screen shows one animation enlarged, and the same picture in the size of the game, facing left. The marks in the ground move as fast as she runs, so a foot that slides would show. The line at the top names the animation, its frame, the speed, and moments such as `foot-down`.
+
+| Key | What it does |
+|---|---|
+| Left and right | Another animation |
+| Space | Pause and go on |
+| Comma and period | One frame back or forward |
+| Down | Full speed, a quarter and a twelfth |
+| F5 | Read the pictures and all other data again |
+| F6 | Back to the room |
+
+The digging and the being hit are only here so far. The game gets the rules for them later. An exported game does not have this screen.
+
+## Change how she looks and moves
+
+Nobody drew her frames one by one. She is a puppet, described in text files in [`games/Spadework/art/hero`](../art/hero), and a program draws every frame from them:
+
+| File | What is in it |
+|---|---|
+| `colors.json` | The four tones of each material, such as `hair` and `shirt`, the outline, and where the light comes from |
+| `puppet.json` | The length and thickness of each part, the shapes of the head and the shovel, and how strongly the hair and the shovel swing |
+| `motions/*.json` | One movement each, as a few key poses. The program works out the frames between them |
+
+After a change, run this in the folder of the repository. It takes a few seconds:
+
+```sh
+dotnet run --project games/Spadework/art -- games/Spadework
+```
+
+When the game is open, press F5 in it to see the new pictures.
+
+**A color:** in `colors.json`, change for example `"middle": "#8a7566"` under `shirt`. `middle` is the main tone, `light` and `dark` are the sides toward the light and away from it, and `line` is the thin line where the part covers another one.
+
+**A pose:** in `motions/run.json`, for example, each entry of `keys` is a key pose, and `at` is its frame. An entry names only what it changes.
+
+| Value | What it means |
+|---|---|
+| `hips` | The place of the hips in pixels. `y` is the height above the ground, so a lower number bends the knees more |
+| `lean`, `curl` and `headTilt` | How far the body leans forward, how round the back is, and how far the head looks up, in degrees |
+| `nearFoot` and `farFoot` | The place of the ball of each foot, and how far the foot is tilted. The knees follow by themselves. The near one is closer to you |
+| `nearArm` and `farArm` | How far the arm swings forward, and how far the elbow is bent, in degrees |
+| `shovel` | Its place and angle |
+| `turn` | How far she turns to you, in degrees. 0 is from the side and 90 is from the front |
+
+A foot with `"planted": true` moves back exactly as fast as the ground. Keep the way between two such keys at `pixelsPerFrame` for each frame, or a test says that the foot slides.
+
+`src/data/art/hero.png` and `src/data/animations/hero.json` are made by the program, so do not change them by hand. A test compares them with the text files.
+
+When which animation shows is in [`hero.json`](../src/data/hero.json). Nothing there changes how she moves.
 
 ## Change the room
 

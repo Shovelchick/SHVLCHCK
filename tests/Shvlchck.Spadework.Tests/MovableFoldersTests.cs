@@ -12,6 +12,7 @@ public sealed class MovableFoldersTests
     /// <param name="folder">The folder that must not know the game.</param>
     /// <param name="otherAllowedFolder">Another one that it may use.</param>
     [Theory]
+    [InlineData("Animation", null)]
     [InlineData("TileMaps", null)]
     [InlineData("Platforming", "TileMaps")]
     public void AFolderUsesNothingOfTheRestOfTheGame(string folder, string? otherAllowedFolder)

@@ -39,7 +39,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - **A script cannot react to the game.** To play like a person, a test has to play [one step at a time](man/AI-Guide.md#test).
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field or a map whose rows need the same length. Those mistakes are only found by the game's own tests, or when the game starts.
 - A game made with `new` has much that belongs to the star-catching game, which you have to remove. It has no title screen or menu.
-- The `sounds` command makes only simple sounds from tones and noise. There is no help with making pictures.
+- The `sounds` command makes only simple sounds from tones and noise. There is no help with making pictures. Spadework has a program that draws a person from text files, but it belongs to that game.
 
 ## Drawing
 
@@ -53,6 +53,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smaller copies of textures for faraway things are missing.
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - Pictures can differ slightly between graphics cards.
+- The engine has no animated sprites yet. Spadework has its own, which [move into the engine later](ROADMAP.md).
 
 ## Sound
 

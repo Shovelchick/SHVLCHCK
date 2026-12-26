@@ -105,49 +105,80 @@
       ],
       "additionalProperties": false
     },
-    "character": {
-      "description": "The character, which is a plain box with a face.",
+    "animationScreen": {
+      "description": "The screen that shows each animation on its own, while the game is being made.",
       "type": "object",
       "properties": {
-        "body": {
-          "description": "The color of the box.",
+        "background": {
+          "description": "The color behind everything.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
-        "face": {
-          "description": "The color of the face, which shows where the character looks.",
+        "ground": {
+          "description": "The color of the ground.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
-        "faceWidth": {
-          "description": "The width of the face, as a part of the width of the box.",
-          "type": "number",
-          "minimum": 0.05,
-          "maximum": 1
+        "mark": {
+          "description": "The color of the marks in the ground, one for each tile. A foot on the ground must move exactly as they do.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
         },
-        "faceHeight": {
-          "description": "The height of the face, as a part of the height of the box.",
-          "type": "number",
-          "minimum": 0.05,
-          "maximum": 1
-        },
-        "faceTop": {
-          "description": "How far the face is below the top of the box, as a part of its height.",
+        "groundHeight": {
+          "description": "The height of the ground, in tiles from the bottom of the picture.",
           "type": "number",
           "minimum": 0,
-          "maximum": 0.95
+          "maximum": 20
+        },
+        "scale": {
+          "description": "How many times larger than in the game the large picture is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "smallPictureRight": {
+          "description": "Where the same picture stands in the size of the game, facing left, in tiles to the right of the large one.",
+          "type": "number"
+        },
+        "slownesses": {
+          "description": "The speeds to choose from, as how many times slower than in the game. The first one is there at the start.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "secondsAfterEnd": {
+          "description": "How long what comes after an animation shows, in seconds, before the animation begins again.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "title": {
+          "description": "What the line at the top says. {name} becomes the animation, {frame} the frame, {last} its last frame, {moments} the names of the moments at this frame, and {slowness} how many times slower than in the game it plays.",
+          "type": "string"
+        },
+        "help": {
+          "description": "What a person can press here.",
+          "type": "string"
         }
       },
       "required": [
-        "body",
-        "face",
-        "faceWidth",
-        "faceHeight",
-        "faceTop"
+        "background",
+        "ground",
+        "mark",
+        "groundHeight",
+        "scale",
+        "smallPictureRight",
+        "slownesses",
+        "secondsAfterEnd",
+        "title",
+        "help"
       ],
       "additionalProperties": false
     },
@@ -239,7 +270,7 @@
     "formatVersion",
     "view",
     "tiles",
-    "character",
+    "animationScreen",
     "texts"
   ],
   "additionalProperties": false

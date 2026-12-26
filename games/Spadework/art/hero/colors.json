@@ -1,0 +1,15 @@
+{
+  "$schema": "../schemas/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.5, "y": 0.65, "z": 0.57, "lightAbove": 0.76, "darkBelow": 0.3 },
+  "materials": {
+    "skin": { "line": "#6e3527", "dark": "#b56f52", "middle": "#e3a583", "light": "#f8cfae" },
+    "hair": { "line": "#0f0c14", "dark": "#1d1721", "middle": "#30262f", "light": "#5c4650" },
+    "shirt": { "line": "#2c2422", "dark": "#57483f", "middle": "#8a7566", "light": "#b39d8a" },
+    "trousers": { "line": "#1a1a26", "dark": "#383a4e", "middle": "#5a5f7c", "light": "#838aa8" },
+    "leather": { "line": "#0f0c14", "dark": "#1f1a20", "middle": "#3b3034", "light": "#6b5650" },
+    "metal": { "line": "#14151c", "dark": "#3c4150", "middle": "#79839a", "light": "#cfd6e0" },
+    "wood": { "line": "#2e1712", "dark": "#6b3a26", "middle": "#a05f3a", "light": "#cf8f58" }
+  }
+}
