@@ -20,7 +20,7 @@
 
 ## About SHVLCHCK
 
-SHVLCHCK is an open source 2D/3D game engine that is:
+SHVLCHCK is an open source 2D/3D game engine built using .NET 11, C# 15, and takes inspiration from many other opensource projects.
 
 - **Cross-platform**: Create/play games on Windows and MacOS, using .NET 11 and C# 15.
 
