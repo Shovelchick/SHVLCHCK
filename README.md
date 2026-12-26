@@ -12,7 +12,7 @@
 
   <h1>An AI-First Game Engine</h1>
 
-  [MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[AI GUIDE](docs/man/AI-Guide.md)&nbsp;&bull;&nbsp;[GAMES](games/README.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
+  [Manual](docs/man/README.md)&nbsp;&bull;&nbsp;[AI Guide](docs/man/AI-Guide.md)&nbsp;&bull;&nbsp;[Game demos](games/README.md)&nbsp;&bull;&nbsp;[Roadmap](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[Known issues](docs/KNOWN-ISSUES.md)
 
 </div>
 
