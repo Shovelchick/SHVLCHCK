@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src=".github/logo/SHVLCHCK-ENGN-Red-RedShirt.jpeg" alt="SHVLCHCK-ENGN logo">
+  <img src=".github/logo/SHVLCHCK-ENGN-Logo.jpeg" alt="SHVLCHCK-ENGN">
 
   <br>
   <br>
