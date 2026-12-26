@@ -1,6 +1,7 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.DeepSett.Tests;
@@ -64,6 +65,36 @@ public sealed class AreaTests
         ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
 
         Assert.Contains("'#'", mistake.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnAreaKnowsWhereItsEnemiesLive()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawArea("r..b", "S~#t");
+
+        Area area = Load(folder);
+
+        Assert.Equal(
+            [new EnemyHome(EnemyKind.Boar, (3, 1)), new EnemyHome(EnemyKind.Rat, (0, 1)), new EnemyHome(EnemyKind.Toad, (3, 0))],
+            area.Enemies.OrderBy(enemy => enemy.Kind.ToString()));
+        Assert.True(area.IsHigh(2, 0));
+        Assert.False(area.IsHigh(1, 0));
+        Assert.True(area.IsHigh(-1, 0));
+        Assert.True(area.IsHighAnywhere(GroundBox.Around(new Vector2(1.9f, 0.5f), 0.4f)));
+        Assert.False(area.IsHighAnywhere(GroundBox.Around(new Vector2(1.7f, 0.5f), 0.4f)));
+    }
+
+    [Fact]
+    public void AnEnemyInAWallIsAMistake()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawArea("S.r");
+        folder.Change("areas/test-area.json", "{ \"shape\": \"empty\", \"mark\": \"rat\" }", "{ \"shape\": \"solid\", \"mark\": \"rat\" }");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
+
+        Assert.Contains("'rat' is where an enemy lives", mistake.Message, StringComparison.Ordinal);
     }
 
     [Fact]

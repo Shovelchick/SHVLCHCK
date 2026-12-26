@@ -246,7 +246,7 @@ dotnet test --project tests/Shvlchck.TileMaps.Tests
 dotnet test --project tests/Shvlchck.Animation.Tests
 ```
 
-The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking seen from above.
+The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt`, `DeepSett-fight.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking and fighting seen from above.
 
 ## Change the physics
 
@@ -317,7 +317,7 @@ After a push to `development` or `main`, GitHub builds, tests and exports Breako
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 
-The tests save every digit of four recorded runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. `Spadework.txt` is a tour through the platformer's test room, and `DeepSett.txt` a walk through the test area that is seen from above. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
+The tests save every digit of five recorded runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. `Spadework.txt` is a tour through the platformer's test room, `DeepSett.txt` a walk through the test area that is seen from above, and `DeepSett-fight.txt` a fight against rats, a boar and a toad. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
 
 ## Contributing
 

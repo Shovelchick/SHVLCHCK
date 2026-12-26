@@ -34,7 +34,7 @@ internal sealed class TextPainter(TextsLook look, ViewLook view, Font font, Spri
     private void Draw(Frame frame, string content, Color color)
     {
         ScreenSize screen = frame.ScreenSize;
-        float tileSize = MathF.Min(screen.Width / view.TilesWide, screen.Height / view.TilesHigh);
+        float tileSize = view.GetTileSize(screen);
         float margin = look.Margin * tileSize;
 
         Text text = new(font, KeepDrawable(content))

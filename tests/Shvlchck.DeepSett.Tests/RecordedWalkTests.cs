@@ -71,7 +71,7 @@ public sealed class RecordedWalkTests
 
         game.Play(File.ReadAllText(Path.Combine(TestData.Recordings, "walk.txt")), afterStep: () =>
         {
-            Walker hero = game.Game.Hero;
+            Walker hero = game.Game.Hero.Walker;
             Assert.False(GroundCheck.IsInsideGround(game.Game.Area.Map, width: 0.625f, height: 0.375f, hero.Feet));
             moments.Add(new Moment(hero.Feet, hero.Velocity, hero.Facing));
         });

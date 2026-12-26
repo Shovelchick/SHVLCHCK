@@ -55,41 +55,84 @@ internal sealed class Walker
     /// <param name="isSlow">Whether the player holds the key for walking slowly.</param>
     public void Step(Vector2 steering, bool isSlow = false)
     {
-        PreviousFeet = Feet;
-        float length = GetLength(steering);
-
-        // Two keys at once would be faster than one.
-        Vector2 direction = length > 1f ? steering / length : steering;
-        Turn(direction);
-        WantedVelocity = direction * (isSlow ? feel.TilesPerSecond * feel.SlowShare : feel.TilesPerSecond);
-        Go(ChangeVelocity(WantedVelocity), direction);
+        Vector2 direction = Shorten(steering);
+        TurnTo(direction);
+        Walk(direction, isSlow ? feel.TilesPerSecond * feel.SlowShare : feel.TilesPerSecond);
     }
 
-    private static float GetLength(Vector2 vector)
+    /// <summary>
+    /// Walks for one step to a place in a straight line, and slows down in time to stop there. It never swings to a side, because
+    /// somebody who does that in front of a narrow gap would never get in.
+    /// </summary>
+    /// <param name="feet">Where the feet have to be at the end.</param>
+    /// <param name="isSlow">Whether to go slowly.</param>
+    public void StepTo(Vector2 feet, bool isSlow = false)
     {
-        return MathF.Sqrt((vector.X * vector.X) + (vector.Y * vector.Y));
-    }
+        Vector2 way = feet - Feet;
+        float distance = GetLength(way);
 
-    private static Vector2 GetDirection(Facing facing)
-    {
-        return facing switch
+        if (distance == 0f)
         {
-            Facing.Up => new Vector2(0f, 1f),
-            Facing.Left => new Vector2(-1f, 0f),
-            Facing.Right => new Vector2(1f, 0f),
-            _ => new Vector2(0f, -1f),
-        };
+            Step(Vector2.Zero, isSlow);
+            return;
+        }
+
+        Vector2 direction = way / distance;
+        TurnTo(direction);
+        PreviousFeet = Feet;
+        WantedVelocity = direction * (isSlow ? feel.TilesPerSecond * feel.SlowShare : feel.TilesPerSecond);
+        Velocity = direction * ChooseSpeed(direction, distance);
+        Go(Velocity * stepSeconds, direction);
     }
 
-    /// <summary>Finds how much of a way goes into a direction along one of the axes.</summary>
-    private static float GetPart(Vector2 way, Vector2 axis)
+    /// <summary>Walks for one step, but keeps looking to the same side, for somebody who is busy with something else.</summary>
+    /// <param name="steering">Where the player steers. Each part is from -1 to 1, and Y points up.</param>
+    /// <param name="speedShare">How much of the usual speed is left. 1 is all of it, and with 0 the walker stops.</param>
+    public void StepWithoutTurning(Vector2 steering, float speedShare)
     {
-        return (way.X * axis.X) + (way.Y * axis.Y);
+        Walk(Shorten(steering), feel.TilesPerSecond * speedShare);
     }
 
-    private void Turn(Vector2 direction)
+    /// <summary>
+    /// Goes for one step at a speed that has nothing to do with walking, such as a jump or a push. Walls still stop the walker, who
+    /// slides along them. The next step of walking goes on from this speed.
+    /// </summary>
+    /// <param name="velocity">How far to go in one second, in tiles. Y points up.</param>
+    /// <param name="helpsAroundCorners">Whether the walker gets around a corner that is only just in the way, as when walking.</param>
+    /// <returns>How far the walker really went in the direction of the velocity, in tiles.</returns>
+    public float Glide(Vector2 velocity, bool helpsAroundCorners = false)
     {
-        float toShownSide = MathF.Max(GetPart(direction, GetDirection(Facing)), 0f);
+        PreviousFeet = Feet;
+        WantedVelocity = Vector2.Zero;
+        Velocity = velocity;
+        float speed = GetLength(velocity);
+
+        if (speed == 0f)
+        {
+            return 0f;
+        }
+
+        Vector2 direction = velocity / speed;
+        Go(velocity * stepSeconds, helpsAroundCorners ? direction : Vector2.Zero);
+        return GetPart(Feet - PreviousFeet, direction);
+    }
+
+    /// <summary>
+    /// Moves aside a little, because somebody else is there. It belongs to the step before and changes neither the speed nor the side
+    /// to which the walker looks. Walls stop it.
+    /// </summary>
+    /// <param name="way">How far, in tiles. Y points up.</param>
+    public void MakeRoom(Vector2 way)
+    {
+        MoveBox(new Vector2(way.X > 0f ? 1f : -1f, 0f), MathF.Abs(way.X));
+        MoveBox(new Vector2(0f, way.Y > 0f ? 1f : -1f), MathF.Abs(way.Y));
+    }
+
+    /// <summary>Looks to the side that is nearest to a direction. The current side stays when the other one is hardly nearer.</summary>
+    /// <param name="direction">The direction. Y points up. With zero, nothing changes.</param>
+    public void TurnTo(Vector2 direction)
+    {
+        float toShownSide = MathF.Max(GetPart(direction, Facing.GetDirection()), 0f);
         float sideways = MathF.Abs(direction.X);
         float upOrDown = MathF.Abs(direction.Y);
 
@@ -99,6 +142,43 @@ internal sealed class Walker
                 ? (direction.X > 0f ? Facing.Right : Facing.Left)
                 : (direction.Y > 0f ? Facing.Up : Facing.Down);
         }
+    }
+
+    private static float GetLength(Vector2 vector)
+    {
+        return MathF.Sqrt((vector.X * vector.X) + (vector.Y * vector.Y));
+    }
+
+    /// <summary>Two keys at once would be faster than one.</summary>
+    private static Vector2 Shorten(Vector2 steering)
+    {
+        float length = GetLength(steering);
+        return length > 1f ? steering / length : steering;
+    }
+
+    /// <summary>Finds how much of a way goes into a direction along one of the axes.</summary>
+    private static float GetPart(Vector2 way, Vector2 axis)
+    {
+        return (way.X * axis.X) + (way.Y * axis.Y);
+    }
+
+    private void Walk(Vector2 direction, float tilesPerSecond)
+    {
+        PreviousFeet = Feet;
+        WantedVelocity = direction * tilesPerSecond;
+        Go(ChangeVelocity(WantedVelocity), direction);
+    }
+
+    /// <summary>Chooses how fast to go on to a place, so that the walker gets faster little by little and does not go past the place.</summary>
+    private float ChooseSpeed(Vector2 direction, float distance)
+    {
+        // Without any time for it, the change is infinite, and only the other limits count.
+        float speedBefore = MathF.Max(GetPart(Velocity, direction), 0f);
+        float mostSpeedNow = speedBefore + (feel.TilesPerSecond / feel.SecondsToFullSpeed * stepSeconds);
+        float speedToStopInTime = MathF.Sqrt(2f * distance * feel.TilesPerSecond / feel.SecondsToStop);
+        float speedToArriveNow = distance / stepSeconds;
+        float speed = MathF.Min(mostSpeedNow, GetLength(WantedVelocity));
+        return MathF.Min(speed, MathF.Min(speedToStopInTime, speedToArriveNow));
     }
 
     /// <summary>Brings the velocity closer to the wanted one.</summary>

@@ -1,5 +1,6 @@
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
@@ -8,7 +9,7 @@ namespace Shvlchck.Games.DeepSett;
 
 /// <summary>Everything that the data files say, read and checked. A development key reads them again while the game runs.</summary>
 internal sealed record GameFiles(
-    WalkFeel Walk,
+    RunRules Rules,
     LevelCameraSettings Camera,
     LookFile Look,
     MenusFile Menus,
@@ -38,7 +39,7 @@ internal sealed record GameFiles(
         HeroFile hero = data.Read(HeroFile.FileName, HeroFile.Format);
 
         return new GameFiles(
-            walk,
+            new RunRules(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data)),
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
             data.Read(MenusFile.FileName, MenusFile.Format),

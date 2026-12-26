@@ -1,0 +1,131 @@
+# Steps are counted from here on, without those on the title screen.
+# She does nothing until she is beaten and the area starts again. Then she avoids the enemies for a while, and beats them all.
+wait 575 steps
+hold move-down for 21 steps
+hold move-left and roll for 1 step
+hold move-down for 3 steps
+hold move-right for 6 steps
+hold move-right and move-up and roll for 1 step
+hold move-right for 4 steps
+hold move-right and swing for 1 step
+hold move-right for 38 steps
+hold move-up for 8 steps
+hold move-up and swing for 1 step
+hold move-up for 41 steps
+hold move-left for 5 steps
+hold move-left and swing for 1 step
+hold move-left for 23 steps
+hold move-right and roll for 1 step
+hold move-left for 9 steps
+hold move-left and move-down and roll for 1 step
+hold move-left for 10 steps
+hold move-down for 2 steps
+hold move-down and swing for 1 step
+hold move-down for 46 steps
+hold move-down and swing for 1 step
+hold move-right for 46 steps
+hold move-right and swing for 1 step
+hold move-right for 3 steps
+hold move-up for 42 steps
+hold move-left and move-down and roll for 1 step
+hold move-up and swing for 1 step
+hold move-up for 6 steps
+hold move-left for 2 steps
+hold move-left and roll for 1 step
+hold move-left for 37 steps
+hold move-left and swing for 1 step
+hold move-left for 9 steps
+hold move-down for 37 steps
+hold move-down and swing for 1 step
+hold move-down for 12 steps
+hold move-right for 34 steps
+hold move-right and swing for 1 step
+hold move-right for 15 steps
+hold move-up for 31 steps
+hold move-up and swing for 1 step
+hold move-up for 18 steps
+hold move-left for 2 steps
+hold move-left and roll for 1 step
+hold move-left for 25 steps
+hold move-left and swing for 1 step
+hold move-left for 21 steps
+hold move-down for 25 steps
+hold move-down and swing for 1 step
+hold move-down for 24 steps
+hold move-right for 22 steps
+hold move-right and swing for 1 step
+hold move-right for 27 steps
+hold move-up for 19 steps
+hold move-up and swing for 1 step
+hold move-up for 30 steps
+hold move-left for 16 steps
+hold move-left and swing for 1 step
+hold move-left for 33 steps
+hold move-down for 13 steps
+hold move-down and swing for 1 step
+hold move-down for 36 steps
+hold move-right for 10 steps
+hold move-right and swing for 1 step
+hold move-right for 39 steps
+hold move-up for 7 steps
+hold move-up and swing for 1 step
+hold move-up for 42 steps
+hold move-left for 14 steps
+hold move-left and move-down for 5 steps
+hold move-left for 2 steps
+hold move-up for 21 steps
+hold move-right and move-up for 3 steps
+hold move-right for 63 steps
+hold move-right and move-up for 4 steps
+hold move-right for 1 step
+hold move-right and move-down for 11 steps
+hold move-right for 5 steps
+hold move-right and move-down for 3 steps
+hold move-down for 2 steps
+hold move-right for 68 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 5 steps
+hold move-right and swing for 1 step
+hold move-right for 3 steps
+hold move-right and move-up for 2 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 5 steps
+hold move-right and move-up and swing for 1 step
+hold move-right and move-up for 37 steps
+hold move-right and move-down and roll for 1 step
+hold move-right and move-up for 11 steps
+hold move-up for 46 steps
+hold move-up and swing for 1 step
+hold move-up for 5 steps
+hold move-up and swing for 1 step
+hold move-up for 5 steps
+hold move-up and swing for 1 step
+hold move-up for 5 steps
+hold move-up and swing for 1 step
+hold move-up for 3 steps
+hold move-left and move-up for 2 steps
+hold move-left and move-up and swing for 1 step
+hold move-up for 1 step
+wait 86 steps

@@ -8,7 +8,11 @@ internal static class DrawLayer
     /// <summary>Everything that stands on the ground. <see cref="DrawOrder{T}"/> decides what is in front of what.</summary>
     public const int Standing = 1;
 
-    public const int Boxes = 2;
-    public const int Panel = 3;
-    public const int Text = 4;
+    /// <summary>The signs above the enemies. No tree may hide a warning.</summary>
+    public const int Signs = 2;
+
+    public const int Boxes = 3;
+    public const int Shade = 4;
+    public const int Panel = 5;
+    public const int Text = 6;
 }

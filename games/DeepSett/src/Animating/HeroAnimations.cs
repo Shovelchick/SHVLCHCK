@@ -36,9 +36,15 @@ internal sealed class HeroAnimations
     {
         IEnumerable<string> moving = ListNames(HeroMotion.SeenFromFourSides.Except(HeroMotion.Actions), SeenSide.Main)
             .Concat(ListNames(HeroMotion.SeenFromAllSides, SeenSide.All));
-        return new HeroAnimations(
-            AnimationSheet.Load(data, hero.MovingAnimations, [.. moving]),
-            AnimationSheet.Load(data, hero.ActionAnimations, [.. ListNames(HeroMotion.Actions, SeenSide.Main)]));
+        AnimationSheet actions = AnimationSheet.Load(data, hero.ActionAnimations, [.. ListNames(HeroMotion.Actions, SeenSide.Main)]);
+        string[] mistakes = [.. FindMissingMoments(actions)];
+
+        if (mistakes.Length > 0)
+        {
+            throw DataMistake.In(hero.ActionAnimations, mistakes);
+        }
+
+        return new HeroAnimations(AnimationSheet.Load(data, hero.MovingAnimations, [.. moving]), actions);
     }
 
     /// <summary>Gives the sheet that has a movement.</summary>
@@ -64,6 +70,22 @@ internal sealed class HeroAnimations
         return names.TryGetValue((motion, side.Index), out string? name) && frame < GetSheet(motion)[name].FrameCount
             ? name
             : names[(motion, side.NearestMain.Index)];
+    }
+
+    /// <summary>Without these moments, the pictures of a fight could not follow its rules.</summary>
+    private static IEnumerable<string> FindMissingMoments(AnimationSheet actions)
+    {
+        (string Motion, string Moment)[] needed =
+        [
+            (HeroMotion.Swing, HeroMotion.SwingMoment),
+            (HeroMotion.Swing, HeroMotion.SwingOverMoment),
+            (HeroMotion.Roll, HeroMotion.FootDownMoment),
+        ];
+
+        return needed
+            .SelectMany(pair => ListNames([pair.Motion], SeenSide.Main).Select(name => (Name: name, pair.Moment)))
+            .Where(pair => actions[pair.Name].FindFrame(pair.Moment) is null)
+            .Select(pair => $"The animation '{pair.Name}' has no moment '{pair.Moment}'. Add it to its 'moments'.");
     }
 
     private static IEnumerable<(string Motion, SeenSide Side)> ListNeeded(IEnumerable<string> motions, IReadOnlyList<SeenSide> sides)

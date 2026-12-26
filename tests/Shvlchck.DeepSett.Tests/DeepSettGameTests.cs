@@ -25,7 +25,7 @@ public sealed class DeepSettGameTests
 
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         Assert.True(game.Game.Hero.Feet.X > game.Game.Area.Start.X);
-        Assert.Equal((game.Game.Area.Start.Y, Facing.Right), (game.Game.Hero.Feet.Y, game.Game.Hero.Facing));
+        Assert.Equal((game.Game.Area.Start.Y, Facing.Right), (game.Game.Hero.Feet.Y, game.Game.Hero.Walker.Facing));
     }
 
     [Theory]
@@ -77,7 +77,7 @@ public sealed class DeepSettGameTests
         using TemporaryDataFolder folder = new();
         folder.Change("walk.json", "\"tilesWide\": 0.625, \"tilesHigh\": 0.375", $"\"tilesWide\": {width}, \"tilesHigh\": {height}");
         using HeadlessGame<DeepSettGame> game = StartWalking(folder.Data);
-        BoxSize box = GameFiles.Read(folder.Data, stepsPerSecond: 60).Walk.Box;
+        BoxSize box = GameFiles.Read(folder.Data, stepsPerSecond: 60).Rules.Walk.Box;
         Random random = new(Seed: 35);
         string[] directions = ["move-left", "move-right", "move-up", "move-down"];
         HashSet<(int Column, int Row)> visited = [];
@@ -111,7 +111,7 @@ public sealed class DeepSettGameTests
         Assert.False(game.Game.Notice!.IsMistake);
 
         game.Play("hold move-right for 60 steps");
-        Assert.Equal(2.5f, game.Game.Hero.Velocity.X);
+        Assert.Equal(2.5f, game.Game.Hero.Walker.Velocity.X);
 
         game.Play("wait 120 steps");
         Assert.Null(game.Game.Notice);
@@ -148,7 +148,7 @@ public sealed class DeepSettGameTests
 
         Assert.True(game.Game.Notice!.IsMistake);
         Assert.Contains(Path.GetFileName(file), game.Game.Notice.Text, StringComparison.Ordinal);
-        Assert.Equal(5f, game.Game.Hero.Velocity.X);
+        Assert.Equal(5f, game.Game.Hero.Walker.Velocity.X);
 
         folder.Change(file, wrong, right);
         game.Play("press read-data-again");

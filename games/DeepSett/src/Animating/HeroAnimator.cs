@@ -1,14 +1,19 @@
 using System.Numerics;
 using Shvlchck.Animation;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Walking;
 
 namespace Shvlchck.Games.DeepSett.Animating;
 
-/// <summary>Decides which picture of the hero shows. It only watches how she walks, so no animation can delay the controls.</summary>
+/// <summary>
+/// Decides which picture of the hero shows. It only watches how she walks and what she does, so no animation can delay the controls.
+/// </summary>
 /// <remarks>
 /// While she goes, the pictures follow the distance and not the time. A foot on the ground then stays where it is at every speed,
-/// also while she speeds up, slows down or slides along a wall.
+/// also while she speeds up, slows down or slides along a wall.<br/>
+/// The pictures of a swing and a roll follow the rules, whatever times the data files give them. So the streak of the blade shows
+/// exactly while the blade hits.
 /// </remarks>
 internal sealed class HeroAnimator
 {
@@ -21,6 +26,16 @@ internal sealed class HeroAnimator
     private readonly HeroAnimations animations;
     private readonly HeroFile rules;
     private readonly float sidesPerStep;
+
+    /// <summary>The two sheets have a player each.</summary>
+    private readonly AnimationPlayer moving;
+    private readonly AnimationPlayer acting;
+
+    /// <summary>Whether an action shows. Its last pictures go on after the action is over, until she goes somewhere.</summary>
+    private bool isActing;
+
+    /// <summary>The number of the action that showed last.</summary>
+    private int actionNumber;
 
     private SeenSide wantedSide;
 
@@ -41,21 +56,42 @@ internal sealed class HeroAnimator
         sidesPerStep = HalfWayAround / (rules.SecondsToTurnAround * stepsPerSecond);
         wantedSide = SeenSide.From(facing);
         turnedTo = wantedSide.Index;
-        Player = new AnimationPlayer(animations.Moving, animations.GetName(HeroMotion.Stand, wantedSide), stepsPerSecond);
-        Player.Step();
+        moving = new AnimationPlayer(animations.Moving, animations.GetName(HeroMotion.Stand, wantedSide), stepsPerSecond);
+        acting = new AnimationPlayer(animations.Actions, animations.GetName(HeroMotion.Swing, wantedSide), stepsPerSecond);
+        moving.Step();
     }
 
-    /// <summary>Gets the player, which knows the picture.</summary>
-    public AnimationPlayer Player { get; }
+    /// <summary>Gets the player that shows now, which knows the picture.</summary>
+    public AnimationPlayer Player => isActing ? acting : moving;
 
     /// <summary>Gets the movement that shows, and its side.</summary>
     public SeenMotion Shown => animations.Find(Player.Animation.Name);
 
-    /// <summary>Follows a step of the walker.</summary>
-    public void Step(Walker walker)
+    /// <summary>Follows a step of the hero.</summary>
+    /// <param name="walker">Where she went.</param>
+    /// <param name="moment">What she did.</param>
+    public void Step(Walker walker, in ActionMoment moment)
     {
+        if (moment.Action != HeroAction.Walk)
+        {
+            ShowAction(moment, SeenSide.From(walker.Facing));
+            return;
+        }
+
         Vector2 way = walker.Feet - walker.PreviousFeet;
         Vector2 goingTo = FindGoingTo(walker.WantedVelocity, way);
+
+        if (isActing && goingTo == Vector2.Zero)
+        {
+            ShowNextOfAction();
+        }
+
+        if (isActing && goingTo == Vector2.Zero && !acting.HasEnded)
+        {
+            return;
+        }
+
+        isActing = false;
         stepsWithoutWay = IsShort(way.X) && IsShort(way.Y) ? stepsWithoutWay + 1 : 0;
         wantedSide = goingTo == Vector2.Zero ? SeenSide.From(walker.Facing) : SeenSide.From(goingTo, wantedSide);
         TurnToWantedSide();
@@ -71,6 +107,64 @@ internal sealed class HeroAnimator
         }
 
         ShowSide();
+    }
+
+    private void ShowAction(in ActionMoment moment, SeenSide side)
+    {
+        string name = animations.GetName(HeroMotion.Of(moment.Action), side);
+
+        if (!isActing || moment.Number != actionNumber)
+        {
+            isActing = true;
+            actionNumber = moment.Number;
+            acting.Play(name);
+
+            // Afterward she goes on from standing, to the side to which she looks now.
+            wantedSide = side;
+            turnedTo = side.Index;
+            moving.Play(animations.GetName(HeroMotion.Stand, side));
+            moving.Step();
+        }
+
+        if (FindFrame(moment, acting.Animation) is int frame)
+        {
+            acting.Play(name, frame);
+            acting.Step();
+        }
+        else
+        {
+            ShowNextOfAction();
+        }
+    }
+
+    /// <summary>Goes on with the pictures at their own speed. The streak of a blade that no longer hits is left out.</summary>
+    private void ShowNextOfAction()
+    {
+        if (acting.Animation.FindFrame(HeroMotion.SwingOverMoment) is int swingOver && acting.Frame < swingOver)
+        {
+            acting.Play(acting.Animation.Name, swingOver);
+        }
+
+        acting.Step();
+    }
+
+    /// <summary>Finds the picture that belongs to a moment of the rules, or null when the pictures go on at their own speed.</summary>
+    private static int? FindFrame(ActionMoment moment, SpriteAnimation animation)
+    {
+        return moment switch
+        {
+            { Action: HeroAction.Swing, Part: ActionPart.Before } => FindBetween(null, HeroMotion.SwingMoment),
+            { Action: HeroAction.Swing, Part: ActionPart.Main } => FindBetween(HeroMotion.SwingMoment, HeroMotion.SwingOverMoment),
+            { Action: HeroAction.Roll } => FindBetween(null, HeroMotion.FootDownMoment),
+            _ => null,
+        };
+
+        int? FindBetween(string? firstMoment, string endMoment)
+        {
+            int first = firstMoment is null ? 0 : animation.FindFrame(firstMoment) ?? 0;
+            int end = animation.FindFrame(endMoment) ?? animation.FrameCount;
+            return first + (int)((end - first) * moment.Progress);
+        }
     }
 
     private static bool IsShort(float way)

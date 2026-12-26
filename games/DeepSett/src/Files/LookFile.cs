@@ -32,6 +32,15 @@ internal sealed record LookFile
     [DataValue("The shadow on the ground below the hero. Her pictures come from the art program.")]
     public required ShapesLook HeroShadow { get; init; }
 
+    [DataValue("The enemies.")]
+    public required EnemyLooks Enemies { get; init; }
+
+    [DataValue("What a toad spits, from the middle of its box on the ground.")]
+    public required ShapesLook Spit { get; init; }
+
+    [DataValue("Everything that shows how a fight goes.")]
+    public required FightLook Fight { get; init; }
+
     [DataValue("The boxes that a development key shows.")]
     public required BoxesLook Boxes { get; init; }
 
@@ -50,6 +59,12 @@ internal sealed record ViewLook
 
     [DataValue("The number of tiles from the bottom to the top.", Minimum = 1, Maximum = 1000)]
     public required float TilesHigh { get; init; }
+
+    /// <summary>Says how many pixels of the screen a tile has.</summary>
+    public float GetTileSize(ScreenSize screen)
+    {
+        return MathF.Min(screen.Width / TilesWide, screen.Height / TilesHigh);
+    }
 }
 
 /// <summary>A kind of flat ground.</summary>
@@ -117,6 +132,88 @@ internal sealed record ShapeLook
     public required Color Color { get; init; }
 }
 
+/// <summary>How the enemies look.</summary>
+internal sealed record EnemyLooks
+{
+    [DataValue("The rat.")]
+    public required EnemyLook Rat { get; init; }
+
+    [DataValue("The boar.")]
+    public required EnemyLook Boar { get; init; }
+
+    [DataValue("The toad.")]
+    public required EnemyLook Toad { get; init; }
+}
+
+/// <summary>How one kind of enemy looks. Its shapes count from the middle of the box at its feet.</summary>
+internal sealed record EnemyLook
+{
+    [DataValue("Its shadow on the ground.")]
+    public required ShapesLook Shadow { get; init; }
+
+    [DataValue("Its body.")]
+    public required ShapesLook Body { get; init; }
+
+    [DataValue("Its head. It shows where the enemy looks, and where its attack will go.")]
+    public required ShapesLook Head { get; init; }
+
+    [DataValue("How far the head goes from the middle of the body to the side where it looks.", Minimum = 0, Maximum = 10)]
+    public required float HeadTiles { get; init; }
+
+    [DataValue("How high above the feet the signs show that it warns or is dazed.", Minimum = 0, Maximum = 10)]
+    public required float SignUp { get; init; }
+
+    [DataValue("How far it draws back until the end of its warning.", Minimum = 0, Maximum = 5)]
+    public required float DrawsBackTiles { get; init; }
+
+    [DataValue("How many times larger it is at the end of its warning. 1 is no larger.", Minimum = 0.1, Maximum = 5)]
+    public required float SwellsTo { get; init; }
+}
+
+/// <summary>Everything that shows how a fight goes.</summary>
+internal sealed record FightLook
+{
+    [DataValue("The sign above an enemy that will attack soon.")]
+    public required ShapesLook WarningSign { get; init; }
+
+    [DataValue("The sign above an enemy that can do nothing, after a hit or after it ran into a wall.")]
+    public required ShapesLook DazedSign { get; init; }
+
+    [DataValue("The color of an enemy that the shovel has just hit.")]
+    public required Color HitColor { get; init; }
+
+    [DataValue("How long it has this color, in seconds.", Minimum = 0, Maximum = 5)]
+    public required float SecondsOfHitColor { get; init; }
+
+    [DataValue("How long the hero shows and then does not show while she blinks, in seconds each.", Minimum = 0.02, Maximum = 5)]
+    public required float SecondsOfBlink { get; init; }
+
+    [DataValue("The color that covers everything at the end of the time in which she lies there beaten.")]
+    public required Color BeatenShade { get; init; }
+
+    [DataValue("The hits that she can still take, in the lower left corner of the picture.")]
+    public required HitsLook Hits { get; init; }
+}
+
+/// <summary>How the hits that the hero can take show.</summary>
+internal sealed record HitsLook
+{
+    [DataValue("One that is left, from the middle of its lower side.")]
+    public required ShapesLook Left { get; init; }
+
+    [DataValue("One that is lost.")]
+    public required ShapesLook Lost { get; init; }
+
+    [DataValue("How far the first one is from the left edge of the picture.", Minimum = 0, Maximum = 20)]
+    public required float Right { get; init; }
+
+    [DataValue("How far they are from the lower edge of the picture.", Minimum = 0, Maximum = 20)]
+    public required float Up { get; init; }
+
+    [DataValue("How far one is from the next.", Minimum = 0, Maximum = 20)]
+    public required float Distance { get; init; }
+}
+
 /// <summary>The kinds of plain shapes.</summary>
 [JsonConverter(typeof(DataEnumConverter<ShapeKind>))]
 internal enum ShapeKind
@@ -172,11 +269,26 @@ internal sealed record PlaceLook
     public required float Up { get; init; }
 }
 
-/// <summary>The boxes that decide where she can walk.</summary>
+/// <summary>The boxes that decide where everybody can walk, and who hits whom.</summary>
 internal sealed record BoxesLook
 {
     [DataValue("The color over the box around her feet.")]
     public required Color Hero { get; init; }
+
+    [DataValue("The color over her box while nothing can hurt her.")]
+    public required Color SafeHero { get; init; }
+
+    [DataValue("The color over the box of an enemy, and of what a toad spat.")]
+    public required Color Enemy { get; init; }
+
+    [DataValue("The color over what hurts her in this moment.")]
+    public required Color Attack { get; init; }
+
+    [DataValue("The color over the ground that her shovel would hit.")]
+    public required Color Swing { get; init; }
+
+    [DataValue("The color over the same ground while the blade hits.")]
+    public required Color HittingSwing { get; init; }
 
     [DataValue("The color over every solid tile.")]
     public required Color Solid { get; init; }
@@ -208,6 +320,12 @@ internal sealed record TextsLook
 
     [DataValue("More help, about the keys for whoever makes the game. An exported game does not show it.")]
     public required string DevelopmentHelp { get; init; }
+
+    [DataValue("The words that show while she lies there beaten.")]
+    public required string Beaten { get; init; }
+
+    [DataValue("The words that show when no enemy is left.")]
+    public required string AllEnemiesBeaten { get; init; }
 
     [DataValue("The notice after the data files were read again.")]
     public required string DataWasReadAgain { get; init; }

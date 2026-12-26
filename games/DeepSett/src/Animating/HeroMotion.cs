@@ -1,3 +1,5 @@
+using Shvlchck.Games.DeepSett.Fighting;
+
 namespace Shvlchck.Games.DeepSett.Animating;
 
 /// <summary>The names of the hero's movements. In the animation files, the side comes after them, such as <c>run-down</c>.</summary>
@@ -10,6 +12,15 @@ internal static class HeroMotion
     public const string Dig = "dig";
     public const string Hurt = "hurt";
     public const string Beaten = "beaten";
+
+    /// <summary>The moment of a swing at which the streak of the blade begins.</summary>
+    public const string SwingMoment = "swing";
+
+    /// <summary>The first picture of a swing without the streak of the blade.</summary>
+    public const string SwingOverMoment = "swing-over";
+
+    /// <summary>The moment of a roll at which she stands on her feet again.</summary>
+    public const string FootDownMoment = "foot-down";
 
     public static Gait Walk { get; } = new(
         "walk", "start-walking", ["stop-walking-1", "stop-walking-2", "stop-walking-3", "stop-walking-4"]);
@@ -25,6 +36,19 @@ internal static class HeroMotion
 
     /// <summary>Gets the movements that she can do without being on her way anywhere. They have pictures of their own size.</summary>
     public static IReadOnlyList<string> Actions { get; } = [Swing, Roll, Dig, Hurt, Beaten];
+
+    /// <summary>Gives the movement that shows an action. Walking has many, so it is not one of them.</summary>
+    public static string Of(HeroAction action)
+    {
+        return action switch
+        {
+            HeroAction.Swing => Swing,
+            HeroAction.Roll => Roll,
+            HeroAction.Hurt => Hurt,
+            HeroAction.Beaten => Beaten,
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Only an action has a movement of its own."),
+        };
+    }
 }
 
 /// <summary>A way of going, such as running.</summary>

@@ -1,0 +1,102 @@
+{
+  "$schema": "../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "mostAttackersAtOnce": 2,
+  "tilesPerSecondToMakeRoom": 2.5,
+  "secondsUntilGone": 0.4,
+  "rat": {
+    "common": {
+      "walk": {
+        "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+        "tilesPerSecond": 3.6,
+        "slowShare": 0.4,
+        "secondsToFullSpeed": 0.12,
+        "secondsToStop": 0.08,
+        "secondsToTurn": 0.08,
+        "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+        "leanToTurn": 1.2
+      },
+      "mostHits": 2,
+      "noticesWithinTiles": 6,
+      "givesUpBeyondTiles": 12,
+      "stroll": { "tiles": 1.5, "secondsOfRest": { "least": 0.6, "most": 2.5 } },
+      "waitsAtTiles": 2.6,
+      "attack": {
+        "startsWithinTiles": 2.1,
+        "secondsOfWarning": 0.45,
+        "secondsWithoutAiming": 0.2,
+        "secondsAfterAttack": 0.5,
+        "secondsUntilNext": { "least": 0.2, "most": 0.9 },
+        "tilesOfReach": 0.05,
+        "knockBack": { "tiles": 1, "seconds": 0.18 }
+      },
+      "hurt": { "knockBack": { "tiles": 1.4, "seconds": 0.2 }, "secondsDazed": 0.4, "stopsAttack": true }
+    },
+    "tilesOfLeap": 2.4,
+    "secondsOfLeap": 0.28
+  },
+  "boar": {
+    "common": {
+      "walk": {
+        "box": { "tilesWide": 0.95, "tilesHigh": 0.6 },
+        "tilesPerSecond": 2.4,
+        "slowShare": 0.4,
+        "secondsToFullSpeed": 0.25,
+        "secondsToStop": 0.15,
+        "secondsToTurn": 0.15,
+        "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+        "leanToTurn": 1.2
+      },
+      "mostHits": 4,
+      "noticesWithinTiles": 6.5,
+      "givesUpBeyondTiles": 13,
+      "stroll": { "tiles": 2, "secondsOfRest": { "least": 1.5, "most": 4 } },
+      "waitsAtTiles": 3.6,
+      "attack": {
+        "startsWithinTiles": 4.4,
+        "secondsOfWarning": 0.8,
+        "secondsWithoutAiming": 0.25,
+        "secondsAfterAttack": 0.7,
+        "secondsUntilNext": { "least": 0.6, "most": 1.6 },
+        "tilesOfReach": 0.05,
+        "knockBack": { "tiles": 2.2, "seconds": 0.25 }
+      },
+      "hurt": { "knockBack": { "tiles": 0.6, "seconds": 0.15 }, "secondsDazed": 0.25, "stopsAttack": false }
+    },
+    "tilesOfCharge": 8,
+    "tilesPerSecondOfCharge": 8.5,
+    "secondsDazedByWall": 1.6
+  },
+  "toad": {
+    "common": {
+      "walk": {
+        "box": { "tilesWide": 0.75, "tilesHigh": 0.45 },
+        "tilesPerSecond": 1.8,
+        "slowShare": 0.5,
+        "secondsToFullSpeed": 0.15,
+        "secondsToStop": 0.1,
+        "secondsToTurn": 0.1,
+        "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+        "leanToTurn": 1.2
+      },
+      "mostHits": 2,
+      "noticesWithinTiles": 6,
+      "givesUpBeyondTiles": 11,
+      "stroll": { "tiles": 1, "secondsOfRest": { "least": 1.5, "most": 4 } },
+      "waitsAtTiles": 4,
+      "attack": {
+        "startsWithinTiles": 4.7,
+        "secondsOfWarning": 0.6,
+        "secondsWithoutAiming": 0.15,
+        "secondsAfterAttack": 0.4,
+        "secondsUntilNext": { "least": 1, "most": 2 },
+        "tilesOfReach": 0,
+        "knockBack": { "tiles": 0.8, "seconds": 0.15 }
+      },
+      "hurt": { "knockBack": { "tiles": 1.6, "seconds": 0.2 }, "secondsDazed": 0.5, "stopsAttack": true }
+    },
+    "tilesPerSecondOfSpit": 5.5,
+    "tilesOfSpit": 8,
+    "spitSize": 0.35
+  }
+}

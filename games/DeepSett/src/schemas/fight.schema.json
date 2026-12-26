@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fight",
+  "description": "How the hero fights: her swing, her roll and what happens when something hits her. Distances are in tiles, and times in seconds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "mostHits": {
+      "description": "How many hits she can take. The last one beats her.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "swing": {
+      "description": "The swing of the shovel.",
+      "type": "object",
+      "properties": {
+        "secondsBeforeHit": {
+          "description": "The wind-up: how long it takes from the button to the first moment that can hit.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "secondsOfHit": {
+          "description": "How long the blade can hit. Its streak shows for exactly this time.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 2
+        },
+        "secondsAfterHit": {
+          "description": "How long she needs after that until she can swing again or walk at full speed.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "speedShare": {
+          "description": "How much of her speed is left while she swings. 0 makes her stand still, and 1 does not slow her down.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tilesOfReach": {
+          "description": "How far the blade hits, from the middle of the box at her feet. The area is a circle that is cut off behind her.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "tilesBehind": {
+          "description": "How far behind her middle the circle is cut off. More also hits what stands right beside her.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "secondsBeforeHit",
+        "secondsOfHit",
+        "secondsAfterHit",
+        "speedShare",
+        "tilesOfReach",
+        "tilesBehind"
+      ],
+      "additionalProperties": false
+    },
+    "roll": {
+      "description": "The roll that dodges.",
+      "type": "object",
+      "properties": {
+        "tiles": {
+          "description": "How far she rolls when nothing is in the way.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "seconds": {
+          "description": "How long the roll takes. She cannot be steered meanwhile.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        },
+        "endSpeedShare": {
+          "description": "How fast she still is at the end of the roll, as a part of the speed at its start.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "secondsSafe": {
+          "description": "How long nothing can hurt her, from the start of the roll. More than 'seconds' makes no difference.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsUntilNext": {
+          "description": "How long she needs after a roll until she can roll again.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "tiles",
+        "seconds",
+        "endSpeedShare",
+        "secondsSafe",
+        "secondsUntilNext"
+      ],
+      "additionalProperties": false
+    },
+    "hurt": {
+      "description": "What happens to her when something hits her.",
+      "type": "object",
+      "properties": {
+        "secondsWithoutControl": {
+          "description": "How long the player cannot steer her.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsSafe": {
+          "description": "How long nothing can hurt her again, from the hit on. She blinks meanwhile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "secondsWithoutControl",
+        "secondsSafe"
+      ],
+      "additionalProperties": false
+    },
+    "secondsRemembered": {
+      "description": "How long a press of a button still counts when she cannot do it yet. More forgives pressing early, and too much makes her do things that the player no longer wants.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "secondsOfImpact": {
+      "description": "How long everything stands still when a blow lands, which makes it feel heavy. 0 turns it off.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.5
+    },
+    "secondsBeaten": {
+      "description": "How long she lies there after the last hit, until the area starts again.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    }
+  },
+  "required": [
+    "formatVersion",
+    "mostHits",
+    "swing",
+    "roll",
+    "hurt",
+    "secondsRemembered",
+    "secondsOfImpact",
+    "secondsBeaten"
+  ],
+  "additionalProperties": false
+}

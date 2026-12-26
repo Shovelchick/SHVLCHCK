@@ -11,7 +11,10 @@
       ",": { "shape": "empty", "mark": "soft-ground" },
       "T": { "shape": "solid", "mark": "tree" },
       "o": { "shape": "solid", "mark": "stone" },
-      "p": { "shape": "solid", "mark": "post" }
+      "p": { "shape": "solid", "mark": "post" },
+      "r": { "shape": "empty", "mark": "rat" },
+      "b": { "shape": "empty", "mark": "boar" },
+      "t": { "shape": "empty", "mark": "toad" }
     },
     "rows": [
       "############################################",

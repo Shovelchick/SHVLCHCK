@@ -17,7 +17,7 @@ internal sealed record AreaFile
 
     [DataValue(
         "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where "
-            + "she stands at first, and the map needs exactly one. All other marks are names from 'grounds' or 'things' in look.json. A "
+            + "she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live. All other marks are names from 'grounds' or 'things' in look.json. A "
             + "solid tile without a mark is a wall.")]
     public required TileMapEntry Map { get; init; }
 }

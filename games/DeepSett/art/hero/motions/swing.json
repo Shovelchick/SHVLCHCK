@@ -8,7 +8,7 @@
   "repeats": false,
   "after": "stand",
   "streak": { "from": 3, "to": 13 },
-  "moments": [{ "name": "swing", "frame": 3 }],
+  "moments": [{ "name": "swing", "frame": 3 }, { "name": "swing-over", "frame": 14 }],
   "keys": [
     { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
     { "at": 0, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },

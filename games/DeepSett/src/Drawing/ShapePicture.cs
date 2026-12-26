@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Graphics;
 
@@ -25,13 +26,30 @@ internal sealed class ShapePicture : IDisposable
     /// <param name="frame">The frame.</param>
     /// <param name="feet">Where the feet are, in tiles.</param>
     /// <param name="scale">How many times larger than usual it is.</param>
-    public void Draw(Frame frame, Vector2 feet, float scale = 1f)
+    /// <param name="layer">What it covers. See <see cref="DrawLayer"/>.</param>
+    /// <param name="opacity">How much it covers what is behind it, from 0 to 1.</param>
+    public void Draw(Frame frame, Vector2 feet, float scale = 1f, int layer = DrawLayer.Standing, float opacity = 1f)
     {
         frame.Draw(new Sprite(sheet)
         {
             Position = new Vector3(feet + (middle * scale), 0f),
             Size = size * scale,
-            Layer = DrawLayer.Standing,
+            Layer = layer,
+            Tint = Color.White with { Alpha = opacity },
+        });
+    }
+
+    /// <summary>Draws it on top of the world, at a place on the screen that no camera changes.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="feet">Where the feet are, in pixels from the upper left corner of the screen.</param>
+    /// <param name="tileSize">How many pixels of the screen a tile has.</param>
+    public void DrawOnScreen(Frame frame, Vector2 feet, float tileSize)
+    {
+        frame.DrawOnScreen(new Sprite(sheet)
+        {
+            Position = new Vector3(feet + (new Vector2(middle.X, -middle.Y) * tileSize), 0f),
+            Size = size * tileSize,
+            Layer = DrawLayer.Panel,
         });
     }
 

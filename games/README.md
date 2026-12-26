@@ -15,7 +15,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 | **Marble Run** | Roll a marble to the finish of three 3D courses before the time runs out. It has menus, best times, sounds and scenery | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | [Download](MarbleRun/release/MarbleRun.zip) |
 | **Jukebox** | Plays songs of the Soundtrack Editor, also your own when you drag them onto the window. Buttons change the song while it plays, and a bar shows each of its seven layers | [Manual](Jukebox/docs/manual.md) | [Source](Jukebox/src) | [Download](Jukebox/release/Jukebox.zip) |
 | **Spadework** | A 2D platformer in pixel art. Its hero digs, jumps and rides platforms through three levels with creatures, seeds and hidden golden eggs, with menus, sounds, kept progress and music that follows what happens | [Manual](Spadework/docs/manual.md) | [Source](Spadework/src) | [Download](Spadework/release/Spadework.zip) |
-| **Deep Sett** | Unfinished: the start of a role-playing game seen from above. So far its hero runs around one test area | [Manual](DeepSett/docs/manual.md) | [Source](DeepSett/src) | |
+| **Deep Sett** | Unfinished: the start of a role-playing game seen from above. So far its hero fights three kinds of enemy in one test area | [Manual](DeepSett/docs/manual.md) | [Source](DeepSett/src) | |
 | **Starter** | The game that the `new` command copies: a title screen, a ball to steer until the time is up, a pause menu and a result screen | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
 
 ## Test programs

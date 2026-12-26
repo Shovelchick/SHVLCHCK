@@ -4,14 +4,15 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Drawing;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.DeepSett;
 
-/// <summary>The hero walks through an area that is seen from above. This class connects it to the player and the picture.</summary>
+/// <summary>The hero walks and fights in an area that is seen from above. This class connects it to the player and the picture.</summary>
 internal sealed class DeepSettGame : Game
 {
     private readonly GameData data;
@@ -19,19 +20,21 @@ internal sealed class DeepSettGame : Game
     private readonly int stepsPerSecond;
     private readonly int pixelsPerTile;
     private readonly SafePlayerFiles playerFiles;
+    private readonly RandomNumbers random;
     private GameFiles files;
     private LevelCamera camera;
     private Devices? devices;
     private Painters? painters;
     private bool areBoxesShown;
 
-    /// <summary>Whether the hero could move in the last step. Behind a menu everything stands still.</summary>
+    /// <summary>Whether anything could move in the last step. Behind a menu everything stands still, and for a moment after a blow.</summary>
     private bool isMoving;
 
     public DeepSettGame(GameStart start)
     {
         data = start.Data;
         isExported = start.IsExported;
+        random = start.Random;
         GameFile gameFile = data.ReadGameFile();
         stepsPerSecond = gameFile.StepsPerSecond;
         pixelsPerTile = gameFile.PixelArt?.PixelsPerUnit
@@ -42,7 +45,7 @@ internal sealed class DeepSettGame : Game
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, settings);
-        PutHeroAt(files.Area.Start);
+        StartRun();
     }
 
     /// <summary>Gets the screens that lead through the game.</summary>
@@ -50,7 +53,10 @@ internal sealed class DeepSettGame : Game
 
     public Area Area => files.Area;
 
-    public Walker Hero { get; private set; }
+    /// <summary>Gets the hero and the enemies in the area.</summary>
+    public AreaRun Run { get; private set; }
+
+    public Hero Hero => Run.Hero;
 
     /// <summary>Gets what decides which picture of the hero shows.</summary>
     public HeroAnimator Animator { get; private set; }
@@ -115,7 +121,24 @@ internal sealed class DeepSettGame : Game
         }
         else if (Flow.Menu is null)
         {
-            loaded.Texts.DrawHelp(frame, isExported);
+            DrawWordsOfGame(frame, loaded.Texts);
+        }
+    }
+
+    private void DrawWordsOfGame(Frame frame, TextPainter texts)
+    {
+        if (Hero.Action == HeroAction.Beaten)
+        {
+            texts.DrawLines(frame, files.Look.Texts.Beaten);
+        }
+        else if (Area.Enemies.Count > 0 && Run.Enemies.All.Count == 0)
+        {
+            texts.DrawLines(frame, files.Look.Texts.AllEnemiesBeaten);
+        }
+        else if (!Run.Enemies.IsAnyoneAfterHero)
+        {
+            // In a fight the panel would hide who comes from above.
+            texts.DrawHelp(frame, isExported);
         }
     }
 
@@ -126,17 +149,37 @@ internal sealed class DeepSettGame : Game
         Camera view = camera.GetCamera(blend, frame.ScreenSize);
         frame.UseCamera(view);
         frame.Clear(files.Look.Outside);
-        loaded.Area.Draw(frame, view, Area, Hero, Animator, blend);
+        TileRange visible = AreaPainter.FindVisibleTiles(frame, view);
+        loaded.Area.Draw(frame, visible, Run, Animator, blend);
 
         if (areBoxesShown)
         {
-            loaded.Area.DrawBoxes(frame, view, Area, Hero, blend);
+            loaded.Boxes.Draw(frame, visible, Run, blend);
         }
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.Menus.Draw(frame, menu);
             loaded.Menus.DrawProblem(frame, playerFiles.Problem, files.Menus.PlayerFiles);
+        }
+        else
+        {
+            DrawBeatenShade(frame, loaded.Rectangles);
+            loaded.Hits.Draw(frame, Hero, files.Rules.Fight.MostHits);
+        }
+    }
+
+    /// <summary>Covers the picture more and more until the area starts again.</summary>
+    private void DrawBeatenShade(Frame frame, PlainRectangles rectangles)
+    {
+        const float ProgressAtStart = 0.6f;
+        float progress = Hero.Action == HeroAction.Beaten ? Hero.Moment.Progress : 0f;
+
+        if (progress > ProgressAtStart)
+        {
+            Color shade = files.Look.Fight.BeatenShade;
+            float opacity = (progress - ProgressAtStart) / (1f - ProgressAtStart);
+            rectangles.CoverScreen(frame, shade with { Alpha = shade.Alpha * opacity });
         }
     }
 
@@ -146,8 +189,8 @@ internal sealed class DeepSettGame : Game
         Flow.Menu?.ReportState(state);
         state.Add("area", Area.Name);
         state.Add("feet", Hero.Feet);
-        state.Add("velocity", Hero.Velocity);
-        state.Add("facing", Hero.Facing);
+        state.Add("velocity", Hero.Walker.Velocity);
+        state.Add("facing", Hero.Walker.Facing);
         state.Add("animation", Animator.Player.Animation.Name);
         state.Add("picture", Animator.Player.Frame);
         state.Add("ground", Area.GetMark((int)MathF.Floor(Hero.Feet.X), (int)MathF.Floor(Hero.Feet.Y)));
@@ -155,6 +198,7 @@ internal sealed class DeepSettGame : Game
         state.Add("areBoxesShown", areBoxesShown);
         state.Add("animationScreen", AnimationScreen?.Viewer.Name);
         state.Add("notice", Notice?.Text);
+        FightReport.Add(state, Run);
         state.Add("playerFileProblem", playerFiles.Problem);
         Flow.Settings.Current.ReportState(state.AddGroup("settings"));
     }
@@ -167,17 +211,34 @@ internal sealed class DeepSettGame : Game
 
         if (isMoving)
         {
-            Hero.Step(ReadSteering(input), isSlow: input.IsDown("walk-slowly"));
-            Animator.Step(Hero);
-            camera.Follow(Hero.Feet, input.ScreenSize);
+            Run.Step(ReadHeroInput(input));
+            isMoving = !Run.StoodStill;
+        }
+
+        if (isMoving)
+        {
+            FollowRun(input.ScreenSize);
         }
     }
 
-    private static Vector2 ReadSteering(InputState input)
+    private void FollowRun(ScreenSize screen)
     {
-        return new Vector2(
+        if (Run.HasStartedAgain)
+        {
+            Animator = CreateAnimator();
+            camera.JumpTo(Hero.Feet);
+        }
+
+        Animator.Step(Hero.Walker, Hero.Moment);
+        camera.Follow(Hero.Feet, screen);
+    }
+
+    private static HeroInput ReadHeroInput(InputState input)
+    {
+        Vector2 steering = new(
             input.GetStrength("move-right") - input.GetStrength("move-left"),
             input.GetStrength("move-up") - input.GetStrength("move-down"));
+        return new HeroInput(steering, input.IsDown("walk-slowly"), input.WasPressed("swing"), input.WasPressed("roll"));
     }
 
     private static void UseAnimationScreen(AnimationScreen screen, InputState input)
@@ -229,13 +290,18 @@ internal sealed class DeepSettGame : Game
         {
             AnimationScreen = AnimationScreen is null ? CreateAnimationScreen(Animator.Shown) : null;
         }
+
+        if (input.WasPressed("start-again"))
+        {
+            StartRun();
+        }
     }
 
     private void FollowMenus(GameWindow window, bool wasFullScreen)
     {
         if (Flow.IsNewGame)
         {
-            PutHeroAt(Area.Start);
+            StartRun();
         }
 
         // The window may refuse, so this is asked for only when the player switches it.
@@ -265,16 +331,15 @@ internal sealed class DeepSettGame : Game
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
             Flow.UseMenus(newFiles.Menus);
 
-            GetPainters().Area.Dispose();
-            GetPainters().Hero.Dispose();
+            GetPainters().DisposePictures();
             painters = newPainters;
             files = newFiles;
-            PutHeroAt(Hero.Feet);
+            StartRun(Hero.Feet);
 
-            if (!Hero.HasRoom)
+            if (!Hero.Walker.HasRoom)
             {
                 // Her box has grown, or the area has changed around her.
-                PutHeroAt(Area.Start);
+                StartRun();
             }
 
             AnimationScreen = AnimationScreen is null ? null : CreateAnimationScreen(new SeenMotion(AnimationScreen.Motion, AnimationScreen.Side));
@@ -289,13 +354,20 @@ internal sealed class DeepSettGame : Game
         }
     }
 
-    [MemberNotNull(nameof(Hero), nameof(Animator), nameof(camera))]
-    private void PutHeroAt(Vector2 feet)
+    /// <summary>Begins with all hits and all enemies.</summary>
+    /// <param name="feet">Where the hero begins, or null for the start of the area.</param>
+    [MemberNotNull(nameof(Run), nameof(Animator), nameof(camera))]
+    private void StartRun(Vector2? feet = null)
     {
-        Hero = new Walker(Area.Map, files.Walk, feet, stepsPerSecond);
-        Animator = new HeroAnimator(files.HeroAnimations, files.Hero, Hero.Facing, stepsPerSecond);
+        Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, feet);
+        Animator = CreateAnimator();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
-        camera = new LevelCamera(files.Camera, view, new Vector2(Area.Map.Columns, Area.Map.Rows), feet, stepsPerSecond);
+        camera = new LevelCamera(files.Camera, view, new Vector2(Area.Map.Columns, Area.Map.Rows), Hero.Feet, stepsPerSecond);
+    }
+
+    private HeroAnimator CreateAnimator()
+    {
+        return new HeroAnimator(files.HeroAnimations, files.Hero, Hero.Walker.Facing, stepsPerSecond);
     }
 
     private AnimationScreen CreateAnimationScreen(SeenMotion shown)
@@ -310,10 +382,16 @@ internal sealed class DeepSettGame : Game
         Font menuFont = LoadFont(from.Menus.Style.Font, files.Menus.Style.Font, painters?.MenuFont, loaded.Graphics);
 
         HeroPicture hero = new(from.HeroAnimations, from.Look.HeroShadow, pixelsPerTile, loaded.Graphics);
+        FighterPainter fighters = new(from.Look, hero, from.Rules.Walk.Box, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics);
+        PlainRectangles rectangles = new(loaded.PlainSquare);
 
         return new Painters(
-            new AreaPainter(from.Look, hero, from.Walk.Box, pixelsPerTile, loaded.PlainSquare, loaded.Graphics),
+            new AreaPainter(from.Look, fighters, pixelsPerTile, rectangles, loaded.Graphics),
             hero,
+            fighters,
+            new HitsPainter(from.Look.Fight.Hits, from.Look.View, pixelsPerTile, loaded.Graphics),
+            rectangles,
+            new BoxPainter(from.Look.Boxes, from.Rules, pixelsPerTile, rectangles),
             new AnimationScreenPainter(from.Look.AnimationScreen, from.Look.View, hero, loaded.PlainSquare),
             new TextPainter(from.Look.Texts, from.Look.View, textFont, loaded.PlainSquare),
             new MenuPainter(from.Menus.Style, menuFont, loaded.Graphics),
@@ -348,9 +426,23 @@ internal sealed class DeepSettGame : Game
     private sealed record Painters(
         AreaPainter Area,
         HeroPicture Hero,
+        FighterPainter Fighters,
+        HitsPainter Hits,
+        PlainRectangles Rectangles,
+        BoxPainter Boxes,
         AnimationScreenPainter AnimationScreen,
         TextPainter Texts,
         MenuPainter Menus,
         Font TextFont,
-        Font MenuFont);
+        Font MenuFont)
+    {
+        /// <summary>Frees the pictures. The fonts stay, because the next painters can use them too.</summary>
+        public void DisposePictures()
+        {
+            Area.Dispose();
+            Hero.Dispose();
+            Fighters.Dispose();
+            Hits.Dispose();
+        }
+    }
 }

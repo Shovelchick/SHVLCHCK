@@ -1,0 +1,1081 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "enemies",
+  "description": "How the enemies move, warn and attack. Where they live is in each area. Distances are in tiles, and times in seconds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "mostAttackersAtOnce": {
+      "description": "How many of them may warn or attack at the same time. The others wait for their turn, so that a group stays fair.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "tilesPerSecondToMakeRoom": {
+      "description": "How fast they make room for each other and for the hero, in tiles per second. With 0 they can stand in each other.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "secondsUntilGone": {
+      "description": "How long somebody who is beaten is still there.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "rat": {
+      "description": "The rat. It comes close, crouches and leaps at her.",
+      "type": "object",
+      "properties": {
+        "common": {
+          "description": "What it shares with the other kinds.",
+          "type": "object",
+          "properties": {
+            "walk": {
+              "description": "How it walks. 'slowShare' is for strolling around while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "box": {
+                  "description": "The box around the feet that walls stop. The picture is higher, so the head can cover what is behind.",
+                  "type": "object",
+                  "properties": {
+                    "tilesWide": {
+                      "description": "How wide it is, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    },
+                    "tilesHigh": {
+                      "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "tilesWide",
+                    "tilesHigh"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesPerSecond": {
+                  "description": "The speed, in tiles per second. It is the same in every direction.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "slowShare": {
+                  "description": "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a little is slow without it.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 1
+                },
+                "secondsToFullSpeed": {
+                  "description": "How long it takes to get from standing to the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToStop": {
+                  "description": "How long it takes to stop from the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToTurn": {
+                  "description": "How long it takes to get rid of the full speed when the player steers to the other side. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "cornerHelp": {
+                  "description": "The help for getting around a corner that is only just in the way.",
+                  "type": "object",
+                  "properties": {
+                    "tilesAside": {
+                      "description": "How far somebody goes aside for it by themselves, in tiles. 0 turns the help off.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "mostLean": {
+                      "description": "How far a stick may lean to the side while the player still walks straight, as a part of the way ahead. 0 is not at all, and 1 is a diagonal.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "tilesAside",
+                    "mostLean"
+                  ],
+                  "additionalProperties": false
+                },
+                "leanToTurn": {
+                  "description": "How much farther than to the side that is seen now the player must steer to another one before it is seen. 1 is no farther. More keeps the picture from flickering when a stick points diagonally.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "box",
+                "tilesPerSecond",
+                "slowShare",
+                "secondsToFullSpeed",
+                "secondsToStop",
+                "secondsToTurn",
+                "cornerHelp",
+                "leanToTurn"
+              ],
+              "additionalProperties": false
+            },
+            "mostHits": {
+              "description": "How many blows beat it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "noticesWithinTiles": {
+              "description": "From how far away it notices her, when no wall is between them.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "givesUpBeyondTiles": {
+              "description": "How far away she must be before it gives up and goes home. It must be more than 'noticesWithinTiles'.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "stroll": {
+              "description": "How it strolls around its home while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "description": "How far from home it goes, to each side.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "secondsOfRest": {
+                  "description": "How long it stands before it goes somewhere else.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "tiles",
+                "secondsOfRest"
+              ],
+              "additionalProperties": false
+            },
+            "waitsAtTiles": {
+              "description": "How far from her it waits between two attacks. It steps back when she comes much closer.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "attack": {
+              "description": "How it attacks.",
+              "type": "object",
+              "properties": {
+                "startsWithinTiles": {
+                  "description": "How near she must be. Keep it below 5, so that the warning is always on the screen.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "secondsOfWarning": {
+                  "description": "How long it warns before it attacks. Less is harder.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "secondsWithoutAiming": {
+                  "description": "How long before the attack it stops aiming. From then on it attacks to where she was, so she can step aside. Less is harder.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "secondsAfterAttack": {
+                  "description": "How long it stands still after an attack.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "secondsUntilNext": {
+                  "description": "How long it then waits until it wants to attack again.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesOfReach": {
+                  "description": "How far beyond its own box it hits, or beyond the box of its spit. More is harder to dodge.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "knockBack": {
+                  "description": "How its attack pushes her away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "startsWithinTiles",
+                "secondsOfWarning",
+                "secondsWithoutAiming",
+                "secondsAfterAttack",
+                "secondsUntilNext",
+                "tilesOfReach",
+                "knockBack"
+              ],
+              "additionalProperties": false
+            },
+            "hurt": {
+              "description": "What happens when the shovel hits it.",
+              "type": "object",
+              "properties": {
+                "knockBack": {
+                  "description": "How it is pushed away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "secondsDazed": {
+                  "description": "How long it can do nothing, from the hit on.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "stopsAttack": {
+                  "description": "Whether a hit stops its warning and its attack, and pushes it away meanwhile.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "knockBack",
+                "secondsDazed",
+                "stopsAttack"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "walk",
+            "mostHits",
+            "noticesWithinTiles",
+            "givesUpBeyondTiles",
+            "stroll",
+            "waitsAtTiles",
+            "attack",
+            "hurt"
+          ],
+          "additionalProperties": false
+        },
+        "tilesOfLeap": {
+          "description": "How far it leaps when nothing is in the way.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "secondsOfLeap": {
+          "description": "How long a leap takes.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "common",
+        "tilesOfLeap",
+        "secondsOfLeap"
+      ],
+      "additionalProperties": false
+    },
+    "boar": {
+      "description": "The boar. It runs straight ahead from far away. Hits do not stop it, but walls do.",
+      "type": "object",
+      "properties": {
+        "common": {
+          "description": "What it shares with the other kinds.",
+          "type": "object",
+          "properties": {
+            "walk": {
+              "description": "How it walks. 'slowShare' is for strolling around while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "box": {
+                  "description": "The box around the feet that walls stop. The picture is higher, so the head can cover what is behind.",
+                  "type": "object",
+                  "properties": {
+                    "tilesWide": {
+                      "description": "How wide it is, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    },
+                    "tilesHigh": {
+                      "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "tilesWide",
+                    "tilesHigh"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesPerSecond": {
+                  "description": "The speed, in tiles per second. It is the same in every direction.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "slowShare": {
+                  "description": "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a little is slow without it.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 1
+                },
+                "secondsToFullSpeed": {
+                  "description": "How long it takes to get from standing to the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToStop": {
+                  "description": "How long it takes to stop from the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToTurn": {
+                  "description": "How long it takes to get rid of the full speed when the player steers to the other side. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "cornerHelp": {
+                  "description": "The help for getting around a corner that is only just in the way.",
+                  "type": "object",
+                  "properties": {
+                    "tilesAside": {
+                      "description": "How far somebody goes aside for it by themselves, in tiles. 0 turns the help off.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "mostLean": {
+                      "description": "How far a stick may lean to the side while the player still walks straight, as a part of the way ahead. 0 is not at all, and 1 is a diagonal.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "tilesAside",
+                    "mostLean"
+                  ],
+                  "additionalProperties": false
+                },
+                "leanToTurn": {
+                  "description": "How much farther than to the side that is seen now the player must steer to another one before it is seen. 1 is no farther. More keeps the picture from flickering when a stick points diagonally.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "box",
+                "tilesPerSecond",
+                "slowShare",
+                "secondsToFullSpeed",
+                "secondsToStop",
+                "secondsToTurn",
+                "cornerHelp",
+                "leanToTurn"
+              ],
+              "additionalProperties": false
+            },
+            "mostHits": {
+              "description": "How many blows beat it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "noticesWithinTiles": {
+              "description": "From how far away it notices her, when no wall is between them.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "givesUpBeyondTiles": {
+              "description": "How far away she must be before it gives up and goes home. It must be more than 'noticesWithinTiles'.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "stroll": {
+              "description": "How it strolls around its home while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "description": "How far from home it goes, to each side.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "secondsOfRest": {
+                  "description": "How long it stands before it goes somewhere else.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "tiles",
+                "secondsOfRest"
+              ],
+              "additionalProperties": false
+            },
+            "waitsAtTiles": {
+              "description": "How far from her it waits between two attacks. It steps back when she comes much closer.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "attack": {
+              "description": "How it attacks.",
+              "type": "object",
+              "properties": {
+                "startsWithinTiles": {
+                  "description": "How near she must be. Keep it below 5, so that the warning is always on the screen.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "secondsOfWarning": {
+                  "description": "How long it warns before it attacks. Less is harder.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "secondsWithoutAiming": {
+                  "description": "How long before the attack it stops aiming. From then on it attacks to where she was, so she can step aside. Less is harder.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "secondsAfterAttack": {
+                  "description": "How long it stands still after an attack.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "secondsUntilNext": {
+                  "description": "How long it then waits until it wants to attack again.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesOfReach": {
+                  "description": "How far beyond its own box it hits, or beyond the box of its spit. More is harder to dodge.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "knockBack": {
+                  "description": "How its attack pushes her away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "startsWithinTiles",
+                "secondsOfWarning",
+                "secondsWithoutAiming",
+                "secondsAfterAttack",
+                "secondsUntilNext",
+                "tilesOfReach",
+                "knockBack"
+              ],
+              "additionalProperties": false
+            },
+            "hurt": {
+              "description": "What happens when the shovel hits it.",
+              "type": "object",
+              "properties": {
+                "knockBack": {
+                  "description": "How it is pushed away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "secondsDazed": {
+                  "description": "How long it can do nothing, from the hit on.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "stopsAttack": {
+                  "description": "Whether a hit stops its warning and its attack, and pushes it away meanwhile.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "knockBack",
+                "secondsDazed",
+                "stopsAttack"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "walk",
+            "mostHits",
+            "noticesWithinTiles",
+            "givesUpBeyondTiles",
+            "stroll",
+            "waitsAtTiles",
+            "attack",
+            "hurt"
+          ],
+          "additionalProperties": false
+        },
+        "tilesOfCharge": {
+          "description": "How far it runs when nothing is in the way.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "tilesPerSecondOfCharge": {
+          "description": "How fast it runs.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "secondsDazedByWall": {
+          "description": "How long it is dazed after it ran into a wall. That is the best moment to hit it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "common",
+        "tilesOfCharge",
+        "tilesPerSecondOfCharge",
+        "secondsDazedByWall"
+      ],
+      "additionalProperties": false
+    },
+    "toad": {
+      "description": "The toad. It keeps away from her and spits.",
+      "type": "object",
+      "properties": {
+        "common": {
+          "description": "What it shares with the other kinds.",
+          "type": "object",
+          "properties": {
+            "walk": {
+              "description": "How it walks. 'slowShare' is for strolling around while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "box": {
+                  "description": "The box around the feet that walls stop. The picture is higher, so the head can cover what is behind.",
+                  "type": "object",
+                  "properties": {
+                    "tilesWide": {
+                      "description": "How wide it is, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    },
+                    "tilesHigh": {
+                      "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "tilesWide",
+                    "tilesHigh"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesPerSecond": {
+                  "description": "The speed, in tiles per second. It is the same in every direction.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "slowShare": {
+                  "description": "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a little is slow without it.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 1
+                },
+                "secondsToFullSpeed": {
+                  "description": "How long it takes to get from standing to the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToStop": {
+                  "description": "How long it takes to stop from the full speed. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "secondsToTurn": {
+                  "description": "How long it takes to get rid of the full speed when the player steers to the other side. With 0 it happens at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "cornerHelp": {
+                  "description": "The help for getting around a corner that is only just in the way.",
+                  "type": "object",
+                  "properties": {
+                    "tilesAside": {
+                      "description": "How far somebody goes aside for it by themselves, in tiles. 0 turns the help off.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "mostLean": {
+                      "description": "How far a stick may lean to the side while the player still walks straight, as a part of the way ahead. 0 is not at all, and 1 is a diagonal.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "tilesAside",
+                    "mostLean"
+                  ],
+                  "additionalProperties": false
+                },
+                "leanToTurn": {
+                  "description": "How much farther than to the side that is seen now the player must steer to another one before it is seen. 1 is no farther. More keeps the picture from flickering when a stick points diagonally.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "box",
+                "tilesPerSecond",
+                "slowShare",
+                "secondsToFullSpeed",
+                "secondsToStop",
+                "secondsToTurn",
+                "cornerHelp",
+                "leanToTurn"
+              ],
+              "additionalProperties": false
+            },
+            "mostHits": {
+              "description": "How many blows beat it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "noticesWithinTiles": {
+              "description": "From how far away it notices her, when no wall is between them.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "givesUpBeyondTiles": {
+              "description": "How far away she must be before it gives up and goes home. It must be more than 'noticesWithinTiles'.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "stroll": {
+              "description": "How it strolls around its home while it has not noticed her.",
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "description": "How far from home it goes, to each side.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "secondsOfRest": {
+                  "description": "How long it stands before it goes somewhere else.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "tiles",
+                "secondsOfRest"
+              ],
+              "additionalProperties": false
+            },
+            "waitsAtTiles": {
+              "description": "How far from her it waits between two attacks. It steps back when she comes much closer.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "attack": {
+              "description": "How it attacks.",
+              "type": "object",
+              "properties": {
+                "startsWithinTiles": {
+                  "description": "How near she must be. Keep it below 5, so that the warning is always on the screen.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "secondsOfWarning": {
+                  "description": "How long it warns before it attacks. Less is harder.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "secondsWithoutAiming": {
+                  "description": "How long before the attack it stops aiming. From then on it attacks to where she was, so she can step aside. Less is harder.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "secondsAfterAttack": {
+                  "description": "How long it stands still after an attack.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "secondsUntilNext": {
+                  "description": "How long it then waits until it wants to attack again.",
+                  "type": "object",
+                  "properties": {
+                    "least": {
+                      "description": "The shortest time.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "most": {
+                      "description": "The longest time. It must not be below 'least'.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "additionalProperties": false
+                },
+                "tilesOfReach": {
+                  "description": "How far beyond its own box it hits, or beyond the box of its spit. More is harder to dodge.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "knockBack": {
+                  "description": "How its attack pushes her away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "startsWithinTiles",
+                "secondsOfWarning",
+                "secondsWithoutAiming",
+                "secondsAfterAttack",
+                "secondsUntilNext",
+                "tilesOfReach",
+                "knockBack"
+              ],
+              "additionalProperties": false
+            },
+            "hurt": {
+              "description": "What happens when the shovel hits it.",
+              "type": "object",
+              "properties": {
+                "knockBack": {
+                  "description": "How it is pushed away.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far, when nothing is in the way. Walls stop it.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "seconds": {
+                      "description": "How long it takes.",
+                      "type": "number",
+                      "minimum": 0.02,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "secondsDazed": {
+                  "description": "How long it can do nothing, from the hit on.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "stopsAttack": {
+                  "description": "Whether a hit stops its warning and its attack, and pushes it away meanwhile.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "knockBack",
+                "secondsDazed",
+                "stopsAttack"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "walk",
+            "mostHits",
+            "noticesWithinTiles",
+            "givesUpBeyondTiles",
+            "stroll",
+            "waitsAtTiles",
+            "attack",
+            "hurt"
+          ],
+          "additionalProperties": false
+        },
+        "tilesPerSecondOfSpit": {
+          "description": "How fast its spit flies.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "tilesOfSpit": {
+          "description": "How far its spit flies when nothing is in the way.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "spitSize": {
+          "description": "How wide and high the box of its spit is.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "common",
+        "tilesPerSecondOfSpit",
+        "tilesOfSpit",
+        "spitSize"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "mostAttackersAtOnce",
+    "tilesPerSecondToMakeRoom",
+    "secondsUntilGone",
+    "rat",
+    "boar",
+    "toad"
+  ],
+  "additionalProperties": false
+}

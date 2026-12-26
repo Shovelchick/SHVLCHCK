@@ -95,12 +95,12 @@ public sealed class HeroAnimatorTests
             for (int step = 0; step < stepsBefore; step++)
             {
                 other.Step(Right * 0.4f);
-                otherAnimator.Step(other);
+                otherAnimator.Step(other, default);
             }
 
             float placeBefore = (float)otherAnimator.Player.Frame / otherAnimator.Player.Animation.FrameCount;
             other.Step(Right);
-            otherAnimator.Step(other);
+            otherAnimator.Step(other, default);
             float placeAfter = (float)otherAnimator.Player.Frame / otherAnimator.Player.Animation.FrameCount;
 
             Assert.Equal("run", otherAnimator.Shown.Motion);
@@ -234,7 +234,7 @@ public sealed class HeroAnimatorTests
         for (int step = 0; step < 120; step++)
         {
             blocked.Step(Right);
-            blockedAnimator.Step(blocked);
+            blockedAnimator.Step(blocked, default);
         }
 
         Assert.Equal("stand-right", blockedAnimator.Player.Animation.Name);
@@ -251,7 +251,7 @@ public sealed class HeroAnimatorTests
         for (int step = 0; step < 90; step++)
         {
             sliding.Step(Right + Up);
-            slidingAnimator.Step(sliding);
+            slidingAnimator.Step(sliding, default);
         }
 
         Assert.Equal("up", slidingAnimator.Shown.Side.Name);
@@ -308,7 +308,7 @@ public sealed class HeroAnimatorTests
         for (int step = 0; step < 200; step++)
         {
             standing.Step(step < 60 ? Right : Vector2.Zero);
-            standingAnimator.Step(standing);
+            standingAnimator.Step(standing, default);
             names.Add(standingAnimator.Shown.Motion);
         }
 
@@ -395,7 +395,7 @@ public sealed class HeroAnimatorTests
         for (int step = 0; step < steps; step++)
         {
             walker.Step(steering);
-            animator.Step(walker);
+            animator.Step(walker, default);
         }
     }
 }

@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 36 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs around a test area, drawn from 16 sides.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 37 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs around a test area, drawn from 16 sides.
 
 | CONTENTS |
 |---|
@@ -1451,13 +1451,65 @@ Step 36 drew the hero of Deep Sett on 2026-12-26 and put her into the test area.
 - The moments are in the file: `swing` at picture 3 of the swing, `ground` and `foot-down` in the roll, `dig` and `throw` in the dig, and `ground` in `beaten`. The streak of the blade is part of the pictures.
 - The tip of the blade is about 23 pixels in front of her while she digs, so a hole that is a whole tile away is out of reach. Let her dig at her feet, or make her step forward.
 
-**What only csb can say** is whether she looks like the woman of Spadework, whether she moves well from all sides, and whether running at full stick and walking with Shift is right.
+**What only csb can say** is whether she looks like the woman of Spadework, whether she moves well from all sides, and whether running at full stick and walking with Shift is right. csb looked at her on 2026-12-26 and said that everything looks great.
+
+### What step 37 settled
+
+Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, being beaten, and a rat, a boar and a toad. [The manual](../../games/DeepSett/docs/manual.md#change-how-fighting-feels) says which values change how it feels.
+
+**The rules** (`src/Fighting` in the game)
+
+- **`AreaRun` plays one step at a time** and knows nothing about keys and pictures. `FightEvents` lists what happened in the step, for pictures, tests and later the sounds. Random numbers come only from the game, so the same seed and input give the same fight in every digit.
+- **Only the boxes on the ground count,** not the pictures above them. F6 shows them.
+- **Every number is in `fight.json` or `enemies.json`.** The schemas and the loader refuse what cannot work, such as an attack with hardly any warning.
+
+**The hero**
+
+- **A swing hits a circle around her that is cut off just behind her,** up to 1.5 tiles away. A wall stops the blade, and water does not. Every swing has a number, and an enemy remembers the last one that hit it, so no swing hits it twice.
+- **A roll starts at once, also in the middle of a swing.** Nobody should be hurt because a picture was not finished.
+- **An attack touches her only once,** whether it hurt her, was dodged or came while she blinked. So an attack that she rolled through cannot hit her when the roll is over.
+- **Presses are remembered** for 0.2 seconds, also while everything stands still for a moment after a blow.
+- **She never has to make room.** Enemies are pushed apart and away from her, so they cannot hold her in a corner.
+- **When she is beaten,** she lies there for two seconds, and the area starts again with all enemies. Saving and campfires come in step 39.
+
+**The enemies**
+
+- **Touching an enemy never hurts, only its attack does.** Each attack has a warning with a sign, during which the enemy stands still. Shortly before the end it no longer aims. All warnings start near enough to be on the screen, and a test checks it.
+- **The kinds need different answers.** A hit stops the leap of a rat. A boar ignores hits, but runs into walls and is then dazed. A toad keeps away, and its spit can be swept away.
+- **At most two attack at the same time,** whatever their number.
+
+**Finding the way** (`src/Walking/WayFinder.cs`, which moves into the engine with `Walker` in step 46)
+
+- It counts from the goal outward how far each tile is away. One count leads all enemies of a kind, and it is made anew only when the hero enters another tile. Corners are cut wherever the straight way is free.
+- **A box may be at most 0.95 tiles wide and high.** A larger one can get stuck in gaps of one tile, which a test on random maps found. The badger is larger, so it needs open ground or a way of its own.
+- Whoever follows a way goes exactly straight, with `Walker.StepTo`. With the hero's way of turning, a slow enemy swung to and fro in front of a door forever.
+
+**The pictures follow the rules.** The streak of the blade shows exactly while the blade hits, and she is back on her feet when the roll is over, whatever times the data files give them. For this the swing has a new moment, `swing-over`. The pictures themselves did not change.
+
+**How it was tested:** beside a test for each rule, thousands of seconds of random fights in random areas check in every step that nobody is in a wall, that nothing hurts her without a full warning before, and that no hit is counted twice. An automatic player with the reactions of a person beats the whole test area. A recorded fight is in `artifacts/recorded-runs/DeepSett-fight.txt`.
+
+**Where it is not perfect yet**
+
+- A rat behind a wall that is nearer to the viewer is hidden, as she is. Only its sign shows.
+- An automatic player that only runs at enemies and swings also beats the test area, with about three of its five hits lost. A person aims less well, so only playing can say whether that is too easy.
+
+**What step 38 has to know**
+
+- `EnemyPicture` draws the plain shapes of an enemy from `look.json`, and `FighterPainter` chooses the signs, the white flash and her blinking. Animated pictures replace `EnemyPicture`. They must follow `WarningProgress` and `State` of the enemy, so that a new warning time in the data still fits.
+- An enemy looks to any direction, given by `Aim`. The box on the ground of a boar is 0.95 by 0.6 tiles, of a rat 0.6 by 0.4 and of a toad 0.75 by 0.45.
+
+**What later steps have to know**
+
+- When digging opens a way, `WayFinder` has to count again. So far it does so only when the goal enters another tile.
+- The area starts again as a whole. Step 39 has to decide whether beaten enemies stay beaten when she comes back.
+
+**What only csb can say** is whether the fights feel fair and good, and which numbers should change.
 
 ***
 
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 36 its hero, [drawn from 16 sides](#what-step-36-settled), runs around [a test area](#what-step-35-settled) of plain shapes.
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 37 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a test area](#what-step-35-settled) of plain shapes.
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1517,7 +1569,7 @@ It ends with the badger beaten and driven off, not killed.
 
 #### How she looks from above
 
-The view is slanted, as in many classic RPGs: the ground is seen from above, and people are seen from the front, side and back. She stays the woman in [csb's picture](platformer/hero-reference.png). Spadework's puppet could not draw her from the front and from behind, because its parts are flat plates that are placed in depth. So [step 36](#what-step-36-settled) gave her a body with real volume, and kept her sizes, her colors and the way in which movements are written down. csb has yet to judge her.
+The view is slanted, as in many classic RPGs: the ground is seen from above, and people are seen from the front, side and back. She stays the woman in [csb's picture](platformer/hero-reference.png). Spadework's puppet could not draw her from the front and from behind, because its parts are flat plates that are placed in depth. So [step 36](#what-step-36-settled) gave her a body with real volume, and kept her sizes, her colors and the way in which movements are written down. csb said on 2026-12-26 that everything looks great.
 
 Because csb wants very fluid animation: walking and running keep 24 or more frames, her feet do not slide, the ponytail and shovel swing behind, and no animation delays the controls.
 
@@ -1531,6 +1583,7 @@ Step 33 already moved animated sprites, tile maps, moving a box through them and
 |---|---|---|
 | Things in a tile map that are wider than one tile | Engine at once, in `TileBox` | Done in step 35 |
 | Moving freely in every direction | Game, on top of `TileBox`, in `src/Walking` | Step 46 |
+| Finding the way around walls | Game, `WayFinder` in `src/Walking` | Step 46 |
 | Moving between areas, with a fade | Game | Step 46 |
 | Saving in the middle of a game, with slots | Game | Step 46 |
 | Conversations read from data | Game | Step 46 |
@@ -1577,7 +1630,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 | Risk | What we do about it |
 |---|---|
 | She looks wrong or stiff from some side | Step 36 is only her, and csb judges it before the world is drawn. The fallback is frames by an artist, which only csb can choose |
-| Fighting does not feel good | Step 37 is only fighting, with every time and distance in data |
+| Fighting does not feel good | Step 37 was only fighting, with every time and distance in data. csb plays it before step 38 |
 | The game is too much to build | Each step ends with something that runs. The side quest and the third enemy are the first to go |
 | A quest gets stuck, for example when things are done in another order | An automatic player finishes the game in the tests, and a test checks that every remembered fact a conversation asks for can be set |
 | A later update breaks old saves | Saves carry a format number from the first one |
@@ -1625,6 +1678,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 
 - The models are Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`). Opus is Anthropic's suggested starting point for long coding work. Sonnet costs half as much and suits smaller, well-defined work.
 - Higher effort is for steps that later steps are built on, where a mistake is expensive. Medium is the normal setting for both models.
+- New plans go no higher than high effort, unless csb is asked first. csb agreed to this on 2026-12-26, because higher effort uses more of their Claude allowance, and nobody has compared whether it makes a step better. Step 42 went from xhigh to high the same day.
 - Claude Fable 5.2 (`claude-fable-5-2`) costs twice as much as Opus. Use it at high effort if a step fails twice on Opus. Claude Haiku 5.5 is not suggested for any of these steps.
 - The prompts give permission for the downloads they name. Starting a step gives that permission.
 
@@ -1684,12 +1738,12 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high |
 | [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high |
 | [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
-| [37. Fight](#step-37-fight) | Next | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
-| [38. Draw the world](#step-38-draw-the-world) | Waiting | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
+| [37. Fight](#step-37-fight) | Done | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
+| [38. Draw the world](#step-38-draw-the-world) | Next | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
 | [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
 | [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
 | [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Opus 5.6 | high |
-| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | xhigh |
+| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high |
 | [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high |
 | [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
 | [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium |
@@ -2687,7 +2741,7 @@ In games/DeepSett/art, draw her facing down, up, left and right in the slanted v
 Done when csb can walk her around the test area on Windows. In your report, show enlarged pictures of each direction, say how to change a color and a pose, and say honestly where she looks stiff or wrong. Ask csb to judge before step 37 starts.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to judge her. She stands, walks, runs, starts, stops and turns in [Deep Sett](../../games/DeepSett/docs/manual.md), drawn from 16 sides, and her feet do not slide. The swing, the roll, digging, being hit and being beaten are drawn from four sides and wait for step 37 on a screen that F7 opens. All tests pass, and Spadework's pictures did not change by a single byte. [What step 36 settled](#what-step-36-settled) has the decisions and says where she is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, and csb said that everything looks great. She stands, walks, runs, starts, stops and turns in [Deep Sett](../../games/DeepSett/docs/manual.md), drawn from 16 sides, and her feet do not slide. The swing, the roll, digging, being hit and being beaten are drawn from four sides and wait for step 37 on a screen that F7 opens. All tests pass, and Spadework's pictures did not change by a single byte. [What step 36 settled](#what-step-36-settled) has the decisions and says where she is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 37: Fight
 
@@ -2704,6 +2758,8 @@ Tests cover each rule, among them: no hit lands twice, a roll really avoids, and
 
 Done when csb can fight in the test area on Windows. In your report, say which values change how fighting feels. Ask csb to play it.
 ```
+
+**Result:** done on 2026-12-26, except that csb has yet to play it. In [Deep Sett](../../games/DeepSett/docs/manual.md#fighting) she swings the shovel, rolls, is hurt, blinks, is beaten and starts again. Rats, boars and toads of plain shapes warn, attack in their own ways and find their way around walls. All tests pass, and the recorded walk of step 35 is the same in every digit. [What step 37 settled](#what-step-37-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 38: Draw the world
 
@@ -2765,7 +2821,7 @@ Done when csb can finish a small test quest on Windows.
 
 ### Step 42: Fight the badger
 
-**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** the one fight that everything leads to.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the one fight that everything leads to, and it builds on the fighting of step 37.
 
 ```text
 Do step 42 of the SHVLCHCK game engine: the giant honey badger.
