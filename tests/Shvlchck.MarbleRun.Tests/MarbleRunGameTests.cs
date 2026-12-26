@@ -3,7 +3,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;
@@ -20,6 +20,7 @@ public sealed class MarbleRunGameTests : IDisposable
     public MarbleRunGameTests()
     {
         game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+        game.Play(TestData.StartFirstCourse);
     }
 
     private Ball Marble => game.Game.Run.Marble;
@@ -28,6 +29,14 @@ public sealed class MarbleRunGameTests : IDisposable
     {
         game.Dispose();
         data.Dispose();
+    }
+
+    [Fact]
+    public void TheWallsHaveSmoothEdges()
+    {
+        using GameData ownData = GameData.Open(typeof(MarbleRunGame).Assembly);
+
+        Assert.True(ownData.ReadGameFile().SmoothEdges);
     }
 
     [Fact]
@@ -131,9 +140,11 @@ public sealed class MarbleRunGameTests : IDisposable
 
         string[] names =
         [
-            "course", "number", "count", "name", "state", "allFinished", "secondsLeft", "secondsUntilNextCourse", "message",
+            "screen", "selectedMenuText", "note", "settings", "musicVolume", "effectsVolume", "isFullScreen", "bestTimes", "course",
+            "number", "count", "name", "state", "secondsLeft", "message",
             "position", "velocity", "speed", "touchesGround", "falls", "checkpointsReached", "returnPlace", "finish",
             "checkpoints", "pitHeight", "bumpers", "platforms", "waitsForMarble", "looseMarbles",
+            "rollingSound", "isPlaying", "volume", "pitch", "effects",
         ];
 
         foreach (string name in names)
@@ -142,26 +153,20 @@ public sealed class MarbleRunGameTests : IDisposable
         }
     }
 
-    [Fact]
-    public void TheLicensesCanBeOpenedDuringTheGame()
-    {
-        // Without a window nothing opens, but the action must exist and the game must go on.
-        game.Play("press show-licenses\nwait 1 step");
-
-        Assert.Equal(3, game.StepCount);
-    }
-
     /// <summary>When a record in Files changes, this fails and says how to save its schema again.</summary>
     [Fact]
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
             (CourseFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/course.schema.json"),
+            (EffectsFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/effects.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/feel.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/camera.schema.json"),
             (HudFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/look.schema.json"),
-            (RulesFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/rules.schema.json"));
+            (MenusFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/menus.schema.json"),
+            (RulesFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/rules.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/MarbleRun/src/schemas/sounds.schema.json"));
     }
 
     private float PlayAndGetSpeed(string script)

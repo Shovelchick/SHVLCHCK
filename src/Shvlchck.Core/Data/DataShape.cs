@@ -91,7 +91,11 @@ internal sealed record GroupShape(IReadOnlyList<DataProperty> Properties) : Data
 }
 
 /// <summary>One value in a <see cref="GroupShape"/>.</summary>
-internal sealed record DataProperty(string Name, string Description, DataShape Shape, bool IsRequired);
+internal sealed record DataProperty(string Name, string Description, DataShape Shape, bool IsRequired)
+{
+    /// <summary>Whether the file can say null instead of leaving the value out. Only other programs do that.</summary>
+    public bool CanBeNull { get; init; }
+}
 
 /// <summary>What a whole data file must look like.</summary>
 /// <param name="Name">The name of the format, such as "game".</param>
@@ -103,6 +107,9 @@ internal sealed record DataFileShape(string Name, int Version, string Descriptio
     public const string VersionProperty = "formatVersion";
     public const string SchemaProperty = "$schema";
     public const string SchemaFileExtension = ".schema.json";
+
+    /// <summary>Gets which program makes the files.</summary>
+    public DataFileOrigin Origin { get; init; } = DataFileOrigin.Engine;
 
     public string SchemaFileName => Name + SchemaFileExtension;
 }

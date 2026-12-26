@@ -2,7 +2,6 @@ using System.Xml.Linq;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.New;
 using Shvlchck.Core;
-using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -28,9 +27,7 @@ public sealed class NewCommandTests : IDisposable
     public NewCommandTests()
     {
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), Solution);
-        Copy("schemas");
-        Copy("games/Starter");
-        Copy("tests/Shvlchck.Starter.Tests");
+        RepositoryCopy.Add(folder, "schemas", "games/Starter", "tests/Shvlchck.Starter.Tests");
         Directory.CreateDirectory(folder.PathTo("games", "Starter", "src", "bin"));
         Directory.CreateDirectory(folder.PathTo("games", "Starter", "release"));
         File.WriteAllText(folder.PathTo("games", "Starter", "src", "bin", "Starter.dll"), "");
@@ -71,6 +68,7 @@ public sealed class NewCommandTests : IDisposable
         Assert.Equal(ExitCode.Success, new CheckCommand(output, errors).Run(gameFolder));
         using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
         Assert.Equal(("space-rocks", "Space Rocks"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
+        Assert.Contains("\"heading\": \"Space Rocks\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
         Assert.Equal(
             File.ReadAllBytes(folder.PathTo("games", "Starter", "src", "data", "art", "parts.png")), data.ReadBytes("art/parts.png"));
     }
@@ -177,19 +175,5 @@ public sealed class NewCommandTests : IDisposable
     private int Run(string name)
     {
         return new NewCommand(output, errors).Run(folder.FullPath, name);
-    }
-
-    private void Copy(string path)
-    {
-        string source = Path.Combine(SavedSchema.FindRepository(), path);
-
-        // The files of builds may change while this test runs.
-        foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
-            .Where(file => !Path.GetRelativePath(source, file).Split(Path.DirectorySeparatorChar).Any(name => name is "bin" or "obj" or "release")))
-        {
-            string target = folder.PathTo(path, Path.GetRelativePath(source, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
-        }
     }
 }

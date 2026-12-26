@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "font": {
       "description": "The font of the text.",
@@ -51,7 +51,7 @@
       "maximum": 0.5
     },
     "largeLineHeight": {
-      "description": "How high the time and the large messages are, as a part of the height of the window.",
+      "description": "How high the time is, as a part of the height of the window.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 0.5
@@ -73,41 +73,11 @@
         "checkpoint": {
           "description": "Shown when the marble reaches a checkpoint.",
           "type": "string"
-        },
-        "finished": {
-          "description": "Shown when the marble reaches the finish.",
-          "type": "string"
-        },
-        "nextCourse": {
-          "description": "Shown under 'finished' when another course follows.",
-          "type": "string"
-        },
-        "allFinished": {
-          "description": "Shown when the last course is finished.",
-          "type": "string"
-        },
-        "beginAgain": {
-          "description": "Shown under 'allFinished'.",
-          "type": "string"
-        },
-        "lost": {
-          "description": "Shown when the time runs out.",
-          "type": "string"
-        },
-        "tryAgain": {
-          "description": "Shown under 'lost'.",
-          "type": "string"
         }
       },
       "required": [
         "ready",
-        "checkpoint",
-        "finished",
-        "nextCourse",
-        "allFinished",
-        "beginAgain",
-        "lost",
-        "tryAgain"
+        "checkpoint"
       ],
       "additionalProperties": false
     }

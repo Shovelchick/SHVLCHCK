@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "picture": "art/walker.png",
+  "pixelsPerUnit": 16,
+  "frame": { "width": 12, "height": 14, "originX": 6, "originY": 14 },
+  "animations": {
+    "stand": { "framesPerSecond": 1, "repeats": true, "moments": [], "cells": [0] },
+    "walk": {
+      "framesPerUnit": 2,
+      "usualUnitsPerSecond": 6,
+      "repeats": true,
+      "moments": [{ "name": "step", "frame": 0 }],
+      "cells": [1, 2]
+    },
+    "jump": { "framesPerSecond": 1, "repeats": true, "moments": [], "cells": [1] }
+  }
+}

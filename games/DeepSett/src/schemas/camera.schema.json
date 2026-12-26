@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "camera",
+  "description": "How the view follows the hero. Distances are in tiles, and times in seconds. Seen from above, only the width of 'waitingArea' changes anything, and not 'up' and 'down'.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "waitingArea": {
+      "description": "The area around the character in which it can move while the view waits.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "How wide it is. A small step back and forth inside it does not move the view.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "up": {
+          "description": "How far the feet can go up in the air before the view follows. A little more than the highest jump keeps the view calm. On higher ground it follows anyway.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "down": {
+          "description": "How far the feet can fall below the last ground before the view follows.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "width",
+        "up",
+        "down"
+      ],
+      "additionalProperties": false
+    },
+    "lookAhead": {
+      "description": "How far the view goes ahead of a character that moves to one side.",
+      "type": "object",
+      "properties": {
+        "distance": {
+          "description": "How far it goes to the side that the character moves to. 0 keeps the character in the middle.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "secondsBehind": {
+          "description": "How slowly the view goes ahead, in seconds. After about three times as long it is there.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "distance",
+        "secondsBehind"
+      ],
+      "additionalProperties": false
+    },
+    "heightAboveFeet": {
+      "description": "How far the middle of the picture is above the character's feet.",
+      "type": "number",
+      "minimum": -20,
+      "maximum": 20
+    },
+    "secondsBehind": {
+      "description": "How far the view stays behind a character that runs, in seconds. More is softer. With 0 it is never behind.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "secondsBehindInHeight": {
+      "description": "The same for going up and down, such as after a jump onto a higher place.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "edgeSpace": {
+      "description": "The least distance between the character's feet and the edges of the picture. In a long fall the view keeps up because of it. Only the edges of the level can bring the character nearer.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    }
+  },
+  "required": [
+    "formatVersion",
+    "waitingArea",
+    "lookAhead",
+    "heightAboveFeet",
+    "secondsBehind",
+    "secondsBehindInHeight",
+    "edgeSpace"
+  ],
+  "additionalProperties": false
+}

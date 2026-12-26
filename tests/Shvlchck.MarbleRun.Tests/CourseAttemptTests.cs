@@ -78,7 +78,7 @@ public sealed class CourseAttemptTests
     {
         CourseAttempt attempt = CreateAttempt(Road);
 
-        attempt.Run.Marble.Place(new Vector3(7f, 5f, 1f));
+        attempt.Run.Marble.PlaceAt(new Vector3(7f, 5f, 1f));
         Run(attempt, 1, Vector3.Zero);
 
         Assert.Equal(0, attempt.CheckpointsReached);
@@ -178,7 +178,7 @@ public sealed class CourseAttemptTests
     /// <summary>Puts the marble in the middle of a tile of the road, and lets the game notice it.</summary>
     private static void PlaceAndStep(CourseAttempt attempt, int column)
     {
-        attempt.Run.Marble.Place(new Vector3((column * 2f) + 1f, 0.5f, 1f));
+        attempt.Run.Marble.PlaceAt(new Vector3((column * 2f) + 1f, 0.5f, 1f));
         attempt.Step(Vector3.Zero, StepSeconds);
     }
 

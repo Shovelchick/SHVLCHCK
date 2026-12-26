@@ -35,6 +35,15 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
 
+## Choose the model and the effort
+
+For every task, step or prompt that another AI model will work on, and for the agents that you start:
+
+- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit, and do not shy away from it. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
+- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit, and without hesitation. Ask the user before you go above high.
+- Good reasons are a format or public name that others will rely on, something new in the engine, work that touches many parts, and results that are hard to check. Saving effort is never worth doing the work again.
+- Say in a few words why you chose the model and the effort, also when you did not choose Opus or high.
+
 ## Stage changes, never commit
 
 The user reviews, commits and pushes all work.
@@ -42,6 +51,7 @@ The user reviews, commits and pushes all work.
 - When a task is done, stage the files it changed, by name. Never commit or push, and do not stage with `git add .` or `git add -A`.
 - Leave changes you did not make unstaged, and tell the user about them. If a file holds both your changes and someone else's, say so.
 - Do not unstage or alter what is already staged.
+- When you write a commit message, including for a commit or push the user asks for, follow [GitHub-CommitMessage.md](.github/agents/GitHub-CommitMessage.md): a short title that says what changed, then bullet points on what and why.
 
 ## Code rules
 
@@ -61,6 +71,8 @@ Read this master file first, then the relevant specialist before acting. Special
 | Requirements, design, architecture, implementation planning | [Dotnet-CSharp-ArchitectureAndImplementationPlanning.agent.md](.github/agents/Dotnet-CSharp-ArchitectureAndImplementationPlanning.agent.md) |
 | Implement features, fix defects, review code | [Dotnet-CSharp-Coding.agent.md](.github/agents/Dotnet-CSharp-Coding.agent.md) |
 | Engine runtime work: engine/game boundary, public API, main loop, per-frame performance, native resources | [SHVLCHCK-Development.agent.md](.github/agents/SHVLCHCK-Development.agent.md) |
+| Physics library: how balls move, its public API, accuracy, speed and identical results | [SHVLCHCK-Physics.agent.md](.github/agents/SHVLCHCK-Physics.agent.md) |
+| Tile map library: its map format, how boxes move through tiles, its public API and identical results | [SHVLCHCK-TileMaps.agent.md](.github/agents/SHVLCHCK-TileMaps.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |

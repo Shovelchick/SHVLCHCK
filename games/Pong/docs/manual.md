@@ -16,6 +16,8 @@ Where the ball hits your paddle decides where it goes: the nearer to an end of t
 | On the winner screen, go back to the title | Space or Enter | Bottom button |
 | Read the licenses | F1 | Back button |
 
+The game also pauses when you switch to another window, and stays paused until you go on.
+
 ## Start the game
 
 Unpack the zip in the `release` folder next to this one, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes the zip.

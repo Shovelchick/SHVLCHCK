@@ -21,6 +21,9 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 
     public SdlGpuTextureFormat DepthFormat { get; init; }
 
+    /// <summary>How many samples the picture and its depth keep for each pixel.</summary>
+    public SdlGpuSampleCount SampleCount { get; init; }
+
     /// <summary>True for things that are mixed with what is behind them, and that hide nothing.</summary>
     public bool IsSeeThrough { get; init; }
 

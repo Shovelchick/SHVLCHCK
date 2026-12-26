@@ -9,17 +9,17 @@ namespace Shvlchck.Core.Data;
 /// It uses only what .NET's source generator prepared, so it also works in exported games. Its errors are for the
 /// programmer who wrote the type.
 /// </remarks>
-internal sealed class DataShapeBuilder(JsonSerializerOptions options)
+internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOrigin origin)
 {
     private const string SupportedTypes =
-        "Use string, bool, int, float, double, Color, an enum, another record, a list, or a dictionary with string keys.";
+        "Use string, bool, int, ulong, float, double, Color, an enum, another record, a list, or a dictionary with string keys.";
 
     /// <summary>The types that are being described right now, to notice one that contains itself.</summary>
     private readonly Stack<Type> openTypes = [];
 
-    public static GroupShape Build(JsonTypeInfo typeInfo)
+    public static GroupShape Build(JsonTypeInfo typeInfo, DataFileOrigin origin)
     {
-        return new DataShapeBuilder(typeInfo.Options).BuildGroup(typeInfo);
+        return new DataShapeBuilder(typeInfo.Options, origin).BuildGroup(typeInfo);
     }
 
     private GroupShape BuildGroup(JsonTypeInfo typeInfo)
@@ -65,9 +65,16 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options)
         DataValueAttribute rules = FindRules(property)
             ?? throw new NotSupportedException($"{fullName} needs a [DataValue(\"...\")] attribute that says what it means.");
         Type? underlyingType = Nullable.GetUnderlyingType(property.PropertyType);
-        bool isRequired = underlyingType is null && !property.IsGetNullable;
+        bool canBeAbsent = underlyingType is not null || property.IsGetNullable;
+        bool hasDefault = origin.IsOtherProgram && property.AssociatedParameter is { HasDefaultValue: true };
         return new DataProperty(
-            property.Name, rules.Description, BuildValue(underlyingType ?? property.PropertyType, rules, fullName), isRequired);
+            property.Name,
+            rules.Description,
+            BuildValue(underlyingType ?? property.PropertyType, rules, fullName),
+            IsRequired: !canBeAbsent && !hasDefault)
+        {
+            CanBeNull = origin.IsOtherProgram && canBeAbsent,
+        };
     }
 
     private static DataValueAttribute? FindRules(JsonPropertyInfo property)
@@ -98,6 +105,11 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options)
         if (type == typeof(int) || type == typeof(float) || type == typeof(double))
         {
             return new NumberShape(type == typeof(int), ToLimit(rules.Minimum), ToLimit(rules.Maximum));
+        }
+
+        if (type == typeof(ulong))
+        {
+            return new NumberShape(IsWhole: true, ToLimit(rules.Minimum) ?? 0, ToLimit(rules.Maximum) ?? ulong.MaxValue);
         }
 
         JsonTypeInfo typeInfo = options.GetTypeInfo(type);

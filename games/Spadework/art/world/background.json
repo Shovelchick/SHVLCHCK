@@ -1,0 +1,68 @@
+{
+  "$schema": "../schemas/background.schema.json",
+  "formatVersion": 1,
+  "pictures": {
+    "far": {
+      "width": 1024,
+      "height": 896,
+      "seed": 3,
+      "sky": { "material": "sky", "horizon": 130, "top": 560 },
+      "clouds": [
+        { "material": "cloud", "x": 150, "y": 250, "width": 130, "height": 34 },
+        { "material": "cloud", "x": 420, "y": 330, "width": 180, "height": 44 },
+        { "material": "cloud", "x": 660, "y": 236, "width": 90, "height": 22 },
+        { "material": "cloud", "x": 830, "y": 300, "width": 150, "height": 38 },
+        { "material": "cloud", "x": 60, "y": 430, "width": 160, "height": 36 },
+        { "material": "cloud", "x": 600, "y": 470, "width": 200, "height": 46 },
+        { "material": "cloud", "x": 960, "y": 520, "width": 110, "height": 26 },
+        { "material": "cloud", "x": 300, "y": 610, "width": 140, "height": 32 },
+        { "material": "cloud", "x": 760, "y": 680, "width": 190, "height": 42 },
+        { "material": "cloud", "x": 120, "y": 770, "width": 100, "height": 24 },
+        { "material": "cloud", "x": 520, "y": 820, "width": 130, "height": 30 }
+      ],
+      "ridges": [
+        {
+          "material": "farthestHills",
+          "height": 176,
+          "waves": [
+            { "times": 2, "height": 26, "shift": 0.1 },
+            { "times": 5, "height": 13, "shift": 0.4 },
+            { "times": 11, "height": 4, "shift": 0.2 }
+          ],
+          "rim": 2,
+          "darkBelow": 60
+        },
+        {
+          "material": "farHills",
+          "height": 136,
+          "waves": [
+            { "times": 3, "height": 18, "shift": 0.6 },
+            { "times": 7, "height": 7, "shift": 0.1 }
+          ],
+          "rim": 2,
+          "darkBelow": 70,
+          "trees": { "material": "farTrees", "kind": "pointed", "distance": 11, "share": 0.6, "leastHeight": 14, "mostHeight": 30 }
+        }
+      ]
+    },
+    "near": {
+      "width": 896,
+      "height": 224,
+      "seed": 11,
+      "clouds": [],
+      "ridges": [
+        {
+          "material": "nearHills",
+          "height": 104,
+          "waves": [
+            { "times": 2, "height": 16, "shift": 0.3 },
+            { "times": 5, "height": 7, "shift": 0.7 }
+          ],
+          "rim": 3,
+          "darkBelow": 55,
+          "trees": { "material": "nearTrees", "kind": "round", "distance": 34, "share": 0.6, "leastHeight": 34, "mostHeight": 66 }
+        }
+      ]
+    }
+  }
+}

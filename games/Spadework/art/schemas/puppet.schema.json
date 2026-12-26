@@ -1,0 +1,921 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "puppet",
+  "description": "The sizes and shapes of a person made of parts, in pixels. The person looks to the right.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "frame": {
+      "description": "The size of every picture.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "height": {
+          "description": "The height.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "feetX": {
+          "description": "How far the middle between the feet is from the left.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "feetY": {
+          "description": "How far the ground is from the top.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "feetX",
+        "feetY"
+      ],
+      "additionalProperties": false
+    },
+    "bones": {
+      "description": "How long the bones are.",
+      "type": "object",
+      "properties": {
+        "thigh": {
+          "description": "From the hip to the knee.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "shin": {
+          "description": "From the knee to the ankle.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "ankleBack": {
+          "description": "How far the ankle is behind the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "ankleHeight": {
+          "description": "How far the ankle is above the sole.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "heelBack": {
+          "description": "How far the heel is behind the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "toesFront": {
+          "description": "How far the toes are in front of the ball of the foot.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "spine": {
+          "description": "From the middle of the hips to the neck.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "neck": {
+          "description": "From the body to the head.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "upperArm": {
+          "description": "From the shoulder to the elbow.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "forearm": {
+          "description": "From the elbow to the middle of the hand.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "hipWidth": {
+          "description": "From the middle of the hips to one hip.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "shoulderWidth": {
+          "description": "From the neck to one shoulder.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "shoulderDrop": {
+          "description": "How far the shoulders are below the neck.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thigh",
+        "shin",
+        "ankleBack",
+        "ankleHeight",
+        "heelBack",
+        "toesFront",
+        "spine",
+        "neck",
+        "upperArm",
+        "forearm",
+        "hipWidth",
+        "shoulderWidth",
+        "shoulderDrop"
+      ],
+      "additionalProperties": false
+    },
+    "leg": {
+      "description": "A leg, from the hip at 0 over the knee at 1 to the ankle at 2.",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind], both from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, place across from -1 at the back to 1 at the front].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "onlyNear": {
+                "description": "Whether only the arm or leg at the side of the viewer has it. Left out, both have it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "marks",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "arm": {
+      "description": "An arm, from the shoulder at 0 over the elbow at 1 to the hand at 2.",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind], both from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, place across from -1 at the back to 1 at the front].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "onlyNear": {
+                "description": "Whether only the arm or leg at the side of the viewer has it. Left out, both have it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "marks",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "body": {
+      "description": "The body, from the neck at 0 over the waist at 1 to the hips at 2.",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the body, to the front, to the back, to each side].",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "description": "Thin lines on it. The second number of each point is an angle around the body: 0 is the middle of the front, 90 is the side that the viewer sees, and 180 is the middle of the back.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, place across from -1 at the back to 1 at the front].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "onlyNear": {
+                "description": "Whether only the arm or leg at the side of the viewer has it. Left out, both have it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "marks"
+      ],
+      "additionalProperties": false
+    },
+    "neck": {
+      "description": "The neck, from the body at 0 to the head at 1.",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick it is. Each entry is [place along the bones, thickness in front, thickness behind], both from the bone to the edge.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "bands": {
+          "description": "What it is made of, from the start to the end.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The place along the bones where it begins.",
+                "type": "number"
+              },
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "marks": {
+          "description": "Thin lines on it, such as folds.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "points": {
+                "description": "The corners of the line. Each is [place along the bones, place across from -1 at the back to 1 at the front].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "onlyNear": {
+                "description": "Whether only the arm or leg at the side of the viewer has it. Left out, both have it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openStart": {
+          "description": "How far from its start it has no line around it, so that it grows out of the part below.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "thickness",
+        "bands",
+        "marks",
+        "openStart"
+      ],
+      "additionalProperties": false
+    },
+    "foot": {
+      "description": "A boot. 0, 0 is the ball of the foot at the ground, X goes to the toes and Y goes up. Everything with X above 0 bends with the toes.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. A later one covers the ones before it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shape": {
+                "description": "What the points are.",
+                "enum": [
+                  "area",
+                  "line",
+                  "pixels"
+                ]
+              },
+              "points": {
+                "description": "The points, each as [X, Y].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "thickness": {
+                "description": "How thick a line is. Only a line needs it.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "eyes": {
+                "description": "Whether it shows only with open or only with closed eyes. Left out, it always shows.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "shape",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "headFromSide": {
+      "description": "The head from the side. 0, 0 is where it sits on the neck, X goes to the face and Y goes up.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. A later one covers the ones before it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shape": {
+                "description": "What the points are.",
+                "enum": [
+                  "area",
+                  "line",
+                  "pixels"
+                ]
+              },
+              "points": {
+                "description": "The points, each as [X, Y].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "thickness": {
+                "description": "How thick a line is. Only a line needs it.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "eyes": {
+                "description": "Whether it shows only with open or only with closed eyes. Left out, it always shows.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "shape",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "headFromFront": {
+      "description": "The head from the front, for the moment in which the person turns around.",
+      "type": "object",
+      "properties": {
+        "layers": {
+          "description": "The layers. A later one covers the ones before it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shape": {
+                "description": "What the points are.",
+                "enum": [
+                  "area",
+                  "line",
+                  "pixels"
+                ]
+              },
+              "points": {
+                "description": "The points, each as [X, Y].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "thickness": {
+                "description": "How thick a line is. Only a line needs it.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "eyes": {
+                "description": "Whether it shows only with open or only with closed eyes. Left out, it always shows.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "shape",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "hair": {
+      "description": "Hair that hangs loosely and swings. The first one is drawn first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "material": {
+            "description": "The name of the material in colors.json.",
+            "type": "string"
+          },
+          "x": {
+            "description": "Where it is tied to the head, as in the head from the side.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Where it is tied to the head, as in the head from the side.",
+            "type": "number"
+          },
+          "direction": {
+            "description": "The way that it wants to go from there, in degrees. 0 is to the face, 90 is up and 180 is to the back.",
+            "type": "number"
+          },
+          "jointDistance": {
+            "description": "How far apart its joints are.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "thickness": {
+            "description": "How thick it is at each joint, from the middle to the edge. The number of entries is the number of joints.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "stiffness": {
+            "description": "How strongly each joint keeps the way of the hair before it. 0 is limp, and more is stiffer.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "mostBend": {
+            "description": "How far each joint can bend away from the hair before it, in degrees. The first one bends away from the direction.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "airDrag": {
+            "description": "How strongly the air takes it along, for each second.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "gravity": {
+            "description": "How fast it falls, in pixels per second for each second.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "hasLine": {
+            "description": "Whether a line goes around it. Thin strands look better without one.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "material",
+          "x",
+          "y",
+          "direction",
+          "jointDistance",
+          "thickness",
+          "stiffness",
+          "mostBend",
+          "airDrag",
+          "gravity",
+          "hasLine"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shovel": {
+      "description": "The shovel. X goes from the end of the grip at 0 to the tip of the blade, and Y goes across.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "The length from the end of the grip to the tip of the blade.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "layers": {
+          "description": "The layers. A later one covers the ones before it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json.",
+                "type": "string"
+              },
+              "tone": {
+                "description": "How bright it is.",
+                "enum": [
+                  "line",
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "shape": {
+                "description": "What the points are.",
+                "enum": [
+                  "area",
+                  "line",
+                  "pixels"
+                ]
+              },
+              "points": {
+                "description": "The points, each as [X, Y].",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "thickness": {
+                "description": "How thick a line is. Only a line needs it.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "eyes": {
+                "description": "Whether it shows only with open or only with closed eyes. Left out, it always shows.",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "material",
+              "tone",
+              "shape",
+              "points"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "swingsPerSecond": {
+          "description": "How quickly the shovel follows the hands, as swings per second. Less makes it look heavier.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        },
+        "swingDamping": {
+          "description": "How soon a swing ends. At 1 it does not swing back, and at 0.2 it swings for long.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "weight": {
+          "description": "How much the blade is left behind when the hand moves up or down. 0 is not at all, and 3 is like a shovel that hangs loosely.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "length",
+        "layers",
+        "swingsPerSecond",
+        "swingDamping",
+        "weight"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "frame",
+    "bones",
+    "leg",
+    "arm",
+    "body",
+    "neck",
+    "foot",
+    "headFromSide",
+    "headFromFront",
+    "hair",
+    "shovel"
+  ],
+  "additionalProperties": false
+}

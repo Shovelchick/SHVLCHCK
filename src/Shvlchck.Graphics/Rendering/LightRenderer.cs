@@ -16,7 +16,8 @@ internal sealed unsafe class LightRenderer : IDisposable
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
-    public LightRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat)
+    /// <param name="sampleCount">How many samples those pictures keep for each pixel.</param>
+    public LightRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         this.device = device;
         shadowMap = new ShadowMap(device);
@@ -27,7 +28,8 @@ internal sealed unsafe class LightRenderer : IDisposable
             FragmentUniformBufferCount = 1,
             SamplerCount = 2,
             ColorFormat = targetFormat,
-            DepthFormat = SdlGpuTextureFormat.DepthFloat32,
+            DepthFormat = Canvas.DepthFormat,
+            SampleCount = sampleCount,
             HidesBacks = true,
         };
         SolidMeshes = PipelineFactory.CreateForMeshes(device, solidMeshes);

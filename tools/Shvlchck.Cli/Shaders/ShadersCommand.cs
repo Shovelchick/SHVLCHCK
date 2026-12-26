@@ -41,7 +41,7 @@ internal sealed class ShadersCommand(
                         + "converted files for macOS are in the repository too.");
             }
 
-            string repositoryFolder = RepositoryFolder.FindFrom(startingFolder);
+            string repositoryFolder = FindRepository(startingFolder);
             string converter = await converterBuilder.BuildAsync(repositoryFolder, ShaderConverterSource.Pinned);
             await ConvertAsync(converter, GetShaderFolder(repositoryFolder));
             return ExitCode.Success;
@@ -52,6 +52,18 @@ internal sealed class ShadersCommand(
             errors.WriteLine($"Converting the shaders failed. {exception.Message}");
             return ExitCode.Failed;
         }
+    }
+
+    /// <summary>Converting writes into the engine, which only people who work on the engine itself may do.</summary>
+    private static string FindRepository(string startingFolder)
+    {
+        Workplace workplace = Workplace.FindFrom(startingFolder);
+
+        return workplace.OutsideGameFolder is null
+            ? workplace.EngineFolder
+            : throw new ShaderException(
+                "The shaders belong to the engine, which a game must not change. To work on the engine itself, run this command in "
+                    + $"its folder, {workplace.EngineFolder}.");
     }
 
     private async Task ConvertAsync(string converter, string shaderFolder)

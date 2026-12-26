@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes the files in tests/Shvlchck.Music.Tests/References with the code of the Soundtrack Editor. It is not part of
+       Shvlchck.slnx, because it only builds next to a copy of the editor. Program.cs says how to run it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(EditorFolder)/src/SHVLCHCK.Soundtrack.Export/SHVLCHCK.Soundtrack.Export.csproj" />
+  </ItemGroup>
+
+  <Target Name="FindTheEditor" BeforeTargets="CollectPackageReferences;ResolveProjectReferences" Condition="!Exists('$(EditorFolder)/src')">
+    <Error Text="Set EditorFolder to the full path of a copy of the Soundtrack Editor's repository. tools/Shvlchck.SongReferences/Program.cs shows how." />
+  </Target>
+
+</Project>

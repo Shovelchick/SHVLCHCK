@@ -68,7 +68,7 @@ public sealed class GameDataMistakeTests
     public void TheGameNeedsAtLeastOneCourse()
     {
         using TemporaryDataFolder folder = new();
-        folder.Write("rules.json", """{ "formatVersion": 1, "courses": [], "secondsBeforeNextCourse": 4, "zoneHeight": 3 }""");
+        folder.Write("rules.json", """{ "formatVersion": 2, "courses": [], "secondsBeforeGoingOn": 0.5, "zoneHeight": 3 }""");
 
         ShvlchckException error = AssertTheGameDoesNotStart(folder);
 
@@ -85,6 +85,28 @@ public sealed class GameDataMistakeTests
         ShvlchckException error = AssertTheGameDoesNotStart(folder);
 
         Assert.Contains($"{CourseFileName}: The font does not have all characters of \"Caf\u00e9\".", error.Message);
+    }
+
+    [Fact]
+    public void AMenuTextNeedsCharactersThatTheFontHas()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.Write("menus.json", folder.Read("menus.json").Replace("Try again", "Encore une fois, \u00e9videmment", StringComparison.Ordinal));
+
+        ShvlchckException error = AssertTheGameDoesNotStart(folder);
+
+        Assert.Contains("menus.json: The font does not have all characters", error.Message);
+    }
+
+    [Fact]
+    public void OnlyTheGameAddsTheLinesThatStartACourse()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.Write("menus.json", folder.Read("menus.json").Replace("\"quit\"", "\"startCourse\"", StringComparison.Ordinal));
+
+        ShvlchckException error = AssertTheGameDoesNotStart(folder);
+
+        Assert.Contains("menus.json: The screen \"Marble Run\" uses 'startCourse'", error.Message);
     }
 
     private static ShvlchckException AssertTheGameDoesNotStart(TemporaryDataFolder folder)

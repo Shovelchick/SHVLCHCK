@@ -1,3 +1,4 @@
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Graphics;
@@ -49,6 +50,40 @@ public sealed class HeadlessGameTests : IDisposable
     {
         Assert.Equal(Roll(seed: 4), Roll(seed: 4));
         Assert.NotEqual(Roll(seed: 4), Roll(seed: 5));
+    }
+
+    /// <summary>So a test can look at the game that players have, without exporting it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheGameKnowsWhetherItIsExported(bool isExported)
+    {
+        bool? whatTheGameHeard = null;
+
+        using HeadlessGame<RecordingGame> game = HeadlessGame.Start(
+            start =>
+            {
+                whatTheGameHeard = start.IsExported;
+                return new RecordingGame(start);
+            },
+            data: files.Data,
+            isExported: isExported);
+
+        Assert.Equal(isExported, whatTheGameHeard);
+    }
+
+    [Fact]
+    public void AGameIsNotExportedUnlessTheTestSaysSo()
+    {
+        bool? whatTheGameHeard = null;
+
+        using HeadlessGame<RecordingGame> game = Start(start =>
+        {
+            whatTheGameHeard = start.IsExported;
+            return new RecordingGame(start);
+        });
+
+        Assert.False(whatTheGameHeard);
     }
 
     [Fact]
@@ -104,6 +139,20 @@ public sealed class HeadlessGameTests : IDisposable
     }
 
     [Fact]
+    public void ALoopIsListedWithTheStepInWhichItStops()
+    {
+        using HeadlessGame<NoisyGame> game = HeadlessGame.Start(_ => new NoisyGame(), data: files.Data);
+        PlayedSound motor = new(Step: 2, "motor.wav", IsMusic: false, Volume: 0.25f, Pan: 0f, Pitch: 1f) { IsLoop = true };
+
+        game.Play("wait 1 step\nhold duck for 5 steps");
+        Assert.Equal(motor, game.PlayedSounds[^1]);
+
+        game.Play("wait 3 steps");
+        Assert.Equal(motor with { StoppedStep = 7 }, game.PlayedSounds[^1]);
+        Assert.Null(game.PlayedSounds[0].StoppedStep);
+    }
+
+    [Fact]
     public void AScreenshotWithoutTheGraphicsCardIsExplained()
     {
         using HeadlessGame<RecordingGame> game = Start();
@@ -111,6 +160,44 @@ public sealed class HeadlessGameTests : IDisposable
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => game.TakeScreenshot());
 
         Assert.Contains("canTakeScreenshots: true", error.Message);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(", \"smoothEdges\": false", false)]
+    [InlineData(", \"smoothEdges\": true", true)]
+    public void TheGameFileDecidesWhetherScreenshotsHaveSmoothEdges(string setting, bool areSmooth)
+    {
+        files.WriteFile("game.json", File.ReadAllText(files.Folder.PathTo("game.json"))
+            .Replace("\"stepsPerSecond\": 30", "\"stepsPerSecond\": 30" + setting));
+        using HeadlessGame<SlantedGame> game = StartWithScreenshots(_ => new SlantedGame());
+
+        Image picture = game.TakeScreenshot();
+
+        // A mixed pixel is neither the black of the background nor the white of the box.
+        Color[] pixels = [.. from y in Enumerable.Range(0, picture.Height)
+                             from x in Enumerable.Range(0, picture.Width)
+                             select picture.GetPixel(x, y)];
+        Assert.Contains(Color.White, pixels);
+        Assert.Equal(areSmooth, pixels.Any(pixel => pixel.Red is > 0f and < 1f));
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData(", \"pixelArt\": { \"pixelsPerUnit\": 16 }", 16)]
+    public void TheGameFileDecidesWhetherTheGameIsPixelArt(string setting, int? artPixelsPerUnit)
+    {
+        files.WriteFile("game.json", File.ReadAllText(files.Folder.PathTo("game.json"))
+            .Replace("\"stepsPerSecond\": 30", "\"stepsPerSecond\": 30" + setting));
+        using HeadlessGame<RecordingGame> game = HeadlessGame.Start(
+            _ => new RecordingGame(), data: files.Data, screenSize: new ScreenSize(50, 30));
+
+        game.Play("wait 1 step");
+        game.DrawFrame();
+
+        ScreenSize expected = new(50, 30) { ArtPixelsPerUnit = artPixelsPerUnit };
+        Assert.Equal(expected, game.Game.SteppedSize);
+        Assert.Equal(expected, game.Game.DrawnSize);
     }
 
     [Fact]
@@ -184,17 +271,49 @@ public sealed class HeadlessGameTests : IDisposable
 
     private HeadlessGame<RecordingGame> StartWithScreenshots(ScreenSize? size = null)
     {
+        return StartWithScreenshots(_ => new RecordingGame(), size);
+    }
+
+    private HeadlessGame<TGame> StartWithScreenshots<TGame>(Func<GameStart, TGame> createGame, ScreenSize? size = null)
+        where TGame : Game
+    {
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
         SdlTestControl.UseDisplayDriver(SdlTestControl.FakeDisplay);
 
         try
         {
-            return HeadlessGame.Start(_ => new RecordingGame(), canTakeScreenshots: true, screenSize: size, data: files.Data);
+            return HeadlessGame.Start(createGame, canTakeScreenshots: true, screenSize: size, data: files.Data);
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
             Assert.Skip(exception.Message);
             throw;
+        }
+    }
+
+    /// <summary>Draws a turned white box on black.</summary>
+    private sealed class SlantedGame : Game
+    {
+        private MeshInstance box;
+
+        protected internal override void Load(GameDevices devices)
+        {
+            Image white = new(1, 1);
+            white.SetPixel(0, 0, Color.White);
+            box = new MeshInstance(
+                devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(4f))), devices.Graphics.CreateTexture(white))
+            {
+                Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 0.3f),
+            };
+        }
+
+        protected internal override void Update(StepTime time, InputState input)
+        {
+        }
+
+        protected internal override void Draw(Frame frame)
+        {
+            frame.Draw(box);
         }
     }
 

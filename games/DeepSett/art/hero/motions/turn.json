@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 14,
+  "fourSidesFrom": 8,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "next": { "motion": "stand", "frame": 0 },
+  "after": "stand",
+  "moments": [{ "name": "foot-down", "frame": 5 }, { "name": "foot-down", "frame": 9 }],
+  "keys": [
+    { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 2.5, "leftFoot": { "x": 1, "y": 3, "side": 3.4, "tilt": -10, "out": 12 } },
+    { "at": 4, "hips": { "x": 0, "y": 28.6, "side": 0.8 }, "lean": 4, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 5, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "leftArm": { "swing": 10, "bend": 34, "out": 18 } },
+    { "at": 6.5, "rightFoot": { "x": -2, "y": 3, "side": 3.4, "tilt": -12, "out": 12 } },
+    { "at": 9, "hips": { "x": -0.8, "y": 30.6, "side": 0 }, "lean": -1, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 16, "copy": { "motion": "stand", "frame": 1 } }
+  ]
+}

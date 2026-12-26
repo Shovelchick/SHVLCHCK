@@ -26,6 +26,7 @@ public sealed class SdlEventLayoutTests
     [InlineData(nameof(SdlEvent.MouseButton), 24)]
     [InlineData(nameof(SdlEvent.MouseX), 28)]
     [InlineData(nameof(SdlEvent.MouseY), 32)]
+    [InlineData(nameof(SdlEvent.DropData), 40)]
     public void EventFieldsAreWhereSdlPutsThem(string fieldName, int expectedOffset)
     {
         Assert.Equal(expectedOffset, (int)Marshal.OffsetOf<SdlEvent>(fieldName));

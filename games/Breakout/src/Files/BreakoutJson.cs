@@ -11,6 +11,5 @@ namespace Shvlchck.Games.Breakout.Files;
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(SoundsFile))]
-[JsonSerializable(typeof(SettingsFile))]
 [JsonSerializable(typeof(HighScoresFile))]
 internal sealed partial class BreakoutJson : JsonSerializerContext;

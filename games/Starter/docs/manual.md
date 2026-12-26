@@ -1,14 +1,19 @@
 # Starter
 
-Catch the falling stars with a basket. They fall faster and faster, and the game ends when you have missed three. The game keeps your best score.
+A small game to start your own from. Steer a ball around a field until the time is up. At the end it says how often you ran into an edge. There is nothing to win yet.
 
 ## Controls
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Move the basket | Left and right arrow keys, or A and D | Left stick or direction buttons |
-| Play again after the end | Space or Enter | Bottom button |
-| Read the licenses | F1 | Back button |
+| | Keyboard | Mouse | Gamepad |
+|---|---|---|---|
+| Move the ball | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Pause | Escape or P | | Start button |
+| Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
+| Do what the line says | Enter or Space | Click | Bottom button |
+| Change the volume | Left and right arrow keys, or A and D | Drag the bar | Left stick or direction buttons |
+| Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
+
+The game also pauses when you switch to another window. The volume of the sounds and full screen can be changed on the title screen and in the pause menu, and the game remembers them. The line **Licenses** on the title screen shows the licenses of the software inside the game.
 
 ## Start the game
 

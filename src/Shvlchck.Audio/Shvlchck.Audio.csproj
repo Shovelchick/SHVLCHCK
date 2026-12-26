@@ -6,8 +6,12 @@
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <!-- The check command reads sounds the way a game does. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Audio.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- Songs are rendered in the same form as the mixer works in. -->
+    <InternalsVisibleTo Include="Shvlchck.Music" />
+    <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "grounds",
+  "description": "Where the ground, the water and the walls of each place are in their picture. The art program makes this file, so change its text files instead.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerTile": {
+      "description": "How many pixels a tile is wide and high.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256
+    },
+    "patternTiles": {
+      "description": "After how many tiles a pattern begins again.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "groundTiles": {
+      "description": "The same for the usual ground, whose pattern is larger.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "places": {
+      "description": "The places, by the name that an area says in 'place'.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "ground": {
+            "description": "The pattern of the usual ground.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How many pixels it is from the left edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "y": {
+                "description": "How many pixels it is from the upper edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "marks": {
+            "description": "The other grounds, by the mark of their tiles. Each one has five patterns beside each other, for the inside and the edges.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How many pixels it is from the left edge.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "y": {
+                  "description": "How many pixels it is from the upper edge.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "pictures": {
+                  "description": "How many pictures of a movement are below each other, such as of water. 1 stands still.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "pictures"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wallTop": {
+            "description": "The upper side of the walls, with the same five patterns.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How many pixels it is from the left edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "y": {
+                "description": "How many pixels it is from the upper edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "wallFront": {
+            "description": "The front of the walls: one that goes on, and beside it one that ends at both sides of each tile.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How many pixels it is from the left edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "y": {
+                "description": "How many pixels it is from the upper edge.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ground",
+          "marks",
+          "wallTop",
+          "wallFront"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pixelsPerTile",
+    "patternTiles",
+    "groundTiles",
+    "places"
+  ],
+  "additionalProperties": false
+}

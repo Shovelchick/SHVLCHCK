@@ -9,7 +9,8 @@ internal sealed unsafe class ScenePipelines : IDisposable
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
-    public ScenePipelines(GraphicsDevice device, SdlGpuTextureFormat targetFormat)
+    /// <param name="sampleCount">How many samples those pictures keep for each pixel.</param>
+    public ScenePipelines(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         this.device = device;
 
@@ -19,7 +20,8 @@ internal sealed unsafe class ScenePipelines : IDisposable
             VertexUniformBufferCount = 1,
             SamplerCount = 1,
             ColorFormat = targetFormat,
-            DepthFormat = SdlGpuTextureFormat.DepthFloat32,
+            DepthFormat = Canvas.DepthFormat,
+            SampleCount = sampleCount,
             IsSeeThrough = true,
         });
 
@@ -28,7 +30,8 @@ internal sealed unsafe class ScenePipelines : IDisposable
             VertexUniformBufferCount = 2,
             SamplerCount = 1,
             ColorFormat = targetFormat,
-            DepthFormat = SdlGpuTextureFormat.DepthFloat32,
+            DepthFormat = Canvas.DepthFormat,
+            SampleCount = sampleCount,
             HidesBacks = true,
         };
         SolidMeshes = PipelineFactory.CreateForMeshes(device, solidMeshes);

@@ -1,0 +1,47 @@
+{
+  "$schema": "../schemas/buttons.schema.json",
+  "formatVersion": 1,
+  "look": {
+    "width": 2.25,
+    "height": 0.72,
+    "horizontalSpacing": 2.37,
+    "verticalSpacing": 0.84,
+    "textHeight": 0.4,
+    "longestText": 24,
+    "textMargin": 0.1,
+    "textColor": "#f2efe6",
+    "titleHeight": 0.4,
+    "titleColor": "#b9bccb",
+    "color": "#2f3548",
+    "waitingColor": "#a8762a",
+    "playingColor": "#2f7d62",
+    "frameColor": "#f2efe6",
+    "frameWidth": 0.06
+  },
+  "stateGroup": { "title": "State, from the next bar", "titleTop": -0.75, "left": -8.5, "top": -1.25, "columns": 2, "rows": 4, "nextPageText": "More ({page} of {pages})", "unnamedText": "State {number}" },
+  "stingerGroup": { "title": "Stinger, with the next beat", "titleTop": -0.75, "left": -3.47, "top": -1.25, "columns": 4 },
+  "stingers": [
+    { "stinger": "victory", "text": "Victory" },
+    { "stinger": "levelUp", "text": "Level up" },
+    { "stinger": "itemGet", "text": "Item get" },
+    { "stinger": "questComplete", "text": "Quest complete" },
+    { "stinger": "danger", "text": "Danger" },
+    { "stinger": "bossAppears", "text": "Boss appears" },
+    { "stinger": "reinforcements", "text": "Reinforcements" },
+    { "stinger": "lowTime", "text": "Low time" },
+    { "stinger": "discovery", "text": "Discovery" },
+    { "stinger": "puzzleSolved", "text": "Puzzle solved" },
+    { "stinger": "areaEntered", "text": "Area entered" },
+    { "stinger": "checkpoint", "text": "Checkpoint" },
+    { "stinger": "failure", "text": "Failure" },
+    { "stinger": "playerDeath", "text": "Life lost" },
+    { "stinger": "gameOver", "text": "Game over" }
+  ],
+  "sectionGroup": { "title": "Song", "titleTop": -0.75, "left": 6.3, "top": -1.25, "columns": 1 },
+  "sections": [
+    { "section": "break", "text": "Break" },
+    { "section": "outro", "text": "End" },
+    { "section": "intro", "text": "Start again" }
+  ],
+  "menuText": "Menu"
+}

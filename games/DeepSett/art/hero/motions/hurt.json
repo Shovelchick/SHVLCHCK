@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero-actions",
+  "sides": "four",
+  "frames": 24,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "moments": [],
+  "keys": [
+    { "at": -2, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "eyesClosed": 1, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    {
+      "at": 3, "hips": { "x": -3, "y": 28, "side": 0.6 }, "lean": -16, "curl": -6, "headTilt": 24, "shrug": 1.6, "shoulderTwist": -16,
+      "leftArm": { "swing": 60, "bend": 40, "out": 44 }, "shovel": { "from": "shoulder", "x": 8, "y": -2, "side": 4, "turn": 140, "lift": 34 },
+      "leftFoot": { "x": 5, "y": 3, "side": 3.6, "tilt": 16, "out": 12 }, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 }
+    },
+    { "at": 6, "rightFoot": { "x": -6, "y": 2, "side": 3.6, "tilt": -10, "out": 12 } },
+    { "at": 9, "hips": { "x": -3, "y": 26.4, "side": 0 }, "lean": 6, "curl": 18, "headTilt": -14, "leftFoot": { "x": 4, "y": 0, "side": 3.6, "tilt": 0, "out": 12 }, "rightFoot": { "x": -7, "y": 0, "side": 3.6, "tilt": 0, "out": 12 }, "leftArm": { "swing": 30, "bend": 70, "out": 22 }, "eyesClosed": 1 },
+    { "at": 12, "eyesClosed": 0 },
+    { "at": 17, "hips": { "x": -1.4, "y": 29, "side": 0 }, "lean": 2, "curl": 6, "headTilt": 0, "rightFoot": { "x": -4, "y": 1.6, "side": 3.2, "tilt": -8, "out": 12 }, "leftFoot": { "x": 4, "y": 0, "side": 3.6, "tilt": 0, "out": 12 } },
+    { "at": 21, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "leftFoot": { "x": 3, "y": 1, "side": 3.2, "tilt": 0, "out": 12 } },
+    { "at": 26, "copy": { "motion": "stand", "frame": 1 } }
+  ]
+}

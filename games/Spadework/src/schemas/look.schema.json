@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "The colors, sizes and texts of everything on the screen.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "view": {
+      "description": "How much of a level should be visible. Because pixel art is enlarged only by whole numbers, it can be up to a tenth less in some windows, and more in others.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "The number of tiles from the left to the right.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "tilesHigh": {
+          "description": "The number of tiles from the bottom to the top.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "background": {
+      "description": "The pictures behind the level, from the farthest one to the nearest. The color of the farthest one at its upper left corner is also the color of the air above it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "description": "How fast the picture moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, and with 1 it moves like the level itself.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "picture": {
+            "description": "The picture. It is repeated from one side of the level to the other.",
+            "type": "string",
+            "x-dataFile": ".png"
+          }
+        },
+        "required": [
+          "speed",
+          "picture"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tiles": {
+      "description": "The pictures of the tiles and decorations.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "decorations": {
+      "description": "The plants and other things that only look nice.",
+      "type": "object",
+      "properties": {
+        "mostShift": {
+          "description": "How far a decoration can stand away from the middle of its place, in pixels of the art.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "kinds": {
+          "description": "How often each decoration grows. The first one that wants to grow at a place and has room there does, so large ones should come first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "The name of the decoration in the file with the tiles.",
+                "type": "string"
+              },
+              "chance": {
+                "description": "On how many of the tiles it wants to grow, from 0 for none to 1 for all.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "name",
+              "chance"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "mostShift",
+        "kinds"
+      ],
+      "additionalProperties": false
+    },
+    "pieces": {
+      "description": "The animations of everything in a level that is neither ground nor alive: seeds, the golden egg, spikes, checkpoints, the exit and platforms.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "safeTime": {
+      "description": "How the picture shows that nothing can hurt the hero for a moment.",
+      "type": "object",
+      "properties": {
+        "blinkSeconds": {
+          "description": "How long she is faint, and then as usual, in seconds. Below 0.17 it would be more than three flashes in a second.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 5
+        },
+        "tint": {
+          "description": "What her picture is multiplied with while she is faint. The last two digits are how much of her can be seen.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "blinkSeconds",
+        "tint"
+      ],
+      "additionalProperties": false
+    },
+    "animationScreen": {
+      "description": "The screen that shows each animation on its own, while the game is being made.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "The color behind everything.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ground": {
+          "description": "The color of the ground.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "mark": {
+          "description": "The color of the marks in the ground, one for each tile. A foot on the ground must move exactly as they do.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "groundHeight": {
+          "description": "The height of the ground, in tiles from the bottom of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "scale": {
+          "description": "How many times larger than in the game the large picture is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "smallPictureRight": {
+          "description": "Where the same picture stands in the size of the game, facing left, in tiles to the right of the large one.",
+          "type": "number"
+        },
+        "slownesses": {
+          "description": "The speeds to choose from, as how many times slower than in the game. The first one is there at the start.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "secondsAfterEnd": {
+          "description": "How long what comes after an animation shows, in seconds, before the animation begins again.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "title": {
+          "description": "What the line at the top says. {name} becomes the animation, {frame} the frame, {last} its last frame, {moments} the names of the moments at this frame, and {slowness} how many times slower than in the game it plays.",
+          "type": "string"
+        },
+        "help": {
+          "description": "What a person can press here.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "background",
+        "ground",
+        "mark",
+        "groundHeight",
+        "scale",
+        "smallPictureRight",
+        "slownesses",
+        "secondsAfterEnd",
+        "title",
+        "help"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "The texts.",
+      "type": "object",
+      "properties": {
+        "font": {
+          "description": "The font.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "lineHeight": {
+          "description": "The height of a line of text, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "margin": {
+          "description": "The distance between a text and the edges of the picture or of its panel, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "helpColor": {
+          "description": "The color of the help.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "helpShadowColor": {
+          "description": "The color of the shadow of the help, so that it can be read in front of everything.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "helpShadowDistance": {
+          "description": "How far the shadow of the help is moved to the right and down, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "noticeColor": {
+          "description": "The color of a short notice.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "mistakeColor": {
+          "description": "The color of a mistake in a data file.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "panel": {
+          "description": "The color of the panel behind a notice or a mistake.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "help": {
+          "description": "What the player can press.",
+          "type": "string"
+        },
+        "developmentHelp": {
+          "description": "Another line of help, only while the game is being made. An exported game does not have it.",
+          "type": "string"
+        },
+        "status": {
+          "description": "The line at the bottom. {hits} becomes how many hits she can still take, {seeds} the seeds that she has, {allSeeds} all seeds of the level, and {goldenEgg} one of the two texts below. Leave the text empty for no line.",
+          "type": "string"
+        },
+        "goldenEggFound": {
+          "description": "What {goldenEgg} becomes when she has the golden egg.",
+          "type": "string"
+        },
+        "goldenEggMissing": {
+          "description": "What {goldenEgg} becomes before that.",
+          "type": "string"
+        },
+        "dataWasReadAgain": {
+          "description": "The notice after the data files were read again.",
+          "type": "string"
+        },
+        "noticeSeconds": {
+          "description": "How long a notice stays, in seconds. A mistake stays until it is corrected.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "font",
+        "lineHeight",
+        "margin",
+        "helpColor",
+        "helpShadowColor",
+        "helpShadowDistance",
+        "noticeColor",
+        "mistakeColor",
+        "panel",
+        "help",
+        "developmentHelp",
+        "status",
+        "goldenEggFound",
+        "goldenEggMissing",
+        "dataWasReadAgain",
+        "noticeSeconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "view",
+    "background",
+    "tiles",
+    "decorations",
+    "pieces",
+    "safeTime",
+    "animationScreen",
+    "texts"
+  ],
+  "additionalProperties": false
+}

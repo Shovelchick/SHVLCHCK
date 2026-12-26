@@ -1,5 +1,6 @@
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Samples.Tests;
 

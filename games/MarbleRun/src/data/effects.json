@@ -1,0 +1,44 @@
+{
+  "$schema": "../schemas/effects.schema.json",
+  "formatVersion": 1,
+  "picture": "art/effects.png",
+  "mostAtOnce": 200,
+  "weakestHit": 3,
+  "dustSpeed": 6,
+  "dustDistance": 0.9,
+  "dust": {
+    "part": { "x": 0, "y": 0, "width": 64, "height": 64 },
+    "color": "#fff6e0a0",
+    "count": 1, "seconds": 0.5, "size": 0.3, "endSize": 0.8, "speed": 0.4, "upwardSpeed": 0.6, "gravity": 0
+  },
+  "landing": {
+    "part": { "x": 0, "y": 0, "width": 64, "height": 64 },
+    "color": "#fff6e0c0",
+    "count": 10, "seconds": 0.45, "size": 0.3, "endSize": 0.7, "speed": 3, "upwardSpeed": 0.6, "gravity": 0
+  },
+  "hit": {
+    "part": { "x": 64, "y": 0, "width": 64, "height": 64 },
+    "color": "#ffffff",
+    "count": 6, "seconds": 0.3, "size": 0.4, "endSize": 0.05, "speed": 4, "upwardSpeed": 4, "gravity": 12
+  },
+  "bumper": {
+    "part": { "x": 64, "y": 0, "width": 64, "height": 64 },
+    "color": "#ffd24a",
+    "count": 14, "seconds": 0.45, "size": 0.55, "endSize": 0.05, "speed": 6, "upwardSpeed": 6, "gravity": 14
+  },
+  "checkpoint": {
+    "part": { "x": 128, "y": 0, "width": 64, "height": 64 },
+    "color": "#7be8a0",
+    "count": 18, "seconds": 0.8, "size": 0.5, "endSize": 0.1, "speed": 4, "upwardSpeed": 7, "gravity": 12
+  },
+  "finish": {
+    "part": { "x": 128, "y": 0, "width": 64, "height": 64 },
+    "color": "#ffd24a",
+    "count": 50, "seconds": 1.6, "size": 0.7, "endSize": 0.1, "speed": 6, "upwardSpeed": 11, "gravity": 12
+  },
+  "return": {
+    "part": { "x": 0, "y": 0, "width": 64, "height": 64 },
+    "color": "#ffffffc0",
+    "count": 16, "seconds": 0.6, "size": 0.5, "endSize": 1.1, "speed": 3, "upwardSpeed": 1.5, "gravity": 0
+  }
+}

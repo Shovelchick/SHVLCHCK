@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Rendering;
 
@@ -39,6 +40,24 @@ internal readonly struct CameraPose
         targetDistance = ViewHeight / 2f / MathF.Tan(camera.FieldOfView / 2f);
         origin = isFlat ? camera.Target : camera.Target - (Forward * targetDistance);
     }
+
+    /// <param name="camera">The camera.</param>
+    /// <param name="screen">The size of the picture. It also says whether a flat view is drawn as pixel art.</param>
+    public CameraPose(Camera camera, ScreenSize screen)
+        : this(camera, screen.AspectRatio)
+    {
+        Grid = PixelArtGrid.TryCreate(camera, screen, ViewHeight);
+
+        if (Grid is PixelArtGrid grid)
+        {
+            ViewHeight = grid.ViewHeight;
+            Target = grid.Target;
+            origin = grid.Target;
+        }
+    }
+
+    /// <summary>What puts the view and its sprites on whole pixels, or null when the view is not drawn as pixel art.</summary>
+    public PixelArtGrid? Grid { get; }
 
     /// <summary>The point in the middle of the picture.</summary>
     public Vector3 Target { get; }

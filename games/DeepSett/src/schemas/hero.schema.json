@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hero",
+  "description": "When the hero shows which movement. None of it changes where she walks or how fast. walk.json does that.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "movingAnimations": {
+      "description": "The animations of standing, walking and running. The art program makes this file.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "actionAnimations": {
+      "description": "The animations of everything else that she does. The art program makes this file.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "runsFrom": {
+      "description": "From this speed on she runs, in tiles per second.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "walksBelow": {
+      "description": "Below this speed she walks again. It is lower than 'runsFrom', so that a stick between the two does not make her change all the time.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "secondsToTurnAround": {
+      "description": "How long the picture takes to turn to the other side, in seconds. She already walks there meanwhile.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 2
+    },
+    "picturesToResume": {
+      "description": "When she stops and goes on within this many pictures, she takes up the step that she was in, instead of beginning a new one.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "formatVersion",
+    "movingAnimations",
+    "actionAnimations",
+    "runsFrom",
+    "walksBelow",
+    "secondsToTurnAround",
+    "picturesToResume"
+  ],
+  "additionalProperties": false
+}

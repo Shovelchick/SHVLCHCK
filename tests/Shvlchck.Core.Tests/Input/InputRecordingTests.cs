@@ -71,6 +71,17 @@ public sealed class InputRecordingTests : IDisposable
         Assert.Equal(7, loaded.Seed);
     }
 
+    /// <summary>The size of the window comes from the recording, but whether the game is pixel art comes from the game.</summary>
+    [Fact]
+    public void ARecordedWindowOfAnotherSizeIsStillPixelArt()
+    {
+        InputState input = new(["jump", "move-left"], new ScreenSize(320, 200) { ArtPixelsPerUnit = 32 });
+
+        InputState lastStep = Load(Good).Play(input).Last();
+
+        Assert.Equal(new ScreenSize(640, 480) { ArtPixelsPerUnit = 32 }, lastStep.ScreenSize);
+    }
+
     [Fact]
     public void ARecordingFitsAGameWhoseActionsHaveAnotherOrder()
     {
@@ -100,6 +111,66 @@ public sealed class InputRecordingTests : IDisposable
         Assert.Equal(Play(recording)[..3], Play(recording.TakeFirst(3)));
         Assert.Equal(3, recording.TakeFirst(3).StepCount);
         Assert.Same(recording, recording.TakeFirst(5));
+    }
+
+    [Fact]
+    public void ASavedRecordingKeepsWhenTheFocusWasLost()
+    {
+        InputState input = new(["jump"]);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
+
+        foreach (bool wasFocusLost in new[] { false, true, false })
+        {
+            input.Advance([0f], null, new ScreenSize(640, 480), wasFocusLost);
+            recorder.Add(input);
+        }
+
+        recorder.Finish().Save(RecordingPath);
+
+        Assert.Equal([false, true, false], InputRecording.Load(RecordingPath).Play().Select(step => step.WasFocusLost));
+    }
+
+    [Fact]
+    public void ASavedRecordingKeepsThePathsOfDroppedFiles()
+    {
+        string first = WriteDroppedFile("first.txt");
+        string second = WriteDroppedFile("second file.txt");
+        InputState input = new(["jump"]);
+        InputRecorder recorder = new(input.ActionNames, stepsPerSecond: 60, seed: 7);
+
+        foreach (string[] paths in new string[][] { [], [first, second], [], [first] })
+        {
+            input.Advance([0f], null, new ScreenSize(640, 480), droppedFiles: [.. paths.Select(path => new DroppedFile(path))]);
+            recorder.Add(input);
+        }
+
+        recorder.Finish().Save(RecordingPath);
+
+        Assert.Equal<string[]>(
+            [[], [first, second], [], [first]],
+            InputRecording.Load(RecordingPath).Play().Select(step => step.DroppedFiles.Select(file => file.Path).ToArray()));
+    }
+
+    [Fact]
+    public void ADroppedFileIsFoundFromTheFolderOfTheRecording()
+    {
+        string path = WriteDroppedFile("castle.txt");
+
+        InputRecording recording = Load(Good.Replace("\"step\": 3,", "\"step\": 3, \"droppedFiles\": [\"castle.txt\"],"));
+
+        DroppedFile dropped = Assert.Single(recording.Play().SelectMany(step => step.DroppedFiles.ToArray()));
+        Assert.Equal(path, dropped.Path);
+    }
+
+    [Fact]
+    public void AMissingDroppedFileIsNoticedBeforeTheGameStarts()
+    {
+        ShvlchckException error = Assert.Throws<ShvlchckException>(
+            () => Load(Good.Replace("\"step\": 3,", "\"step\": 3, \"droppedFiles\": [\"castle.txt\"],")));
+
+        Assert.Equal("SHV4002", error.Code);
+        Assert.Contains("'changes[1].droppedFiles': There is no file", error.Message);
+        Assert.Contains(folder.PathTo("castle.txt"), error.Message);
     }
 
     [Fact]
@@ -144,6 +215,13 @@ public sealed class InputRecordingTests : IDisposable
 
         Assert.Equal("SHV4002", error.Code);
         Assert.Contains(RecordingPath, error.Message);
+    }
+
+    private string WriteDroppedFile(string name)
+    {
+        string path = folder.PathTo(name);
+        File.WriteAllText(path, "");
+        return path;
     }
 
     private InputRecording Load(string json)

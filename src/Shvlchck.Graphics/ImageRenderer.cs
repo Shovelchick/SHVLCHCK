@@ -15,7 +15,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
     private readonly SdlGpuTexture* target;
     private readonly SdlGpuTransferBuffer* transferBuffer;
 
-    public ImageRenderer(GraphicsDevice device, ScreenSize size)
+    public ImageRenderer(GraphicsDevice device, ScreenSize size, EdgeSmoothing? smoothing = null)
     {
         this.device = device;
         this.size = size;
@@ -33,7 +33,8 @@ internal sealed unsafe class ImageRenderer : IDisposable
         target = SdlGpu.CreateTexture(device.Handle, in createInfo);
         SdlGpuError.ThrowIfNull(target, $"Could not make a {size.Width} by {size.Height} picture to draw on.");
         transferBuffer = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Download, PixelsLength);
-        scene = new SceneRenderer(device, createInfo.Format);
+        smoothing ??= EdgeSmoothing.Off;
+        scene = new SceneRenderer(device, createInfo.Format, smoothing.ChooseSampleCount(device, createInfo.Format));
     }
 
     private int PixelsLength => size.Width * size.Height * Image.BytesPerPixel;

@@ -6,66 +6,96 @@
 
 </div>
 
-## End of interation cycle
+## Iteration cycles
 
-Update:
+### End of xx.xx.x.X release
 
-- Repository root:
-  - `README.md`
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
 
+- The repository README.md
 - `docs/`
   - `CHANGELOG.md`
-  - `rn/rn0.0.md`
   - `FAQ.md`
   - `KNOWN-ISSUES.md`
   - `NOTICES.md`
   - `ROADMAP.md`
   - `TROUBLESHOOTING.md`
+- Release notes (`docs/rn/rnX.X.md`)
+```
 
-- `docs/rn/`
-  - `rn0.0.md`
+### End of xx.xx.X.x release
 
-- `docs/man/*`
+```text
+Start a new thread for a quick code review.
+```
 
-- `docs/dev/*`
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
+
+- The repository README.md
+- `docs/`
+  - `CHANGELOG.md`
+  - `FAQ.md`
+  - `KNOWN-ISSUES.md`
+  - `NOTICES.md`
+  - `ROADMAP.md`
+  - `TROUBLESHOOTING.md`
+- Release notes (`docs/rn/rnX.X.md`)
+- docs/dev/*
+- docs/man/*`
+```
+
+### End of xx.XX.x.x release
+
+```text
+Start a new thread for an in-depth code review.
+
+- Is there anything we should pull inspiration from?
+
+- Verify all classes/methods/variable have descriptive names
+- Verify all components have XML documentation
+- Verify classes don't have a trailing blank line
+- Verify all classes you've written have the following header (with a timestamp for the last time code and documentation was changed.):
+```
+YYMMDD_code
+YYMMDD_documentation
+```
+
+```
+
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
+
+```
 
 
-- Manual
 
-  - Instructions on how to change things
-  - If you make a mistake in a file, this lists every problem with its line: <- in manual
+> Also have ChatGPT Astra do a code review
 
-- Can we move `shvkchck.slnx` to `src/`?
-- What is `artifacts/*`, and can we move it?
-- What is `build/*`, and can we move it?
-- What is `schemas/*`, and can we move it?
-- What is `samples/*`, and can we move it?
-- What is `tests/*`, and can we move it?
-- What is `TestResults/*`, and can we move it? And why is it cased differently?
-- What is `tools/*`, and can we move it?
-- Can we organize `games/*` like this:
-  - `games/breakout/src/*`
-  - `games/breakout/release/*`
-  - `games/breakout/doc/* <- manual.md
+### Other
 
-- What is `./global.json`, and can we move it?
-- What is `./.editorconfig`, and can we move it?
+- How to use the CLI, and what else can it be used for?
 
-- What are `Directory.Build.props` and `Directory.Build.targets`?
+## 26.12.1.0 Jukebox
 
+26.12.2.0 Simple Platformer
 
-Downloading https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.dmg
-hdiutil: WARNING: 'hdiutil attach -nobrowse -readonly -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --readOnly --mountPoint ...' instead.
-hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+## 25.12.3.0
 
-Upcoming iteration games:
+Classic Arcade
 
-- Marble game (what are we attempting to add?)
 - Space Invaders
 - Centipede
 - Donkey Kong
 - Defender
 - Asteroids
+
+- Animated intro of all of the games
+- Lots of special effects?
+- Lots of things going on at the same time?
+
+---
 
 Game updates:
 
@@ -78,3 +108,25 @@ Game updates:
 - Super Fighting Fight II Turbo
 - Sanctum of Ashes III
 - The Lamp of Brinewick III
+
+## Using other AI models to create games
+
+- What prompt should I give to other AI models to create games using SHVLCHCK, with the following rules:
+  - Other AI models can only *read* `SHVLCHCK/*`, *not* make changes
+  - Other AI models must create/modify/update/export games they create in a folder/repository outside of `SHVLCHCK/*`
+  - When other AI models create games, they can only use existing SHVLCHCK functionality/features.
+  - Other AI models *can not* add functionality/features to SHVLCHCK.
+
+I will be using this project to make changes to SHVLCHCK.
+
+
+
+
+
+
+
+
+
+
+
+https://github.com/veloren/veloren

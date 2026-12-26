@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 10,
+  "pixelsPerFrame": 2,
+  "pixelsPerSecond": 160,
+  "repeats": false,
+  "next": { "motion": "run", "frame": 16 },
+  "after": "stand",
+  "moments": [],
+  "keys": [
+    { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 8, "planted": true }, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 8 } },
+    { "at": 3, "hips": { "x": 1.5, "y": 28, "side": 0.4 }, "lean": 14, "curl": 5, "leftFoot": { "x": 5, "y": 6, "side": 2.4, "tilt": -8, "out": 4 }, "leftArm": { "swing": -30, "bend": 60, "out": 8 } },
+    { "at": 5, "rightFoot": { "x": -11.5, "y": 0, "side": 2.4, "tilt": -48, "out": 4 } },
+    { "at": 6.5, "leftFoot": { "x": 13, "y": 6, "side": 1.8, "tilt": 6, "out": 0 } },
+    { "at": 10, "copy": { "motion": "run", "frame": 16 } }
+  ],
+  "keysFromFront": [
+    { "at": 0, "rightFoot": { "x": -1.5, "y": 0, "side": 4, "tilt": 0, "out": 8, "planted": true }, "leftFoot": { "x": 1.5, "y": 0, "side": 4, "tilt": 0, "out": 8 } },
+    { "at": 3, "rightFoot": { "x": -7.5, "y": 0, "side": 3.4, "tilt": -40, "out": 4 }, "leftFoot": { "x": 4, "y": 6, "side": 3.6, "tilt": -8, "out": 4 } },
+    { "at": 6.5, "rightFoot": { "x": -9.5, "y": 5, "side": 3.2, "tilt": -70, "out": 0 }, "leftFoot": { "x": 6.5, "y": 6, "side": 3.2, "tilt": 6, "out": 0 } },
+    { "at": 10, "copy": { "motion": "run", "frame": 16, "only": ["rightFoot", "leftFoot"] } }
+  ]
+}

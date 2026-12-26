@@ -1,0 +1,6 @@
+{
+  "$schema": "../schemas/music.schema.json",
+  "formatVersion": 1,
+  "songs": [{ "file": "songs/test1.song", "title": "Test1" }],
+  "state": "exploration"
+}

@@ -19,7 +19,7 @@
       "maximum": 90
     },
     "degreesAround": {
-      "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the tiles.",
+      "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the world.",
       "type": "number",
       "minimum": -180,
       "maximum": 180

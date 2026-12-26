@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "name": "Test room",
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "S": { "shape": "empty", "mark": "start" }, "E": { "shape": "empty", "mark": "exit" },
+      "#": { "shape": "solid" }, "X": { "shape": "solid" },
+      "=": { "shape": "ledge" },
+      "d": { "shape": "steepUpRight" },
+      "b": { "shape": "steepUpLeft" },
+      "r": { "shape": "gentleUpRightLow" },
+      "R": { "shape": "gentleUpRightHigh" },
+      "L": { "shape": "gentleUpLeftHigh" },
+      "l": { "shape": "gentleUpLeftLow" }
+    },
+    "rows": [
+      "E...................",
+      "X...................",
+      "....................",
+      "...............rR###",
+      "..===..........#####",
+      "...........###......",
+      "....................",
+      ".....===........d===",
+      "...............d#...",
+      ".S.rR#Ll.d#b..d##...",
+      "####################"
+    ]
+  }
+}

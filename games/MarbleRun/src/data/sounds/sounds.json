@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schemas/sounds.schema.json",
+  "formatVersion": 1,
+  "music": { "file": "sounds/tune.wav", "volume": 0.35, "menuVolume": 0.2 },
+  "rolling": {
+    "file": "sounds/rolling.wav",
+    "volume": 0.6,
+    "slowestSpeed": 0.4,
+    "fastestSpeed": 14,
+    "lowestPitch": 0.6,
+    "highestPitch": 1.7,
+    "fadeSeconds": 0.12
+  },
+  "hits": {
+    "weakestHit": 1.5,
+    "strongestHit": 12,
+    "quietestShare": 0.15,
+    "secondsBetween": 0.08,
+    "sideWidth": 0.6,
+    "ground": { "file": "sounds/hit-ground.wav", "volume": 0.9 },
+    "wall": { "file": "sounds/hit-wall.wav", "volume": 0.9 },
+    "platform": { "file": "sounds/hit-platform.wav", "volume": 0.9 },
+    "marble": { "file": "sounds/hit-marble.wav", "volume": 0.8 },
+    "bumper": { "file": "sounds/bumper.wav", "volume": 0.9 }
+  },
+  "events": {
+    "fall": { "file": "sounds/fall.wav", "volume": 0.8 },
+    "checkpoint": { "file": "sounds/checkpoint.wav", "volume": 0.9 },
+    "lastSecond": { "file": "sounds/last-second.wav", "volume": 0.7 },
+    "finish": { "file": "sounds/finish.wav", "volume": 1 },
+    "lose": { "file": "sounds/lose.wav", "volume": 1 },
+    "menuMove": { "file": "sounds/menu-move.wav", "volume": 0.7 },
+    "menuSelect": { "file": "sounds/menu-select.wav", "volume": 0.7 }
+  }
+}

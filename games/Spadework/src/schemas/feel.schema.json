@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "feel",
+  "description": "Everything that changes how it feels to run and jump. Heights and distances are in tiles, and times in seconds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "size": {
+      "description": "The size of the box that touches the ground and the walls. The picture of the character can be larger.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "The width in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "tilesHigh": {
+          "description": "The height in tiles. A little less than a whole number lets the character through a gap of that many tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "description": "How the character runs.",
+      "type": "object",
+      "properties": {
+        "tilesPerSecond": {
+          "description": "The full speed, in tiles per second. A stick that is pushed only partly gives less.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "onGround": {
+          "description": "How fast the speed changes on the ground.",
+          "type": "object",
+          "properties": {
+            "secondsToFullSpeed": {
+              "description": "From standing to full speed, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "secondsToStop": {
+              "description": "From full speed to standing when the player lets go, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "secondsToTurn": {
+              "description": "From full speed to standing when the player pushes the other way, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "secondsToFullSpeed",
+            "secondsToStop",
+            "secondsToTurn"
+          ],
+          "additionalProperties": false
+        },
+        "inAir": {
+          "description": "How fast the speed changes in the air. Longer times mean less control during a jump.",
+          "type": "object",
+          "properties": {
+            "secondsToFullSpeed": {
+              "description": "From standing to full speed, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "secondsToStop": {
+              "description": "From full speed to standing when the player lets go, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "secondsToTurn": {
+              "description": "From full speed to standing when the player pushes the other way, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "secondsToFullSpeed",
+            "secondsToStop",
+            "secondsToTurn"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tilesPerSecond",
+        "onGround",
+        "inAir"
+      ],
+      "additionalProperties": false
+    },
+    "jump": {
+      "description": "How the character jumps and falls.",
+      "type": "object",
+      "properties": {
+        "tilesHigh": {
+          "description": "How high the feet get when the button is held, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 50
+        },
+        "shortestTilesHigh": {
+          "description": "How high the feet get when the button is only tapped, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 50
+        },
+        "secondsToTop": {
+          "description": "The time from the ground to the top of the highest jump, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "secondsToFall": {
+          "description": "The time from the top of the highest jump back to the ground, in seconds. Less than 'secondsToTop' makes the character heavier on the way down.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "fastestFallTilesPerSecond": {
+          "description": "The highest speed of a long fall, in tiles per second.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 200
+        },
+        "downToDrop": {
+          "description": "How far down the stick must point so that a jump drops through a ledge, where 1 is all the way. A key or a button is always 1.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "tilesHigh",
+        "shortestTilesHigh",
+        "secondsToTop",
+        "secondsToFall",
+        "fastestFallTilesPerSecond",
+        "downToDrop"
+      ],
+      "additionalProperties": false
+    },
+    "helps": {
+      "description": "Small helps that make a jump work when the player only just missed. Each one is off when it is 0.",
+      "type": "object",
+      "properties": {
+        "secondsToJumpAfterEdge": {
+          "description": "How long after walking off an edge a jump still works, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "secondsToJumpBeforeLanding": {
+          "description": "How long before landing the jump button can be pressed so that it still counts, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cornerNudgeTiles": {
+          "description": "How far the character slips to the side to pass a corner that the head only just hits, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        }
+      },
+      "required": [
+        "secondsToJumpAfterEdge",
+        "secondsToJumpBeforeLanding",
+        "cornerNudgeTiles"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "size",
+    "run",
+    "jump",
+    "helps"
+  ],
+  "additionalProperties": false
+}

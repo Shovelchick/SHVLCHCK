@@ -1,0 +1,911 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "motion",
+  "description": "One movement of the person. It has a few key poses, and the program works out every picture between them, seen from every side.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "sheet": {
+      "description": "The sheet in puppet.json that gets the pictures.",
+      "type": "string"
+    },
+    "sides": {
+      "description": "From how many sides it is drawn.",
+      "enum": [
+        "four",
+        "sixteen"
+      ]
+    },
+    "frames": {
+      "description": "How many pictures it has.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600
+    },
+    "fourSidesFrom": {
+      "description": "From this picture on, it is drawn only from the four sides. Seen from between them, it goes on from the nearest one there. She has turned to a side by then, and the sheet stays small.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600
+    },
+    "framesPerSecond": {
+      "description": "How many pictures are shown in a second. A movement has either this or 'pixelsPerFrame'.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "pixelsPerFrame": {
+      "description": "How far the person moves over the ground with each picture. The feet then stay in place on the ground at every speed.",
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 64
+    },
+    "pixelsPerSecond": {
+      "description": "The usual speed, which decides how the hair flies. Only a movement with 'pixelsPerFrame' needs it.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "repeats": {
+      "description": "Whether it starts again after the last picture.",
+      "type": "boolean"
+    },
+    "next": {
+      "description": "The movement that goes on after the last picture, from the same side. Left out, the last picture stays.",
+      "type": "object",
+      "properties": {
+        "motion": {
+          "description": "The name of the movement.",
+          "type": "string"
+        },
+        "frame": {
+          "description": "The picture with which it begins. Pictures count from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "motion",
+        "frame"
+      ],
+      "additionalProperties": false
+    },
+    "after": {
+      "description": "The movement that usually comes before, so that the hair and the shovel already swing at the first picture.",
+      "type": "string"
+    },
+    "leftLegFollowsAfterFrames": {
+      "description": "The left leg does the same as the right one, this many pictures later. Then only the right foot needs places.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600
+    },
+    "streak": {
+      "description": "The pictures in which the blade leaves a streak behind it. Left out, it never does.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The first picture. Pictures count from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "to": {
+          "description": "The last picture.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "moments": {
+      "description": "Names for moments, such as a foot that touches the ground, so that sounds and effects can follow them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "patternErrorMessage": "lowercase letters, digits and single hyphens, such as foot-down"
+          },
+          "frame": {
+            "description": "The picture. Pictures count from 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "name",
+          "frame"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "keys": {
+      "description": "The key poses, from the first picture to the last. Each one names only what it changes. Everything else moves on toward the next key pose that names it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The picture. Pictures count from 0. A key pose can also be before the first picture or after the last one. The movement has then begun already, or is not over yet.",
+            "type": "number",
+            "minimum": -600,
+            "maximum": 1200
+          },
+          "copy": {
+            "description": "Takes everything from a picture of another movement, so that the two fit together. The other values here change it.",
+            "type": "object",
+            "properties": {
+              "motion": {
+                "description": "The name of the movement.",
+                "type": "string"
+              },
+              "frame": {
+                "description": "The picture. Pictures count from 0.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "only": {
+                "description": "What to take. Left out, it is everything.",
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "body",
+                    "rightFoot",
+                    "leftFoot",
+                    "rightArm",
+                    "leftArm",
+                    "shovel"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "motion",
+              "frame"
+            ],
+            "additionalProperties": false
+          },
+          "hips": {
+            "description": "The middle of the hips. X is forward from the middle between the feet, Y up from the ground, and 'side' to her right.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "turn": {
+            "description": "How far the whole person except the feet is turned to her left.",
+            "type": "number"
+          },
+          "hipTwist": {
+            "description": "How far only the hips are turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "shoulderTwist": {
+            "description": "How far only the shoulders are turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "hipDrop": {
+            "description": "How far the right hip is lower than the left one, as an angle.",
+            "type": "number"
+          },
+          "shoulderDrop": {
+            "description": "How far the right shoulder is lower than the left one, as an angle.",
+            "type": "number"
+          },
+          "lean": {
+            "description": "How far the body leans forward.",
+            "type": "number"
+          },
+          "leanRight": {
+            "description": "How far the body leans to her right.",
+            "type": "number"
+          },
+          "curl": {
+            "description": "How far the back is bent. The shoulders lean this much more than the hips.",
+            "type": "number"
+          },
+          "shrug": {
+            "description": "How far the shoulders are pulled up, in pixels.",
+            "type": "number"
+          },
+          "headTilt": {
+            "description": "How far the head looks up.",
+            "type": "number"
+          },
+          "headTurn": {
+            "description": "How far the head is turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "headLean": {
+            "description": "How far the head leans to her right.",
+            "type": "number"
+          },
+          "eyesClosed": {
+            "description": "The eyes. 0 is open and 1 is closed.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rightFoot": {
+            "description": "The ball of the right foot.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward from the middle between the feet.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up from the ground. A foot that is tilted is lifted by itself, so that neither the heel nor the toes are in the ground.",
+                "type": "number"
+              },
+              "side": {
+                "description": "How far the foot is from the middle to its own side.",
+                "type": "number"
+              },
+              "tilt": {
+                "description": "How far the toes point up, in degrees. Below 0, the heel is higher.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the toes point to the foot's own side, in degrees. Left out, it is 0.",
+                "type": "number"
+              },
+              "planted": {
+                "description": "Whether the foot stays in its place on the ground until the next key pose of this foot. It then goes back exactly as fast as the person moves forward. Left out, it does not.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "side",
+              "tilt"
+            ],
+            "additionalProperties": false
+          },
+          "leftFoot": {
+            "description": "The ball of the left foot.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward from the middle between the feet.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up from the ground. A foot that is tilted is lifted by itself, so that neither the heel nor the toes are in the ground.",
+                "type": "number"
+              },
+              "side": {
+                "description": "How far the foot is from the middle to its own side.",
+                "type": "number"
+              },
+              "tilt": {
+                "description": "How far the toes point up, in degrees. Below 0, the heel is higher.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the toes point to the foot's own side, in degrees. Left out, it is 0.",
+                "type": "number"
+              },
+              "planted": {
+                "description": "Whether the foot stays in its place on the ground until the next key pose of this foot. It then goes back exactly as fast as the person moves forward. Left out, it does not.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "side",
+              "tilt"
+            ],
+            "additionalProperties": false
+          },
+          "rightArm": {
+            "description": "The right arm when it does not hold the shovel.",
+            "type": "object",
+            "properties": {
+              "swing": {
+                "description": "The upper arm, in degrees. 0 hangs down, 90 points forward, and below 0 it points back.",
+                "type": "number"
+              },
+              "bend": {
+                "description": "How far the elbow is bent, in degrees. 0 is straight.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the arm is away from the body to its own side, in degrees.",
+                "type": "number"
+              },
+              "in": {
+                "description": "How far the forearm points to the middle of the body instead, in degrees. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "swing",
+              "bend",
+              "out"
+            ],
+            "additionalProperties": false
+          },
+          "leftArm": {
+            "description": "The left arm when it does not hold the shovel.",
+            "type": "object",
+            "properties": {
+              "swing": {
+                "description": "The upper arm, in degrees. 0 hangs down, 90 points forward, and below 0 it points back.",
+                "type": "number"
+              },
+              "bend": {
+                "description": "How far the elbow is bent, in degrees. 0 is straight.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the arm is away from the body to its own side, in degrees.",
+                "type": "number"
+              },
+              "in": {
+                "description": "How far the forearm points to the middle of the body instead, in degrees. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "swing",
+              "bend",
+              "out"
+            ],
+            "additionalProperties": false
+          },
+          "shovel": {
+            "description": "The shovel.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "What the place means. With 'shoulder' it is the place of the right hand on the shovel, counted from the right shoulder. With 'ground' it is the place of the tip of the blade, counted from the ground in the middle between the feet.",
+                "enum": [
+                  "shoulder",
+                  "ground"
+                ]
+              },
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right.",
+                "type": "number"
+              },
+              "turn": {
+                "description": "To which side the way from the grip to the blade points, seen from above, in degrees. 0 is forward, 90 is to her right, 180 is back and -90 is to her left.",
+                "type": "number"
+              },
+              "lift": {
+                "description": "How far that way points up, in degrees. 90 is straight up, and -90 straight down.",
+                "type": "number"
+              },
+              "around": {
+                "description": "How far the blade is turned around the handle, in degrees. At 0 the side that carries the earth is up. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "from",
+              "x",
+              "y",
+              "side",
+              "turn",
+              "lift"
+            ],
+            "additionalProperties": false
+          },
+          "rightGrip": {
+            "description": "How the right hand holds the shovel.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The place of the hand on the shovel, in pixels from the end of the grip.",
+                "type": "number"
+              },
+              "hold": {
+                "description": "How much the hand holds the shovel. 1 is fully, and 0 is not at all. In between, it is on its way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "at",
+              "hold"
+            ],
+            "additionalProperties": false
+          },
+          "leftGrip": {
+            "description": "How the left hand holds the shovel.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The place of the hand on the shovel, in pixels from the end of the grip.",
+                "type": "number"
+              },
+              "hold": {
+                "description": "How much the hand holds the shovel. 1 is fully, and 0 is not at all. In between, it is on its way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "at",
+              "hold"
+            ],
+            "additionalProperties": false
+          },
+          "air": {
+            "description": "How fast the air moves past the person, in pixels per second, besides what comes from moving over the ground.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "roll": {
+            "description": "How far she has rolled forward, head over heels. 360 is once around.",
+            "type": "number"
+          },
+          "rollHeight": {
+            "description": "The height of the middle around which she rolls.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "keysFromFront": {
+      "description": "Key poses that count instead when she is seen from the front or from behind. A value that is named here follows only these key poses then, and between the sides the two mix. Steps toward the viewer look too long without this.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The picture. Pictures count from 0. A key pose can also be before the first picture or after the last one. The movement has then begun already, or is not over yet.",
+            "type": "number",
+            "minimum": -600,
+            "maximum": 1200
+          },
+          "copy": {
+            "description": "Takes everything from a picture of another movement, so that the two fit together. The other values here change it.",
+            "type": "object",
+            "properties": {
+              "motion": {
+                "description": "The name of the movement.",
+                "type": "string"
+              },
+              "frame": {
+                "description": "The picture. Pictures count from 0.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "only": {
+                "description": "What to take. Left out, it is everything.",
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "body",
+                    "rightFoot",
+                    "leftFoot",
+                    "rightArm",
+                    "leftArm",
+                    "shovel"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "motion",
+              "frame"
+            ],
+            "additionalProperties": false
+          },
+          "hips": {
+            "description": "The middle of the hips. X is forward from the middle between the feet, Y up from the ground, and 'side' to her right.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "turn": {
+            "description": "How far the whole person except the feet is turned to her left.",
+            "type": "number"
+          },
+          "hipTwist": {
+            "description": "How far only the hips are turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "shoulderTwist": {
+            "description": "How far only the shoulders are turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "hipDrop": {
+            "description": "How far the right hip is lower than the left one, as an angle.",
+            "type": "number"
+          },
+          "shoulderDrop": {
+            "description": "How far the right shoulder is lower than the left one, as an angle.",
+            "type": "number"
+          },
+          "lean": {
+            "description": "How far the body leans forward.",
+            "type": "number"
+          },
+          "leanRight": {
+            "description": "How far the body leans to her right.",
+            "type": "number"
+          },
+          "curl": {
+            "description": "How far the back is bent. The shoulders lean this much more than the hips.",
+            "type": "number"
+          },
+          "shrug": {
+            "description": "How far the shoulders are pulled up, in pixels.",
+            "type": "number"
+          },
+          "headTilt": {
+            "description": "How far the head looks up.",
+            "type": "number"
+          },
+          "headTurn": {
+            "description": "How far the head is turned to her left, more than 'turn'.",
+            "type": "number"
+          },
+          "headLean": {
+            "description": "How far the head leans to her right.",
+            "type": "number"
+          },
+          "eyesClosed": {
+            "description": "The eyes. 0 is open and 1 is closed.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rightFoot": {
+            "description": "The ball of the right foot.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward from the middle between the feet.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up from the ground. A foot that is tilted is lifted by itself, so that neither the heel nor the toes are in the ground.",
+                "type": "number"
+              },
+              "side": {
+                "description": "How far the foot is from the middle to its own side.",
+                "type": "number"
+              },
+              "tilt": {
+                "description": "How far the toes point up, in degrees. Below 0, the heel is higher.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the toes point to the foot's own side, in degrees. Left out, it is 0.",
+                "type": "number"
+              },
+              "planted": {
+                "description": "Whether the foot stays in its place on the ground until the next key pose of this foot. It then goes back exactly as fast as the person moves forward. Left out, it does not.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "side",
+              "tilt"
+            ],
+            "additionalProperties": false
+          },
+          "leftFoot": {
+            "description": "The ball of the left foot.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward from the middle between the feet.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up from the ground. A foot that is tilted is lifted by itself, so that neither the heel nor the toes are in the ground.",
+                "type": "number"
+              },
+              "side": {
+                "description": "How far the foot is from the middle to its own side.",
+                "type": "number"
+              },
+              "tilt": {
+                "description": "How far the toes point up, in degrees. Below 0, the heel is higher.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the toes point to the foot's own side, in degrees. Left out, it is 0.",
+                "type": "number"
+              },
+              "planted": {
+                "description": "Whether the foot stays in its place on the ground until the next key pose of this foot. It then goes back exactly as fast as the person moves forward. Left out, it does not.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "side",
+              "tilt"
+            ],
+            "additionalProperties": false
+          },
+          "rightArm": {
+            "description": "The right arm when it does not hold the shovel.",
+            "type": "object",
+            "properties": {
+              "swing": {
+                "description": "The upper arm, in degrees. 0 hangs down, 90 points forward, and below 0 it points back.",
+                "type": "number"
+              },
+              "bend": {
+                "description": "How far the elbow is bent, in degrees. 0 is straight.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the arm is away from the body to its own side, in degrees.",
+                "type": "number"
+              },
+              "in": {
+                "description": "How far the forearm points to the middle of the body instead, in degrees. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "swing",
+              "bend",
+              "out"
+            ],
+            "additionalProperties": false
+          },
+          "leftArm": {
+            "description": "The left arm when it does not hold the shovel.",
+            "type": "object",
+            "properties": {
+              "swing": {
+                "description": "The upper arm, in degrees. 0 hangs down, 90 points forward, and below 0 it points back.",
+                "type": "number"
+              },
+              "bend": {
+                "description": "How far the elbow is bent, in degrees. 0 is straight.",
+                "type": "number"
+              },
+              "out": {
+                "description": "How far the arm is away from the body to its own side, in degrees.",
+                "type": "number"
+              },
+              "in": {
+                "description": "How far the forearm points to the middle of the body instead, in degrees. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "swing",
+              "bend",
+              "out"
+            ],
+            "additionalProperties": false
+          },
+          "shovel": {
+            "description": "The shovel.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "What the place means. With 'shoulder' it is the place of the right hand on the shovel, counted from the right shoulder. With 'ground' it is the place of the tip of the blade, counted from the ground in the middle between the feet.",
+                "enum": [
+                  "shoulder",
+                  "ground"
+                ]
+              },
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right.",
+                "type": "number"
+              },
+              "turn": {
+                "description": "To which side the way from the grip to the blade points, seen from above, in degrees. 0 is forward, 90 is to her right, 180 is back and -90 is to her left.",
+                "type": "number"
+              },
+              "lift": {
+                "description": "How far that way points up, in degrees. 90 is straight up, and -90 straight down.",
+                "type": "number"
+              },
+              "around": {
+                "description": "How far the blade is turned around the handle, in degrees. At 0 the side that carries the earth is up. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "from",
+              "x",
+              "y",
+              "side",
+              "turn",
+              "lift"
+            ],
+            "additionalProperties": false
+          },
+          "rightGrip": {
+            "description": "How the right hand holds the shovel.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The place of the hand on the shovel, in pixels from the end of the grip.",
+                "type": "number"
+              },
+              "hold": {
+                "description": "How much the hand holds the shovel. 1 is fully, and 0 is not at all. In between, it is on its way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "at",
+              "hold"
+            ],
+            "additionalProperties": false
+          },
+          "leftGrip": {
+            "description": "How the left hand holds the shovel.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The place of the hand on the shovel, in pixels from the end of the grip.",
+                "type": "number"
+              },
+              "hold": {
+                "description": "How much the hand holds the shovel. 1 is fully, and 0 is not at all. In between, it is on its way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "at",
+              "hold"
+            ],
+            "additionalProperties": false
+          },
+          "air": {
+            "description": "How fast the air moves past the person, in pixels per second, besides what comes from moving over the ground.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Forward.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number"
+              },
+              "side": {
+                "description": "To her right. Left out, it is 0.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "roll": {
+            "description": "How far she has rolled forward, head over heels. 360 is once around.",
+            "type": "number"
+          },
+          "rollHeight": {
+            "description": "The height of the middle around which she rolls.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "sheet",
+    "sides",
+    "frames",
+    "repeats",
+    "moments",
+    "keys"
+  ],
+  "additionalProperties": false
+}

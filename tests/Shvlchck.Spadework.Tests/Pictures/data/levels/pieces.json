@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../games/Spadework/src/schemas/level.schema.json",
+  "formatVersion": 1,
+  "name": "Pieces",
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "S": { "shape": "empty", "mark": "start" },
+      "#": { "shape": "solid" },
+      "%": { "shape": "solid", "mark": "loose-earth" },
+      "o": { "shape": "empty", "mark": "seed" },
+      "s": { "shape": "solid", "mark": "buried-seed" },
+      "O": { "shape": "empty", "mark": "golden-egg" },
+      "^": { "shape": "empty", "mark": "spikes" },
+      "C": { "shape": "empty", "mark": "checkpoint" },
+      "E": { "shape": "empty", "mark": "exit" },
+      "B": { "shape": "empty", "mark": "beetle" },
+      "F": { "shape": "empty", "mark": "frog" },
+      "V": { "shape": "empty", "mark": "bee" },
+      "P": { "shape": "empty", "mark": "raft" }
+    },
+    "rows": [
+      "....................",
+      "....................",
+      "....................",
+      "....................",
+      "....................",
+      ".............V......",
+      "....ooo.............",
+      "....................",
+      ".......PPP........E.",
+      ".................###",
+      ".....O...........###",
+      ".S%.C..^.B....F..###",
+      "##s#################",
+      "####################"
+    ]
+  },
+  "platforms": {
+    "raft": { "tilesRight": 2, "tilesUp": 1, "secondsOneWay": 1, "secondsWaiting": 0 }
+  }
+}

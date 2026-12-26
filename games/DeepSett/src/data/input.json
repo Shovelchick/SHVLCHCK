@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "walk-slowly": ["keyLeftShift", "keyRightShift"],
+    "swing": ["keyX", "keyJ", "gamepadWest"],
+    "roll": ["keySpace", "keyK", "gamepadSouth", "gamepadEast"],
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"],
+    "read-data-again": ["keyF5"],
+    "show-boxes": ["keyF6"],
+    "show-animations": ["keyF7"],
+    "start-again": ["keyF8"],
+    "next-area": ["keyF9"],
+    "next-frame": ["keyPeriod"],
+    "previous-frame": ["keyComma"],
+    "pause-animation": ["keySpace"],
+    "change-speed": ["keyTab"]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/areas.schema.json",
+  "formatVersion": 1,
+  "areas": ["areas/village.json", "areas/forest.json", "areas/burrow.json", "areas/test-area.json"]
+}

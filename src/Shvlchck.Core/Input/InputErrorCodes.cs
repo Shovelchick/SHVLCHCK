@@ -8,4 +8,6 @@ internal static class InputErrorCodes
     public const string RecordingFailed = "SHV4002";
 
     public const string MistakeInScript = "SHV4003";
+
+    public const string DroppedFileFailed = "SHV4004";
 }

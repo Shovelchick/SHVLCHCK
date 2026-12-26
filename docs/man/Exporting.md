@@ -32,11 +32,15 @@ A Windows game is exported on Windows, and a Mac game on a Mac with Apple Silico
 - **On Windows:** Visual Studio with **Desktop development with C++**.
 - **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
 
-Without a Mac, let GitHub export it. After a push to `development` or `main`, it exports Breakout for both systems. [Automatic builds](../dev/DEVELOPMENT.md#automatic-builds) says where to find the files.
-
 ## Export
 
-Run this from the repository folder:
+In the folder of a game that has [a folder of its own](README.md#where-a-game-can-be), run this:
+
+```sh
+dotnet run --project engine -- export .
+```
+
+For a game in the engine's `games/` folder, run this in the engine's folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
@@ -49,7 +53,11 @@ The command first checks the game's data, and any problem stops it. It then pack
 | Windows | `games/Breakout/release/Breakout.zip`, with `Breakout.exe` inside |
 | macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Breakout.app` inside |
 
-A new export replaces the zip for its system. Give players only this file. The zips are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
+
+A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
+
+A new export replaces the zip for its system. Give players only this file. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## Name, version and icon
 
@@ -68,7 +76,7 @@ Do not change `publisher` or `id` after players have the game. Their saves are i
 
 An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
 
-The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Breakout has a **Licenses** line in its settings, and a game made with the `new` command uses the F1 key. The command cannot notice when a game leaves this out.
+The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Breakout has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
 If your game uses pictures, sounds or fonts by other people, take care of their licenses yourself.
 

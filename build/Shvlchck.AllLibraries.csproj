@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Builds every library of the engine for a game outside this folder. build/Shvlchck.OutsideGame.targets starts it, and gives it
+    ArtifactsPath, so that all results go to the game's folder. It has no code of its own, and is not in the solution.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../src/*/*.csproj" />
+  </ItemGroup>
+
+  <!-- The game has a copy of the engine's schemas, so that its data files never name the engine's folder. -->
+  <Target Name="CopySchemasToGame" AfterTargets="Build" Condition="'$(OutsideGameFolder)' != ''">
+    <ItemGroup>
+      <EngineSchema Include="$(RepositoryRoot)schemas/*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineSchema)" DestinationFolder="$(OutsideGameFolder)engine/schemas" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

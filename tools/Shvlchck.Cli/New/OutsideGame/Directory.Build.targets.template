@@ -1,0 +1,5 @@
+<Project>
+
+  <Import Project="$(EngineFolder)build/Shvlchck.OutsideGame.targets" Condition="'$(IsEngineThere)' == 'true'" />
+
+</Project>

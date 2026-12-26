@@ -278,7 +278,7 @@ public sealed class ExportCommandTests : IDisposable
         FakePrograms programs = CreatePrograms();
         ExportCommand command = CreateCommand(programs, () => throw new SetupException("Not supported."));
 
-        int exitCode = await command.RunAsync(folder.FullPath, folder.PathTo("programs", "Star"));
+        int exitCode = await command.RunAsync(folder.PathTo("programs", "Star"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("Not supported.", errors.ToString());
@@ -288,7 +288,7 @@ public sealed class ExportCommandTests : IDisposable
     private Task<int> ExportAsync(ExportPlatform platform, string? programPath = null, FakePrograms? programs = null)
     {
         return CreateCommand(programs ?? CreatePrograms(), () => platform)
-            .RunAsync(folder.FullPath, programPath ?? folder.PathTo("programs", "Star"));
+            .RunAsync(programPath ?? folder.PathTo("programs", "Star"));
     }
 
     /// <summary>Adds a game with its source in games/Star/src, and returns games/Star.</summary>

@@ -64,7 +64,7 @@ public sealed class SourceFolderTests : IDisposable
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
         RunCommand run = new(new FakePrograms((_, _) => ""), TextWriter.Null, TextWriter.Null);
 
-        await run.RunAsync(folder.FullPath, GameFolder, ["--steps", "5"]);
+        await run.RunAsync(GameFolder, ["--steps", "5"]);
 
         Assert.Equal([folder.PathTo("artifacts", "runs", "Star")], Directory.GetDirectories(folder.PathTo("artifacts", "runs")));
     }

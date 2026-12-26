@@ -1,0 +1,24 @@
+{
+  "$schema": "../schemas/fight.schema.json",
+  "formatVersion": 1,
+  "mostHits": 5,
+  "swing": {
+    "secondsBeforeHit": 0.05,
+    "secondsOfHit": 0.17,
+    "secondsAfterHit": 0.1,
+    "speedShare": 0.35,
+    "tilesOfReach": 1.5,
+    "tilesBehind": 0.15
+  },
+  "roll": {
+    "tiles": 2.8,
+    "seconds": 0.38,
+    "endSpeedShare": 0.6,
+    "secondsSafe": 0.3,
+    "secondsUntilNext": 0.12
+  },
+  "hurt": { "secondsWithoutControl": 0.25, "secondsSafe": 1.2 },
+  "secondsRemembered": 0.2,
+  "secondsOfImpact": 0.05,
+  "secondsBeaten": 2
+}

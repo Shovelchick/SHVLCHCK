@@ -22,11 +22,19 @@ Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. 
 dotnet run --project games/Breakout/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/Starter`, a small game about catching stars, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
+Play Marble Run. [Its manual](../../games/MarbleRun/docs/manual.md) has the controls:
+
+```sh
+dotnet run --project games/MarbleRun/src
+```
+
+Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
+
+With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the game is made there and not in this repository. [A game outside the repository](#a-game-outside-the-repository) says how that works.
 
 [The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
 
@@ -119,7 +127,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows. Delete a file there to start fresh.
+Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
 
 ## Sound and text
 
@@ -134,7 +142,51 @@ protected override void Load(GameDevices devices)
 }
 ```
 
-In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
+In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune, or only the part between the loop points of its file. `mixer.PlayLoop` starts a sound that goes on, and gives a `SoundLoop` to change and stop it. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
+
+The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of Marble Run or Spadework do not match:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+```
+
+A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The jukebox plays one, or any project that you drag onto its window, with a button for every change:
+
+```sh
+dotnet run --project games/Jukebox/src
+```
+
+The `song` command plays a project file of the Soundtrack Editor into a WAV file in `artifacts/songs`, to listen to it. It holds the intro and then the loop twice, like the editor's own export in the state "boss":
+
+```sh
+dotnet run -c Release --project tools/Shvlchck.Cli -- song "<project file>"
+```
+
+The pictures of Marble Run, with its icon, are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
+
+```sh
+dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+```
+
+The icon of the jukebox has a program too, which shares the drawing code of Marble Run:
+
+```sh
+dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
+```
+
+The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. The creatures and everything to touch are in `games/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
+
+```sh
+dotnet run --project games/Spadework/art -- games/Spadework
+```
+
+The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/DeepSett/docs/manual.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/DeepSett/art/figures`, and the ground and all things in `games/DeepSett/art/world`:
+
+```sh
+dotnet run --project games/DeepSett/art -- games/DeepSett
+```
+
+Both programs use `tools/Shvlchck.PixelArt`. After a change there, run both and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -153,11 +205,11 @@ The run command plays a game much faster than real time, with a recording or a s
 dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
 ```
 
-The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. `dotnet run --project tools/Shvlchck.Cli -- help` lists the options, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
+The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. [The command line tool](../man/Command-Line.md) lists the options and every other command, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
 A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
-The list `sounds` in `state.json` says which effects and music started, in which step, and how loud. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
+The list `sounds` in `state.json` says which effects and music started, in which step, and how loud, and when a sound that goes on stopped. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
 ## Record a game and play it back
 
@@ -176,6 +228,37 @@ A recording starts like a new player and does not change the settings or high sc
 ## Change the guide for AI models
 
 Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that the tests build. The comment above an example names that file. Change the file first, then copy the new lines into the guide. `GuideTests.cs` in `tests/Shvlchck.Samples.Tests/Guide/` fails when the two differ, plays the examples and tries every script. `GuideCommandTests.cs` looks for commands and options that do not exist.
+
+## Change how songs sound
+
+`src/Shvlchck.Music` must give the same samples as the Soundtrack Editor, so a change there may not alter the order of a calculation or its number types. [What step 21 settled](Engine-Design.md#what-step-21-settled) has the reasons. Its tests compare it with files that the editor's own code made:
+
+```sh
+dotnet test --project tests/Shvlchck.Music.Tests
+```
+
+When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
+
+## Change the tile maps and animations
+
+`src/Shvlchck.TileMaps` and `src/Shvlchck.Animation` are carried only by games that name them in their project. The camera and the backgrounds for 2D levels are in `src/Shvlchck.Graphics`. [2D levels](../man/AI-Guide.md#2d-levels) in the guide shows how a game uses them, and [the rules for tile maps](../../.github/agents/SHVLCHCK-TileMaps.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.TileMaps.Tests
+dotnet test --project tests/Shvlchck.Animation.Tests
+```
+
+The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt`, `DeepSett-fight.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking and fighting seen from above.
+
+## Change the physics
+
+`src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Physics.Tests
+```
+
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same.
 
 ## Change a shader
 
@@ -206,6 +289,8 @@ dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests
 
 The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
 
+The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. So do those of Spadework in `tests/Shvlchck.Spadework.Tests/Pictures/`, which show a level at five window sizes and one with every creature and thing. They have their own copies of the world's pictures, so a new color in the game does not change them. Both test projects share the code that compares pictures, in `tests/Shared/`.
+
 ## Export a program
 
 Exporting makes a program that runs on its own, without .NET or any other file. Windows programs are exported on Windows, and Mac programs on a Mac. It also needs:
@@ -228,24 +313,28 @@ The zips are committed, so that visitors can download the games. Git keeps every
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
 
+## A game outside the repository
+
+A game that `new` makes in another folder may never change a file of the engine, because other games use the same one. A `ProjectReference` to a library would write its `bin` and `obj` folders here, so such a game has none:
+
+1. The game's `Directory.Build.props` reads the path in `engine-folder.txt` and imports `build/Shvlchck.OutsideGame.props`. A wrong path is the error `SHV1006`.
+2. Before the game is compiled, `build/Shvlchck.OutsideGame.targets` builds `build/Shvlchck.AllLibraries.csproj`, with all libraries in `src/`. Their output goes to `artifacts/engine/` of the game.
+3. The game uses the finished libraries from there. An export leaves out those that the game does not use.
+4. The `engine` project in the game's folder does the same with `tools/Shvlchck.Cli` and starts it. The commands find out with `Setup/Workplace.cs` where the game is, and save everything there.
+
+An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
+
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows and on an Apple Silicon Mac. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. The Mac build also tries to draw the MixedScene sample, because its graphics code has never run. To get the exported programs and the pictures, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
-A last job checks whether the marble's physics gives the same result on both systems. A test plays two recorded runs and saves every digit in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. The job compares the files from Windows and the Mac. A difference is only a warning. The summary of the run shows the lines that differ.
+Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 
-## Contributing
-
-If you are interested in contributing to this project, please see the:
-
-* [Code of conduct](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CODE_OF_CONDUCT.md)
-* [Contributing guidelines](https://github.com/APrettyCoolProgram/.github/blob/main/.github/CONTRIBUTING.md)
-* [Issue templates](https://github.com/APrettyCoolProgram/.github/blob/main/.github/ISSUE_TEMPLATE/)
-* [Pull request template](https://github.com/APrettyCoolProgram/.github/blob/main/.github/PULL_REQUEST_TEMPLATE/)
+The tests save every digit of five recorded runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. `Spadework.txt` is a tour through the platformer's test room, `DeepSett.txt` a walk through the test area that is seen from above, and `DeepSett-fight.txt` a fight against rats, a boar and a toad. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
 
 ## Contributing
 
-%ProjectName% is an open source project, and contributions are welcome.
+SHVLCHCK is an open source project, and contributions are welcome.
 
 Please follow these steps:
 

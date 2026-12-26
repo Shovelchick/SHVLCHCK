@@ -113,7 +113,7 @@ internal sealed class PongGame : Game
 
     private void UpdatePlaying(StepTime time, InputState input)
     {
-        if (input.WasPressed("pause"))
+        if (input.WasPressed("pause") || input.WasFocusLost)
         {
             Match.Hold();
             Screen = Screen.Paused;

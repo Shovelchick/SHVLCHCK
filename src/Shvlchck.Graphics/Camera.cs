@@ -47,7 +47,9 @@ public sealed class Camera
     /// <remarks>
     /// The width follows from the shape of the window. Set <see cref="MinimumViewWidth"/> too when a certain width must always
     /// be visible. A flat view shows things up to 100 times this far in front of the target and behind it. A perspective view has
-    /// no limit in the distance.
+    /// no limit in the distance.<br/>
+    /// In a game that is drawn as pixel art, a flat view shows as much as fits with a whole enlargement. That is at least nine
+    /// tenths of this height, and often more. <see cref="GetViewSize"/> gives the real size.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the height is not an ordinary number above 0.
@@ -66,6 +68,7 @@ public sealed class Camera
     /// <remarks>
     /// In a window that is too narrow for it, the camera shows more height than <see cref="ViewHeight"/>. Set both to the size
     /// of a field, and the whole field is visible in a window of any shape.
+    /// With pixel art, leave a margin around the field, because up to a tenth of the width can be cut off.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the width is not an ordinary number above 0.
@@ -128,7 +131,7 @@ public sealed class Camera
     public Vector2? WorldToScreen(Vector3 position, ScreenSize screen)
     {
         ThrowIfEmpty(screen);
-        Vector4 clip = Vector4.Transform(position, new CameraPose(this, screen.AspectRatio).GetWorldToClip(screen.AspectRatio));
+        Vector4 clip = Vector4.Transform(position, new CameraPose(this, screen).GetWorldToClip(screen.AspectRatio));
 
         if (clip.W <= 0f)
         {
@@ -155,7 +158,21 @@ public sealed class Camera
             (position.X / screen.Width * 2f) - 1f,
             1f - (position.Y / screen.Height * 2f));
 
-        return new CameraPose(this, screen.AspectRatio).FindPointAtZ(fromCenter, screen.AspectRatio, z);
+        return new CameraPose(this, screen).FindPointAtZ(fromCenter, screen.AspectRatio, z);
+    }
+
+    /// <summary>Finds how much of the world fits on the picture at the target, for example to draw only what is visible.</summary>
+    /// <remarks>
+    /// It depends on the shape of the window. For pixel art it also depends on the size, because only whole enlargements are
+    /// possible.
+    /// </remarks>
+    /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <returns>The width and height in units of the world, measured along the picture when the camera is turned.</returns>
+    public Vector2 GetViewSize(ScreenSize screen)
+    {
+        ThrowIfEmpty(screen);
+        float height = new CameraPose(this, screen).ViewHeight;
+        return new Vector2(height * screen.AspectRatio, height);
     }
 
     private static void ThrowIfEmpty(ScreenSize screen)

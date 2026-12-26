@@ -36,6 +36,19 @@ public sealed class HeadlessRunTests : IDisposable
     }
 
     [Fact]
+    public void AScriptDropsAFileFromItsOwnFolder()
+    {
+        string dropped = files.WriteFile("castle.txt", "");
+        string script = files.WriteFile("drop.txt", "wait 2 steps\ndrop file castle.txt\nwait 1 step");
+        RecordingGame? game = null;
+
+        Assert.Equal(0, Run(start => game = new RecordingGame(start), "--input", script));
+
+        (int step, DroppedFile file) = Assert.Single(game!.DroppedFiles);
+        Assert.Equal((2, dropped), (step, file.Path));
+    }
+
+    [Fact]
     public void TwoRunsWriteExactlyTheSameFile()
     {
         Run("--steps", "50", "--seed", "3");
@@ -55,7 +68,7 @@ public sealed class HeadlessRunTests : IDisposable
 
         Assert.Equal(0, Run(_ => new NoisyGame(), "--input", script));
         string first = File.ReadAllText(StatePath);
-        Assert.Contains("Sounds started: tune.wav (1), hit.wav (2).", output.ToString());
+        Assert.Contains("Sounds started: tune.wav (1), hit.wav (2). 1 of them still played at the end.", output.ToString());
         Assert.DoesNotContain("\"pitch\"", output.ToString());
 
         JsonArray sounds = JsonNode.Parse(first)!["sounds"]!.AsArray();
@@ -67,6 +80,19 @@ public sealed class HeadlessRunTests : IDisposable
 
         Run(_ => new NoisyGame(), "--input", script);
         Assert.Equal(first, File.ReadAllText(StatePath));
+    }
+
+    [Fact]
+    public void TheStateFileSaysWhenALoopStopped()
+    {
+        string script = files.WriteFile("motor.txt", "hold duck for 5 steps\nwait 3 steps\nhold duck for 2 steps");
+
+        Assert.Equal(0, Run(_ => new NoisyGame(), "--input", script));
+
+        JsonArray sounds = JsonNode.Parse(File.ReadAllText(StatePath))!["sounds"]!.AsArray();
+        Assert.Equal([false, true, true], sounds.Select(sound => (bool)sound!["isLoop"]!));
+        Assert.Equal([null, 6, null], sounds.Select(sound => (int?)sound!["stoppedStep"]));
+        Assert.Contains("motor.wav (2). 2 of them still played at the end.", output.ToString());
     }
 
     [Fact]

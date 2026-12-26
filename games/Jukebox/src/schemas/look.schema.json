@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "The places, sizes, colors and texts of everything in the picture.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "background": {
+      "description": "The color behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "width": {
+      "description": "The width that is always visible, also in a narrow window. The picture is 10 units high in a wide one.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "font": {
+      "description": "The font of all texts.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "title": {
+      "description": "The line with the name of the song.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "position": {
+      "description": "The line with the section, the bar and the beat.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "positionWords": {
+      "description": "The words in the line with the section, the bar and the beat.",
+      "type": "object",
+      "properties": {
+        "intro": {
+          "description": "The name of the intro.",
+          "type": "string"
+        },
+        "a": {
+          "description": "The name of section A.",
+          "type": "string"
+        },
+        "b": {
+          "description": "The name of section B.",
+          "type": "string"
+        },
+        "c": {
+          "description": "The name of section C.",
+          "type": "string"
+        },
+        "break": {
+          "description": "The name of the break.",
+          "type": "string"
+        },
+        "outro": {
+          "description": "The name of the outro.",
+          "type": "string"
+        },
+        "bar": {
+          "description": "The word before the number of the bar.",
+          "type": "string"
+        },
+        "beat": {
+          "description": "The word before the number of the beat.",
+          "type": "string"
+        },
+        "ended": {
+          "description": "What is shown instead when the song has ended.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intro",
+        "a",
+        "b",
+        "c",
+        "break",
+        "outro",
+        "bar",
+        "beat",
+        "ended"
+      ],
+      "additionalProperties": false
+    },
+    "waiting": {
+      "description": "The line with the changes that wait for the next beat or bar.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "waitingWords": {
+      "description": "The words in the line with the changes that wait.",
+      "type": "object",
+      "properties": {
+        "nextBeat": {
+          "description": "The words before the stinger that waits for the next beat.",
+          "type": "string"
+        },
+        "nextBar": {
+          "description": "The words before the state and the section that wait for the next bar.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nextBeat",
+        "nextBar"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "description": "The line that says why a file cannot be played. It takes the place of the changes that wait.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "messageSeconds": {
+      "description": "The seconds until that line goes away.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 600
+    },
+    "dropWords": {
+      "description": "The words that say why a file cannot be played.",
+      "type": "object",
+      "properties": {
+        "notASong": {
+          "description": "For a file that is not a project of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "older": {
+          "description": "For a project from an older version of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "newer": {
+          "description": "For a project from a newer version of the Soundtrack Editor. {file} is the name of the file.",
+          "type": "string"
+        },
+        "damaged": {
+          "description": "For a project with mistakes. {file} is the name of the file.",
+          "type": "string"
+        },
+        "unreadable": {
+          "description": "For a folder, or a file that is too large or cannot be opened. {file} is the name of the file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "notASong",
+        "older",
+        "newer",
+        "damaged",
+        "unreadable"
+      ],
+      "additionalProperties": false
+    },
+    "hint": {
+      "description": "The line that is there when there is no message and no change waits.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The top of the line. 5 is the top of the picture, and -5 is the bottom.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of the line.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The color of the text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "top",
+        "height",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "hintText": {
+      "description": "The text of that line.",
+      "type": "string"
+    },
+    "longestFileName": {
+      "description": "The most characters of a file's name that are shown. A longer one ends in three dots.",
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 200
+    },
+    "unnamedSong": {
+      "description": "The name of a file when the font can draw none of its characters.",
+      "type": "string"
+    },
+    "bars": {
+      "description": "What all bars have in common. Each one shows how loud a layer is.",
+      "type": "object",
+      "properties": {
+        "spacing": {
+          "description": "The distance from the middle of one bar to the middle of the next one.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "width": {
+          "description": "The width of a bar.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "height": {
+          "description": "The height of a bar when its layer is as loud as possible.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "bottom": {
+          "description": "The bottom of the bars. -5 is the bottom of the picture.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "emptyColor": {
+          "description": "The color of the part that is not filled.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "quietestDecibels": {
+          "description": "The loudness of a layer whose bar is just empty, in decibels. 0 is as loud as possible, and -6 is half of that.",
+          "type": "number",
+          "minimum": -120,
+          "maximum": -1
+        },
+        "secondsToFall": {
+          "description": "The seconds that a full bar takes to fall to its bottom when the layer gets silent.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 60
+        },
+        "nameDistance": {
+          "description": "The distance from the bottom of a bar to the top of its name.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "nameHeight": {
+          "description": "The height of the names.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "nameColor": {
+          "description": "The color of the names.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "spacing",
+        "width",
+        "height",
+        "bottom",
+        "emptyColor",
+        "quietestDecibels",
+        "secondsToFall",
+        "nameDistance",
+        "nameHeight",
+        "nameColor"
+      ],
+      "additionalProperties": false
+    },
+    "layers": {
+      "description": "The name and the color of each layer.",
+      "type": "object",
+      "properties": {
+        "drums": {
+          "description": "The drums.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "bass": {
+          "description": "The bass.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "harmony": {
+          "description": "The harmony.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "melody": {
+          "description": "The melody.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "percussion": {
+          "description": "The percussion.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "pad": {
+          "description": "The pad.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "counterMelody": {
+          "description": "The counter-melody.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name below the bar.",
+              "type": "string"
+            },
+            "color": {
+              "description": "The color of the bar.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "name",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "drums",
+        "bass",
+        "harmony",
+        "melody",
+        "percussion",
+        "pad",
+        "counterMelody"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "background",
+    "width",
+    "font",
+    "title",
+    "position",
+    "positionWords",
+    "waiting",
+    "waitingWords",
+    "message",
+    "messageSeconds",
+    "dropWords",
+    "hint",
+    "hintText",
+    "longestFileName",
+    "unnamedSong",
+    "bars",
+    "layers"
+  ],
+  "additionalProperties": false
+}

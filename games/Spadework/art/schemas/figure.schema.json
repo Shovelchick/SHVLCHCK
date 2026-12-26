@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "figure",
+  "description": "Small figures made of parts, in pixels, with all their movements. They look to the right. X goes to the right and Y goes up. A tile of the game is 32 pixels wide.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "frame": {
+      "description": "The size of every picture. The game puts the point at the feet on the middle of the lower side of the tile or creature.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "The width.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "height": {
+          "description": "The height.",
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "feetX": {
+          "description": "How far the middle between the feet is from the left.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "feetY": {
+          "description": "How far the ground is from the top.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "feetX",
+        "feetY"
+      ],
+      "additionalProperties": false
+    },
+    "parts": {
+      "description": "The parts. A later one covers the ones before it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name.",
+            "type": "string"
+          },
+          "parent": {
+            "description": "The part that it belongs to. It goes along when that one moves, turns or becomes wider. Left out, it stands by itself.",
+            "type": "string"
+          },
+          "x": {
+            "description": "How far its middle is to the right of the middle of the parent, or of the feet.",
+            "type": "number"
+          },
+          "y": {
+            "description": "How far its middle is above the middle of the parent, or above the ground.",
+            "type": "number"
+          },
+          "hasLine": {
+            "description": "Whether a thin line goes around it. Left out, it does.",
+            "type": "boolean"
+          },
+          "layers": {
+            "description": "The shapes. 0, 0 is the middle, around which the part turns. A later one covers the ones before it.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "description": "The name of the material in colors.json.",
+                  "type": "string"
+                },
+                "tone": {
+                  "description": "How bright it is. A 'round' shape gets its tones from the light, so only the other shapes need it.",
+                  "enum": [
+                    "line",
+                    "dark",
+                    "middle",
+                    "light"
+                  ]
+                },
+                "shape": {
+                  "description": "What the points are.",
+                  "enum": [
+                    "area",
+                    "line",
+                    "pixels",
+                    "round"
+                  ]
+                },
+                "points": {
+                  "description": "The points, each as [X, Y].",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "thickness": {
+                  "description": "How thick a line is. Only a line needs it.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "material",
+                "shape",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "x",
+          "y",
+          "layers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "motions": {
+      "description": "The movements, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "frames": {
+            "description": "How many pictures it has.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "framesPerSecond": {
+            "description": "How many pictures are shown in a second. A movement has either this or 'pixelsPerFrame'.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "pixelsPerFrame": {
+            "description": "How far the figure moves over the ground with each picture. Its feet then stay in place at every speed.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 64
+          },
+          "pixelsPerSecond": {
+            "description": "The usual speed. Only a movement with 'pixelsPerFrame' needs it.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "repeats": {
+            "description": "Whether it starts again after the last picture.",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "The movement that goes on after the last picture. Left out, the last picture stays.",
+            "type": "object",
+            "properties": {
+              "motion": {
+                "description": "The name of the movement.",
+                "type": "string"
+              },
+              "frame": {
+                "description": "The picture with which it begins. Pictures count from 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "motion",
+              "frame"
+            ],
+            "additionalProperties": false
+          },
+          "moments": {
+            "description": "Names for moments, so that sounds and effects can follow them.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "The name.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "patternErrorMessage": "lowercase letters, digits and single hyphens, such as foot-down"
+                },
+                "frame": {
+                  "description": "The picture. Pictures count from 0.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 600
+                }
+              },
+              "required": [
+                "name",
+                "frame"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "shows": {
+            "description": "The parts that can be seen. Left out, all of them can.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "moves": {
+            "description": "How the parts move, by their names. A part that is not named stays as it is.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "like": {
+                  "description": "Does the same as another part of this movement, which must have keys of its own. Use either this or 'keys'.",
+                  "type": "string"
+                },
+                "framesLater": {
+                  "description": "How many pictures later it does the same. Only a movement that repeats can have it.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 600
+                },
+                "keys": {
+                  "description": "The key poses, in their order. The program works out every picture between them.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "description": "The picture. Pictures count from 0. The last key can be one after the last picture.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1200
+                      },
+                      "x": {
+                        "description": "How far it is moved to the right.",
+                        "type": "number"
+                      },
+                      "y": {
+                        "description": "How far it is moved up.",
+                        "type": "number"
+                      },
+                      "angle": {
+                        "description": "How far it is turned to the left, in degrees.",
+                        "type": "number"
+                      },
+                      "wide": {
+                        "description": "How many times wider it is. At 0 it cannot be seen, and below 0 it is mirrored.",
+                        "type": "number"
+                      },
+                      "high": {
+                        "description": "How many times higher it is. At 0 it cannot be seen.",
+                        "type": "number"
+                      },
+                      "even": {
+                        "description": "Whether it moves evenly until the next key pose, such as a foot that stands on the ground. Left out, it does not.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "frames",
+          "repeats",
+          "moments",
+          "moves"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "frame",
+    "parts",
+    "motions"
+  ],
+  "additionalProperties": false
+}

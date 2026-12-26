@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "area",
+  "description": "One area that the hero walks through, seen from above.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "name": {
+      "description": "The name of the area.",
+      "type": "string"
+    },
+    "place": {
+      "description": "What it looks like there, which is a name from 'places' in world/grounds.json, such as 'forest'.",
+      "type": "string"
+    },
+    "map": {
+      "description": "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, and 'honeyguide' is where the bird sits. All other marks are names of grounds from world/grounds.json, of things from world/things.json or of villagers from look.json. A thing that covers several tiles has its mark on the lower left one, and the others have the mark 'covered'. A solid tile without a mark is a wall.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "place",
+    "map"
+  ],
+  "additionalProperties": false
+}

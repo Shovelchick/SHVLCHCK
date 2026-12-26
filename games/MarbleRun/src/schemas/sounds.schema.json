@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sounds",
+  "description": "The sounds and the music of Marble Run.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "music": {
+      "description": "The tune that plays again and again.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file. Its end should fit to its beginning.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume while playing, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "menuVolume": {
+          "description": "The volume while a menu is on the screen.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume",
+        "menuVolume"
+      ],
+      "additionalProperties": false
+    },
+    "rolling": {
+      "description": "The sound that is heard while the marble rolls.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file. Its end should fit to its beginning.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume at the fastest speed, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "slowestSpeed": {
+          "description": "At this speed and below it is silent. A speed is in units per second, and a tile is 2 wide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fastestSpeed": {
+          "description": "At this speed and above it is as loud and as high as it gets.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "lowestPitch": {
+          "description": "How high it sounds at the slowest speed. 1 is as in the file, and 0.5 is one octave lower.",
+          "type": "number",
+          "minimum": 0.125,
+          "maximum": 8
+        },
+        "highestPitch": {
+          "description": "How high it sounds at the fastest speed. 2 is one octave higher than in the file.",
+          "type": "number",
+          "minimum": 0.125,
+          "maximum": 8
+        },
+        "fadeSeconds": {
+          "description": "How long it takes to go from silent to its full volume or back, in seconds. With 0, a marble that hops a little stutters.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "file",
+        "volume",
+        "slowestSpeed",
+        "fastestSpeed",
+        "lowestPitch",
+        "highestPitch",
+        "fadeSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "hits": {
+      "description": "The sounds of a marble that hits something.",
+      "type": "object",
+      "properties": {
+        "weakestHit": {
+          "description": "A hit that changes the marble's speed by less than this many units per second is silent. Rolling over a seam or along a wall is such a hit.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "strongestHit": {
+          "description": "A hit that changes the marble's speed by this much or more has the full volume.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quietestShare": {
+          "description": "How loud the weakest hit is, as a part of the full volume.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "secondsBetween": {
+          "description": "How long after a hit the next one of the same kind can be heard, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "sideWidth": {
+          "description": "How far to the side a hit on the left or right of the marble is heard. 0 is always in the middle, and 1 is only on that side.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ground": {
+          "description": "The marble lands on the ground.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "wall": {
+          "description": "The marble hits a wall.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "platform": {
+          "description": "The marble lands on a platform or hits its side.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "marble": {
+          "description": "The marble hits another marble.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "bumper": {
+          "description": "The marble hits a bumper.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "weakestHit",
+        "strongestHit",
+        "quietestShare",
+        "secondsBetween",
+        "sideWidth",
+        "ground",
+        "wall",
+        "platform",
+        "marble",
+        "bumper"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "description": "The sound for each thing that happens.",
+      "type": "object",
+      "properties": {
+        "fall": {
+          "description": "The marble fell off the course.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "checkpoint": {
+          "description": "The marble reaches a new checkpoint.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "lastSecond": {
+          "description": "One of the last seconds begins. 'warningSeconds' in hud.json says how many there are.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "finish": {
+          "description": "The marble reaches the finish.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "lose": {
+          "description": "The time runs out.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "menuMove": {
+          "description": "Another line of a menu is selected, or a setting changes.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        "menuSelect": {
+          "description": "A line of a menu is chosen, or the player goes back or pauses.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "description": "The sound file.",
+              "type": "string",
+              "x-dataFile": ".wav"
+            },
+            "volume": {
+              "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "file",
+            "volume"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "fall",
+        "checkpoint",
+        "lastSecond",
+        "finish",
+        "lose",
+        "menuMove",
+        "menuSelect"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "music",
+    "rolling",
+    "hits",
+    "events"
+  ],
+  "additionalProperties": false
+}

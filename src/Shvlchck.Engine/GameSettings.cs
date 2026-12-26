@@ -62,10 +62,16 @@ internal sealed record GameSettings
         }
     } = 60;
 
+    /// <summary>Gets whether the edges of 3D shapes are smoothed, if the graphics card can do it.</summary>
+    public bool SmoothsEdges { get; init; }
+
+    /// <summary>Gets how many pixels of the art make one unit of the world, or null for a game that is not pixel art.</summary>
+    public int? ArtPixelsPerUnit { get; init; }
+
     /// <summary>Gets the game's actions with their keys and buttons, or null when the player controls nothing.</summary>
     public InputFile? Input { get; init; }
 
-    public ScreenSize WindowSize => new(WindowWidth, WindowHeight);
+    public ScreenSize WindowSize => new(WindowWidth, WindowHeight) { ArtPixelsPerUnit = ArtPixelsPerUnit };
 
     /// <summary>The names of the actions. A game without an input file has none.</summary>
     public IReadOnlyList<string> ActionNames => Input is null ? [] : [.. Input.Actions.Keys];
@@ -87,6 +93,8 @@ internal sealed record GameSettings
             WindowWidth = game.Window.Width,
             WindowHeight = game.Window.Height,
             StepsPerSecond = game.StepsPerSecond,
+            SmoothsEdges = game.SmoothEdges ?? false,
+            ArtPixelsPerUnit = game.PixelArt?.PixelsPerUnit,
             Input = data.ReadInputFile(),
         };
     }

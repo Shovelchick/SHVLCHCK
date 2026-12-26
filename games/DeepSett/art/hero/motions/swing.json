@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero-actions",
+  "sides": "four",
+  "frames": 26,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "streak": { "from": 3, "to": 13 },
+  "moments": [{ "name": "swing", "frame": 3 }, { "name": "swing-over", "frame": 14 }],
+  "keys": [
+    { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    {
+      "at": 3, "hips": { "x": 0, "y": 28.4, "side": 0.8 }, "hipTwist": -18, "shoulderTwist": -46, "lean": 8, "curl": 6, "headTurn": 0,
+      "shovel": { "from": "shoulder", "x": 3, "y": -7, "side": 5, "turn": 112, "lift": 12, "around": 60 },
+      "rightGrip": { "at": 18, "hold": 1 }, "leftGrip": { "at": 7, "hold": 1 }
+    },
+    { "at": 4, "leftFoot": { "x": 6, "y": 3, "side": 4, "tilt": 4, "out": 10 } },
+    {
+      "at": 6, "hips": { "x": 2, "y": 27.4, "side": -0.4 }, "hipTwist": 6, "shoulderTwist": 4, "lean": 13, "curl": 6,
+      "shovel": { "from": "shoulder", "x": 12, "y": -9, "side": -3, "turn": 4, "lift": -6, "around": 80 },
+      "leftFoot": { "x": 9, "y": 0, "side": 4, "tilt": 0, "out": 12 }
+    },
+    {
+      "at": 9, "hips": { "x": 2.4, "y": 27.4, "side": -1 }, "hipTwist": 22, "shoulderTwist": 50, "lean": 10, "curl": 4,
+      "shovel": { "from": "shoulder", "x": 5, "y": -8, "side": 1, "turn": -118, "lift": -2, "around": 80 }
+    },
+    {
+      "at": 12, "hipTwist": 22, "shoulderTwist": 48, "leftFoot": { "x": 9, "y": 0, "side": 4, "tilt": 0, "out": 12 },
+      "shovel": { "from": "shoulder", "x": 5, "y": -8, "side": 1, "turn": -126, "lift": 2, "around": 80 }, "leftGrip": { "at": 7, "hold": 1 }
+    },
+    { "at": 16, "leftGrip": { "at": 7, "hold": 0 }, "leftArm": { "swing": 40, "bend": 50, "out": 10 }, "shovel": { "from": "shoulder", "x": 9, "y": -6, "side": -1, "turn": -40, "lift": 58, "around": 40 } },
+    { "at": 17, "hips": { "x": 0.6, "y": 29, "side": 0 }, "leftFoot": { "x": 6, "y": 2.4, "side": 3.4, "tilt": -4, "out": 12 }, "rightGrip": { "at": 12, "hold": 1 } },
+    { "at": 21, "hipTwist": 0, "shoulderTwist": 2, "shovel": { "from": "shoulder", "x": 8, "y": -5, "side": 0, "turn": 120, "lift": 64, "around": 0 } },
+    { "at": 22, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 28, "copy": { "motion": "stand", "frame": 1 } }
+  ]
+}

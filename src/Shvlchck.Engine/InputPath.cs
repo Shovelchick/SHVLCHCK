@@ -21,7 +21,8 @@ internal static class InputPath
         {
             RecordingExtension => LoadRecording(path, seed),
             ScriptExtension => InputScript.Read(
-                ReadText(path), path, settings.ActionNames, settings.StepsPerSecond, seed ?? GameRunner.DefaultSeed),
+                ReadText(path), path, settings.ActionNames, settings.StepsPerSecond, seed ?? GameRunner.DefaultSeed,
+                DroppedPaths.FindFolder(path)),
             _ => throw new ShvlchckException(
                 InputErrorCodes.RecordingFailed,
                 $"'{path}' is neither a recording nor a script. The name of a recording ends with {RecordingExtension}, and that "

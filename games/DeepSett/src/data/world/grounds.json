@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/grounds.schema.json",
+  "formatVersion": 1,
+  "picture": "art/grounds.png",
+  "pixelsPerTile": 32,
+  "patternTiles": 4,
+  "groundTiles": 8,
+  "places": {
+    "village": {
+      "ground": { "x": 0, "y": 0 },
+      "marks": {
+        "path": { "x": 0, "y": 260, "pictures": 1 },
+        "soft-ground": { "x": 0, "y": 392, "pictures": 1 },
+        "water": { "x": 0, "y": 524, "pictures": 8 }
+      },
+      "wallTop": { "x": 0, "y": 1552 },
+      "wallFront": { "x": 0, "y": 1684 }
+    },
+    "forest": {
+      "ground": { "x": 0, "y": 1720 },
+      "marks": {
+        "path": { "x": 0, "y": 1980, "pictures": 1 },
+        "soft-ground": { "x": 0, "y": 392, "pictures": 1 },
+        "water": { "x": 0, "y": 524, "pictures": 8 }
+      },
+      "wallTop": { "x": 0, "y": 2112 },
+      "wallFront": { "x": 0, "y": 2244 }
+    },
+    "burrow": {
+      "ground": { "x": 0, "y": 2280 },
+      "marks": {
+        "path": { "x": 0, "y": 2540, "pictures": 1 },
+        "soft-ground": { "x": 0, "y": 392, "pictures": 1 },
+        "water": { "x": 0, "y": 2672, "pictures": 8 }
+      },
+      "wallTop": { "x": 0, "y": 3700 },
+      "wallFront": { "x": 0, "y": 3832 }
+    }
+  }
+}

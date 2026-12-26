@@ -1,0 +1,52 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10141fc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#c9d1e6" },
+    "item": { "lineHeight": 42, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99cc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "title": {
+    "heading": "Deep Sett",
+    "headingTop": 110,
+    "note": "A fight in the test area",
+    "noteTop": 240,
+    "itemsTop": 320,
+    "items": [
+      { "text": "Play", "action": "play" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "paused": {
+    "heading": "Paused",
+    "headingTop": 110,
+    "noteTop": 240,
+    "itemsTop": 320,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "playerFiles": {
+    "unreadable": "Your settings are damaged, so new ones were started.",
+    "notSaved": "Your settings could not be saved.",
+    "top": 670,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  }
+}

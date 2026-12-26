@@ -1,0 +1,142 @@
+{
+  "formatVersion": 1,
+  "picture": "art/tiles.png",
+  "pixelsPerTile": 32,
+  "ground": {
+    "bodies": {
+      "solid": { "x": 0, "y": 0, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "steepUpRight": { "x": 132, "y": 0, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "steepUpLeft": { "x": 264, "y": 0, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "gentleUpRightLow": { "x": 0, "y": 132, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "gentleUpRightHigh": { "x": 132, "y": 132, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "gentleUpLeftLow": { "x": 264, "y": 132, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 },
+      "gentleUpLeftHigh": { "x": 0, "y": 264, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 }
+    },
+    "tops": {
+      "solid": { "x": 0, "y": 396, "width": 32, "height": 32, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "steepUpRight": { "x": 132, "y": 396, "width": 32, "height": 64, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "steepUpLeft": { "x": 264, "y": 396, "width": 32, "height": 64, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "gentleUpRightLow": { "x": 0, "y": 464, "width": 32, "height": 64, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "gentleUpRightHigh": { "x": 132, "y": 464, "width": 32, "height": 48, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "gentleUpLeftLow": { "x": 264, "y": 464, "width": 32, "height": 64, "left": 0, "top": 40, "columns": 4, "rows": 1 },
+      "gentleUpLeftHigh": { "x": 0, "y": 532, "width": 32, "height": 48, "left": 0, "top": 40, "columns": 4, "rows": 1 }
+    },
+    "bottoms": {
+      "solid": { "x": 0, "y": 584, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "steepUpRight": { "x": 132, "y": 584, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "steepUpLeft": { "x": 264, "y": 584, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "gentleUpRightLow": { "x": 0, "y": 596, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "gentleUpRightHigh": { "x": 132, "y": 596, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "gentleUpLeftLow": { "x": 264, "y": 596, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 },
+      "gentleUpLeftHigh": { "x": 0, "y": 608, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 }
+    },
+    "left": { "x": 0, "y": 620, "width": 8, "height": 32, "left": 0, "top": 32, "columns": 1, "rows": 4 },
+    "right": { "x": 12, "y": 620, "width": 8, "height": 32, "left": 24, "top": 32, "columns": 1, "rows": 4 },
+    "topLeftEnd": { "x": 24, "y": 620, "width": 8, "height": 24, "left": -4, "top": 32, "columns": 1, "rows": 1 },
+    "topRightEnd": { "x": 36, "y": 620, "width": 8, "height": 24, "left": 28, "top": 32, "columns": 1, "rows": 1 },
+    "upperLeftCorner": { "x": 48, "y": 620, "width": 8, "height": 8, "left": 0, "top": 32, "columns": 1, "rows": 1 },
+    "upperRightCorner": { "x": 60, "y": 620, "width": 8, "height": 8, "left": 24, "top": 32, "columns": 1, "rows": 1 },
+    "lowerLeftCorner": { "x": 72, "y": 620, "width": 8, "height": 8, "left": 0, "top": 8, "columns": 1, "rows": 1 },
+    "lowerRightCorner": { "x": 84, "y": 620, "width": 8, "height": 8, "left": 24, "top": 8, "columns": 1, "rows": 1 }
+  },
+  "looseEarth": {
+    "bodies": {
+      "solid": { "x": 0, "y": 752, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 }
+    },
+    "tops": {
+      "solid": { "x": 0, "y": 884, "width": 32, "height": 32, "left": 0, "top": 40, "columns": 4, "rows": 1 }
+    },
+    "bottoms": {
+      "solid": { "x": 0, "y": 920, "width": 32, "height": 8, "left": 0, "top": 8, "columns": 4, "rows": 1 }
+    },
+    "left": { "x": 0, "y": 932, "width": 8, "height": 32, "left": 0, "top": 32, "columns": 1, "rows": 4 },
+    "right": { "x": 12, "y": 932, "width": 8, "height": 32, "left": 24, "top": 32, "columns": 1, "rows": 4 },
+    "upperLeftCorner": { "x": 24, "y": 932, "width": 8, "height": 8, "left": 0, "top": 32, "columns": 1, "rows": 1 },
+    "upperRightCorner": { "x": 36, "y": 932, "width": 8, "height": 8, "left": 24, "top": 32, "columns": 1, "rows": 1 },
+    "lowerLeftCorner": { "x": 48, "y": 932, "width": 8, "height": 8, "left": 0, "top": 8, "columns": 1, "rows": 1 },
+    "lowerRightCorner": { "x": 60, "y": 932, "width": 8, "height": 8, "left": 24, "top": 8, "columns": 1, "rows": 1 }
+  },
+  "ledge": {
+    "bodies": {
+      "ledge": { "x": 0, "y": 1064, "width": 32, "height": 32, "left": 0, "top": 32, "columns": 4, "rows": 4 }
+    },
+    "tops": {},
+    "bottoms": {},
+    "left": { "x": 0, "y": 1196, "width": 8, "height": 32, "left": 0, "top": 32, "columns": 1, "rows": 4 },
+    "right": { "x": 12, "y": 1196, "width": 8, "height": 32, "left": 24, "top": 32, "columns": 1, "rows": 4 }
+  },
+  "decorations": {
+    "bluebells": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 290, "y": 1328, "width": 20, "height": 22, "left": 6, "top": 50, "columns": 1, "rows": 1 }
+    },
+    "boulder": {
+      "hangs": false,
+      "tilesWide": 2,
+      "tilesHigh": 1,
+      "piece": { "x": 212, "y": 1328, "width": 34, "height": 24, "left": 15, "top": 52, "columns": 1, "rows": 1 }
+    },
+    "bush": {
+      "hangs": false,
+      "tilesWide": 2,
+      "tilesHigh": 1,
+      "piece": { "x": 124, "y": 1328, "width": 56, "height": 34, "left": 4, "top": 62, "columns": 1, "rows": 1 }
+    },
+    "daisies": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 314, "y": 1328, "width": 20, "height": 20, "left": 6, "top": 48, "columns": 1, "rows": 1 }
+    },
+    "fern": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 338, "y": 1328, "width": 30, "height": 20, "left": 1, "top": 48, "columns": 1, "rows": 1 }
+    },
+    "mushrooms": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 396, "y": 1328, "width": 22, "height": 18, "left": 5, "top": 46, "columns": 1, "rows": 1 }
+    },
+    "pebbles": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 422, "y": 1328, "width": 22, "height": 10, "left": 5, "top": 38, "columns": 1, "rows": 1 }
+    },
+    "roots": {
+      "hangs": true,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 184, "y": 1328, "width": 24, "height": 28, "left": 4, "top": 4, "columns": 1, "rows": 1 }
+    },
+    "stump": {
+      "hangs": false,
+      "tilesWide": 2,
+      "tilesHigh": 1,
+      "piece": { "x": 250, "y": 1328, "width": 36, "height": 24, "left": 14, "top": 52, "columns": 1, "rows": 1 }
+    },
+    "tall-grass": {
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "piece": { "x": 372, "y": 1328, "width": 20, "height": 20, "left": 6, "top": 48, "columns": 1, "rows": 1 }
+    },
+    "tree": {
+      "hangs": false,
+      "tilesWide": 3,
+      "tilesHigh": 4,
+      "piece": { "x": 0, "y": 1328, "width": 92, "height": 116, "left": 2, "top": 144, "columns": 1, "rows": 1 }
+    },
+    "vine": {
+      "hangs": true,
+      "tilesWide": 1,
+      "tilesHigh": 2,
+      "piece": { "x": 96, "y": 1328, "width": 24, "height": 56, "left": 4, "top": 4, "columns": 1, "rows": 1 }
+    }
+  }
+}

@@ -4,7 +4,7 @@ using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.MarbleRun.Tests;
@@ -24,8 +24,7 @@ public sealed class RecordedRunTests
     private static readonly string Folder = TestData.Recordings;
 
     /// <summary>
-    /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit. The GitHub
-    /// workflow compares all digits.
+    /// It allows a small difference, because nobody knows yet whether every computer calculates the same last digit.
     /// </summary>
     [Theory]
     [InlineData(AroundTheCourse, 3, 3f, 0.5f, 24.5835f)]
@@ -53,8 +52,8 @@ public sealed class RecordedRunTests
     }
 
     /// <summary>
-    /// Saves every digit of the run in <c>artifacts</c>. The GitHub workflow compares the file from Windows with the one from
-    /// macOS, to find out whether the physics is the same on both.
+    /// Saves every digit of the run in <c>artifacts</c>. Comparing the file from Windows with the one from macOS shows whether
+    /// the physics is the same on both.
     /// </summary>
     [Theory]
     [InlineData(AroundTheCourse, "MarbleRun.txt")]
@@ -84,7 +83,7 @@ public sealed class RecordedRunTests
         {
             foreach (Contact contact in run.Marble.Contacts)
             {
-                bool isBumper = contact.Surface?.Kick > 0f;
+                bool isBumper = contact.Surface?.KickSpeed > 0f;
                 usedPieces.Add(isBumper ? "bumper" : contact.MovingSurface is not null ? "platform" : contact.OtherBall is not null ? "loose marble" : "ground");
             }
         });
@@ -104,6 +103,9 @@ public sealed class RecordedRunTests
             this.script = script;
             data = GameData.OpenFolder(Path.Combine(Folder, script == OverAllPieces ? "data-with-pieces" : "data"));
             game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
+
+            // The recordings are older than the menus, so they begin with the first step of the course.
+            game.Play(TestData.StartFirstCourse);
         }
 
         public CourseRun Run => game.Game.Run;

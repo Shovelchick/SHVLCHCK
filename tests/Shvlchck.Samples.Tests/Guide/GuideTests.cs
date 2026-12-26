@@ -17,7 +17,7 @@ public sealed class GuideTests
     [Fact]
     public void EveryCodeExampleIsAPartOfAFileThatIsBuilt()
     {
-        GuideExample[] examples = [.. GuideDocument.ReadExamples().Where(example => example.Language is "csharp" or "json")];
+        GuideExample[] examples = [.. GuideDocument.ReadExamples().Where(example => example.Language is "csharp" or "json" or "xml")];
 
         Assert.NotEmpty(examples);
         Assert.All(examples, example =>
@@ -29,6 +29,15 @@ public sealed class GuideTests
                 $"The example in line {example.LineNumber} of {GuideDocument.GuidePath} is not the same as in {example.SourcePath}. "
                     + "Copy it from there again.");
         });
+    }
+
+    /// <summary>A comment without an example below it means that the example was lost.</summary>
+    [Fact]
+    public void EveryCommentThatNamesAFileHasAnExample()
+    {
+        int examples = GuideDocument.ReadExamples().Count(example => example.SourcePath is not null);
+
+        Assert.Equal(examples, GuideDocument.CountSourceComments());
     }
 
     /// <summary>A reader who follows the guide makes a game with this name first, which fails when there already is one.</summary>
@@ -71,6 +80,81 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void TheWheelIsHeardWhileItTurns()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<WheelGame> game = HeadlessGame.Start(start => new WheelGame(start), data: data);
+
+        game.Play("hold move-right for 60 steps");
+        AssertWheelIsHeard(game);
+
+        game.Play("wait 90 steps");
+        AssertWheelHasStopped(game);
+    }
+
+    [Fact]
+    public void TheSongPlaysAndTheGameFollowsIt()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<SongGame> game = HeadlessGame.Start(start => new SongGame(start), data: data);
+
+        // The song has 80 beats in a minute, so its third bar begins after 6 seconds. The intro has two bars.
+        game.Play("wait 359 steps");
+        Assert.Equal(("Intro", 2f, 4f), GetSongPosition(game.GetState()));
+        game.Play("wait 1 step");
+        Assert.Equal(("A", 1f, 1f), GetSongPosition(game.GetState()));
+
+        Assert.Equal("songs/test1.song", Assert.Single(game.PlayedSounds).File);
+    }
+
+    [Fact]
+    public void TheSongFollowsTheGame()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<TreasureGame> game = HeadlessGame.Start(start => new TreasureGame(start), data: data);
+
+        // The enemy is close after two and a half seconds, and the next bar begins after three.
+        game.Play("wait 179 steps");
+        Assert.Equal(("exploration", "combat"), (GetText(game.GetState(), "musicState"), GetText(game.GetState(), "nextMusicState")));
+        game.Play("wait 1 step");
+        Assert.Equal(("combat", null), (GetText(game.GetState(), "musicState"), GetText(game.GetState(), "nextMusicState")));
+
+        // It is beaten after five seconds, and the next beat begins after 5.25.
+        game.Play("wait 134 steps");
+        Assert.Equal((null, "ItemGet"), (GetText(game.GetState(), "stinger"), GetText(game.GetState(), "nextStinger")));
+        game.Play("wait 1 step");
+        Assert.Equal(("ItemGet", null), (GetText(game.GetState(), "stinger"), GetText(game.GetState(), "nextStinger")));
+        Assert.Equal(1f, GetNumber(game.GetState(), "treasures"));
+    }
+
+    [Fact]
+    public void ADroppedSongPlaysAndAnotherFileDoesNot()
+    {
+        using GameData data = OpenJukeboxData();
+        using HeadlessGame<DropGame> game = HeadlessGame.Start(_ => new DropGame(), data: data);
+        string songs = Path.Combine(Repository, "games/Jukebox/src/data");
+
+        game.Play($"drop file {songs}/songs/test1.song\nwait 1 step");
+        Assert.Equal("Playing", GetText(game.GetState(), "message"));
+        Assert.Equal("test1.song", Assert.Single(game.PlayedSounds).File);
+
+        game.Play($"drop file {songs}/game.json\nwait 1 step");
+        Assert.Equal("This file cannot be played", GetText(game.GetState(), "message"));
+        Assert.Single(game.PlayedSounds);
+    }
+
+    [Fact]
+    public void ThePlayerRollsTheBallToTheGoalAndTheCameraFollows()
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<BallGame> game = HeadlessGame.Start(_ => new BallGame(), data: data);
+
+        game.Play("hold move-right for 150 steps");
+
+        Assert.Equal(1f, GetNumber(game.GetState(), "goalCount"));
+    }
+
+    [Fact]
     public void TheMouseAimsAtThePlaceInTheWorld()
     {
         using GameData data = OpenStarterData();
@@ -106,11 +190,28 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(start => new SquareGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
+            AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
+            using GameData jukeboxData = OpenJukeboxData();
+            AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
+            using GuideGameData folder = new("menu-game");
+            AssertShowsSomething(StartMenuGame(folder, PlayerFiles.InMemory(), canTakeScreenshots: true));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
             Assert.Skip(exception.Message);
         }
+    }
+
+    [Fact]
+    public void TheBestScoreIsStillThereAfterARestart()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        BestScore firstRun = new(playerFiles);
+        firstRun.Offer(7);
+        firstRun.Offer(3);
+
+        Assert.Equal(7, new BestScore(playerFiles).Points);
     }
 
     [Fact]
@@ -124,6 +225,30 @@ public sealed class GuideTests
         Assert.Equal((EnemyMovement.FliesInCircles, 50), (enemies["bat"].Movement, enemies["bat"].Points));
     }
 
+    [Fact]
+    public void TheMenuStartsTheGameAndKeepsTheSettings()
+    {
+        using GuideGameData folder = new("menu-game");
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (HeadlessGame<MenuGame> game = StartMenuGame(folder, playerFiles))
+        {
+            // Down to the music, three times quieter, and back up to Play.
+            game.Play("press menu-down\npress menu-left\npress menu-left\npress menu-left\npress menu-up");
+            Assert.Equal("play", GetText(game.GetState(), "selectedMenuItem"));
+            game.Play("press menu-select");
+            Assert.Null(GetText(game.GetState(), "selectedMenuItem"));
+            game.Play("press pause");
+            Assert.Equal("play", GetText(game.GetState(), "selectedMenuItem"));
+        }
+
+        using HeadlessGame<MenuGame> restarted = StartMenuGame(folder, playerFiles);
+        Assert.Equal(20, (int)JsonNode.Parse(restarted.GetState().ToJson())!["settings"]!["musicVolume"]!);
+
+        restarted.Play("press menu-up\npress menu-select");
+        Assert.True(restarted.IsClosed);
+    }
+
     /// <summary>The guide may leave out indentation, and Git may change line endings.</summary>
     private static string Simplify(string code)
     {
@@ -135,9 +260,42 @@ public sealed class GuideTests
         return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
     }
 
+    private static GameData OpenJukeboxData()
+    {
+        return GameData.OpenFolder(Path.Combine(Repository, "games/Jukebox/src/data"));
+    }
+
+    private static (string? Section, float Bar, float Beat) GetSongPosition(GameState state)
+    {
+        return (GetText(state, "section"), GetNumber(state, "bar"), GetNumber(state, "beat"));
+    }
+
+    private static HeadlessGame<MenuGame> StartMenuGame(
+        GuideGameData folder, PlayerFiles playerFiles, bool canTakeScreenshots = false)
+    {
+        return HeadlessGame.Start(
+            start => new MenuGame(start), canTakeScreenshots: canTakeScreenshots, data: folder.Data, playerFiles: playerFiles);
+    }
+
+    private static string? GetText(GameState state, string name)
+    {
+        return (string?)JsonNode.Parse(state.ToJson())![name];
+    }
+
     private static float GetNumber(GameState state, string name)
     {
         return (float)JsonNode.Parse(state.ToJson())![name]!;
+    }
+
+    private static void AssertWheelIsHeard(HeadlessGame<WheelGame> game)
+    {
+        Assert.Contains(game.PlayedSounds, sound => sound is { IsLoop: true, StoppedStep: null });
+    }
+
+    private static void AssertWheelHasStopped(HeadlessGame<WheelGame> game)
+    {
+        Assert.DoesNotContain(game.PlayedSounds, sound => sound is { IsLoop: true, StoppedStep: null });
+        Assert.Single(game.PlayedSounds);
     }
 
     private static void AssertAim(Vector2 expected, GameState state)

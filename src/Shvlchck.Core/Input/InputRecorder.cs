@@ -31,9 +31,11 @@ internal sealed class InputRecorder
             Strengths = TakeChangedStrengths(input.Strengths),
             Pointer = TakeChangedPointer(input.MousePosition),
             Screen = TakeChangedScreen(input.ScreenSize),
+            FocusLost = input.WasFocusLost ? true : null,
+            DroppedFiles = input.DroppedFiles.Count > 0 ? [.. input.DroppedFiles.Select(file => file.Path)] : null,
         };
 
-        if (change is not { Strengths: null, Pointer: null, Screen: null })
+        if (change is not { Strengths: null, Pointer: null, Screen: null, FocusLost: null, DroppedFiles: null })
         {
             changes.Add(change);
         }

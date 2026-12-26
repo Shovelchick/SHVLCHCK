@@ -1,0 +1,67 @@
+{
+  "$schema": "../schemas/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 56, "height": 48, "feetX": 28, "feetY": 42 },
+  "parts": [
+    { "name": "all", "x": 0, "y": 11, "layers": [] },
+    { "name": "far-wing", "parent": "all", "x": 1, "y": 7, "layers": [
+      { "material": "wing", "tone": "dark", "shape": "area", "points": [[0, 0], [2, 5], [1, 10], [-3, 12], [-6, 9], [-5, 4]] }
+    ] },
+    { "name": "sting", "parent": "body", "x": -10, "y": -1, "layers": [
+      { "material": "stripe", "tone": "middle", "shape": "area", "points": [[2, 2], [-5, -1], [2, -2]] }
+    ] },
+    { "name": "legs", "parent": "body", "x": 1, "y": -6, "hasLine": false, "layers": [
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.3, "points": [[-4, 1], [-5, -3]] },
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.3, "points": [[0, 1], [-1, -4]] },
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.3, "points": [[4, 1], [4, -3]] }
+    ] },
+    { "name": "body", "parent": "all", "x": 0, "y": 0, "layers": [
+      { "material": "bee", "shape": "round", "points": [[-2, 0], [10.5, 7.5]] },
+      { "material": "stripe", "tone": "middle", "shape": "line", "thickness": 3, "points": [[-9, 4.2], [-10, 0], [-9, -4]] },
+      { "material": "stripe", "tone": "middle", "shape": "line", "thickness": 3.2, "points": [[-3, 6], [-4, 0], [-3, -6]] },
+      { "material": "stripe", "tone": "light", "shape": "pixels", "points": [[-3, 5], [-3, 4]] }
+    ] },
+    { "name": "head", "parent": "all", "x": 9, "y": 1, "layers": [
+      { "material": "bee", "shape": "round", "points": [[0, 0], [6, 6]] },
+      { "material": "eye", "shape": "round", "points": [[2, 1], [2.8, 3.4]] },
+      { "material": "eye", "tone": "line", "shape": "pixels", "points": [[3, 0], [3, 1], [4, 0], [4, 1]] },
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.2, "points": [[0, 5], [4, 3.5]] }
+    ] },
+    { "name": "feelers", "parent": "head", "x": 1, "y": 5, "hasLine": false, "layers": [
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.1, "points": [[0, 0], [1, 4], [4, 6]] },
+      { "material": "stripe", "tone": "line", "shape": "line", "thickness": 1.1, "points": [[2, -1], [5, 2], [7, 2]] }
+    ] },
+    { "name": "near-wing", "parent": "all", "x": -2, "y": 5, "layers": [
+      { "material": "wing", "tone": "middle", "shape": "area", "points": [[0, 0], [3, 5], [2, 11], [-2, 14], [-7, 11], [-6, 5]] },
+      { "material": "wing", "tone": "light", "shape": "line", "thickness": 1.6, "points": [[-1, 4], [-1, 11]] }
+    ] }
+  ],
+  "motions": {
+    "fly": {
+      "frames": 48, "framesPerSecond": 60, "repeats": true, "moments": [],
+      "moves": {
+        "near-wing": { "keys": [{ "at": 0, "high": 1.05, "angle": 8 }, { "at": 4, "high": -0.35, "angle": -10 }, { "at": 8, "high": 1.05, "angle": 8 }, { "at": 12, "high": -0.35, "angle": -10 }, { "at": 16, "high": 1.05, "angle": 8 }, { "at": 20, "high": -0.35, "angle": -10 }, { "at": 24, "high": 1.05, "angle": 8 }, { "at": 28, "high": -0.35, "angle": -10 }, { "at": 32, "high": 1.05, "angle": 8 }, { "at": 36, "high": -0.35, "angle": -10 }, { "at": 40, "high": 1.05, "angle": 8 }, { "at": 44, "high": -0.35, "angle": -10 }] },
+        "far-wing": { "like": "near-wing", "framesLater": 1 },
+        "all": { "keys": [{ "at": 0, "y": 0, "angle": -3 }, { "at": 24, "y": 1.5, "angle": 3 }] },
+        "legs": { "keys": [{ "at": 6, "angle": -10 }, { "at": 30, "angle": 10 }] },
+        "feelers": { "keys": [{ "at": 0, "angle": -8 }, { "at": 12, "angle": 8 }, { "at": 24, "angle": -8 }, { "at": 36, "angle": 8 }] }
+      }
+    },
+    "turn": {
+      "frames": 24, "framesPerSecond": 60, "repeats": false, "next": { "motion": "fly", "frame": 0 }, "moments": [],
+      "moves": {
+        "near-wing": { "keys": [{ "at": 0, "high": 1.05, "angle": 8 }, { "at": 4, "high": -0.35, "angle": -10 }, { "at": 8, "high": 1.05, "angle": 8 }, { "at": 12, "high": -0.35, "angle": -10 }, { "at": 16, "high": 1.05, "angle": 8 }, { "at": 20, "high": -0.35, "angle": -10 }, { "at": 24, "high": 1.05, "angle": 8 }] },
+        "far-wing": { "like": "near-wing" },
+        "all": { "keys": [{ "at": 0, "wide": 1, "angle": -3 }, { "at": 12, "wide": 0.35, "angle": 0 }, { "at": 24, "wide": 1, "angle": -3 }] }
+      }
+    },
+    "squashed": {
+      "frames": 30, "framesPerSecond": 60, "repeats": false, "moments": [],
+      "moves": {
+        "all": { "keys": [{ "at": 0, "y": 0, "wide": 1, "high": 0.8 }, { "at": 4, "y": -5, "wide": 1.3, "high": 0.4 }, { "at": 10, "y": -4, "wide": 1.15, "high": 0.55 }, { "at": 22, "y": -5, "wide": 1.2, "high": 0.5 }, { "at": 30, "y": -9, "wide": 0.5, "high": 0.12 }] },
+        "near-wing": { "keys": [{ "at": 0, "angle": 0 }, { "at": 8, "angle": 60 }] },
+        "far-wing": { "keys": [{ "at": 0, "angle": 0 }, { "at": 8, "angle": -60 }] }
+      }
+    }
+  }
+}

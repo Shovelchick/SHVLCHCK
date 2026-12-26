@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "levels",
+  "description": "The levels of the game, in their order.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "levels": {
+      "description": "The files of the levels that players have, in their order. The game starts with the first one, and after each one comes the next.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-dataFile": ".json"
+      }
+    },
+    "testLevels": {
+      "description": "The files of levels for trying things out. Only the key that goes to the next level reaches them, so the players of an exported game never get to them. Leave it out when there are none.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-dataFile": ".json"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "levels"
+  ],
+  "additionalProperties": false
+}

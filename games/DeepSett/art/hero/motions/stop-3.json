@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 18,
+  "fourSidesFrom": 6,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "next": { "motion": "stand", "frame": 0 },
+  "after": "run",
+  "moments": [{ "name": "foot-down", "frame": 8 }],
+  "keys": [
+    { "at": 0, "copy": { "motion": "run", "frame": 16 }, "air": { "x": 0, "y": 0 } },
+    { "at": 3, "air": { "x": 30, "y": 0 } },
+    { "at": 4, "copy": { "motion": "run", "frame": 16, "only": ["leftFoot"] }, "rightFoot": { "x": -6, "y": 6, "side": 3.2, "tilt": -44, "out": 8 } },
+    { "at": 4.5, "hips": { "x": 1.8, "y": 27.4, "side": 0 }, "lean": -2, "curl": 5, "headTilt": 3, "hipDrop": 0, "shoulderDrop": 0 },
+    { "at": 6, "leftArm": { "swing": 20, "bend": 46, "out": 16, "in": 4 }, "hipTwist": 0, "shoulderTwist": 0 },
+    { "at": 8, "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "leftFoot": { "x": 7, "y": 2.5, "side": 3, "tilt": 4, "out": 8 } },
+    { "at": 9, "air": { "x": 0, "y": 0 } },
+    { "at": 11, "hips": { "x": -1.2, "y": 30, "side": 0 }, "lean": -2, "curl": 1 },
+    { "at": 12, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 } },
+    { "at": 13, "leftArm": { "swing": -5, "bend": 24, "out": 10 } },
+    { "at": 20, "copy": { "motion": "stand", "frame": 1 } }
+  ]
+}

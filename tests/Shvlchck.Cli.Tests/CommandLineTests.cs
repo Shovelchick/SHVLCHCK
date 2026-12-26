@@ -5,6 +5,8 @@ using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
+using Shvlchck.Cli.Songs;
+using Shvlchck.Cli.Sounds;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -37,6 +39,8 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("pack", output.ToString());
         Assert.Contains("export", output.ToString());
         Assert.Contains("shaders", output.ToString());
+        Assert.Contains("sounds <program>", output.ToString());
+        Assert.Contains("song <file>", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -53,8 +57,8 @@ public sealed class CommandLineTests : IDisposable
     [Theory]
     [InlineData("'stup' is not a command.", "stup")]
     [InlineData("The setup command takes no arguments.", "setup", "now")]
-    [InlineData("The new command takes one argument", "new")]
-    [InlineData("The new command takes one argument", "new", "Space", "Rocks")]
+    [InlineData("The new command takes the game's name", "new")]
+    [InlineData("The new command takes the game's name", "new", "Space", "Rocks", "Here")]
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
@@ -62,6 +66,9 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The export command takes one argument", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
     [InlineData("The export command takes one argument", "export", "games/Window", "now")]
+    [InlineData("The sounds command takes one argument", "sounds")]
+    [InlineData("The song command takes the song's project file", "song")]
+    [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);
@@ -136,6 +143,8 @@ public sealed class CommandLineTests : IDisposable
             new PackCommand(output, errors),
             CreateExportCommand(downloads, output, errors),
             CreateShadersCommand(downloads, output, errors),
+            new SoundsCommand(output, errors),
+            new SongCommand(output, errors),
             output,
             errors);
     }

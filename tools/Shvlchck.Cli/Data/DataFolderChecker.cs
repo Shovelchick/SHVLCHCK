@@ -5,6 +5,7 @@ using Shvlchck.Cli.Export;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
+using Shvlchck.Music;
 
 namespace Shvlchck.Cli.Data;
 
@@ -19,9 +20,15 @@ internal sealed class DataFolderChecker
         "The check command needs it to know what the file must look like, for example "
             + "\"$schema\": \"../../../../schemas/game.schema.json\".";
 
+    private const string EditorFileAdvice =
+        "This is a project of the Soundtrack Editor. In a game's data it needs a name with only lowercase letters, digits and "
+            + $"hyphens that ends in {Song.FileExtension}, such as songs/castle{Song.FileExtension}. Rename the file. Nothing in it "
+            + "needs to be changed.";
+
     private readonly string dataFolder;
     private readonly FolderSource source;
     private readonly DataFileIndex index;
+    private readonly string schemaAdvice;
 
     /// <summary>The picture that game.json names as the icon, or null when there is none.</summary>
     private readonly string? iconName;
@@ -32,6 +39,8 @@ internal sealed class DataFolderChecker
         this.dataFolder = dataFolder;
         this.source = source;
         index = new DataFileIndex(source.FileNames);
+        schemaAdvice = "The check command needs it to know what the file must look like, for example "
+            + $"\"$schema\": \"{FindSchemasFolder()}/game.schema.json\".";
         iconName = FindIconName();
     }
 
@@ -54,6 +63,11 @@ internal sealed class DataFolderChecker
 
     private IEnumerable<DataProblem> CheckFile(string name)
     {
+        if (name.EndsWith(Song.EditorFileExtension, StringComparison.OrdinalIgnoreCase))
+        {
+            return [new DataProblem(Describe(name), null, EditorFileAdvice)];
+        }
+
         IEnumerable<DataProblem> nameProblems = DataNames.FindMistake(name) is string mistake
             ? [new DataProblem(Describe(name), null, $"{mistake} Rename the file.")]
             : [];
@@ -64,6 +78,7 @@ internal sealed class DataFolderChecker
             ".json" => CheckJson(name, source.Read(name)),
             ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
+            Song.FileExtension => CheckByReading(name, contents => Song.Read(contents, name, Describe(name))),
             _ => [],
         };
 
@@ -80,7 +95,7 @@ internal sealed class DataFolderChecker
         }
     }
 
-    /// <summary>Reads a picture or sound the way the game does it.</summary>
+    /// <summary>Reads a picture, a sound or a song the way the game does it.</summary>
     private IEnumerable<DataProblem> CheckByReading(string name, Action<byte[]> read)
     {
         try
@@ -90,7 +105,9 @@ internal sealed class DataFolderChecker
         }
         catch (ShvlchckException exception)
         {
-            return [new DataProblem(Describe(name), null, exception.Message)];
+            return exception.Problems.Count > 0
+                ? exception.Problems
+                : [new DataProblem(Describe(name), null, exception.Message)];
         }
     }
 
@@ -123,7 +140,7 @@ internal sealed class DataFolderChecker
 
         if (schemaPath is null)
         {
-            return (null, $"'{DataFileShape.SchemaProperty}' is missing. It must be the path to the file's schema. {SchemaAdvice}");
+            return (null, $"'{DataFileShape.SchemaProperty}' is missing. It must be the path to the file's schema. {schemaAdvice}");
         }
 
         string fileFolder = Path.GetDirectoryName(Path.Combine(dataFolder, name))!;
@@ -152,6 +169,13 @@ internal sealed class DataFolderChecker
                 $"The schema '{fullPath}' cannot be used. {exception.Message} Make it from the C# type with DataFormat.CreateSchema, "
                     + "and do not change it by hand.");
         }
+    }
+
+    /// <summary>Gives the way from the data folder to the engine's schemas. A game in a folder of its own has a copy of them.</summary>
+    private string FindSchemasFolder()
+    {
+        const string CopyInGame = "../../engine/schemas";
+        return Directory.Exists(Path.Combine(dataFolder, CopyInGame)) ? CopyInGame : "../../../../schemas";
     }
 
     /// <summary>A mistake in game.json is reported when that file is checked, so here it only means that there is no icon.</summary>

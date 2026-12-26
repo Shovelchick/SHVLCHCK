@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 9,
+  "pixelsPerFrame": 1,
+  "pixelsPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "next": { "motion": "walk", "frame": 28 },
+  "moments": [{ "name": "far-foot-leads", "frame": 0 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 4, "farFoot": { "x": 13, "y": 2.5, "tilt": 10 } },
+    { "at": 9, "copy": { "motion": "walk", "frame": 28 } }
+  ]
+}

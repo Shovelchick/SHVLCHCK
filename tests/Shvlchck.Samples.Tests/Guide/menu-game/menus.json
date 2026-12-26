@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10231cc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#d5e6da" },
+    "item": { "lineHeight": 42, "color": "#d5e6da" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#3f8f6ccc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "title": {
+    "heading": "My Game",
+    "headingTop": 130,
+    "noteTop": 250,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play", "action": "play" },
+      { "text": "Music", "setting": "musicVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  }
+}

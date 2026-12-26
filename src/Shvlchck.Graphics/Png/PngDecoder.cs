@@ -133,6 +133,12 @@ internal static class PngDecoder
         int y = pass.FirstY + (rowIndex * pass.StepY);
         Span<byte> imageRow = image.Pixels.Slice(y * image.Width * Image.BytesPerPixel, image.Width * Image.BytesPerPixel);
 
+        if (colors.StoresPixelsLikeAnImage && pass.StepX == 1)
+        {
+            row.CopyTo(imageRow);
+            return;
+        }
+
         for (int pixelIndex = 0; pixelIndex < width; pixelIndex++)
         {
             int x = pass.FirstX + (pixelIndex * pass.StepX);

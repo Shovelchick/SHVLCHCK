@@ -5,6 +5,7 @@ using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
 using Shvlchck.Games.Breakout.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Breakout.Tests;
 
@@ -61,10 +62,8 @@ public sealed class PictureTests : IDisposable
     [Fact]
     public void AMenuCoversTheGame()
     {
-        MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
-        MenuBox selectedRow = new MenuLayout(menus).GetRow(menus.Screens.Title, index: 0);
-
         using HeadlessGame<BreakoutGame> game = Start();
+        MenuBox selectedRow = game.Game.Flow.Menu!.GetRow(0);
         Image title = game.TakeScreenshot();
         game.Play("press menu-select");
         Image match = game.TakeScreenshot();

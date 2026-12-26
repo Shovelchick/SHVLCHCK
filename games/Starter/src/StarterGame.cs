@@ -1,66 +1,82 @@
+using System.Globalization;
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Starter;
 
-/// <summary>The player catches falling stars with a basket. This class connects the rules to the player, the picture and the sound.</summary>
+/// <summary>Steer a thing around a field. This class connects the rules and menus to the player, the picture and the sound.</summary>
 internal sealed class StarterGame : Game
 {
     private readonly GameData data;
-    private readonly RandomNumbers random;
     private readonly RulesFile rules;
     private readonly LookFile look;
+    private readonly MenusFile menus;
+    private readonly SafePlayerFiles playerFiles;
+    private readonly Camera camera;
     private Devices? devices;
 
     public StarterGame(GameStart start)
     {
         data = start.Data;
-        random = start.Random;
         rules = data.Read(RulesFile.FileName, RulesFile.Format);
         look = data.Read(LookFile.FileName, LookFile.Format);
-        BestScore = new BestScore(start.PlayerFiles);
-        Match = new Match(rules, random);
+        menus = data.Read(MenusFile.FileName, MenusFile.Format);
+
+        // A damaged file or a full disk must not keep the player from playing.
+        playerFiles = new SafePlayerFiles(start.PlayerFiles);
+        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        Flow = new GameFlow(menus, rules, settings);
+
+        // The whole field stays visible in a window of any shape.
+        camera = new Camera { MinimumViewWidth = rules.FieldWidth };
     }
 
-    public Match Match { get; private set; }
+    /// <summary>The screens that lead through the game.</summary>
+    public GameFlow Flow { get; }
 
-    public BestScore BestScore { get; }
+    private PlayerSettings Settings => Flow.Settings.Current;
 
     protected override void Load(GameDevices gameDevices)
     {
-        Texture picture = gameDevices.Graphics.CreateTexture(Image.Load(data, look.Picture));
+        GraphicsDevice graphics = gameDevices.Graphics;
+        Texture picture = graphics.CreateTexture(Image.Load(data, look.Picture));
+        Font menuFont = Font.Load(data, menus.Style.Font, graphics);
 
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
             new SpriteSheet(picture, pixelsPerUnit: 1f),
-            Font.Load(data, look.Font, gameDevices.Graphics),
-            Sound.Load(data, look.CatchSound),
-            Sound.Load(data, look.MissSound));
+            Font.Load(data, look.Font, graphics),
+            new MenuPainter(menus.Style, menuFont, graphics),
+            Sound.Load(data, look.BumpSound));
+        devices.Window.IsFullScreen = Settings.IsFullScreen;
     }
 
     protected override void Update(StepTime time, InputState input)
     {
+        Devices loaded = GetDevices();
+        bool wasFullScreen = Settings.IsFullScreen;
+        Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
+        ApplySettings(loaded, wasFullScreen);
+
+        if (Flow.HasBumped)
+        {
+            loaded.Mixer.PlayEffect(loaded.BumpSound);
+        }
+
         // Every exported game must let the player read these.
-        if (input.WasPressed("show-licenses"))
+        if (Flow.AreLicensesRequested)
         {
-            GetDevices().Window.ShowLicenses();
+            loaded.Window.ShowLicenses();
         }
 
-        if (Match.IsOver && input.WasPressed("start"))
+        if (Flow.IsQuitRequested)
         {
-            Match = new Match(rules, random);
-        }
-
-        Match.Step(input.GetStrength("move-right") - input.GetStrength("move-left"), time.StepSeconds);
-        PlaySounds(GetDevices());
-
-        if (Match.IsOver)
-        {
-            BestScore.Offer(Match.Score);
+            loaded.Window.Close();
         }
     }
 
@@ -68,78 +84,92 @@ internal sealed class StarterGame : Game
     {
         Devices loaded = GetDevices();
         frame.Clear(look.Background);
-
-        foreach (Star star in Match.Stars)
-        {
-            frame.Draw(new Sprite(loaded.Parts)
-            {
-                Region = look.StarPart.Pixels,
-                Position = new Vector3(star.X, float.Lerp(star.PreviousY, star.Y, frame.Blend), 0f),
-                Size = new Vector2(look.StarSize),
-                Tint = look.StarColor,
-            });
-        }
+        frame.UseCamera(camera);
 
         frame.Draw(new Sprite(loaded.Parts)
         {
-            Region = look.BasketPart.Pixels,
-            Position = new Vector3(float.Lerp(Match.PreviousBasketX, Match.BasketX, frame.Blend), rules.GroundY, 0f),
-            Size = new Vector2(rules.BasketWidth, look.BasketHeight),
-            Tint = look.BasketColor,
+            Region = look.FieldPart.Pixels,
+            Size = new Vector2(rules.FieldWidth, rules.FieldHeight),
+            Tint = look.FieldColor,
         });
 
-        DrawTexts(frame, loaded.Font);
+        // On the title screen it would shine through the line in the middle.
+        if (Flow.Screen != GameScreen.Title)
+        {
+            DrawThing(frame, loaded.Parts);
+        }
+
+        if (Flow.Menu is Menu<MenuAction> menu)
+        {
+            loaded.MenuPainter.Draw(frame, menu, Flow.GetNote());
+            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+        }
+        else
+        {
+            DrawTimeLeft(frame, loaded.Font);
+        }
     }
 
     protected override void ReportState(GameState state)
     {
-        state.Add("isOver", Match.IsOver);
-        state.Add("score", Match.Score);
-        state.Add("lives", Match.Lives);
-        state.Add("bestScore", BestScore.Points);
-        state.Add("basketX", Match.BasketX);
-        state.AddList("stars", Match.Stars, (group, star) =>
+        state.Add("screen", Flow.Screen);
+        Flow.Menu?.ReportState(state);
+        state.Add("note", Flow.GetNote());
+        state.Add("secondsLeft", Flow.Match.SecondsLeft);
+        state.Add("position", Flow.Match.Position);
+        state.Add("bumps", Flow.Match.Bumps);
+        state.Add("playerFileProblem", playerFiles.Problem);
+        Settings.ReportState(state.AddGroup("settings"));
+    }
+
+    private static Vector2 ReadDirection(InputState input)
+    {
+        return new Vector2(
+            input.GetStrength("move-right") - input.GetStrength("move-left"),
+            input.GetStrength("move-up") - input.GetStrength("move-down"));
+    }
+
+    /// <summary>The volumes count at once. The window changes only when the player switches it, because it may refuse.</summary>
+    private void ApplySettings(Devices loaded, bool wasFullScreen)
+    {
+        loaded.Mixer.MusicVolume = Settings.MusicLoudness;
+        loaded.Mixer.EffectsVolume = Settings.EffectsLoudness;
+
+        if (Settings.IsFullScreen != wasFullScreen)
         {
-            group.Add("x", star.X);
-            group.Add("y", star.Y);
+            loaded.Window.IsFullScreen = Settings.IsFullScreen;
+        }
+    }
+
+    private void DrawThing(Frame frame, SpriteSheet parts)
+    {
+        Match match = Flow.Match;
+
+        // Behind a menu nothing moves, and drawing between the last two steps would make the thing tremble.
+        float blend = Flow.Screen == GameScreen.Playing ? frame.Blend : 1f;
+
+        frame.Draw(new Sprite(parts)
+        {
+            Region = look.PlayerPart.Pixels,
+            Position = new Vector3(Vector2.Lerp(match.PreviousPosition, match.Position, blend), 0f),
+            Size = new Vector2(rules.PlayerSize),
+            Tint = look.PlayerColor,
+            Layer = 1,
         });
     }
 
-    private void PlaySounds(Devices loaded)
+    private void DrawTimeLeft(Frame frame, Font font)
     {
-        if (Match.HasCaughtStar)
-        {
-            loaded.Mixer.PlayEffect(loaded.CatchSound);
-        }
+        string seconds = MathF.Ceiling(Flow.Match.SecondsLeft).ToString(CultureInfo.InvariantCulture);
 
-        if (Match.HasMissedStar)
-        {
-            loaded.Mixer.PlayEffect(loaded.MissSound);
-        }
-    }
-
-    private void DrawTexts(Frame frame, Font font)
-    {
-        frame.Draw(new Text(font, $"Score {Match.Score}    Lives {Match.Lives}    Best {BestScore.Points}")
+        frame.Draw(new Text(font, look.TimeLeftText.Replace("{seconds}", seconds, StringComparison.Ordinal))
         {
             LineHeight = look.TextLineHeight,
             Position = new Vector3(0f, look.TextTop, 0f),
             Alignment = TextAlignment.Center,
             Color = look.TextColor,
-            Layer = 1,
+            Layer = 2,
         });
-
-        if (Match.IsOver)
-        {
-            frame.Draw(new Text(font, "Game over\nPress Space to play again\nF1 shows the licenses")
-            {
-                LineHeight = look.MessageLineHeight,
-                Position = new Vector3(0f, look.MessageLineHeight, 0f),
-                Alignment = TextAlignment.Center,
-                Color = look.TextColor,
-                Layer = 1,
-            });
-        }
     }
 
     private Devices GetDevices()
@@ -148,5 +178,6 @@ internal sealed class StarterGame : Game
     }
 
     /// <summary>What exists only after loading.</summary>
-    private sealed record Devices(GameWindow Window, SoundMixer Mixer, SpriteSheet Parts, Font Font, Sound CatchSound, Sound MissSound);
+    private sealed record Devices(
+        GameWindow Window, SoundMixer Mixer, SpriteSheet Parts, Font Font, MenuPainter MenuPainter, Sound BumpSound);
 }

@@ -7,6 +7,9 @@
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
+    <InternalsVisibleTo Include="Shvlchck.Music" />
+    <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
   </ItemGroup>
 
 </Project>

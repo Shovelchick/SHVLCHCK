@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "areas",
+  "description": "The areas of the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "areas": {
+      "description": "The files of the areas. The game begins in the first one, and a development key goes to the next one.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-dataFile": ".json"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "areas"
+  ],
+  "additionalProperties": false
+}

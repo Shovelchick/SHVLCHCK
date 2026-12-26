@@ -1,13 +1,9 @@
 {
   "$schema": "../schemas/rules.schema.json",
   "formatVersion": 1,
-  "lives": 3,
+  "secondsPerRound": 20,
   "fieldWidth": 14,
-  "starTop": 5.5,
-  "groundY": -4.2,
-  "basketWidth": 2.2,
-  "basketSpeed": 11,
-  "starSpeed": 3.5,
-  "starSpeedGain": 0.15,
-  "secondsBetweenStars": 1.1
+  "fieldHeight": 8,
+  "playerSize": 1,
+  "playerSpeed": 7
 }

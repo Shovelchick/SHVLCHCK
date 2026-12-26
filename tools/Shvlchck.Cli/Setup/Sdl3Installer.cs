@@ -11,9 +11,11 @@ internal sealed class Sdl3Installer(VerifiedDownloader downloader)
 
     private const string LicenseFileName = "SDL3-LICENSE.txt";
 
-    public static string GetInstallFolder(string repositoryFolder, Sdl3Package package)
+    /// <param name="workFolder">The engine's repository, or the folder of a game that is not in it.</param>
+    /// <param name="package">The package for this computer.</param>
+    public static string GetInstallFolder(string workFolder, Sdl3Package package)
     {
-        return Path.Combine(repositoryFolder, "artifacts", "native", "sdl3", package.PlatformName);
+        return Path.Combine(workFolder, "artifacts", "native", "sdl3", package.PlatformName);
     }
 
     /// <summary>True when this exact package is already in place.</summary>

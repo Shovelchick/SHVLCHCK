@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws the icon of the jukebox. The game itself does not need it. docs/manual.md says how to start it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.Jukebox.Art</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same drawing tools as for the pictures of Marble Run. -->
+    <Compile Include="../../MarbleRun/art/Canvas.cs" Link="Canvas.cs" />
+    <Compile Include="../../MarbleRun/art/Shape.cs" Link="Shape.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Jukebox.Tests" />
+  </ItemGroup>
+
+</Project>

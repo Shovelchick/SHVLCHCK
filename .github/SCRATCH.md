@@ -1,0 +1,1 @@
+It uses [SDL3](https://www.libsdl.org/) for access to windows, input, sound and graphics, and provides its own game-facing libraries and tools.

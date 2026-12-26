@@ -6,6 +6,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
   </ItemGroup>
 
@@ -13,6 +15,11 @@
     <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
     <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
     <ProjectReference Include="../../games/Window/src/Window.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </ItemGroup>
 
 </Project>

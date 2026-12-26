@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the engine's commands for this game, such as check and export. It has no code of its own.
+    AGENTS.md in the game's folder shows how to use them.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

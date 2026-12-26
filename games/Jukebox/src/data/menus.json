@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#14161ff0",
+    "heading": { "lineHeight": 100, "color": "#f2efe6" },
+    "note": { "lineHeight": 34, "color": "#b9bccb" },
+    "item": { "lineHeight": 42, "color": "#b9bccb" },
+    "selectedColor": "#f2efe6",
+    "selectedRowColor": "#2f7d62",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "main": {
+    "heading": "Jukebox",
+    "headingTop": 90,
+    "note": "Drag a project of the Soundtrack Editor onto the window to play it",
+    "noteTop": 200,
+    "itemsTop": 280,
+    "items": [
+      { "text": "Back to the music", "action": "back" },
+      { "text": "Songs", "action": "songs" },
+      { "text": "Volume", "setting": "musicVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "songs": {
+    "heading": "Songs",
+    "headingTop": 90,
+    "note": "These come with the jukebox",
+    "noteTop": 200,
+    "itemsTop": 280,
+    "items": [{ "text": "Back", "action": "back" }]
+  },
+  "playerFiles": {
+    "unreadable": "Your settings are damaged, so new ones were started.",
+    "notSaved": "Your settings could not be saved.",
+    "top": 670,
+    "style": { "lineHeight": 30, "color": "#ff9b8a" }
+  }
+}

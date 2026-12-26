@@ -2,8 +2,8 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
 using Shvlchck.Graphics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun.Drawing;
 
@@ -62,7 +62,12 @@ internal sealed class CoursePicture : IDisposable
     /// <summary>Gets whether its meshes are freed.</summary>
     public bool IsDisposed { get; private set; }
 
-    public void Draw(Frame frame, CourseAttempt attempt, Texture white, Texture looseMarblePattern)
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="attempt">The attempt at the course.</param>
+    /// <param name="white">A white texture.</param>
+    /// <param name="looseMarblePattern">The texture of the marbles that nobody steers.</param>
+    /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
+    public void Draw(Frame frame, CourseAttempt attempt, Texture white, Texture looseMarblePattern, float blend)
     {
         frame.Draw(new MeshInstance(course, white));
 
@@ -71,13 +76,13 @@ internal sealed class CoursePicture : IDisposable
             MovingSurface platform = attempt.Run.Platforms[index];
             frame.Draw(new MeshInstance(platforms[index], white)
             {
-                Position = Vector3.Lerp(platform.PreviousPosition, platform.Position, frame.Blend),
+                Position = Vector3.Lerp(platform.PreviousPosition, platform.Position, blend),
             });
         }
 
         for (int index = 0; index < looseMarbles.Length; index++)
         {
-            DrawBall(frame, attempt.Run.LooseMarbles[index], looseMarbles[index], looseMarblePattern);
+            DrawBall(frame, attempt.Run.LooseMarbles[index], looseMarbles[index], looseMarblePattern, blend);
         }
 
         DrawMarkers(frame, attempt, white);
@@ -98,12 +103,12 @@ internal sealed class CoursePicture : IDisposable
         }
     }
 
-    public static void DrawBall(Frame frame, Ball ball, Mesh mesh, Texture pattern)
+    public static void DrawBall(Frame frame, Ball ball, Mesh mesh, Texture pattern, float blend)
     {
         frame.Draw(new MeshInstance(mesh, pattern)
         {
-            Position = Vector3.Lerp(ball.PreviousPosition, ball.Position, frame.Blend),
-            Rotation = Quaternion.Slerp(ball.PreviousRotation, ball.Rotation, frame.Blend),
+            Position = Vector3.Lerp(ball.PreviousPosition, ball.Position, blend),
+            Rotation = Quaternion.Slerp(ball.PreviousRotation, ball.Rotation, blend),
         });
     }
 

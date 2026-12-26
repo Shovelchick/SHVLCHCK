@@ -51,4 +51,16 @@ public sealed record GameFile
     /// <summary>Gets how many simulation steps make one second of game time.</summary>
     [DataValue("How many simulation steps make one second of game time. 60 suits most games.", Minimum = 1, Maximum = 1000)]
     public required int StepsPerSecond { get; init; }
+
+    /// <summary>Gets whether the edges of 3D shapes are smooth, or null when the file does not say so. They are not smooth then.</summary>
+    [DataValue(
+        "Whether the edges of 3D shapes are smooth instead of having small steps. The graphics card then works harder. "
+            + "Pictures, texts and menus look the same. false if it is left out.")]
+    public bool? SmoothEdges { get; init; }
+
+    /// <summary>Gets how the game is drawn as pixel art, or null when the file does not say so. It is drawn as usual then.</summary>
+    [DataValue(
+        "Draws a flat view of the world as pixel art: each pixel of the pictures becomes a square of whole pixels in a window of "
+            + "any size. Texts and menus stay sharp. Leave it out to draw everything as usual.")]
+    public PixelArtSettings? PixelArt { get; init; }
 }

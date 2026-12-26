@@ -2,12 +2,13 @@ using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Games.Breakout.Menus;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Breakout.Tests;
 
 public sealed class PlayerRecordsTests : IDisposable
 {
-    private static readonly SettingsFile NewPlayer = new() { MusicVolume = 50, EffectsVolume = 50, IsFullScreen = false };
+    private static readonly PlayerSettings NewPlayer = new() { MusicVolume = 50, EffectsVolume = 50, IsFullScreen = false };
 
     private readonly TemporaryFolder folder = new();
     private readonly StringWriter warnings = new();
@@ -22,7 +23,7 @@ public sealed class PlayerRecordsTests : IDisposable
     {
         PlayerRecords records = Open();
 
-        Assert.Equal(NewPlayer, records.Settings);
+        Assert.Equal(NewPlayer, records.Settings.Current);
         Assert.Empty(records.HighScores);
         Assert.Equal(PlayerFileProblem.None, records.Problem);
         Assert.Empty(Directory.GetFiles(folder.FullPath));
@@ -50,28 +51,15 @@ public sealed class PlayerRecordsTests : IDisposable
     }
 
     [Fact]
-    public void SettingsAreWrittenOnlyWhenTheyChanged()
-    {
-        PlayerRecords records = Open();
-        records.SaveSettings();
-        Assert.Empty(Directory.GetFiles(folder.FullPath));
-
-        records.Settings = NewPlayer with { MusicVolume = 0, IsFullScreen = true };
-        records.SaveSettings();
-
-        Assert.Equal(records.Settings, Open().Settings);
-    }
-
-    [Fact]
     public void DamagedFilesAreKeptAndTheGameStartsAnyway()
     {
         File.WriteAllText(folder.PathTo(HighScoresFile.FileName), "{ \"formatVersion\": 1, \"scores\": [ {");
-        File.WriteAllText(folder.PathTo(SettingsFile.FileName), "{ \"formatVersion\": 1, \"musicVolume\": 900 }");
+        File.WriteAllText(folder.PathTo(PlayerSettings.FileName), "{ \"formatVersion\": 1, \"musicVolume\": 900 }");
 
         PlayerRecords records = Open();
 
         Assert.Equal(PlayerFileProblem.Unreadable, records.Problem);
-        Assert.Equal(NewPlayer, records.Settings);
+        Assert.Equal(NewPlayer, records.Settings.Current);
         Assert.Contains("SHV3006", warnings.ToString());
 
         records.AddScore(10, level: 1);
@@ -92,21 +80,8 @@ public sealed class PlayerRecordsTests : IDisposable
         Assert.Single(records.HighScores);
     }
 
-    [Fact]
-    public void FilesInMemoryKeepNothingOnTheDisk()
-    {
-        PlayerRecords records = new(PlayerFiles.InMemory(), NewPlayer, mostScores: 5, warnings);
-        records.AddScore(10, level: 1);
-        records.Settings = NewPlayer with { MusicVolume = 1 };
-        records.SaveSettings();
-
-        Assert.Single(records.HighScores);
-        Assert.Equal(PlayerFileProblem.None, records.Problem);
-        Assert.Empty(Directory.GetFiles(folder.FullPath));
-    }
-
     private PlayerRecords Open(int mostScores = 5)
     {
-        return new PlayerRecords(PlayerFiles.InFolder(folder.FullPath), NewPlayer, mostScores, warnings);
+        return new PlayerRecords(new SafePlayerFiles(PlayerFiles.InFolder(folder.FullPath), warnings), NewPlayer, mostScores);
     }
 }

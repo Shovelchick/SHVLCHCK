@@ -1,0 +1,10 @@
+{
+  "$schema": "../schemas/camera.schema.json",
+  "formatVersion": 1,
+  "waitingArea": { "width": 0, "up": 0, "down": 0 },
+  "lookAhead": { "distance": 0, "secondsBehind": 0 },
+  "heightAboveFeet": 0.75,
+  "secondsBehind": 0.12,
+  "secondsBehindInHeight": 0.12,
+  "edgeSpace": 3
+}

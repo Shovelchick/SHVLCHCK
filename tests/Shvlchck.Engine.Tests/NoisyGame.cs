@@ -4,12 +4,17 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Engine.Tests;
 
-/// <summary>Asks for its tune in every step, and plays a hit on the right side when "jump" is pressed.</summary>
+/// <summary>
+/// Asks for its tune in every step, and plays a hit on the right side when "jump" is pressed. A motor runs while "duck" is
+/// held.
+/// </summary>
 internal sealed class NoisyGame : Game
 {
     private readonly Sound tune = CreateSound("tune.wav");
     private readonly Sound hit = CreateSound("hit.wav");
+    private readonly Sound motor = CreateSound("motor.wav");
     private SoundMixer? mixer;
+    private SoundLoop? runningMotor;
 
     protected internal override void Load(GameDevices devices)
     {
@@ -24,6 +29,16 @@ internal sealed class NoisyGame : Game
         if (input.WasPressed("jump"))
         {
             mixer.PlayEffect(hit, volume: 0.75f, pan: 1f, pitch: 2f);
+        }
+
+        if (!input.IsDown("duck"))
+        {
+            runningMotor?.Stop();
+            runningMotor = null;
+        }
+        else if (runningMotor is null)
+        {
+            runningMotor = mixer.PlayLoop(motor, volume: 0.25f);
         }
     }
 

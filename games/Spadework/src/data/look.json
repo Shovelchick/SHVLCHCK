@@ -1,0 +1,59 @@
+{
+  "$schema": "../schemas/look.schema.json",
+  "formatVersion": 1,
+  "view": { "tilesWide": 20, "tilesHigh": 11.25 },
+  "background": [
+    { "speed": 0.2, "picture": "art/far.png" },
+    { "speed": 0.5, "picture": "art/near.png" }
+  ],
+  "tiles": "tiles/world.json",
+  "decorations": {
+    "mostShift": 8,
+    "kinds": [
+      { "name": "tree", "chance": 0.05 },
+      { "name": "stump", "chance": 0.03 },
+      { "name": "bush", "chance": 0.07 },
+      { "name": "boulder", "chance": 0.04 },
+      { "name": "fern", "chance": 0.08 },
+      { "name": "bluebells", "chance": 0.08 },
+      { "name": "daisies", "chance": 0.1 },
+      { "name": "mushrooms", "chance": 0.04 },
+      { "name": "pebbles", "chance": 0.05 },
+      { "name": "tall-grass", "chance": 0.3 },
+      { "name": "vine", "chance": 0.2 },
+      { "name": "roots", "chance": 0.3 }
+    ]
+  },
+  "pieces": "animations/pieces.json",
+  "safeTime": { "blinkSeconds": 0.17, "tint": "#ffffff66" },
+  "animationScreen": {
+    "background": "#5b7189",
+    "ground": "#6b5138",
+    "mark": "#c9a56a",
+    "groundHeight": 1.25,
+    "scale": 3,
+    "smallPictureRight": 7.5,
+    "slownesses": [1, 4, 12],
+    "secondsAfterEnd": 0.5,
+    "title": "{name}: frame {frame} of {last}, speed 1/{slowness}  {moments}",
+    "help": "Left and right: another animation.  Space: pause.  Comma and period: frame by frame.  Down: speed.  F6: back."
+  },
+  "texts": {
+    "font": "fonts/plain.json",
+    "lineHeight": 0.42,
+    "margin": 0.2,
+    "helpColor": "#ffffff",
+    "helpShadowColor": "#1c2a33",
+    "helpShadowDistance": 0.04,
+    "noticeColor": "#d8f0c8",
+    "mistakeColor": "#ffc2b0",
+    "panel": "#10141e",
+    "help": "Run: arrows, or A and D.  Jump: Space, longer for higher.  Dig: X or J, with down for below.\nDrop through a ledge: down and jump.  Pause: Esc.  F1: licenses.",
+    "developmentHelp": "F5 reads the data files again.  F6 shows each animation.  F7 goes to the next level.",
+    "status": "Hits left: {hits}    Seeds: {seeds} of {allSeeds}    Golden egg: {goldenEgg}",
+    "goldenEggFound": "found",
+    "goldenEggMissing": "not yet",
+    "dataWasReadAgain": "The data files were read again.",
+    "noticeSeconds": 1.5
+  }
+}

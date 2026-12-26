@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "look",
-  "description": "How everything in the game looks and sounds.",
+  "description": "How everything in the game looks and sounds while playing.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -17,8 +17,8 @@
       "type": "string",
       "x-dataFile": ".png"
     },
-    "starPart": {
-      "description": "Where the star is in the picture.",
+    "playerPart": {
+      "description": "Where the thing that the player steers is in the picture.",
       "type": "object",
       "properties": {
         "x": {
@@ -54,8 +54,8 @@
       ],
       "additionalProperties": false
     },
-    "basketPart": {
-      "description": "Where the basket is in the picture.",
+    "fieldPart": {
+      "description": "Where the plain square for the field is in the picture.",
       "type": "object",
       "properties": {
         "x": {
@@ -90,77 +90,58 @@
         "height"
       ],
       "additionalProperties": false
-    },
-    "starSize": {
-      "description": "The width and height of a star.",
-      "type": "number",
-      "minimum": 0.1,
-      "maximum": 100
-    },
-    "basketHeight": {
-      "description": "The height of the basket. Its width is in rules.json, because it changes how the game plays.",
-      "type": "number",
-      "minimum": 0.1,
-      "maximum": 100
     },
     "background": {
-      "description": "The color behind everything.",
+      "description": "The color around the field.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
-    "starColor": {
-      "description": "The color of the stars. The picture is gray.",
+    "fieldColor": {
+      "description": "The color of the field.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
-    "basketColor": {
-      "description": "The color of the basket. The picture is gray.",
+    "playerColor": {
+      "description": "The color of the thing that the player steers. The picture is gray.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
     "font": {
-      "description": "The font of all texts.",
+      "description": "The font of the texts while playing.",
       "type": "string",
       "x-dataFile": ".json"
     },
     "textColor": {
-      "description": "The color of all texts.",
+      "description": "The color of the texts while playing.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
     "textLineHeight": {
-      "description": "The height of the line with the score.",
+      "description": "The height of the line with the time.",
       "type": "number",
       "minimum": 0.1,
       "maximum": 10
     },
     "textTop": {
-      "description": "The top of the line with the score. 5 is the top of the picture.",
+      "description": "The top of the line with the time. 5 is the top of the picture.",
       "type": "number",
       "minimum": -100,
       "maximum": 100
     },
-    "messageLineHeight": {
-      "description": "The height of each line of the message after the game.",
-      "type": "number",
-      "minimum": 0.1,
-      "maximum": 10
+    "timeLeftText": {
+      "description": "The line with the time. {seconds} is replaced by the seconds that are left.",
+      "type": "string"
     },
-    "catchSound": {
-      "description": "The sound of a star that is caught.",
-      "type": "string",
-      "x-dataFile": ".wav"
-    },
-    "missSound": {
-      "description": "The sound of a star that is missed.",
+    "bumpSound": {
+      "description": "The sound when the thing runs into an edge.",
       "type": "string",
       "x-dataFile": ".wav"
     }
@@ -168,20 +149,17 @@
   "required": [
     "formatVersion",
     "picture",
-    "starPart",
-    "basketPart",
-    "starSize",
-    "basketHeight",
+    "playerPart",
+    "fieldPart",
     "background",
-    "starColor",
-    "basketColor",
+    "fieldColor",
+    "playerColor",
     "font",
     "textColor",
     "textLineHeight",
     "textTop",
-    "messageLineHeight",
-    "catchSound",
-    "missSound"
+    "timeLeftText",
+    "bumpSound"
   ],
   "additionalProperties": false
 }

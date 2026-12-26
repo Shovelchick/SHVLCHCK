@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../games/DeepSett/src/schemas/areas.schema.json",
+  "formatVersion": 1,
+  "areas": ["areas/test-area.json"]
+}

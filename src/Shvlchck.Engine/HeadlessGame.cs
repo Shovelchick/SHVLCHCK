@@ -21,6 +21,7 @@ public static class HeadlessGame
     /// <param name="screenSize">The size of the picture, or null for the size of the window in <c>game.json</c>.</param>
     /// <param name="data">The game's data, or null for its own. The caller disposes what it gives here.</param>
     /// <param name="playerFiles">The player's files, or null for a new player whose files are forgotten at the end.</param>
+    /// <param name="isExported">What <see cref="GameStart.IsExported"/> says, to test how the game is for players.</param>
     /// <returns>The game. Dispose it at the end.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the data has mistakes, or when screenshots are wanted and the graphics card cannot be used.
@@ -31,7 +32,8 @@ public static class HeadlessGame
         bool canTakeScreenshots = false,
         ScreenSize? screenSize = null,
         GameData? data = null,
-        PlayerFiles? playerFiles = null)
+        PlayerFiles? playerFiles = null,
+        bool isExported = false)
         where TGame : Game
     {
         ArgumentNullException.ThrowIfNull(createGame);
@@ -40,7 +42,7 @@ public static class HeadlessGame
 
         try
         {
-            GameStart start = new(data ?? ownData!, playerFiles ?? PlayerFiles.InMemory(), new RandomNumbers(seed));
+            GameStart start = new(data ?? ownData!, playerFiles ?? PlayerFiles.InMemory(), new RandomNumbers(seed), isExported);
             return new HeadlessGame<TGame>(createGame, start, screenSize, canTakeScreenshots, ownData);
         }
         catch
@@ -66,7 +68,11 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly GraphicsDevice graphics;
     private readonly ImageRenderer? renderer;
     private readonly Frame frame;
+    private readonly SilentSpeakers speakers;
     private readonly List<PlayedSound> playedSounds = [];
+
+    /// <summary>Where the loops and the music that still play are in the list, by the number that the mixer gave them.</summary>
+    private readonly Dictionary<long, int> soundsThatGoOn = [];
 
     /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
     private long currentStep;
@@ -77,7 +83,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
         this.ownData = ownData;
         seed = start.Random.Seed;
         settings = GameSettings.From(start.Data);
-        this.screenSize = screenSize ?? settings.WindowSize;
+        this.screenSize = (screenSize ?? settings.WindowSize) with { ArtPixelsPerUnit = settings.ArtPixelsPerUnit };
         input = new InputState(settings.ActionNames, this.screenSize);
         Game = createGame(start) ?? throw new ArgumentException("createGame gave null instead of a game.", nameof(createGame));
 
@@ -87,7 +93,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
             {
                 platform = new PlatformSession();
                 graphics = new GraphicsDevice(debugMode: false);
-                renderer = new ImageRenderer(graphics, this.screenSize);
+                renderer = new ImageRenderer(
+                    graphics, this.screenSize, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
             }
             else
             {
@@ -95,7 +102,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             frame = new Frame(graphics);
-            Game.Load(new GameDevices(graphics, new SoundMixer { SoundStarted = RememberSound }, window));
+            SoundMixer mixer = CreateMixer();
+            speakers = new SilentSpeakers(mixer, settings.StepsPerSecond);
+            Game.Load(new GameDevices(graphics, mixer, window));
         }
         catch
         {
@@ -116,7 +125,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Gets every effect and all music that the game has started so far, in order.</summary>
     /// <remarks>
     /// Nothing is heard, but a test can check that the right sound plays at the right moment. Music that the game asks for in
-    /// every step is here only once, until other music starts or it is stopped and starts again.
+    /// every step is here only once, until other music starts or it is stopped and starts again.<br/>
+    /// When music or a loop is stopped, its entry gets a <see cref="PlayedSound.StoppedStep"/>.
     /// </remarks>
     public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
 
@@ -125,8 +135,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Runs steps with written input.</summary>
     /// <remarks>
     /// Each line is one instruction: <c>wait 30 steps</c>, <c>press launch</c>, <c>hold move-left and launch for 30 steps</c>,
-    /// <c>hold move-left at 0.5 for 30 steps</c> or <c>move mouse to 640 360</c>. A press takes two steps: one with the key down
-    /// and one with it up. A mouse move takes none.
+    /// <c>hold move-left at 0.5 for 30 steps</c>, <c>move mouse to 640 360</c>, <c>lose focus</c> or
+    /// <c>drop file songs/castle.txt</c>. A press takes two steps: one with the key down and one with it up. A mouse move, losing the
+    /// focus and dropping a file take none. The path of a file can be a whole one, or begin at the current folder.
     /// </remarks>
     /// <param name="script">The instructions.</param>
     /// <param name="afterStep">Called after every step, for example to check something that must always be true.</param>
@@ -166,6 +177,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
             }
 
             currentStep = StepCount + 1;
+            speakers.PlayStep();
             Game.Update(new StepTime(StepCount, settings.StepsPerSecond), stepInput);
             StepCount++;
             afterStep?.Invoke();
@@ -218,9 +230,30 @@ public sealed class HeadlessGame<TGame> : IDisposable
         frame.ThrowIfSomethingWasFreed();
     }
 
+    private SoundMixer CreateMixer()
+    {
+        return new SoundMixer { SoundStarted = RememberSound, SoundStopped = RememberStop };
+    }
+
     private void RememberSound(StartedSound sound)
     {
-        playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch));
+        if (sound.Number != 0)
+        {
+            soundsThatGoOn.Add(sound.Number, playedSounds.Count);
+        }
+
+        playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch)
+        {
+            IsLoop = sound.IsLoop,
+        });
+    }
+
+    private void RememberStop(long soundNumber)
+    {
+        if (soundsThatGoOn.Remove(soundNumber, out int index))
+        {
+            playedSounds[index] = playedSounds[index] with { StoppedStep = currentStep };
+        }
     }
 
     /// <summary>Some can still be missing when the start failed.</summary>

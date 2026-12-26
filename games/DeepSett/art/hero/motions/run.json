@@ -1,0 +1,46 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 32,
+  "pixelsPerFrame": 2,
+  "pixelsPerSecond": 160,
+  "repeats": true,
+  "leftLegFollowsAfterFrames": 16,
+  "moments": [{ "name": "foot-down", "frame": 0 }, { "name": "foot-down", "frame": 16 }],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": 0, "y": 28.6, "side": 0.6 }, "hipTwist": 12, "shoulderTwist": -14, "hipDrop": -3, "shoulderDrop": 2, "lean": 13, "curl": 4, "headTilt": 2,
+      "rightFoot": { "x": 13, "y": 0, "side": 1.5, "tilt": 8, "planted": true },
+      "rightArm": { "swing": 10, "bend": 90, "out": 0 }, "leftArm": { "swing": 38, "bend": 95, "out": 6, "in": 14 },
+      "shovel": { "from": "shoulder", "x": 7, "y": -6, "side": 0, "turn": 166, "lift": 42 },
+      "rightGrip": { "at": 8, "hold": 1 }, "leftGrip": { "at": 20, "hold": 0 }
+    },
+    { "at": 2, "rightFoot": { "x": 9, "y": 0, "side": 1.5, "tilt": 0, "planted": true } },
+    { "at": 3.5, "hips": { "x": 0, "y": 27.4, "side": 0.8 }, "hipDrop": 2 },
+    { "at": 5.5, "rightFoot": { "x": 2, "y": 0, "side": 1.5, "tilt": -6, "planted": true } },
+    { "at": 11, "rightFoot": { "x": -9, "y": 0, "side": 1.5, "tilt": -56 } },
+    { "at": 12, "hips": { "x": 0, "y": 30.4, "side": -0.2 } },
+    { "at": 14, "rightFoot": { "x": -14, "y": 8, "side": 1.8, "tilt": -86 } },
+    { "at": 16, "hips": { "x": 0, "y": 28.6, "side": -0.6 }, "hipTwist": -12, "shoulderTwist": 14, "hipDrop": 3, "shoulderDrop": -2, "leftArm": { "swing": -46, "bend": 78, "out": 8, "in": 0 } },
+    { "at": 18, "rightFoot": { "x": -10, "y": 16, "side": 2, "tilt": -84 } },
+    { "at": 19.5, "hips": { "x": 0, "y": 27.4, "side": -0.8 }, "hipDrop": -2 },
+    { "at": 22, "rightFoot": { "x": 2, "y": 14, "side": 2, "tilt": -46 } },
+    { "at": 26, "rightFoot": { "x": 14, "y": 9, "side": 1.8, "tilt": 0 } },
+    { "at": 28, "hips": { "x": 0, "y": 30.4, "side": 0.2 } },
+    { "at": 29.5, "rightFoot": { "x": 16, "y": 3.5, "side": 1.6, "tilt": 12 } }
+  ],
+  "keysFromFront": [
+    { "at": 0, "rightFoot": { "x": 5, "y": 0, "side": 3, "tilt": 6, "planted": true } },
+    { "at": 1.5, "rightFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "planted": true } },
+    { "at": 5, "rightFoot": { "x": -5, "y": 0, "side": 3, "tilt": -24 } },
+    { "at": 8, "rightFoot": { "x": -8.5, "y": 3, "side": 3, "tilt": -62 } },
+    { "at": 12, "rightFoot": { "x": -9, "y": 11, "side": 3.2, "tilt": -86 } },
+    { "at": 17, "rightFoot": { "x": -5, "y": 15.5, "side": 3.4, "tilt": -76 } },
+    { "at": 22, "rightFoot": { "x": 2, "y": 13, "side": 3.4, "tilt": -36 } },
+    { "at": 27, "rightFoot": { "x": 6.5, "y": 7, "side": 3.2, "tilt": 4 } },
+    { "at": 30, "rightFoot": { "x": 6.5, "y": 2, "side": 3, "tilt": 8 } }
+  ]
+}

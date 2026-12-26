@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.TileMaps.Tests" />
+  </ItemGroup>
+
+</Project>

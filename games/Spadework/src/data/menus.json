@@ -1,0 +1,110 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#1c2a33c8",
+    "heading": { "lineHeight": 110, "color": "#ffe2a8" },
+    "note": { "lineHeight": 36, "color": "#d9e6ea" },
+    "item": { "lineHeight": 42, "color": "#d9e6ea" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#a5703ccc",
+    "rowWidth": 820,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "openLevel": "Not finished yet",
+  "finishedLevel": "Seeds {seeds} of {allSeeds}, egg {goldenEgg}",
+  "lockedLevel": "Locked",
+  "lockedNote": "Finish the level before it to open this one",
+  "goldenEggFound": "found",
+  "goldenEggMissing": "not found",
+  "playerFiles": {
+    "unreadable": "Your settings or progress are damaged, so new ones were started.",
+    "notSaved": "Your settings or progress could not be saved.",
+    "top": 678,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  },
+  "secondsBeforeResults": 1.2,
+  "secondsBeforeChoosing": 0.6,
+  "screens": {
+    "title": {
+      "heading": "Spadework",
+      "headingTop": 130,
+      "note": "Dig, jump and find your way to the door",
+      "noteTop": 250,
+      "itemsTop": 330,
+      "items": [
+        { "text": "Play", "action": "levels" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Quit", "action": "quit" }
+      ]
+    },
+    "levels": {
+      "heading": "Levels",
+      "headingTop": 90,
+      "note": "Choose where to dig",
+      "noteTop": 210,
+      "itemsTop": 280,
+      "items": [{ "text": "Back", "action": "back" }]
+    },
+    "settings": {
+      "heading": "Settings",
+      "headingTop": 110,
+      "noteTop": 230,
+      "itemsTop": 280,
+      "items": [
+        { "text": "Music", "setting": "musicVolume" },
+        { "text": "Sounds", "setting": "effectsVolume" },
+        { "text": "Full screen", "setting": "fullScreen" },
+        { "text": "Licenses", "action": "licenses" },
+        { "text": "Back", "action": "back" }
+      ]
+    },
+    "paused": {
+      "heading": "Paused",
+      "headingTop": 110,
+      "note": "{level}",
+      "noteTop": 230,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Continue", "action": "continue" },
+        { "text": "Start again", "action": "restart" },
+        { "text": "Settings", "action": "settings" },
+        { "text": "Choose a level", "action": "levels" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    },
+    "results": {
+      "heading": "Level finished!",
+      "headingTop": 100,
+      "note": "{level}: {seeds} of {allSeeds} seeds, golden egg {goldenEgg}",
+      "noteTop": 225,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Next level", "action": "nextLevel" },
+        { "text": "Play again", "action": "restart" },
+        { "text": "Choose a level", "action": "levels" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    },
+    "lastResults": {
+      "heading": "You did it!",
+      "headingTop": 100,
+      "note": "{level}: {seeds} of {allSeeds} seeds, golden egg {goldenEgg}",
+      "noteTop": 225,
+      "itemsTop": 300,
+      "items": [
+        { "text": "Choose a level", "action": "levels" },
+        { "text": "Play again", "action": "restart" },
+        { "text": "Title screen", "action": "title" }
+      ]
+    }
+  }
+}

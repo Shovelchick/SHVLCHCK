@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The recorded walk and fight, and copies of everything that decides how they go, from the day when they were made. -->
+    <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- These files do not change what happens. They belong to the real game, which cannot start without them. -->
+    <None Include="../../games/DeepSett/src/data/game.json;../../games/DeepSett/src/data/input.json;../../games/DeepSett/src/data/look.json;../../games/DeepSett/src/data/camera.json;../../games/DeepSett/src/data/hero.json;../../games/DeepSett/src/data/menus.json;../../games/DeepSett/src/data/settings.json"
+          Link="Recordings/data/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/animations/*"
+          Link="Recordings/data/animations/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/art/*"
+          Link="Recordings/data/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/world/*"
+          Link="Recordings/data/world/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/fonts/*"
+          Link="Recordings/data/fonts/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../games/DeepSett/art/DeepSett.Art.csproj" />
+    <ProjectReference Include="../../games/DeepSett/src/DeepSett.csproj" />
+  </ItemGroup>
+
+</Project>

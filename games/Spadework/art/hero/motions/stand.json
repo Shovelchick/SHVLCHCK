@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 180,
+  "framesPerSecond": 60,
+  "repeats": true,
+  "moments": [],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": -1, "y": 30.4 }, "turn": 28, "hipTwist": 6, "shoulderTwist": 4, "lean": 0, "curl": 2, "shrug": 0,
+      "headTilt": 2, "headTurn": 0, "eyesClosed": 0, "air": { "x": -10, "y": 0 },
+      "nearFoot": { "x": -5, "y": 0, "tilt": 0 }, "farFoot": { "x": 8, "y": 0, "tilt": 0 },
+      "nearArm": { "swing": 10, "bend": 90, "out": 0 }, "farArm": { "swing": 4, "bend": 22, "out": 3 },
+      "shovel": { "from": "shoulder", "x": 8, "y": -4.2, "angle": 151 },
+      "nearGrip": { "at": 8, "hold": 1 }, "farGrip": { "at": 20, "hold": 0 }
+    },
+    { "at": 40, "air": { "x": -50, "y": 0 } },
+    { "at": 90, "hips": { "x": -1, "y": 30 }, "curl": 0, "shrug": 0.9, "headTilt": 4, "farArm": { "swing": 6, "bend": 26, "out": 4 }, "shovel": { "from": "shoulder", "x": 8, "y": -3.9, "angle": 149 }, "air": { "x": -15, "y": 0 } },
+    { "at": 118, "eyesClosed": 0 },
+    { "at": 121, "eyesClosed": 1 },
+    { "at": 126, "eyesClosed": 1 },
+    { "at": 129, "eyesClosed": 0 },
+    { "at": 140, "air": { "x": -45, "y": 0 } }
+  ]
+}

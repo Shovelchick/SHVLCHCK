@@ -30,7 +30,7 @@ internal sealed class DataFileChecker
     {
         this.displayName = displayName;
         this.file = file;
-        contents = new GroupShape([CreateVersionProperty(file.Version), .. file.Contents.Properties]);
+        contents = new GroupShape([CreateVersionProperty(file), .. file.Contents.Properties]);
         this.otherFiles = otherFiles;
     }
 
@@ -104,7 +104,7 @@ internal sealed class DataFileChecker
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            bool isVersion = reader.ValueTextEquals(DataFileShape.VersionProperty);
+            bool isVersion = reader.ValueTextEquals(file.Origin.VersionProperty);
             reader.Read();
 
             if (!isVersion)
@@ -130,10 +130,10 @@ internal sealed class DataFileChecker
     {
         string advice = reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out int version)
             ? version > file.Version
-                ? "The file was made for a newer version of this program, so update the program."
-                : "The file was made for an older version of this program. Change it to fit the current format first."
+                ? file.Origin.AdviceForNewer
+                : file.Origin.AdviceForOlder
             : $"Write {file.Version}.";
-        return $"'{DataFileShape.VersionProperty}' is {Describe(ref reader)}. It must be {file.Version}. {advice}";
+        return $"'{file.Origin.VersionProperty}' is {Describe(ref reader)}. It must be {file.Version}. {advice}";
     }
 
     private void CheckValue(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, DataShape shape, string path)
@@ -177,17 +177,17 @@ internal sealed class DataFileChecker
         {
             string name = reader.GetString()!;
             CheckRepeated(ref reader, json, startsByName, path);
-            DataShape? shape = FindShape(group, name, path);
+            DataProperty? property = FindProperty(group, name, path);
             reader.Read();
 
-            if (shape is null)
+            if (property is null)
             {
                 unknownNames.Add(name);
                 reader.Skip();
             }
-            else
+            else if (reader.TokenType != JsonTokenType.Null || !property.CanBeNull)
             {
-                CheckValue(ref reader, json, shape, Join(path, name));
+                CheckValue(ref reader, json, property.Shape, Join(path, name));
             }
         }
 
@@ -196,20 +196,21 @@ internal sealed class DataFileChecker
         ReportMissing(json, absentProperties, path, start);
     }
 
-    private DataShape? FindShape(GroupShape group, string name, string path)
+    private DataProperty? FindProperty(GroupShape group, string name, string path)
     {
-        if (path.Length == 0 && name == DataFileShape.SchemaProperty)
+        if (path.Length == 0 && name == DataFileShape.SchemaProperty && !file.Origin.IsOtherProgram)
         {
-            return new TextShape($"(^|/){Regex.Escape(file.SchemaFileName)}$", $"the path to {file.SchemaFileName}");
+            TextShape schemaPath = new($"(^|/){Regex.Escape(file.SchemaFileName)}$", $"the path to {file.SchemaFileName}");
+            return new DataProperty(name, "", schemaPath, IsRequired: false);
         }
 
-        return group.Properties.FirstOrDefault(property => property.Name == name)?.Shape;
+        return group.Properties.FirstOrDefault(property => property.Name == name);
     }
 
-    private static DataProperty CreateVersionProperty(int version)
+    private static DataProperty CreateVersionProperty(DataFileShape file)
     {
-        NumberShape onlyVersion = new(IsWhole: true, version, version);
-        return new DataProperty(DataFileShape.VersionProperty, "", onlyVersion, IsRequired: true);
+        NumberShape onlyVersion = new(IsWhole: true, file.Version, file.Version);
+        return new DataProperty(file.Origin.VersionProperty, "", onlyVersion, IsRequired: true);
     }
 
     /// <summary>Reports names that do not exist, and takes the names that were probably meant off the absent ones.</summary>
@@ -237,7 +238,7 @@ internal sealed class DataFileChecker
 
         foreach (DataProperty property in absentProperties.Where(property => property.IsRequired))
         {
-            string expected = property.Name == DataFileShape.VersionProperty ? $"{file.Version}" : property.Shape.Expected;
+            string expected = property.Name == file.Origin.VersionProperty ? $"{file.Version}" : property.Shape.Expected;
             AddProblem(json, start, $"'{Join(path, property.Name)}' is missing. It must be {expected}. {advice}");
         }
     }
@@ -368,7 +369,12 @@ internal sealed class DataFileChecker
         }
 
         // 5.0 is refused too, because .NET cannot read it as a whole number.
-        return shape.IsWhole && !reader.TryGetInt32(out _) ? "Write it without a decimal point or exponent." : null;
+        return shape.IsWhole && !IsWhole(ref reader, shape) ? "Write it without a decimal point or exponent." : null;
+    }
+
+    private static bool IsWhole(ref Utf8JsonReader reader, NumberShape shape)
+    {
+        return shape.Maximum > int.MaxValue ? reader.TryGetUInt64(out _) : reader.TryGetInt32(out _);
     }
 
     /// <summary>Shows what is in the file, shortened when it is long.</summary>

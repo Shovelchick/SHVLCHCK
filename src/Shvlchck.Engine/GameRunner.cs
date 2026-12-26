@@ -92,8 +92,12 @@ public static class GameRunner
     /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
     private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame)
     {
-        GameStart start = new(data, PlayerFiles.ForGame(data.ReadGameFile()), new RandomNumbers(ChooseSeed()));
-        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input));
+        GameStart start = new(
+            data,
+            PlayerFiles.ForGame(data.ReadGameFile()),
+            new RandomNumbers(ChooseSeed()),
+            isExported: !DevelopmentOptions.AreIncluded);
+        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit));
     }
 
     /// <summary>Runs the game and writes down what the player does. The file is also written when an error ends the game.</summary>
@@ -111,7 +115,7 @@ public static class GameRunner
                 createGame(CreateRepeatableStart(data, seed)),
                 data,
                 settings,
-                window => new RecordingInput(new LiveInput(window, settings.Input), recorder));
+                window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder));
         }
         finally
         {
@@ -126,22 +130,31 @@ public static class GameRunner
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
         using GraphicsDevice graphics = new(debugMode: false);
-        using WindowRenderer renderer = new(graphics, window);
+        using WindowRenderer renderer = new(graphics, window, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
 
         SoundMixer mixer = new();
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
+        SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
         GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
         game.Load(new GameDevices(graphics, mixer, gameWindow));
-        WindowedGame windowedGame =
-            new(game, window, gameWindow, createInput(window), renderer, new Frame(graphics), soundDevice);
+        WindowedGame windowedGame = new(
+            game,
+            window,
+            gameWindow,
+            createInput(window),
+            renderer,
+            new Frame(graphics),
+            soundDevice,
+            silentSpeakers,
+            settings.ArtPixelsPerUnit);
         new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
     }
 
-    /// <summary>The player's own files could be different each time, so a game that must repeat never sees them.</summary>
+    /// <summary>The player's own files could be different each time, so a game that must repeat never sees them. Only development repeats games.</summary>
     private static GameStart CreateRepeatableStart(GameData data, int seed)
     {
-        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed));
+        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed), isExported: false);
     }
 
     /// <summary>The one place where chance enters the engine. Everything else follows from this number.</summary>

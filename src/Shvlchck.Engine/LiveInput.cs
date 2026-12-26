@@ -8,13 +8,18 @@ namespace Shvlchck.Engine;
 internal sealed class LiveInput : IStepInput
 {
     private readonly PlatformWindow window;
+    private readonly int? artPixelsPerUnit;
     private readonly InputState state;
     private readonly InputControl[][] controlsByAction;
     private readonly float[] strengths;
 
-    public LiveInput(PlatformWindow window, InputFile? file)
+    /// <param name="window">The window that has the focus of the player.</param>
+    /// <param name="file">The game's actions, or null when the player controls nothing.</param>
+    /// <param name="artPixelsPerUnit">How many pixels of the art make one unit of the world, or null for a game that is not pixel art.</param>
+    public LiveInput(PlatformWindow window, InputFile? file, int? artPixelsPerUnit = null)
     {
         this.window = window;
+        this.artPixelsPerUnit = artPixelsPerUnit;
         controlsByAction = file is null ? [] : [.. file.Actions.Values.Select(controls => controls.ToArray())];
         strengths = new float[controlsByAction.Length];
         state = new InputState(file is null ? [] : file.Actions.Keys);
@@ -29,11 +34,19 @@ internal sealed class LiveInput : IStepInput
             strengths[action] = GetStrongest(controlsByAction[action]);
         }
 
+        bool wasFocusLost = window.Input.HasLostFocus;
+        IReadOnlyList<string> droppedPaths = window.Input.DroppedFiles;
         window.Input.EndStep();
-        (int width, int height) = window.GetSizeInPixels();
         Vector2? pointer = window.GetPointerInPixels();
-        state.Advance(strengths, pointer, new ScreenSize(Math.Max(1, width), Math.Max(1, height)));
+        ScreenSize screenSize = WindowScreenSize.Read(window, artPixelsPerUnit);
+        state.Advance(strengths, pointer, screenSize, wasFocusLost, CreateDroppedFiles(droppedPaths));
         return state;
+    }
+
+    /// <summary>Nearly always there are none, and then this makes no garbage.</summary>
+    private static DroppedFile[]? CreateDroppedFiles(IReadOnlyList<string> paths)
+    {
+        return paths.Count == 0 ? null : [.. paths.Select(path => new DroppedFile(path))];
     }
 
     private float GetStrongest(InputControl[] controls)

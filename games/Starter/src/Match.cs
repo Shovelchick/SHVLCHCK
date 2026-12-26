@@ -1,134 +1,71 @@
-using Shvlchck.Core;
+using System.Numerics;
 
 namespace Shvlchck.Games.Starter;
 
-/// <summary>The rules: one try to catch as many stars as possible. It needs no window, and never draws.</summary>
-internal sealed class Match(RulesFile rules, RandomNumbers random)
+/// <summary>
+/// The rules of one round: the player steers a thing around a field until the time is up. It needs no window, and never
+/// draws. Put the rules of your own game here.
+/// </summary>
+internal sealed class Match(RulesFile rules)
 {
-    private readonly List<Star> stars = [];
-    private float secondsUntilNextStar;
-    private float starSpeed = rules.StarSpeed;
-
-    public IReadOnlyList<Star> Stars => stars;
-
-    /// <summary>The middle of the basket. The middle of the field is 0.</summary>
-    public float BasketX { get; private set; }
+    /// <summary>The middle of the thing. The middle of the field is 0,0.</summary>
+    public Vector2 Position { get; private set; }
 
     /// <summary>Where it was before the last step, for smooth drawing.</summary>
-    public float PreviousBasketX { get; private set; }
+    public Vector2 PreviousPosition { get; private set; }
 
-    public int Score { get; private set; }
+    public float SecondsLeft { get; private set; } = rules.SecondsPerRound;
 
-    /// <summary>How many more stars can be missed.</summary>
-    public int Lives { get; private set; } = rules.Lives;
+    /// <summary>How often the thing has run into an edge of the field.</summary>
+    public int Bumps { get; private set; }
 
-    public bool IsOver => Lives == 0;
+    /// <summary>True when it ran into an edge in the last step.</summary>
+    public bool HasBumped { get; private set; }
 
-    /// <summary>True when it happened in the last step.</summary>
-    public bool HasCaughtStar { get; private set; }
+    public bool IsOver => SecondsLeft <= 0f;
 
-    /// <summary>True when it happened in the last step.</summary>
-    public bool HasMissedStar { get; private set; }
+    /// <summary>How far from the middle of the field the middle of the thing can be.</summary>
+    private Vector2 Farthest => (new Vector2(rules.FieldWidth, rules.FieldHeight) - new Vector2(rules.PlayerSize)) / 2f;
 
-    /// <summary>Plays one step. After the game nothing moves any more.</summary>
-    /// <param name="direction">Where the player moves the basket, from -1 for left to 1 for right.</param>
+    /// <summary>Plays one step. After the round nothing moves any more.</summary>
+    /// <param name="direction">Where the player steers. Each part is from -1 to 1, and Y points up.</param>
     /// <param name="seconds">How long the step is.</param>
-    public void Step(float direction, float seconds)
+    public void Step(Vector2 direction, float seconds)
     {
-        HasCaughtStar = false;
-        HasMissedStar = false;
-        RememberPlaces();
+        HasBumped = false;
+
+        // This must happen in every step. Without it, a thing that stands still would tremble in the picture.
+        PreviousPosition = Position;
 
         if (IsOver)
         {
             return;
         }
 
-        MoveBasket(direction, seconds);
-        DropStars(seconds);
-        MoveStars(seconds);
+        Move(direction, seconds);
+        SecondsLeft = MathF.Max(SecondsLeft - seconds, 0f);
     }
 
-    /// <summary>This must happen in every step. Without it, things that stand still would tremble in the picture.</summary>
-    private void RememberPlaces()
+    private void Move(Vector2 direction, float seconds)
     {
-        PreviousBasketX = BasketX;
+        // Two keys at once would be faster than one.
+        Vector2 steering = direction.Length() > 1f ? Vector2.Normalize(direction) : direction;
+        (bool wasAtSide, bool wasAtTopOrBottom) = FindTouchedEdges();
 
-        foreach (Star star in stars)
+        Position = Vector2.Clamp(Position + (steering * rules.PlayerSpeed * seconds), -Farthest, Farthest);
+
+        // Only reaching an edge is a bump, not sliding along it.
+        (bool isAtSide, bool isAtTopOrBottom) = FindTouchedEdges();
+        HasBumped = (isAtSide && !wasAtSide) || (isAtTopOrBottom && !wasAtTopOrBottom);
+
+        if (HasBumped)
         {
-            star.RememberPlace();
+            Bumps++;
         }
     }
 
-    private void MoveBasket(float direction, float seconds)
+    private (bool Side, bool TopOrBottom) FindTouchedEdges()
     {
-        float farthest = (rules.FieldWidth - rules.BasketWidth) / 2f;
-        BasketX = Math.Clamp(BasketX + (direction * rules.BasketSpeed * seconds), -farthest, farthest);
-    }
-
-    private void DropStars(float seconds)
-    {
-        secondsUntilNextStar -= seconds;
-
-        if (secondsUntilNextStar <= 0f)
-        {
-            float farthest = (rules.FieldWidth - rules.BasketWidth) / 2f;
-            stars.Add(new Star(random.NextFloat(-farthest, farthest), rules.StarTop));
-            secondsUntilNextStar += rules.SecondsBetweenStars;
-        }
-    }
-
-    private void MoveStars(float seconds)
-    {
-        foreach (Star star in stars)
-        {
-            star.Fall(starSpeed * seconds);
-        }
-
-        // Backwards, because removing a star moves the ones after it.
-        for (int index = stars.Count - 1; index >= 0 && !IsOver; index--)
-        {
-            if (stars[index].Y <= rules.GroundY)
-            {
-                Land(stars[index]);
-                stars.RemoveAt(index);
-            }
-        }
-    }
-
-    private void Land(Star star)
-    {
-        if (Math.Abs(star.X - BasketX) <= rules.BasketWidth / 2f)
-        {
-            HasCaughtStar = true;
-            Score++;
-            starSpeed += rules.StarSpeedGain;
-        }
-        else
-        {
-            HasMissedStar = true;
-            Lives--;
-        }
-    }
-}
-
-/// <summary>A falling star.</summary>
-internal sealed class Star(float x, float y)
-{
-    public float X { get; } = x;
-
-    public float Y { get; private set; } = y;
-
-    /// <summary>Where it was before the last step, for smooth drawing.</summary>
-    public float PreviousY { get; private set; } = y;
-
-    public void RememberPlace()
-    {
-        PreviousY = Y;
-    }
-
-    public void Fall(float distance)
-    {
-        Y -= distance;
+        return (MathF.Abs(Position.X) >= Farthest.X, MathF.Abs(Position.Y) >= Farthest.Y);
     }
 }

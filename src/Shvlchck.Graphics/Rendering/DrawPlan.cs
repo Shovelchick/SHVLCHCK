@@ -20,12 +20,16 @@ internal sealed class DrawPlan
     /// <summary>The places of the sprites in the draw list, in the order in which they are drawn.</summary>
     public ReadOnlySpan<int> SpriteOrder => CollectionsMarshal.AsSpan(spriteOrder);
 
+    /// <summary>How many of the commands clear the depth, which needs a new pass.</summary>
+    public int DepthClearCount { get; private set; }
+
     /// <summary>Replaces the plan with one for this frame.</summary>
     public void Build(DrawList list, in CameraPose camera)
     {
         entries.Clear();
         spriteOrder.Clear();
         batches.Clear();
+        DepthClearCount = 0;
 
         CreateEntries(list, camera);
         sorter.Sort(CollectionsMarshal.AsSpan(entries));
@@ -71,6 +75,7 @@ internal sealed class DrawPlan
 
             // Without this, a solid mesh would also hide parts of the layers above it.
             bool clearsDepth = isDepthUsed && item.Layer != currentLayer;
+            DepthClearCount += clearsDepth ? 1 : 0;
             currentLayer = item.Layer;
             isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind == DrawKind.SolidMesh;
 

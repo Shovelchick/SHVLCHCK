@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws the pictures of Spadework. The game itself does not need it. docs/manual.md says how to start it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.Spadework.Art</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The icon needs the same drawing tools as the pictures of Marble Run. -->
+    <Compile Include="../../MarbleRun/art/Canvas.cs" Link="Canvas.cs" />
+    <Compile Include="../../MarbleRun/art/Shape.cs" Link="Shape.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../../tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
+    <Using Include="Shvlchck.PixelArt" />
+    <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
+  </ItemGroup>
+
+</Project>

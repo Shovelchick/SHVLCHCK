@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sounds",
+  "description": "The sounds of Spadework.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "step": {
+      "description": "Each step of the hero.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "stepPitchRange": {
+      "description": "How much higher or lower a step can sound than in its file, so that they are not all alike. 0.1 is a tenth.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.5
+    },
+    "secondsBetweenSteps": {
+      "description": "The shortest time from one step sound to the next, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "jump": {
+      "description": "She jumps.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "land": {
+      "description": "She lands.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "swing": {
+      "description": "She swings the shovel.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "dig": {
+      "description": "The blade takes loose earth away.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "clank": {
+      "description": "The blade hits ground that never breaks.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "stomp": {
+      "description": "She jumps on a creature.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "hurt": {
+      "description": "Something hurts her.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "beaten": {
+      "description": "That was her last hit, and she goes back to the checkpoint.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "fall": {
+      "description": "She fell out of the level.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "description": "She collects a seed.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "goldenEgg": {
+      "description": "She finds the golden egg.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "description": "She reaches a checkpoint.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "exit": {
+      "description": "She reaches the exit.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "menuMove": {
+      "description": "Another line of a menu is selected, or a setting changes.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "menuSelect": {
+      "description": "A line of a menu is chosen, or the player goes back or pauses.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "The sound file.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "volume": {
+          "description": "The volume, from 0 for silent to 1 for as loud as in the file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "file",
+        "volume"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "step",
+    "stepPitchRange",
+    "secondsBetweenSteps",
+    "jump",
+    "land",
+    "swing",
+    "dig",
+    "clank",
+    "stomp",
+    "hurt",
+    "beaten",
+    "fall",
+    "seed",
+    "goldenEgg",
+    "checkpoint",
+    "exit",
+    "menuMove",
+    "menuSelect"
+  ],
+  "additionalProperties": false
+}

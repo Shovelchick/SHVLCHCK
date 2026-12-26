@@ -1,0 +1,157 @@
+{
+  "$schema": "../schemas/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 46, "height": 62, "feetX": 23, "feetY": 41 },
+  "sides": "sixteen",
+  "slant": 1,
+  "lineDepth": 1.2,
+  "farSideShade": 0.25,
+  "parts": [
+    {
+      "name": "body", "at": [-3, 7.5, 0],
+      "shape": {
+        "layers": [
+          { "material": "toadSkin", "blend": 4, "balls": [{ "at": [-2.4, -0.8, 0], "size": [9.6, 5.6, 9.8], "tilt": 14 }, { "at": [5, 0.7, 0], "size": [7.6, 5, 8.4] }] },
+          { "material": "toadSpot", "balls": [{ "at": [-6, 3.2, 3.6], "size": [2.2, 2, 2.2] }, { "at": [-3.4, 4.4, -3.4], "size": [2.6, 1.8, 2.4] }, { "at": [-9.2, 0.8, -2.6], "size": [1.8, 2.4, 2] }, { "at": [1.6, 4.8, 4.6], "size": [1.8, 1.6, 1.8] }, { "at": [-9.8, 0.2, 2.4], "size": [1.5, 1.8, 1.5] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "throat", "parent": "body", "at": [8, -1.6, 0],
+      "shape": {
+        "layers": [
+          { "material": "toadThroat", "balls": [{ "at": [0, 0, 0], "size": [5, 3.6, 6.6] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "head", "parent": "body", "at": [7, 1.4, 0],
+      "shape": {
+        "layers": [
+          { "material": "toadSkin", "blend": 2, "balls": [{ "at": [1, 0.6, 0], "size": [7, 4, 8.4] }] },
+          { "material": "toadSkin", "tone": "line", "sticks": [{ "points": [[4, -0.9, 6.4], [7.6, -0.6, 3], [8.4, -0.4, 0], [7.6, -0.6, -3], [4, -0.9, -6.4]], "thickness": 0.55 }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "mouth", "parent": "head", "at": [6.4, -0.6, 0],
+      "shape": {
+        "layers": [
+          { "material": "toadMouth", "balls": [{ "at": [0, 0, 0], "size": [2.6, 3, 4.6] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "eye", "parent": "head", "at": [1.6, 4, 5], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "toadSkin", "balls": [{ "at": [-0.7, 0.3, 0], "size": [3, 3, 3] }] },
+          { "material": "toadEye", "balls": [{ "at": [0.6, 0.4, 0.3], "size": [2.5, 2.4, 2.5] }] }
+        ],
+        "pixels": [
+          { "material": "toadMouth", "tone": "line", "at": [3, 0.8, 0.9], "pixels": [[0, 0], [0, 1]], "eyes": "open" },
+          { "material": "toadSkin", "tone": "dark", "at": [3, 0.8, 0.9], "pixels": [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]], "eyes": "closed" }
+        ]
+      }
+    },
+    {
+      "name": "haunch", "parent": "body", "at": [-6, -1.6, 7.6], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "toadSkin", "balls": [{ "at": [0, -0.4, 0], "size": [6.2, 3.8, 3.8], "tilt": 24 }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "front-foot", "at": [7, 1, 8], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "toadThroat", "balls": [{ "at": [1, 0, 0], "size": [2.8, 1, 2.2] }] }
+        ],
+        "pixels": []
+      }
+    },
+    {
+      "name": "hind-foot", "at": [-7, 1, 10], "isPair": true,
+      "shape": {
+        "layers": [
+          { "material": "toadThroat", "balls": [{ "at": [2, 0, 0.4], "size": [4.4, 1, 2.2] }] }
+        ],
+        "pixels": []
+      }
+    },
+    { "name": "front-leg", "parent": "body", "at": [6, -1.6, 6.8], "isPair": true, "limb": { "to": "front-foot", "material": "toadSkin", "thickness": [2.4, 1.7], "length": 8.5, "bendsBack": true } },
+    { "name": "hind-leg", "parent": "haunch", "at": [1, -1, 0.4], "isPair": true, "limb": { "to": "hind-foot", "material": "toadSkin", "thickness": [2, 1.6], "length": 9 } }
+  ],
+  "motions": {
+    "stand": {
+      "frames": 48, "framesPerSecond": 16, "repeats": true, "moments": [], "eyesClosed": [[20, 22]],
+      "moves": {
+        "mouth": { "keys": [{ "at": 0, "size": 0 }] },
+        "body": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 24, "move": [0, -0.7, 0] }] },
+        "throat": { "keys": [{ "at": 0, "size": 1 }, { "at": 6, "size": 1.25 }, { "at": 12, "size": 1 }, { "at": 18, "size": 1.25 }, { "at": 24, "size": 1 }, { "at": 30, "size": 1.25 }, { "at": 36, "size": 1 }, { "at": 42, "size": 1.25 }] }
+      }
+    },
+    "walk": {
+      "frames": 20, "pixelsPerFrame": 1.3, "pixelsPerSecond": 57, "repeats": true, "moments": [],
+      "moves": {
+        "mouth": { "keys": [{ "at": 0, "size": 0 }] },
+        "body": { "keys": [{ "at": 0, "move": [2, -1.8, 0], "tilt": -6 }, { "at": 4, "move": [-1, -2.4, 0], "tilt": 10 }, { "at": 7, "move": [1, 2.5, 0], "tilt": 18 }, { "at": 12, "move": [2, 6.5, 0], "tilt": 2 }, { "at": 16, "move": [3, 2, 0], "tilt": -14 }] },
+        "front-foot": { "keys": [{ "at": 0, "move": [3, 0, 0], "tilt": 0, "even": true }, { "at": 5, "move": [-3.5, 0, 0], "tilt": -20 }, { "at": 9, "move": [0, 6, 0], "tilt": -30 }, { "at": 14, "move": [5, 4, 0], "tilt": -10 }, { "at": 17, "move": [6.9, 0, 0], "tilt": 0, "even": true }, { "at": 20, "move": [3, 0, 0], "tilt": 0 }] },
+        "hind-foot": { "keys": [{ "at": 0, "move": [5, 0, 0], "tilt": 0, "even": true }, { "at": 7, "move": [-4.1, 0, 0], "tilt": -30 }, { "at": 10, "move": [-7, 3, 0], "tilt": -70 }, { "at": 14, "move": [-2, 5, 0], "tilt": -40 }, { "at": 18, "move": [5, 1.6, 0], "tilt": 0 }] },
+        "throat": { "keys": [{ "at": 0, "size": 1.15 }, { "at": 8, "size": 0.95 }] }
+      }
+    },
+    "warn": {
+      "frames": 24, "framesPerSecond": 40, "repeats": false, "moments": [], "eyesClosed": [[17, 23]],
+      "moves": {
+        "mouth": { "keys": [{ "at": 0, "size": 0 }] },
+        "body": { "keys": [{ "at": 0, "move": [0, 0, 0], "tilt": 0, "size": 1 }, { "at": 12, "move": [-1.5, 1, 0], "tilt": 9, "size": 1.09 }, { "at": 23, "move": [-3, 2, 0], "tilt": 14, "size": 1.16 }] },
+        "throat": { "keys": [{ "at": 0, "size": 1, "move": [0, 0, 0] }, { "at": 10, "size": 1.55, "move": [1, 0, 0] }, { "at": 14, "size": 1.45 }, { "at": 23, "size": 2, "move": [2, -0.6, 0] }] },
+        "haunch": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 23, "move": [0, -1.6, 1.2] }] },
+        "head": { "keys": [{ "at": 0, "tilt": 0, "move": [0, 0, 0] }, { "at": 23, "tilt": -4, "move": [0, 1.6, 0] }] }
+      }
+    },
+    "attack": {
+      "frames": 2, "framesPerSecond": 60, "repeats": false, "moments": [],
+      "moves": {
+        "body": { "keys": [{ "at": 0, "move": [0, 2, 0], "tilt": 6, "size": 1.08 }, { "at": 1, "move": [2, 1, 0], "tilt": 0, "size": 1.04 }] },
+        "throat": { "keys": [{ "at": 0, "size": 1.3 }, { "at": 1, "size": 1 }] },
+        "mouth": { "keys": [{ "at": 0, "size": 0.8 }, { "at": 1, "size": 1 }] }
+      }
+    },
+    "rest": {
+      "frames": 18, "framesPerSecond": 45, "repeats": false, "moments": [], "eyesClosed": [[8, 11]],
+      "moves": {
+        "body": { "keys": [{ "at": 0, "move": [4, 0, 0], "tilt": -6, "size": 1 }, { "at": 3, "move": [5, -0.6, 0], "tilt": -8 }, { "at": 9, "move": [-1, -1.4, 0], "tilt": 3 }, { "at": 17, "move": [0, 0, 0], "tilt": 0 }] },
+        "head": { "keys": [{ "at": 0, "tilt": 8 }, { "at": 8, "tilt": 0 }] },
+        "throat": { "keys": [{ "at": 0, "size": 0.85 }, { "at": 17, "size": 1 }] },
+        "mouth": { "keys": [{ "at": 0, "size": 1.1 }, { "at": 4, "size": 1 }, { "at": 8, "size": 0 }] }
+      }
+    },
+    "dazed": {
+      "frames": 24, "framesPerSecond": 28, "repeats": true, "moments": [], "eyesClosed": [[0, 23]],
+      "moves": {
+        "mouth": { "keys": [{ "at": 0, "size": 0 }] },
+        "body": { "keys": [{ "at": 0, "move": [0, -1.6, 0], "lean": 9 }, { "at": 12, "move": [0, -1.6, 0], "lean": -9 }] },
+        "head": { "keys": [{ "at": 0, "lean": 10, "turn": 0 }, { "at": 6, "lean": 0, "turn": 12 }, { "at": 12, "lean": -10, "turn": 0 }, { "at": 18, "lean": 0, "turn": -12 }] },
+        "front-foot": { "keys": [{ "at": 0, "move": [0, 0, 1.6] }] }
+      }
+    },
+    "beaten": {
+      "frames": 20, "framesPerSecond": 50, "repeats": false, "moments": [], "eyesClosed": [[3, 19]],
+      "moves": {
+        "mouth": { "keys": [{ "at": 0, "size": 0 }] },
+        "body": { "keys": [{ "at": 0, "move": [0, 0, 0], "lean": 0 }, { "at": 5, "move": [-1, 7, 0], "lean": 60 }, { "at": 11, "move": [0, -1, 0], "lean": 160 }, { "at": 14, "move": [0, 0.6, 0], "lean": 176 }, { "at": 19, "move": [0, -0.8, 0], "lean": 180 }] },
+        "throat": { "keys": [{ "at": 0, "size": 1 }, { "at": 19, "size": 0.9 }] },
+        "front-foot": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 5, "move": [1, 9, 0] }, { "at": 12, "move": [0, 13, -2] }, { "at": 19, "move": [1, 12, -1] }] },
+        "hind-foot": { "keys": [{ "at": 0, "move": [0, 0, 0] }, { "at": 5, "move": [-2, 7, 0] }, { "at": 12, "move": [-3, 13, -2] }, { "at": 19, "move": [-4, 12, -1] }] }
+      }
+    }
+  }
+}

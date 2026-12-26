@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 1.8,
+  "loudness": 0.6,
+  "tones": [
+    { "kind": "triangle", "volume": 1, "seconds": 0.6, "fadeIn": 0.01, "fadeOut": 0.5, "secondsPerNote": 0.28,
+      "notes": "E4 Eb4 D4" },
+    { "kind": "triangle", "volume": 1, "start": 0.84, "seconds": 0.95, "fadeIn": 0.01, "fadeOut": 0.9, "secondsPerNote": 0.3,
+      "notes": "C4" },
+    { "kind": "sine", "volume": 0.7, "start": 0.84, "seconds": 0.95, "fadeIn": 0.01, "fadeOut": 0.9, "secondsPerNote": 0.3,
+      "notes": "Ab3" }
+  ]
+}

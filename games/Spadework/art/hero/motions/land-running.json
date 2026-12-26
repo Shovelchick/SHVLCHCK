@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 16,
+  "pixelsPerFrame": 2,
+  "pixelsPerSecond": 224,
+  "repeats": false,
+  "after": "fall",
+  "next": { "motion": "run", "frame": 20 },
+  "moments": [{ "name": "foot-down", "frame": 0 }, { "name": "near-foot-leads", "frame": 0 }, { "name": "far-foot-leads", "frame": 5 }, { "name": "settling", "frame": 6 }],
+  "keys": [
+    { "at": -2, "copy": { "motion": "fall", "frame": 0 }, "air": { "x": 0, "y": 0 } },
+    { "at": 0, "nearFoot": { "x": 6, "y": 0, "tilt": 0, "planted": true }, "farFoot": { "x": -2, "y": 5, "tilt": -40 } },
+    { "at": 5, "hips": { "x": 0, "y": 23.5 }, "lean": 24, "curl": 8, "headTilt": -8, "farFoot": { "x": -1, "y": 12, "tilt": -54 }, "farArm": { "swing": 30, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 7, "y": -5, "angle": 170 } },
+    { "at": 13, "nearFoot": { "x": -20, "y": 0, "tilt": -58 } },
+    { "at": 16, "copy": { "motion": "run", "frame": 20 } }
+  ]
+}

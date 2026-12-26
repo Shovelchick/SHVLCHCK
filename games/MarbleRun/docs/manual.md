@@ -2,25 +2,44 @@
 
 Roll a marble to the finish of a course that hangs in the air, before the time runs out. There are three courses.
 
-**This game is not finished.** It has no menus, best times or sounds yet. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+## Start the game
+
+1. Download [MarbleRun.zip](../release/MarbleRun.zip). It is for 64-bit Windows 10 or newer.
+2. Unpack it, and start `Marble Run.exe`. Nothing needs to be installed.
+
+Windows may warn you, because the game is not signed. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+
+```sh
+dotnet run --project games/MarbleRun/src
+```
+
+Your settings and best times are in `%APPDATA%\Shovelchick\marble-run`. Delete a file there to start fresh. A new version of the game keeps them.
 
 ## Controls
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Push the marble | Arrow keys, or W, A, S and D | Left stick or direction buttons |
-| Go on after a finish, or try again after the time ran out | Space or Enter | Bottom button |
-| Start the course again | R | Top button |
-| Read the licenses | F1 | Back button |
+| | Keyboard | Mouse | Gamepad |
+|---|---|---|---|
+| Push the marble | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Pause, and go on | Escape or P | | Start button |
+| Start the course again | R | | Top button |
+| Move in a menu | Arrow keys, or W, A, S and D | Move the mouse | Left stick or direction buttons |
+| Choose in a menu | Enter or Space | Left button | Bottom button or Start button |
+| Change a volume | Left and right | Drag the bar | Left and right |
+| Go back in a menu | Escape or Backspace | | Right button |
+
+The game also pauses when you switch to another window, and the clock stands still until you go on.
 
 Up always pushes the marble up on the screen. The farther you push the stick, the stronger the push.
 
 ## The goal
 
 - The clock at the top starts with your first push.
-- Reach the checkered floor between the two flags before the time is up. The next course then starts by itself.
+- Reach the checkered floor between the two flags before the time is up. Then go on to the next course, or try to be faster.
 - A yellow floor with a flag is a checkpoint. It turns green when you reach it.
-- If your marble falls off or into the dark red pit, it returns to the last checkpoint, or to the start. The clock keeps running.
+- If your marble falls off or into the green pit, it returns to the last checkpoint, or to the start. The clock keeps running.
+- Any course can be chosen from the start. The list shows your best time for each one, and the game keeps it.
 - R starts the course again with all the time and no checkpoints.
 
 | Course | Time | What it is about |
@@ -29,6 +48,8 @@ Up always pushes the marble up on the screen. The farther you push the stick, th
 | Moving Ground | 110 seconds | Platforms that carry you, and bumpers |
 | The Edge | 120 seconds | Narrow paths without walls |
 
+The settings have the volume of the music and the sounds, full screen, and the licenses.
+
 ## What is on the course
 
 | | |
@@ -36,28 +57,27 @@ Up always pushes the marble up on the screen. The farther you push the stick, th
 | Green platform | Carries the marble over a pit, up or down. It waits for a moment on each side |
 | Orange post | A bumper. It pushes back whatever hits it |
 | Blue marbles | They lie around until you push them. A large one is much heavier than yours |
-| Trees and stars | Only to look at. Marbles roll through them |
+| Trees, rocks and flowers | Only to look at. They stand in the pit and on small islands beside the way |
 
 The shadow of a marble shows how high it is and where it will land.
 
-## Start the game
-
-There is no download yet. To start it from the source, run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
-
-```sh
-dotnet run --project games/MarbleRun/src
-```
-
 ## Change the game
+
+You need the source for this, because the data is packed inside the downloaded game.
 
 | File | What it changes |
 |---|---|
-| [`rules.json`](../src/data/rules.json) | Which courses are played and in which order, the wait before the next one, and how high above a checkpoint a marble still counts |
+| [`rules.json`](../src/data/rules.json) | Which courses are played and in which order, how long the screen after a finish ignores buttons, and how high above a checkpoint a marble still counts |
 | [`courses/first-roll.json`](../src/data/courses/first-roll.json), [`courses/moving-ground.json`](../src/data/courses/moving-ground.json), [`courses/the-edge.json`](../src/data/courses/the-edge.json) | The three courses |
-| [`hud.json`](../src/data/hud.json) | The words, colors and sizes of the text on the screen |
+| [`menus.json`](../src/data/menus.json) | The words, colors, sizes and places of all menus |
+| [`settings.json`](../src/data/settings.json) | The settings of a new player |
+| [`hud.json`](../src/data/hud.json) | The words, colors and sizes of the text while playing |
 | [`feel.json`](../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
 | [`camera.json`](../src/data/camera.json) | The angle, distance and speed of the camera |
 | [`look.json`](../src/data/look.json) | The colors, the light, the flags, the patterns of the marbles and the kinds of scenery |
+| [`effects.json`](../src/data/effects.json) | The dust and sparks: their colors, sizes, number and speed, and how fast the marble has to be for them |
+| [`sounds/sounds.json`](../src/data/sounds/sounds.json) | Which sound belongs to what, how loud each one is, and how the rolling follows the speed |
+| [`src/sounds`](../src/sounds) | How each sound is made. See [Change a sound](#change-a-sound) |
 
 A course file has a `name`, the `seconds` that the player has, and the ground, which is a drawing made of text, seen from above:
 
@@ -102,4 +122,24 @@ dotnet run --project tools/Shvlchck.Cli -- check games/MarbleRun
 dotnet run --project tools/Shvlchck.Cli -- run games/MarbleRun --steps 60
 ```
 
-The tests have an [automatic player](../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails.
+A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `best-times.json` in the folder of your settings.
+
+## Change a sound
+
+Each sound has a description with the same name in `src/sounds`, such as `bumper.json`. It says which tones it is made of, how high they are, how long they last and how they fade. After changing one, make the sounds again:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+```
+
+When only the loudness is wrong, change the `volume` in `sounds.json` instead, which needs no command. In the same file, `rolling` says from which speed on the rolling is heard and how much higher it gets, and `hits` how hard a hit has to be to make a sound.
+
+The scenery, the effects and the icon are drawn by a program in [`art`](../art). After changing it, run this:
+
+```sh
+dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+```
+
+## Test a course
+
+The tests have an [automatic player](../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails. Another test looks at every course through the camera and fails when a piece of scenery hides the way.

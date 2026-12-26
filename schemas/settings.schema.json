@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "settings",
+  "description": "What a player can change on the settings screen.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "musicVolume": {
+      "description": "The volume of the music, from 0 for silent to 100.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "effectsVolume": {
+      "description": "The volume of all other sounds, from 0 for silent to 100.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "isFullScreen": {
+      "description": "Whether the game covers the whole screen.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "musicVolume",
+    "effectsVolume",
+    "isFullScreen"
+  ],
+  "additionalProperties": false
+}

@@ -24,7 +24,8 @@ public abstract class Game
     /// <summary>Moves the game forward by one simulation step. Put all the rules and movement here.</summary>
     /// <remarks>
     /// Runs a fixed number of times per second of game time, however fast the display is. It can run several times, or
-    /// not at all, between two pictures. It does not run while the window is minimized.
+    /// not at all, between two pictures. It does not run while the window is minimized. When the player switches to another
+    /// window, <see cref="InputState.WasFocusLost"/> is true in one step, so that the game can pause.
     /// </remarks>
     /// <param name="time">Which step this is and how long it lasts.</param>
     /// <param name="input">What the player does during this step, as the actions from the game's <c>input.json</c>.</param>

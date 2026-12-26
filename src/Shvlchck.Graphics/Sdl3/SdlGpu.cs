@@ -82,6 +82,14 @@ internal static unsafe partial class SdlGpu
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_ReleaseGPUTexture")]
     public static partial void ReleaseTexture(SdlGpuDevice* device, SdlGpuTexture* texture);
 
+    /// <summary>Says whether pictures of a format can keep that many samples for each pixel.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GPUTextureSupportsSampleCount")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool TextureSupportsSampleCount(
+        SdlGpuDevice* device,
+        SdlGpuTextureFormat format,
+        SdlGpuSampleCount sampleCount);
+
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_CreateGPUSampler")]
     public static partial SdlGpuSampler* CreateSampler(SdlGpuDevice* device, in SdlGpuSamplerCreateInfo createInfo);
 

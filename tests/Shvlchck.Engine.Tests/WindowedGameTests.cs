@@ -1,4 +1,6 @@
 using System.Numerics;
+using Shvlchck.Audio;
+using Shvlchck.Audio.Tests;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Platform;
@@ -71,6 +73,69 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     [Fact]
+    public void ThePictureOfAWindowCanBePixelArt()
+    {
+        LiveInput input = new(window, Input, artPixelsPerUnit: 16);
+
+        Assert.Equal(new ScreenSize(320, 200) { ArtPixelsPerUnit = 16 }, input.Next().ScreenSize);
+    }
+
+    [Fact]
+    public void TheGameDrawsForTheSizeOfTheWindow()
+    {
+        ScreenSize size = WindowScreenSize.Read(window, artPixelsPerUnit: null);
+
+        Assert.Equal(new ScreenSize(320, 200), size);
+        Assert.Null(size.ArtPixelsPerUnit);
+    }
+
+    [Fact]
+    public void TheGameIsToldOnceThatTheWindowLostTheFocus()
+    {
+        InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        RunStep(windowedGame);
+        SdlTestControl.SendWindowEvent(SdlEventType.WindowFocusLost, WindowId);
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+        Assert.Equal([false, true, false], game.FocusLosses);
+
+        game.FocusLosses.Clear();
+        windowedGame = Create(new RecordedInput(recorder.Finish(), new InputState(Input.Actions.Keys)));
+
+        for (int step = 0; step < 3; step++)
+        {
+            RunStep(windowedGame);
+        }
+
+        Assert.Equal([false, true, false], game.FocusLosses);
+    }
+
+    [Fact]
+    public void ADroppedFileReachesTheGameInOneStep()
+    {
+        string path = typeof(WindowedGameTests).Assembly.Location;
+        InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        RunStep(windowedGame);
+        SdlTestControl.DropFile(path, WindowId, window.ProcessEvents);
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+        Assert.Equal([1], game.DroppedFiles.Select(dropped => dropped.Step));
+        Assert.Equal(path, game.DroppedFiles[0].File.Path);
+
+        game.DroppedFiles.Clear();
+        windowedGame = Create(new RecordedInput(recorder.Finish(), new InputState(Input.Actions.Keys)));
+
+        for (int step = 0; step < 3; step++)
+        {
+            RunStep(windowedGame);
+        }
+
+        Assert.Equal(path, Assert.Single(game.DroppedFiles).File.Path);
+    }
+
+    [Fact]
     public void ARecordedGameGetsTheSameInputAgain()
     {
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
@@ -112,6 +177,23 @@ public sealed class WindowedGameTests : IDisposable
         Assert.Single(game.JumpStrengths);
     }
 
+    /// <summary>The game must be as it is with speakers, where the music goes on by itself.</summary>
+    [Fact]
+    public void WithoutSpeakersTheMusicGoesOnWithTheSteps()
+    {
+        SoundMixer mixer = new();
+        CountingMusic music = new([0.5f, 0.5f]);
+        mixer.PlayMusic(music);
+        WindowedGame windowedGame = Create(new LiveInput(window, Input), new SilentSpeakers(mixer, stepsPerSecond: 60));
+
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+        gameWindow.Close();
+        RunStep(windowedGame);
+
+        Assert.Equal(2 * SoundMixer.SamplesPerSecond / 60, music.Played);
+    }
+
     [Fact]
     public void TheGameCanCoverTheScreen()
     {
@@ -133,9 +215,10 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     /// <summary>Steps do not draw, so this needs no graphics card.</summary>
-    private WindowedGame Create(IStepInput input)
+    private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null)
     {
-        return new WindowedGame(game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null);
+        return new WindowedGame(
+            game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers);
     }
 
     private static void RunStep(WindowedGame windowedGame)

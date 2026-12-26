@@ -1,7 +1,7 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -21,6 +21,25 @@ internal enum AttemptState
     Lost,
 }
 
+/// <summary>Something that happens at one moment of an attempt.</summary>
+internal enum AttemptEvent
+{
+    /// <summary>The marble fell off the course.</summary>
+    Fall,
+
+    /// <summary>The marble reached a new checkpoint.</summary>
+    Checkpoint,
+
+    /// <summary>The clock on the screen shows one second less.</summary>
+    NewSecond,
+
+    /// <summary>The marble reached the finish.</summary>
+    Finish,
+
+    /// <summary>The time ran out.</summary>
+    Lose,
+}
+
 /// <summary>
 /// One attempt at a course: the clock, the checkpoints and the finish around a <see cref="CourseRun"/>. It knows nothing about
 /// keys, cameras or pictures.
@@ -30,6 +49,7 @@ internal sealed class CourseAttempt
     /// <summary>How far below the ground a zone begins, so that a marble that lies on it is surely inside.</summary>
     private const float ZoneDepth = 0.1f;
 
+    private readonly List<AttemptEvent> events = [];
     private readonly Area finish;
     private readonly Area[] checkpoints;
 
@@ -65,6 +85,12 @@ internal sealed class CourseAttempt
     /// <summary>Gets how much time the player has left. It is exact to a small part of a step.</summary>
     public double SecondsLeft { get; private set; }
 
+    /// <summary>Gets what happened in the last step.</summary>
+    public IReadOnlyList<AttemptEvent> Events => events;
+
+    /// <summary>Gets how long the clock has run.</summary>
+    public double SecondsUsed => Course.Seconds - SecondsLeft;
+
     /// <summary>Gets how many checkpoints count: the number of the farthest one that the marble reached.</summary>
     public int CheckpointsReached { get; private set; }
 
@@ -79,6 +105,7 @@ internal sealed class CourseAttempt
     public void Restart()
     {
         Run.Restart();
+        events.Clear();
         State = AttemptState.Ready;
         SecondsLeft = Course.Seconds;
         CheckpointsReached = 0;
@@ -91,6 +118,8 @@ internal sealed class CourseAttempt
     /// <returns>Whether the marble fell off the course, and was put back.</returns>
     public bool Step(Vector3 direction, float seconds)
     {
+        events.Clear();
+
         if (State == AttemptState.Ready && direction != Vector3.Zero)
         {
             State = AttemptState.Running;
@@ -98,6 +127,11 @@ internal sealed class CourseAttempt
 
         bool hasFallen = Run.Step(IsOver ? GetBrakingDirection() : direction, seconds);
         SecondsSinceCheckpoint += seconds;
+
+        if (hasFallen)
+        {
+            events.Add(AttemptEvent.Fall);
+        }
 
         if (!IsOver)
         {
@@ -121,6 +155,7 @@ internal sealed class CourseAttempt
 
     private void CountDown(float seconds)
     {
+        int secondsOnScreenBefore = ScreenText.CountSecondsLeft(SecondsLeft);
         SecondsLeft -= seconds;
 
         // Adding up many steps leaves a tiny rest, which must not give one step more.
@@ -128,6 +163,11 @@ internal sealed class CourseAttempt
         {
             SecondsLeft = 0d;
             State = AttemptState.Lost;
+            events.Add(AttemptEvent.Lose);
+        }
+        else if (ScreenText.CountSecondsLeft(SecondsLeft) < secondsOnScreenBefore)
+        {
+            events.Add(AttemptEvent.NewSecond);
         }
     }
 
@@ -145,6 +185,7 @@ internal sealed class CourseAttempt
             if (areaEvent.Area == finish)
             {
                 State = AttemptState.Finished;
+                events.Add(AttemptEvent.Finish);
                 return;
             }
 
@@ -162,6 +203,7 @@ internal sealed class CourseAttempt
 
         CheckpointsReached = number;
         SecondsSinceCheckpoint = 0d;
+        events.Add(AttemptEvent.Checkpoint);
         Run.ReturnTo(ReturnPlace);
     }
 

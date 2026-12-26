@@ -69,7 +69,7 @@ public sealed class Frame
     public void UseCamera(Camera camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
-        CameraPose = new CameraPose(camera, ScreenSize.AspectRatio);
+        CameraPose = new CameraPose(camera, ScreenSize);
     }
 
     /// <summary>Chooses the light on this picture's meshes. Without this call every mesh has its own colors.</summary>
@@ -181,7 +181,7 @@ public sealed class Frame
         Blend = blend;
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
-        CameraPose = new CameraPose(DefaultCamera, screenSize.AspectRatio);
+        CameraPose = new CameraPose(DefaultCamera, screenSize);
         LightPose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();

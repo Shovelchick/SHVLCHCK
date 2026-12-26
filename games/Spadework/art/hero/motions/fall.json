@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 24,
+  "framesPerSecond": 60,
+  "repeats": true,
+  "moments": [],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": -1, "y": 32 }, "turn": 24, "hipTwist": 4, "shoulderTwist": -4, "lean": 4, "curl": 4, "headTilt": -10,
+      "nearFoot": { "x": -8, "y": 4, "tilt": -30 }, "farFoot": { "x": 9, "y": 6, "tilt": 6 },
+      "nearArm": { "swing": 10, "bend": 90, "out": 0 }, "farArm": { "swing": 100, "bend": 34, "out": 34 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -2.5, "angle": 138 },
+      "nearGrip": { "at": 9, "hold": 1 }, "farGrip": { "at": 20, "hold": 0 }, "air": { "x": -130, "y": 380 }
+    },
+    { "at": 6, "air": { "x": -40, "y": 450 } },
+    { "at": 12, "nearFoot": { "x": -9, "y": 5, "tilt": -34 }, "farFoot": { "x": 10, "y": 5, "tilt": 9 }, "farArm": { "swing": 108, "bend": 28, "out": 36 }, "air": { "x": -150, "y": 380 } },
+    { "at": 18, "air": { "x": -60, "y": 450 } }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/spadework.song",
+  "volume": 0.8,
+  "menuVolume": 0.5,
+  "states": {
+    "calm": "exploration",
+    "enemyNear": "combat",
+    "nearlyBeaten": "low health",
+    "levelFinished": "finished"
+  },
+  "stingers": {
+    "goldenEgg": "itemGet",
+    "checkpoint": "checkpoint",
+    "hurt": "failure",
+    "beaten": "playerDeath",
+    "levelFinished": "victory"
+  },
+  "enemyNear": { "tilesToEachSide": 8, "tilesUpAndDown": 4 },
+  "secondsBeforeCalm": 3,
+  "nearlyBeatenHitsLeft": 1
+}

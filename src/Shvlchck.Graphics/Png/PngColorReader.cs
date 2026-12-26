@@ -20,6 +20,9 @@ internal sealed class PngColorReader
         this.transparentSamples = transparentSamples;
     }
 
+    /// <summary>Gets whether a row is stored just as an <see cref="Image"/> keeps it, so that it only has to be copied.</summary>
+    public bool StoresPixelsLikeAnImage => header is { ColorType: PngColorType.TrueColorWithAlpha, BitsPerSample: 8 };
+
     /// <summary>Creates a reader from the file's palette and transparency, which are empty when the file has none.</summary>
     public static PngColorReader Create(
         PngHeader header, ReadOnlySpan<byte> paletteData, ReadOnlySpan<byte> transparencyData, PngErrors errors)

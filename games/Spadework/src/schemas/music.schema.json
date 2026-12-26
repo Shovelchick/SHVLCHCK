@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "music",
+  "description": "The music of Spadework, and how it follows the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "song": {
+      "description": "The song, a project file of the Soundtrack Editor.",
+      "type": "string",
+      "x-dataFile": ".song"
+    },
+    "volume": {
+      "description": "How loud the music is in a level, from 0 for silent to 1 for as loud as in the song. The player's setting comes on top.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "menuVolume": {
+      "description": "How loud the music is behind the title, the pause and the other menus where the level stands still.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "states": {
+      "description": "Which state of the song belongs to what. The names are those in the Soundtrack Editor.",
+      "type": "object",
+      "properties": {
+        "calm": {
+          "description": "Nothing special happens. Also for the title and the choice of a level.",
+          "type": "string"
+        },
+        "enemyNear": {
+          "description": "A creature is near.",
+          "type": "string"
+        },
+        "nearlyBeaten": {
+          "description": "She can take only a few more hits.",
+          "type": "string"
+        },
+        "levelFinished": {
+          "description": "She is at the exit. The song plays its outro in this state and ends.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "calm",
+        "enemyNear",
+        "nearlyBeaten",
+        "levelFinished"
+      ],
+      "additionalProperties": false
+    },
+    "stingers": {
+      "description": "The short tunes that play over the song.",
+      "type": "object",
+      "properties": {
+        "goldenEgg": {
+          "description": "She finds the golden egg. Leave it out for no tune.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "checkpoint": {
+          "description": "She reaches a checkpoint. Leave it out for no tune.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "hurt": {
+          "description": "Something hurts her. Leave it out for no tune.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "beaten": {
+          "description": "That was her last hit, and she goes back to the checkpoint. Leave it out for no tune.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "levelFinished": {
+          "description": "She reaches the exit. Leave it out for no tune.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "enemyNear": {
+      "description": "How near a creature has to be.",
+      "type": "object",
+      "properties": {
+        "tilesToEachSide": {
+          "description": "To the left and to the right, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "tilesUpAndDown": {
+          "description": "Above and below, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesToEachSide",
+        "tilesUpAndDown"
+      ],
+      "additionalProperties": false
+    },
+    "secondsBeforeCalm": {
+      "description": "How long no creature must be near before the music gets calm again, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "nearlyBeatenHitsLeft": {
+      "description": "She is nearly beaten when she can take only this many hits, or fewer. 0 is never.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "formatVersion",
+    "song",
+    "volume",
+    "menuVolume",
+    "states",
+    "stingers",
+    "enemyNear",
+    "secondsBeforeCalm",
+    "nearlyBeatenHitsLeft"
+  ],
+  "additionalProperties": false
+}

@@ -20,6 +20,13 @@ internal enum SdlGpuTextureUsages : uint
     DepthStencilTarget = 1 << 2,
 }
 
+/// <summary>The SDL_GPUSampleCount values that the engine uses: how many samples a picture keeps for each pixel.</summary>
+internal enum SdlGpuSampleCount
+{
+    One = 0,
+    Four = 2,
+}
+
 /// <summary>SDL_GPUBufferUsageFlags.</summary>
 [Flags]
 internal enum SdlGpuBufferUsages : uint
@@ -71,8 +78,7 @@ internal struct SdlGpuTextureCreateInfo
     public uint LayerCountOrDepth;
     public uint LevelCount;
 
-    /// <summary>SDL_GPUSampleCount, where 0 is one sample for each pixel.</summary>
-    public int SampleCount;
+    public SdlGpuSampleCount SampleCount;
 
     public uint Properties;
 }

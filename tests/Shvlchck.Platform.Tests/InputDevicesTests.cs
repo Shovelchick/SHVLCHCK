@@ -71,6 +71,22 @@ public sealed unsafe class InputDevicesTests : IDisposable
     }
 
     [Fact]
+    public void LosingTheFocusIsRememberedUntilTheStepEnds()
+    {
+        SdlTestControl.SendWindowEvent(SdlEventType.WindowFocusLost, windowId + 1);
+        window.ProcessEvents();
+        Assert.False(window.Input.HasLostFocus);
+
+        SdlTestControl.SendWindowEvent(SdlEventType.WindowFocusLost, windowId);
+        window.ProcessEvents();
+        window.ProcessEvents();
+        Assert.True(window.Input.HasLostFocus);
+
+        window.Input.EndStep();
+        Assert.False(window.Input.HasLostFocus);
+    }
+
+    [Fact]
     public void MouseButtonsAreRead()
     {
         SdlTestControl.SendMouseButton(SdlMouseButton.Right, windowId, isDown: true);

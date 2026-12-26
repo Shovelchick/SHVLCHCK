@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "frames": 9,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "next": { "motion": "rise", "frame": 0 },
+  "moments": [],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": 1, "y": 29 }, "turn": 20, "hipTwist": -4, "shoulderTwist": 8, "lean": 14, "curl": 4, "headTilt": 6, "headTurn": 0, "eyesClosed": 0,
+      "nearFoot": { "x": -9, "y": 0, "tilt": -48 }, "farFoot": { "x": 6, "y": 4, "tilt": -30 },
+      "nearArm": { "swing": 10, "bend": 90, "out": 0 }, "farArm": { "swing": 20, "bend": 60, "out": 6 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -5, "angle": 166 },
+      "nearGrip": { "at": 9, "hold": 1 }, "farGrip": { "at": 20, "hold": 0 }, "air": { "x": -60, "y": -300 }
+    },
+    { "at": 4, "hips": { "x": 1, "y": 33 }, "lean": 8, "nearFoot": { "x": -9, "y": 2, "tilt": -72 }, "farFoot": { "x": 9, "y": 14, "tilt": -28 }, "farArm": { "swing": 118, "bend": 42, "out": 8 }, "headTilt": 12 },
+    { "at": 9, "copy": { "motion": "rise", "frame": 0 } }
+  ]
+}

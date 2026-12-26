@@ -1,7 +1,7 @@
 using System.Numerics;
 using Shvlchck.Games.MarbleRun.Courses;
 using Shvlchck.Games.MarbleRun.Files;
-using Shvlchck.Games.MarbleRun.Physics;
+using Shvlchck.Physics;
 
 namespace Shvlchck.Games.MarbleRun;
 
@@ -90,6 +90,12 @@ internal sealed class CourseRun
     /// <summary>Gets whether the marble was on the ground, or on something that lies on it, in the last step.</summary>
     public bool TouchesGround { get; private set; }
 
+    /// <summary>
+    /// Gets how fast the marble rolled on what is under it in the last step, or 0 when it was in the air. A marble that rides on a
+    /// platform does not roll.
+    /// </summary>
+    public float RollingSpeed => TouchesGround ? (Marble.Velocity - groundVelocity).Length() : 0f;
+
     /// <summary>Adds a box that notices the marbles.</summary>
     public void Add(Area area)
     {
@@ -145,7 +151,7 @@ internal sealed class CourseRun
 
         for (int index = 0; index < looseMarbles.Length; index++)
         {
-            looseMarbles[index].Place(loosePlaces[index]);
+            looseMarbles[index].PlaceAt(loosePlaces[index]);
         }
 
         FallCount = 0;
@@ -161,11 +167,11 @@ internal sealed class CourseRun
             // One that was pushed onto the start would be in the way.
             if (Overlaps(looseMarbles[index], returnPlace, Marble.Radius))
             {
-                looseMarbles[index].Place(loosePlaces[index]);
+                looseMarbles[index].PlaceAt(loosePlaces[index]);
             }
         }
 
-        Marble.Place(returnPlace);
+        Marble.PlaceAt(returnPlace);
         TouchesGround = false;
         groundVelocity = Vector3.Zero;
     }
@@ -177,7 +183,7 @@ internal sealed class CourseRun
         {
             if (HasFallen(looseMarbles[index]) && IsFree(loosePlaces[index], looseMarbles[index].Radius))
             {
-                looseMarbles[index].Place(loosePlaces[index]);
+                looseMarbles[index].PlaceAt(loosePlaces[index]);
             }
         }
     }

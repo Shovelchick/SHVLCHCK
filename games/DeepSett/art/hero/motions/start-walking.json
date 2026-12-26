@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "sixteen",
+  "frames": 5,
+  "pixelsPerFrame": 1.75,
+  "pixelsPerSecond": 64,
+  "repeats": false,
+  "next": { "motion": "walk", "frame": 12 },
+  "after": "stand",
+  "moments": [],
+  "keys": [
+    { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "rightFoot": { "x": -1.25, "y": 0, "side": 3, "tilt": 0, "out": 10, "planted": true }, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 10 } },
+    { "at": 2, "hips": { "x": 0.6, "y": 30, "side": 1 }, "hipDrop": -2, "leftFoot": { "x": 5.5, "y": 3.6, "side": 2.6, "tilt": -8, "out": 6 } },
+    { "at": 3.8, "leftFoot": { "x": 10, "y": 2.4, "side": 2.4, "tilt": 14, "out": 5 } },
+    { "at": 5, "copy": { "motion": "walk", "frame": 12 } }
+  ],
+  "keysFromFront": [
+    { "at": 0, "rightFoot": { "x": -1.5, "y": 0, "side": 4, "tilt": 0, "out": 10, "planted": true }, "leftFoot": { "x": 1.5, "y": 0, "side": 4, "tilt": 0, "out": 10 } },
+    { "at": 2, "leftFoot": { "x": 4, "y": 4, "side": 3.6, "tilt": -8, "out": 6 } },
+    { "at": 3, "rightFoot": { "x": -6.75, "y": 0, "side": 3.4, "tilt": -32, "out": 6 } },
+    { "at": 3.8, "leftFoot": { "x": 6.8, "y": 2.4, "side": 3.4, "tilt": 10, "out": 6 } },
+    { "at": 5, "copy": { "motion": "walk", "frame": 12, "only": ["rightFoot", "leftFoot"] } }
+  ]
+}

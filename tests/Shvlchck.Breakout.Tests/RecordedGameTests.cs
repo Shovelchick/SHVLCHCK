@@ -76,7 +76,7 @@ public sealed class RecordedGameTests : IDisposable
                 GameScreen.Playing, GameScreen.GameLost,
             ],
             screens);
-        Assert.Equal((50, 25), (flow.Records.Settings.MusicVolume, flow.Records.Settings.EffectsVolume));
+        Assert.Equal((50, 25), (flow.Records.Settings.Current.MusicVolume, flow.Records.Settings.Current.EffectsVolume));
         Assert.Equal(new HighScore { Score = 60, Level = 1 }, Assert.Single(flow.Records.HighScores));
     }
 

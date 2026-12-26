@@ -72,6 +72,19 @@ public sealed class InputStateTests
         Assert.False(input.HasMouseMoved);
     }
 
+    [Fact]
+    public void ADroppedFileIsThereForOneStep()
+    {
+        Assert.Empty(input.DroppedFiles);
+
+        DroppedFile file = new("castle.txt");
+        input.Advance([0f, 0f], null, Screen, droppedFiles: [file]);
+        Assert.Equal([file], input.DroppedFiles);
+
+        Advance(jump: 0f);
+        Assert.Empty(input.DroppedFiles);
+    }
+
     [Theory]
     [InlineData("jmup", "There is no action named 'jmup'. Did you mean 'jump'?")]
     [InlineData("Jump", "Did you mean 'jump'?")]

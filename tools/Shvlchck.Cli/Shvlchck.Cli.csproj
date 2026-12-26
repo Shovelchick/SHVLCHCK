@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <!-- The check command reads pictures with the engine's own code. It is shared as source, because the Graphics library
          needs SDL3, which may not be installed yet. -->
     <Compile Include="../../src/Shvlchck.Graphics/Png/*.cs" LinkBase="Data/Png" />

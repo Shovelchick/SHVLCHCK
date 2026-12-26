@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sound",
+  "description": "Describes a simple sound. The sounds command makes a WAV file from it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "seconds": {
+      "description": "How long the sound is, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 60
+    },
+    "loudness": {
+      "description": "How loud the loudest moment is. 1 is the most that a file can hold. Sounds that play at the same time need some room, so 0.5 to 0.8 is good for most.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1
+    },
+    "repeats": {
+      "description": "true for a sound that plays again and again, such as music. What still rings at the end then goes on at the beginning, so that nobody hears where it repeats. Leave it out for a sound that plays once.",
+      "type": "boolean"
+    },
+    "tones": {
+      "description": "The tones that are heard together or one after the other.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "sine is soft and pure, triangle is a little brighter, square is sharp like an old game, and noise hisses or rumbles without a note.",
+            "enum": [
+              "sine",
+              "triangle",
+              "square",
+              "noise"
+            ]
+          },
+          "volume": {
+            "description": "How loud it is compared to the other tones. Only the difference between them counts.",
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
+          "start": {
+            "description": "When it starts, in seconds from the beginning of the sound. Leave it out for right away.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "seconds": {
+            "description": "How long it is heard, with its fades, in seconds. In a row of notes this is each note, which can ring into the next one.",
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 60
+          },
+          "pitch": {
+            "description": "How high it is at its start, in vibrations per second. 440 is the note A4, and twice as much is one octave higher. For noise it is how bright it is: 200 rumbles, and 8000 hisses. A row of notes does not need it, except for noise.",
+            "type": "number",
+            "minimum": 20,
+            "maximum": 20000
+          },
+          "endPitch": {
+            "description": "How high it is at its end. It gets there evenly. Leave it out when the pitch stays the same.",
+            "type": "number",
+            "minimum": 20,
+            "maximum": 20000
+          },
+          "fadeIn": {
+            "description": "How long it takes to get loud, in seconds. Leave it out for a sudden start.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "fadeOut": {
+            "description": "How long it takes to get silent at its end, in seconds. It falls fast at first and then slowly, like a bell. Without it the end can click.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "notes": {
+            "description": "Plays it several times, as a row of notes with spaces between them, such as \"C4 E4 G4 - Bb4 F#5\". A number is the octave, # is a half step higher, b is a half step lower, and - is a pause. For noise, only the pauses count.",
+            "type": "string"
+          },
+          "secondsPerNote": {
+            "description": "How long after each note the next one starts, in seconds. Only a row of notes has it.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "kind",
+          "volume",
+          "seconds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "seconds",
+    "loudness",
+    "tones"
+  ],
+  "additionalProperties": false
+}

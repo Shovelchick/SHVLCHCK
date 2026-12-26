@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero-actions",
+  "sides": "four",
+  "frames": 28,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "after": "stand",
+  "moments": [{ "name": "ground", "frame": 6 }, { "name": "foot-down", "frame": 21 }],
+  "keys": [
+    { "at": -1, "copy": { "motion": "stand", "frame": 0 } },
+    { "at": 0, "roll": 0, "rollHeight": 13 },
+    {
+      "at": 4, "hips": { "x": -4, "y": 18, "side": 0 }, "lean": 42, "curl": 40, "headTilt": -34, "roll": 14, "rollHeight": 16,
+      "rightFoot": { "x": -2, "y": 0, "side": 3, "tilt": -20 }, "leftFoot": { "x": 1, "y": 0, "side": 3, "tilt": -20 },
+      "shovel": { "from": "shoulder", "x": 9, "y": -5, "side": 6, "turn": 95, "lift": 8 },
+      "rightGrip": { "at": 22, "hold": 1 }, "leftGrip": { "at": 9, "hold": 1 }
+    },
+    {
+      "at": 8, "hips": { "x": -9, "y": 11, "side": 0 }, "lean": 34, "curl": 78, "headTilt": -88, "roll": 88, "rollHeight": 17,
+      "rightFoot": { "x": 0, "y": 5, "side": 3, "tilt": -30 }, "leftFoot": { "x": 1, "y": 5, "side": 3, "tilt": -30 },
+      "shovel": { "from": "shoulder", "x": 5, "y": -6, "side": 5, "turn": 90, "lift": 0 }
+    },
+    { "at": 13, "roll": 215, "rollHeight": 13 },
+    {
+      "at": 17, "hips": { "x": -8, "y": 11, "side": 0 }, "lean": 34, "curl": 66, "headTilt": -66, "roll": 310, "rollHeight": 13,
+      "rightFoot": { "x": 0, "y": 3, "side": 3, "tilt": -20 }, "leftFoot": { "x": 2, "y": 3, "side": 3, "tilt": -20 },
+      "shovel": { "from": "shoulder", "x": 6, "y": -6, "side": 5, "turn": 90, "lift": 0 }, "leftGrip": { "at": 9, "hold": 1 }
+    },
+    {
+      "at": 21, "hips": { "x": -3, "y": 19, "side": 0 }, "lean": 30, "curl": 26, "headTilt": -10, "roll": 360, "rollHeight": 13,
+      "rightFoot": { "x": -3, "y": 0, "side": 3, "tilt": -12 }, "leftFoot": { "x": 4, "y": 0, "side": 3, "tilt": 0 },
+      "leftGrip": { "at": 9, "hold": 0 }, "leftArm": { "swing": 20, "bend": 40, "out": 14 },
+      "shovel": { "from": "shoulder", "x": 8, "y": -5, "side": 1, "turn": 130, "lift": 36 }, "rightGrip": { "at": 14, "hold": 1 }
+    },
+    { "at": 30, "copy": { "motion": "stand", "frame": 1 }, "roll": 360 }
+  ]
+}

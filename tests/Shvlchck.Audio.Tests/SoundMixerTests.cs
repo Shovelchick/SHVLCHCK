@@ -287,13 +287,31 @@ public sealed class SoundMixerTests
 
         told.PlayMusic(tune, volume: 0.5f);
         told.PlayMusic(tune, volume: 0.25f);
-        Assert.Equal([new StartedSound("test.wav", IsMusic: true, Volume: 0.5f, Pan: 0f, Pitch: 1f)], started);
+        Assert.Equal([new StartedSound("test.wav", IsMusic: true, Volume: 0.5f, Pan: 0f, Pitch: 1f) { Number = 1 }], started);
 
         told.PlayMusic(otherTune);
         told.StopMusic();
         told.StopMusic();
         told.PlayMusic(otherTune);
         Assert.Equal([0.5f, 1f, 1f], started.Select(sound => sound.Volume));
+    }
+
+    [Fact]
+    public void MusicTellsOnceThatItStopped()
+    {
+        List<long> stopped = [];
+        SoundMixer told = new() { SoundStopped = stopped.Add };
+
+        told.StopMusic();
+        told.PlayMusic(CreateSound(0.1f));
+        Assert.Empty(stopped);
+
+        told.PlayMusic(CreateSound(0.2f));
+        Assert.Equal([1], stopped);
+
+        told.StopMusic();
+        told.StopMusic();
+        Assert.Equal([1, 2], stopped);
     }
 
     /// <summary>The speakers ask for sound on another thread than the one of the game.</summary>

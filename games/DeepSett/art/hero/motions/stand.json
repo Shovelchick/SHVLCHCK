@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "hero",
+  "sides": "four",
+  "frames": 60,
+  "framesPerSecond": 20,
+  "repeats": true,
+  "moments": [],
+  "keys": [
+    {
+      "at": 0,
+      "hips": { "x": -0.5, "y": 30.4 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 0, "curl": 2, "shrug": 0,
+      "headTilt": 4, "eyesClosed": 0, "air": { "x": -10, "y": 0 },
+      "rightFoot": { "x": -1.5, "y": 0, "side": 3, "tilt": 0, "out": 12 }, "leftFoot": { "x": 2, "y": 0, "side": 3, "tilt": 0, "out": 12 },
+      "rightArm": { "swing": 10, "bend": 90, "out": 0 }, "leftArm": { "swing": 2, "bend": 20, "out": 9 },
+      "shovel": { "from": "shoulder", "x": 7.5, "y": -6.2, "side": 0, "turn": 166, "lift": 46 },
+      "rightGrip": { "at": 8, "hold": 1 }, "leftGrip": { "at": 20, "hold": 0 }
+    },
+    { "at": 30, "hips": { "x": -0.5, "y": 30 }, "curl": 0, "shrug": 0.9, "headTilt": 6, "leftArm": { "swing": 4, "bend": 24, "out": 11 }, "shovel": { "from": "shoulder", "x": 7.5, "y": -5.9, "side": 0, "turn": 166, "lift": 48 } },
+    { "at": 47, "eyesClosed": 0 },
+    { "at": 48, "eyesClosed": 1 },
+    { "at": 50, "eyesClosed": 1 },
+    { "at": 51, "eyesClosed": 0 }
+  ],
+  "keysFromFront": [
+    { "at": 0, "rightFoot": { "x": -1.5, "y": 0, "side": 4, "tilt": 0, "out": 12 }, "leftFoot": { "x": 1.5, "y": 0, "side": 4, "tilt": 0, "out": 12 } }
+  ]
+}

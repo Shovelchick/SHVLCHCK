@@ -38,7 +38,7 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
             ? projects[0]
             : throw new ExportException(
                 $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it or in its "
-                    + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as games/Window.");
+                    + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as games/Window, or . when you are in it.");
     }
 
     private static string[] FindProjectsIn(string folder)

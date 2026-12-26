@@ -1,0 +1,21 @@
+0	Start	exploration	0
+59	State	combat	0
+206	Stinger	LevelUp	0
+241	State	low health	0
+287	Stinger	Victory	0
+369	State	safe	0
+407	State	stealth	0
+508	Section	Break	0
+551	Stinger	GameOver	0
+678	State	chase	0
+907	Section	C	0
+907	State	paused	0
+907	Stinger	Danger	0
+1143	State	boss	0
+1298	Section	Outro	0
+1453	Section	B	0
+1647	Section	Outro	0
+1763	Stinger	Checkpoint	0
+1957	State	exploration	0
+1996	Stinger	ItemGet	0
+2247	Stop		0

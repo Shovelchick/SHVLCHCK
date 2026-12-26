@@ -1,36 +1,55 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <Project Path="src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
+    <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
+    <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
   </Folder>
   <Folder Name="/games/">
     <Project Path="games/Breakout/src/Breakout.csproj" />
     <Project Path="games/ManySprites/src/ManySprites.csproj" />
     <Project Path="games/MixedScene/src/MixedScene.csproj" />
-    <Project Path="games/SpaceRocks/src/SpaceRocks.csproj" />
     <Project Path="games/Starter/src/Starter.csproj" />
     <Project Path="games/Window/src/Window.csproj" />
     <Project Path="games/Pong/src/Pong.csproj" />
+    <Project Path="games/MarbleRun/art/MarbleRun.Art.csproj" />
     <Project Path="games/MarbleRun/src/MarbleRun.csproj" />
+    <Project Path="games/Jukebox/art/Jukebox.Art.csproj" />
+    <Project Path="games/Jukebox/src/Jukebox.csproj" />
+    <Project Path="games/Spadework/art/Spadework.Art.csproj" />
+    <Project Path="games/Spadework/src/Spadework.csproj" />
+    <Project Path="games/DeepSett/art/DeepSett.Art.csproj" />
+    <Project Path="games/DeepSett/src/DeepSett.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />
     <Project Path="tests/Shvlchck.Audio.Tests/Shvlchck.Audio.Tests.csproj" />
     <Project Path="tests/Shvlchck.Breakout.Tests/Shvlchck.Breakout.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Physics.Tests/Shvlchck.Physics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
     <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />
-    <Project Path="tests/Shvlchck.SpaceRocks.Tests/Shvlchck.SpaceRocks.Tests.csproj" />
     <Project Path="tests/Shvlchck.Pong.Tests/Shvlchck.Pong.Tests.csproj" />
     <Project Path="tests/Shvlchck.MarbleRun.Tests/Shvlchck.MarbleRun.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Jukebox.Tests/Shvlchck.Jukebox.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Spadework.Tests/Shvlchck.Spadework.Tests.csproj" />
+    <Project Path="tests/Shvlchck.TileMaps.Tests/Shvlchck.TileMaps.Tests.csproj" />
+    <Project Path="tests/Shvlchck.DeepSett.Tests/Shvlchck.DeepSett.Tests.csproj" />
   </Folder>
 </Solution>

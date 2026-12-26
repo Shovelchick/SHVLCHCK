@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tiles",
+  "description": "The shapes in the tiles, in pixels. The colors are in colors.json.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "seed": {
+      "description": "Another number gives other stones and other grass.",
+      "type": "integer"
+    },
+    "ground": {
+      "description": "The hard ground with grass on it.",
+      "type": "object",
+      "properties": {
+        "stoneWidth": {
+          "description": "The usual width of a stone: 4, 8, 16, 32 or 64.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "stoneHeight": {
+          "description": "The usual height of a stone: 4, 8, 16, 32 or 64.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "visibleStones": {
+          "description": "How many of the stones stand out, from 0 for none to 1 for all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "grassDepth": {
+          "description": "How deep the grass reaches into the ground where it is shortest.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "grassFringe": {
+          "description": "How much deeper it hangs down in some places.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "bladeHeight": {
+          "description": "How far the highest blades stick out of the ground.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "blades": {
+          "description": "How many columns of pixels have a blade that sticks out, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "shadowDepth": {
+          "description": "How deep the shadow below the grass is.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "edgeThickness": {
+          "description": "How thick the light or dark strip along a wall is where it is thickest.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        }
+      },
+      "required": [
+        "stoneWidth",
+        "stoneHeight",
+        "visibleStones",
+        "grassDepth",
+        "grassFringe",
+        "bladeHeight",
+        "blades",
+        "shadowDepth",
+        "edgeThickness"
+      ],
+      "additionalProperties": false
+    },
+    "looseEarth": {
+      "description": "The loose earth that a shovel can dig.",
+      "type": "object",
+      "properties": {
+        "clodWidth": {
+          "description": "The usual width of a clod: 4, 8, 16, 32 or 64.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "clodHeight": {
+          "description": "The usual height of a clod: 4, 8, 16, 32 or 64.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "visibleClods": {
+          "description": "How many of the clods stand out, from 0 for none to 1 for all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pebbles": {
+          "description": "How many of the clods that stand out are small stones, from 0 for none to 1 for all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "crumbDepth": {
+          "description": "How far the crumbs at the edges reach inside.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        }
+      },
+      "required": [
+        "clodWidth",
+        "clodHeight",
+        "visibleClods",
+        "pebbles",
+        "crumbDepth"
+      ],
+      "additionalProperties": false
+    },
+    "ledge": {
+      "description": "The ledges made of planks.",
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "How thick a plank looks. It holds only at its top.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16
+        },
+        "plankLength": {
+          "description": "The length of a plank: 16, 32, 64 or 128.",
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 128
+        },
+        "ironWidth": {
+          "description": "How wide the iron at both ends is.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        }
+      },
+      "required": [
+        "thickness",
+        "plankLength",
+        "ironWidth"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "seed",
+    "ground",
+    "looseEarth",
+    "ledge"
+  ],
+  "additionalProperties": false
+}

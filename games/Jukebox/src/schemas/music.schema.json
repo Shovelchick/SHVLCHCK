@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "music",
+  "description": "What the jukebox plays.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "songs": {
+      "description": "The songs that come with the jukebox, in the order of the menu. The first one plays at the start.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The song.",
+            "type": "string",
+            "x-dataFile": ".song"
+          },
+          "title": {
+            "description": "The name of the song that the player sees.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "state": {
+      "description": "The state of the game in which every song starts, also one that the player drags onto the window.",
+      "type": "string",
+      "pattern": "^(exploration|combat|low health|safe|stealth|chase|boss|paused)$",
+      "patternErrorMessage": "a state that every song has: exploration, combat, low health, safe, stealth, chase, boss or paused"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "songs",
+    "state"
+  ],
+  "additionalProperties": false
+}

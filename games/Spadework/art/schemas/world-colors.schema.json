@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "world-colors",
+  "description": "The colors of the tiles, the decorations and the background.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "light": {
+      "description": "Where the light comes from. For the world, 'x' is how far it comes from the right, and below 0 from the left.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far it comes from the right of the picture. Below 0 it comes from the left.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "y": {
+          "description": "How far it comes from above.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "z": {
+          "description": "How far it comes from the viewer.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "lightAbove": {
+          "description": "How directly the light must hit a surface to make it light. 1 is straight on, and 0 is only along it.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "darkBelow": {
+          "description": "Below this, a surface is dark.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "lightAbove",
+        "darkBelow"
+      ],
+      "additionalProperties": false
+    },
+    "materials": {
+      "description": "The colors of each material, by its name. 'light' is where the light falls, 'dark' is the shadow, and 'line' is the thin line at an edge. The names 'earth', 'stone', 'grass', 'looseEarth', 'pebble', 'plank' and 'iron' belong to the tiles. The other files name the rest.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "description": "Where one part ends in front of another one.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "dark": {
+            "description": "The shadow.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "middle": {
+            "description": "Most of the material.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "light": {
+            "description": "Where the light falls.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "line",
+          "dark",
+          "middle",
+          "light"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "light",
+    "materials"
+  ],
+  "additionalProperties": false
+}

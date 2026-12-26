@@ -18,14 +18,13 @@ internal sealed class ExportCommand(
     /// <summary>What a build leaves next to the program for programmers. Players do not need it.</summary>
     private static readonly string[] DeveloperFileExtensions = [".pdb", ".xml"];
 
-    /// <summary>Exports a program with the repository that contains the starting folder.</summary>
-    /// <param name="startingFolder">Any folder inside the engine's repository.</param>
+    /// <summary>Exports a program. What is made on the way goes to the artifacts folder of the engine, or of a game outside it.</summary>
     /// <param name="programPath">The program's project file, or the folder it is in.</param>
-    public async Task<int> RunAsync(string startingFolder, string programPath)
+    public async Task<int> RunAsync(string programPath)
     {
         try
         {
-            string exportedPath = await ExportAsync(RepositoryFolder.FindFrom(startingFolder), programPath);
+            string exportedPath = await ExportAsync(programPath);
             output.WriteLine($"Exported {exportedPath} ({MeasureMegabytes(exportedPath):0.0} MB)");
             return ExitCode.Success;
         }
@@ -38,24 +37,25 @@ internal sealed class ExportCommand(
         }
     }
 
-    private async Task<string> ExportAsync(string repositoryFolder, string programPath)
+    private async Task<string> ExportAsync(string programPath)
     {
         ExportPlatform platform = findPlatform();
         string projectPath = ExportedProgram.FindProject(programPath);
+        Workplace workplace = Workplace.FindFrom(Path.GetDirectoryName(projectPath)!);
 
         // This stops at once when the data has a problem, before anything slow happens.
-        string packPath = GamePacker.Pack(repositoryFolder, GameDataFolder.Find(projectPath));
+        string packPath = GamePacker.Pack(workplace.WorkFolder, GameDataFolder.Find(projectPath));
         GameDetails game = GameDetails.Read(packPath);
         ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
-        await sdl3Builder.BuildAsync(repositoryFolder, Sdl3Source.Pinned, platform);
+        string sdl3Folder = await sdl3Builder.BuildAsync(workplace, Sdl3Source.Pinned, platform);
 
         if (game.Icon is null)
         {
             output.WriteLine("The game has no icon of its own. Name one with 'icon' in its game.json.");
         }
 
-        string executablePath = await CompileAsync(repositoryFolder, program, game, packPath, platform);
-        string exportFolder = GetProgramFolder(repositoryFolder, "export", program, platform);
+        string executablePath = await CompileAsync(workplace, program, game, packPath, sdl3Folder, platform);
+        string exportFolder = GetProgramFolder(workplace.WorkFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
         string exportedPath = await CreateProgramAsync(executablePath, game, exportFolder, platform);
 
@@ -79,22 +79,21 @@ internal sealed class ExportCommand(
     }
 
     private static string GetProgramFolder(
-        string repositoryFolder, string purpose, ExportedProgram program, ExportPlatform platform)
+        string workFolder, string purpose, ExportedProgram program, ExportPlatform platform)
     {
-        return Path.Combine(repositoryFolder, "artifacts", purpose, platform.RuntimeIdentifier, program.Name);
+        return Path.Combine(workFolder, "artifacts", purpose, platform.RuntimeIdentifier, program.Name);
     }
 
     /// <summary>Compiles to native code, and returns the path of the one file that players need.</summary>
     private async Task<string> CompileAsync(
-        string repositoryFolder, ExportedProgram program, GameDetails game, string packPath, ExportPlatform platform)
+        Workplace workplace, ExportedProgram program, GameDetails game, string packPath, string sdl3Folder, ExportPlatform platform)
     {
-        string publishFolder = GetProgramFolder(repositoryFolder, "publish", program, platform);
+        string publishFolder = GetProgramFolder(workplace.WorkFolder, "publish", program, platform);
         OutputFolder.Recreate(publishFolder);
         output.WriteLine($"Compiling {game.Title} {game.Version} for {platform.RuntimeIdentifier}");
 
         string licensesPath = Path.ChangeExtension(packPath, ".licenses.txt");
-        string sdl3Folder = Sdl3StaticBuilder.GetLibraryFolder(repositoryFolder, platform);
-        File.WriteAllText(licensesPath, LicenseText.Create(game.Title, repositoryFolder, sdl3Folder, program.DotNetFolder));
+        File.WriteAllText(licensesPath, LicenseText.Create(game.Title, workplace.EngineFolder, sdl3Folder, program.DotNetFolder));
 
         await programs.RunAsync(
             "dotnet",
@@ -105,6 +104,7 @@ internal sealed class ExportCommand(
             "--output", publishFolder,
             "-p:ShvlchckExport=true",
             BuildProperty.Set("ShvlchckDataPack", packPath),
+            BuildProperty.Set("ShvlchckSdl3Folder", sdl3Folder),
             BuildProperty.Set("ShvlchckLicenses", licensesPath),
             BuildProperty.Set("ShvlchckGameTitle", game.Title),
             BuildProperty.Set("ShvlchckGamePublisher", game.Publisher),

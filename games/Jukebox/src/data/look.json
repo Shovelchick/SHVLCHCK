@@ -1,0 +1,56 @@
+{
+  "$schema": "../schemas/look.schema.json",
+  "formatVersion": 1,
+  "background": "#14161f",
+  "width": 17.4,
+  "font": "fonts/plain.json",
+  "title": { "top": 4.85, "height": 0.9, "color": "#f2efe6" },
+  "position": { "top": 3.95, "height": 0.65, "color": "#ffd257" },
+  "waiting": { "top": 3.25, "height": 0.5, "color": "#e0a040" },
+  "positionWords": {
+    "intro": "Intro",
+    "a": "Part A",
+    "b": "Part B",
+    "c": "Part C",
+    "break": "Break",
+    "outro": "Outro",
+    "bar": "Bar",
+    "beat": "Beat",
+    "ended": "The song has ended"
+  },
+  "waitingWords": { "nextBeat": "Next beat:", "nextBar": "Next bar:" },
+  "message": { "top": 3.25, "height": 0.5, "color": "#ff9b8a" },
+  "messageSeconds": 10,
+  "dropWords": {
+    "notASong": "{file} is not a project of the Soundtrack Editor",
+    "older": "{file} is from an older Soundtrack Editor. Open and save it in the current one",
+    "newer": "{file} is from a newer Soundtrack Editor. Get a newer jukebox to play it",
+    "damaged": "{file} is damaged and cannot be played",
+    "unreadable": "{file} cannot be opened. It must be a single file of at most 64 MB"
+  },
+  "hint": { "top": 3.25, "height": 0.45, "color": "#7d8296" },
+  "hintText": "Drag a project of the Soundtrack Editor onto this window to play it",
+  "longestFileName": 40,
+  "unnamedSong": "Your file",
+  "bars": {
+    "spacing": 2.3,
+    "width": 1.5,
+    "height": 2.2,
+    "bottom": 0.25,
+    "emptyColor": "#242836",
+    "quietestDecibels": -48,
+    "secondsToFall": 1.2,
+    "nameDistance": 0.12,
+    "nameHeight": 0.4,
+    "nameColor": "#b9bccb"
+  },
+  "layers": {
+    "drums": { "name": "Drums", "color": "#e8665a" },
+    "bass": { "name": "Bass", "color": "#e89a4a" },
+    "harmony": { "name": "Harmony", "color": "#e8cf55" },
+    "melody": { "name": "Melody", "color": "#7fcf6a" },
+    "percussion": { "name": "Percussion", "color": "#4fc3b5" },
+    "pad": { "name": "Pad", "color": "#5a9be8" },
+    "counterMelody": { "name": "Counter-melody", "color": "#a87fe0" }
+  }
+}

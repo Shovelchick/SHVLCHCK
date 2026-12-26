@@ -12,6 +12,8 @@ namespace Shvlchck.Engine;
 /// <param name="renderer">Draws into the window.</param>
 /// <param name="frame">The picture that the game draws on.</param>
 /// <param name="soundDevice">The speakers, or null when the computer has none.</param>
+/// <param name="silentSpeakers">What lets the music go on when there are no speakers, or null when there are.</param>
+/// <param name="artPixelsPerUnit">How many pixels of the art make one unit of the world, or null for a game that is not pixel art.</param>
 internal sealed class WindowedGame(
     Game game,
     PlatformWindow window,
@@ -19,7 +21,9 @@ internal sealed class WindowedGame(
     IStepInput input,
     WindowRenderer renderer,
     Frame frame,
-    SoundDevice? soundDevice)
+    SoundDevice? soundDevice,
+    SilentSpeakers? silentSpeakers,
+    int? artPixelsPerUnit = null)
     : IGameLoopHost
 {
     /// <summary>Short enough that a minimized game still answers the system quickly.</summary>
@@ -47,6 +51,7 @@ internal sealed class WindowedGame(
         // The game can end between two steps of the same frame.
         if (!IsGameOver)
         {
+            silentSpeakers?.PlayStep();
             game.Update(time, input.Next());
         }
     }
@@ -54,10 +59,7 @@ internal sealed class WindowedGame(
     public void DrawFrame(float blend)
     {
         soundDevice?.Play();
-        (int width, int height) = window.GetSizeInPixels();
-
-        // A window without an area is not drawn, but the game may still calculate with the size.
-        frame.Begin(blend, new ScreenSize(Math.Max(1, width), Math.Max(1, height)));
+        frame.Begin(blend, WindowScreenSize.Read(window, artPixelsPerUnit));
         game.Draw(frame);
         frame.ThrowIfSomethingWasFreed();
         renderer.Present(frame);

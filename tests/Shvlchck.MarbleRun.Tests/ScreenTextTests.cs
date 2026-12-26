@@ -26,12 +26,6 @@ public sealed class ScreenTextTests
         {
             Ready = "ready",
             Checkpoint = "checkpoint",
-            Finished = "finished",
-            NextCourse = "next course",
-            AllFinished = "all finished",
-            BeginAgain = "begin again",
-            Lost = "lost",
-            TryAgain = "try again",
         },
     };
 
@@ -44,7 +38,17 @@ public sealed class ScreenTextTests
     [InlineData(0, "0:00")]
     public void TheTimeIsWrittenInMinutesAndSeconds(double secondsLeft, string text)
     {
-        Assert.Equal(text, ScreenText.FormatTime(secondsLeft));
+        Assert.Equal(text, ScreenText.FormatTimeLeft(secondsLeft));
+    }
+
+    [Theory]
+    [InlineData(0, "0:00.00")]
+    [InlineData(9.999999, "0:10.00")]
+    [InlineData(65.234, "1:05.23")]
+    [InlineData(600, "10:00.00")]
+    public void ABestTimeHasHundredths(double secondsUsed, string text)
+    {
+        Assert.Equal(text, ScreenText.FormatTime(secondsUsed));
     }
 
     [Fact]
@@ -57,46 +61,33 @@ public sealed class ScreenTextTests
     public void TheMessageFollowsTheAttempt()
     {
         CourseSeries series = CreateSeries();
-        Assert.Equal(new ScreenMessage(null, "ready"), ScreenText.GetMessage(series, Hud));
+        Assert.Equal("ready", ScreenText.GetMessage(series.Attempt, Hud));
 
         Step(series, 1, Vector3.UnitX * 0.01f);
-        Assert.Equal(default, ScreenText.GetMessage(series, Hud));
+        Assert.Null(ScreenText.GetMessage(series.Attempt, Hud));
 
         Place(series, column: 1);
-        Assert.Equal(new ScreenMessage(null, "checkpoint"), ScreenText.GetMessage(series, Hud));
+        Assert.Equal("checkpoint", ScreenText.GetMessage(series.Attempt, Hud));
         Step(series, 61, Vector3.Zero);
-        Assert.Equal(default, ScreenText.GetMessage(series, Hud));
+        Assert.Null(ScreenText.GetMessage(series.Attempt, Hud));
 
+        // The menu says the rest.
         Place(series, column: 3);
-        Assert.Equal(new ScreenMessage("finished", "next course"), ScreenText.GetMessage(series, Hud));
-
-        series.Step(Vector3.Zero, StepSeconds, goesOn: true);
-        Step(series, 1, Vector3.UnitX * 0.01f);
-        Place(series, column: 3);
-        Assert.Equal(new ScreenMessage("all finished", "begin again"), ScreenText.GetMessage(series, Hud));
-    }
-
-    [Fact]
-    public void TheMessageSaysWhenTheTimeHasRunOut()
-    {
-        CourseSeries series = CreateSeries();
-
-        Step(series, 600, Vector3.UnitX * 0.01f);
-
-        Assert.Equal(new ScreenMessage("lost", "try again"), ScreenText.GetMessage(series, Hud));
+        Assert.Equal(AttemptState.Finished, series.Attempt.State);
+        Assert.Null(ScreenText.GetMessage(series.Attempt, Hud));
     }
 
     private static CourseSeries CreateSeries()
     {
         CourseFile file = CourseFiles.Create("0 0 0 0").WithCheckpoint(1, 0).WithFinish(3, 0) with { Seconds = 5f };
         Course course = file.Build();
-        RulesFile rules = new() { Courses = [], SecondsBeforeNextCourse = 4f, ZoneHeight = 3f };
+        RulesFile rules = new() { Courses = [], SecondsBeforeGoingOn = 0.5f, ZoneHeight = 3f };
         return new CourseSeries([course, course], FeelFiles.Normal, rules);
     }
 
     private static void Place(CourseSeries series, int column)
     {
-        series.Attempt.Run.Marble.Place(new Vector3((column * 2f) + 1f, 0.5f, 1f));
+        series.Attempt.Run.Marble.PlaceAt(new Vector3((column * 2f) + 1f, 0.5f, 1f));
         Step(series, 1, Vector3.Zero);
     }
 
@@ -104,7 +95,7 @@ public sealed class ScreenTextTests
     {
         for (int step = 0; step < steps; step++)
         {
-            series.Step(direction, StepSeconds, goesOn: false);
+            series.Attempt.Step(direction, StepSeconds);
         }
     }
 }

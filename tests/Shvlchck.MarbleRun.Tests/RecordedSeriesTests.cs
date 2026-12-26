@@ -20,6 +20,7 @@ public sealed class RecordedSeriesTests
 
         Assert.Equal(
             [
+                "course 1 Ready, checkpoint 0, falls 0",
                 "course 1 Running, checkpoint 0, falls 0",
                 "course 1 Finished, checkpoint 0, falls 0",
                 "course 2 Ready, checkpoint 0, falls 0",
@@ -35,7 +36,7 @@ public sealed class RecordedSeriesTests
                 "course 3 Finished, checkpoint 0, falls 0",
             ],
             played.Story);
-        Assert.True(played.IsAllFinished);
+        Assert.Equal(["Title", "Courses", "Playing", "Finished", "Playing", "Finished", "Playing", "Lost", "Playing", "Finished"], played.Screens);
         Assert.Equal(1.8, played.SecondsLeft, 0.05);
         Assert.True(Vector3.Distance(new Vector3(7.997f, 0.5f, 1f), played.Place) < 0.01f, $"The marble is at {played.Place}.");
     }
@@ -65,6 +66,7 @@ public sealed class RecordedSeriesTests
         using HeadlessGame<MarbleRunGame> game = HeadlessGame.Start(start => new MarbleRunGame(start), data: data);
         List<string> story = [];
         List<string> steps = [];
+        List<string> screens = [game.Game.Flow.Screen.ToString()];
         List<CoursePicture> pictures = [];
 
         game.Play(File.ReadAllText(Path.Combine(TestData.Recordings, "three-courses.txt")), afterStep: () =>
@@ -76,6 +78,11 @@ public sealed class RecordedSeriesTests
             if (story.Count == 0 || story[^1] != now)
             {
                 story.Add(now);
+            }
+
+            if (screens[^1] != game.Game.Flow.Screen.ToString())
+            {
+                screens.Add(game.Game.Flow.Screen.ToString());
             }
 
             if (!pictures.Contains(game.Game.Picture!))
@@ -92,7 +99,7 @@ public sealed class RecordedSeriesTests
             game.GetState().ToJson(),
             pictures,
             [.. pictures.Select(picture => picture.IsDisposed)],
-            game.Game.Series.IsAllFinished,
+            screens,
             game.Game.Series.Attempt.SecondsLeft,
             game.Game.Run.Marble.Position);
     }
@@ -104,7 +111,7 @@ public sealed class RecordedSeriesTests
         string State,
         IReadOnlyList<CoursePicture> Pictures,
         IReadOnlyList<bool> WasDisposed,
-        bool IsAllFinished,
+        IReadOnlyList<string> Screens,
         double SecondsLeft,
         Vector3 Place);
 }
