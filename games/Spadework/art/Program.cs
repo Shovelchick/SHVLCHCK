@@ -37,7 +37,8 @@ try
         picture.SavePng(Path.Combine(pictureFolder, $"{name}.png"));
     }
 
-    Console.WriteLine($"Saved the pictures of the hero, the pieces and the world in {dataFolder}");
+    IconArt.Draw().SavePng(Path.Combine(pictureFolder, "icon.png"));
+    Console.WriteLine($"Saved the pictures of the hero, the pieces, the world and the icon in {dataFolder}");
     return 0;
 
     void SaveSheet(string name, MotionSheet sheet)

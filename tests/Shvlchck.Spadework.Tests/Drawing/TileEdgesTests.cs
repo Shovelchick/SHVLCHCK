@@ -1,5 +1,5 @@
 using Shvlchck.Games.Spadework.Drawing;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Drawing;
 
@@ -69,7 +69,7 @@ public sealed class TileEdgesTests
 
     private static void AssertEdges(string expected, params string[] rows)
     {
-        TileEdges edges = TileEdges.Find(new Terrain(MapDrawing.ReadLevel(rows)), column: 1, row: 1);
+        TileEdges edges = TileEdges.Find(new Terrain(LevelDrawing.Read(rows)), column: 1, row: 1);
 
         IEnumerable<string> visible = typeof(TileEdges).GetProperties()
             .Where(property => property.GetValue(edges) is true)

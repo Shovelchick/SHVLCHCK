@@ -1,6 +1,6 @@
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Drawing;
 
@@ -13,7 +13,7 @@ public sealed class DecorationChooserTests
     public void ItNeedsFlatHardGroundAndAir(int tilesWide, int[] expectedColumns)
     {
         // Loose earth is at column 2, a hill at 4 and 5, and a ledge at 7.
-        Terrain terrain = new(MapDrawing.ReadLevel(
+        Terrain terrain = new(LevelDrawing.Read(
             "....db.=",
             "##%#####"));
         DecorationChooser chooser = Create(("bush", false, tilesWide, 1f));
@@ -24,7 +24,7 @@ public sealed class DecorationChooserTests
     [Fact]
     public void WhatHangsNeedsAirBelowTheCeiling()
     {
-        Terrain terrain = new(MapDrawing.ReadLevel(
+        Terrain terrain = new(LevelDrawing.Read(
             "####",
             "#..=",
             "####"));
@@ -36,7 +36,7 @@ public sealed class DecorationChooserTests
     [Fact]
     public void TheFirstKindThatWantsToGrowDoes()
     {
-        Terrain terrain = new(MapDrawing.ReadLevel("....", "####"));
+        Terrain terrain = new(LevelDrawing.Read("....", "####"));
         DecorationChooser chooser = Create(("never", false, 1, 0f), ("wide", false, 3, 1f), ("small", false, 1, 1f));
 
         IEnumerable<int?> widths = Enumerable.Range(0, 4).Select(column => chooser.Find(terrain, column, 0)?.Entry.TilesWide);
@@ -49,7 +49,7 @@ public sealed class DecorationChooserTests
     [Fact]
     public void ALevelAlwaysLooksTheSame()
     {
-        Terrain terrain = new(MapDrawing.ReadLevel(new string('.', 1000), new string('#', 1000)));
+        Terrain terrain = new(LevelDrawing.Read(new string('.', 1000), new string('#', 1000)));
 
         PlacedDecoration?[] first = Find(Create(("grass", false, 1, 0.3f)));
         PlacedDecoration?[] second = Find(Create(("grass", false, 1, 0.3f)));

@@ -419,7 +419,7 @@ protected override void Draw(Frame frame)
 - Texts, menus and everything else from `DrawOnScreen` keep the window's own size and stay sharp.
 - Sprites with a `Rotation`, or with a `Size` that is no whole multiple of their pixels, are drawn too, but their pixels are not all alike. Pixel art needs the flat camera without a `Rotation`.
 
-The engine has no camera for large 2D levels yet. `games/Spadework/src/Scrolling` has one that waits, looks ahead and stops at the edges of a level, and `games/Spadework/src/Drawing/BackgroundPainter.cs` draws layers that scroll more slowly.
+For levels that are larger than the window, see [2D levels](#2d-levels).
 
 ### Sprites that stand in a 3D world
 
@@ -710,6 +710,283 @@ internal sealed class MenuGame : Game
 - To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
+
+## 2D levels
+
+Three parts help a game with levels that are larger than the window. Use only what you need:
+
+| Part | What it does | Line for the `.csproj` file |
+|---|---|---|
+| `Shvlchck.TileMaps` | Reads levels made of tiles, and moves boxes through them | The first one below |
+| `Shvlchck.Animation` | Plays animations from a picture with many frames | The second one |
+| `LevelCamera` and `ScrollingBackground` in `Shvlchck.Graphics` | A view that follows a character, and pictures behind the level that scroll more slowly | None, every game has them |
+
+<!-- from games/Spadework/src/Spadework.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+```
+
+<!-- from games/Spadework/src/Spadework.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
+```
+
+The next examples are parts of one small game, `tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs`. A chick walks and jumps through a level that is seen from the side.
+
+### A level from text
+
+A map is a drawing in a data file. Each character is one tile, one unit wide and high, and the legend says what it is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/level-game/level.json -->
+```json
+"legend": {
+  ".": { "shape": "empty" },
+  "#": { "shape": "solid" },
+  "=": { "shape": "ledge" },
+  "d": { "shape": "steepUpRight" },
+  "b": { "shape": "steepUpLeft" },
+  "S": { "shape": "empty", "mark": "start" }
+},
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/level-game/level.json -->
+```json
+"...............===....#.........",
+".........d##b.........#.........",
+"...S....d####b........#.........",
+"################################",
+```
+
+`TileMapEntry` is the type for it in your own record, and so is `LevelCameraSettings` for the camera:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelFile.cs -->
+```csharp
+[DataValue("The ground.")]
+public required TileMapEntry Map { get; init; }
+
+[DataValue("How the view follows the character.")]
+public required LevelCameraSettings Camera { get; init; }
+```
+
+Load the map in the constructor of the game. `level.Map` is only the text, and `TileMap.Load` checks it. A mistake in the drawing names its line and column:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+LevelFile level = start.Data.Read("level.json", LevelFile.Format);
+map = TileMap.Load(start.Data, "level.json", level.Map);
+
+TileMark startMark = map.Marks.First(mark => mark.Name == "start");
+walker = new TileBox(map, width: 0.6f, height: 0.8f, startMark.BottomCenter);
+```
+
+- The shapes are `empty`, `solid`, `ledge` and six slopes. A ledge holds only from above. `steepUpRight` goes up by a whole tile and `gentleUpRightLow` and `gentleUpRightHigh` by half a tile each, and the same exists with `Left`.
+- A `mark` is a name of your own, such as for the start, a coin or an enemy. `map.Marks` lists the tiles that have one. The engine does nothing else with it.
+- Column 0 is at the left and **row 0 at the bottom**. The lower left corner of the map is at 0,0 in the world, so the tile in column 3 and row 2 has its middle at 3.5,2.5.
+- Beside the map is a wall. Above and below it is nothing, so whoever falls into a pit goes on falling. Look at `BottomCenter.Y` and put them back with `PlaceAt`.
+- `map.SetShape(column, row, TileShape.Empty)` changes a tile while the game runs, such as for digging or a door. `map.Copy()` keeps the level as it was, to start it again.
+
+The map draws nothing. Draw a sprite for each tile in view, and use `GetShape`, which also works beside the map:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+// Only the tiles in view, and one more on each side.
+Vector2 middle = new(view.Target.X, view.Target.Y);
+Vector2 halfView = view.GetViewSize(frame.ScreenSize) / 2f;
+TileRange visible = TileRange.Find(middle - halfView, middle + halfView).Grow(1);
+
+for (int column = visible.FirstColumn; column <= visible.LastColumn; column++)
+{
+    for (int row = visible.FirstRow; row <= visible.LastRow; row++)
+    {
+        TileShape shape = map.GetShape(column, row);
+
+        if (shape != TileShape.Empty)
+        {
+            frame.Draw(new Sprite(tiles!)
+            {
+                Region = new PixelRegion((int)shape * TilePixels, 0, TilePixels, TilePixels),
+                Position = new Vector3(column + 0.5f, row + 0.5f, 0f),
+            });
+        }
+    }
+}
+```
+
+### A character that walks on it
+
+`TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** Those are yours, so that each game can feel its own way:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+walker.MoveSideways(direction * WalkSpeed * seconds, staysOnGround: walker.IsOnGround);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+upSpeed = walker.IsOnGround && wantsToJump ? JumpSpeed : MathF.Max(upSpeed - (Gravity * seconds), -FastestFall);
+bool isFree = upSpeed > 0f ? walker.MoveUp(upSpeed * seconds) : walker.MoveDown(-upSpeed * seconds);
+
+if (!isFree)
+{
+    upSpeed = 0f;
+}
+```
+
+- `BottomCenter` is the place of its feet. The middle of the lower side stands on a slope, and the corners reach into it a little.
+- A box is at most 1 tile wide. It can be higher.
+- `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
+- `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
+- After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
+- `games/Spadework/src/Platforming` has a character with everything that good jumps need, such as jumping a moment too late.
+
+Seen from above, nothing falls. Close the map on all sides, and move in both directions:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
+```csharp
+// Seen from above, the map needs a wall on all four sides.
+map.IsSolidAboveAndBelow = true;
+
+// The box is only around the feet, so the head can cover the wall behind.
+Walker = new TileBox(map, width: 0.6f, height: 0.4f, start);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
+```csharp
+// Each direction on its own, so that somebody who walks against a wall at an angle goes on along it.
+Walker.MoveSideways(way.X, staysOnGround: false);
+
+if (way.Y > 0f)
+{
+    Walker.MoveUp(way.Y);
+}
+else
+{
+    Walker.MoveDown(-way.Y);
+}
+```
+
+Slopes and ledges are for the view from the side. Do not use them in such a map.
+
+### An animation
+
+One picture has all frames of a character, in cells of the same size. A file names the picture and lists the cells of each animation. Cell 0 is at the top left, and they count like words on a page:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/level-game/walker.json -->
+```json
+{
+  "formatVersion": 1,
+  "picture": "art/walker.png",
+  "pixelsPerUnit": 16,
+  "frame": { "width": 12, "height": 14, "originX": 6, "originY": 14 },
+  "animations": {
+    "stand": { "framesPerSecond": 1, "repeats": true, "moments": [], "cells": [0] },
+    "walk": {
+      "framesPerUnit": 2,
+      "usualUnitsPerSecond": 6,
+      "repeats": true,
+      "moments": [{ "name": "step", "frame": 0 }],
+      "cells": [1, 2]
+    },
+    "jump": { "framesPerSecond": 1, "repeats": true, "moments": [], "cells": [1] }
+  }
+}
+```
+
+Load it in the constructor, with the names of the animations that the code needs. The picture for the graphics card is made in `Load`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+animations = AnimationSheet.Load(start.Data, "walker.json", "stand", "walk", "jump");
+player = new AnimationPlayer(animations, "stand", stepsPerSecond);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+picture = new AnimationPicture(animations, devices.Graphics);
+```
+
+In `Update`, call `Play` only when something else should show, and `Step` once in every step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+float distance = walker.BottomCenter.X - previousFeet.X;
+string name = !walker.IsOnGround ? "jump" : distance != 0f ? "walk" : "stand";
+
+if (player.Animation.Name != name)
+{
+    player.Play(name);
+}
+
+player.Step(distance);
+```
+
+In `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+Vector2 feet = Vector2.Lerp(previousFeet, walker.BottomCenter, frame.Blend);
+frame.Draw(picture!.CreateSprite(player.GetCellBetweenSteps(frame.Blend), feet, isMirrored: facesLeft));
+```
+
+- `originX` and `originY` are the point between the feet, in pixels from the top left of a frame. `CreateSprite` puts this point at the place that you give it.
+- `framesPerSecond` plays by time. `framesPerUnit` plays by the distance that you pass to `Step`, so that feet do not slide over the ground.
+- `player.Moments` has the names of the moments that this step reached. Play the sound of a step there. `HasEnded` says that an animation without `repeats` is over, and `next` in the file names one that follows by itself.
+- The file can have `"$schema"` with the path to `schemas/animations.schema.json`, which explains every value. The **check** command then checks the file too.
+
+### A camera for a level
+
+`LevelCamera` waits while the character moves a little, looks ahead when it runs, and never shows what is beside the level:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/level-game/level.json -->
+```json
+"camera": {
+  "waitingArea": { "width": 1, "up": 3, "down": 0.5 },
+  "lookAhead": { "distance": 2, "secondsBehind": 0.4 },
+  "heightAboveFeet": 1.5,
+  "secondsBehind": 0.15,
+  "secondsBehindInHeight": 0.3,
+  "edgeSpace": 2
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+Camera view = new() { ViewHeight = 11.25f, MinimumViewWidth = 20f };
+camera = new LevelCamera(level.Camera, view, new Vector2(map.Columns, map.Rows), walker.BottomCenter, stepsPerSecond);
+```
+
+`stepsPerSecond` is `start.Data.ReadGameFile().StepsPerSecond`. Call `Follow` once in `Update`, after everything has moved:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+camera.Follow(walker.BottomCenter, input.ScreenSize, walker.IsOnGround);
+```
+
+A `ScrollingBackground` is made in `Load`, from pictures that repeat to both sides. `Speed` is 0 for something that never moves, such as clouds far away, and 1 for something that moves like the level:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+background = new ScrollingBackground([new BackgroundLayer(PaintHills(), Speed: 0.5f)], TilePixels, devices.Graphics);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
+```csharp
+Camera view = camera.GetCamera(frame.Blend, frame.ScreenSize);
+frame.UseCamera(view);
+frame.Clear(background!.Air);
+background.Draw(frame, view, layer: -1);
+```
+
+- `JumpTo` looks at another place right away, such as after a fall.
+- Seen from above, leave `isOnGround` out. The view then follows up and down as it does to the sides. Looking ahead works only to the sides, so set its `distance` to 0.
+
+### What these parts cannot do
+
+- Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
+- There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
+- A map has one layer. Draw more of them from maps or marks of your own.
+- All frames of an animation sheet have the same size and are in one picture.
+- Backgrounds repeat only to the sides. Above them is the color that `frame.Clear` was given, so give it `Air`.
 
 ## Physics
 
@@ -1110,7 +1387,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
 
 A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
 
-The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. The code that plays its animations is in `games/Spadework/src/Animation`, and belongs to that game for now.
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. [An animation](#an-animation) says how to play pictures with many frames.
 
 ## Report the state
 
@@ -1194,6 +1471,9 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
 | A ball flies away when the player pushes | `Push` and `Velocity` were mixed up. `Push` goes on in every step, and `Velocity` is changed once |
 | A platform jumps to the end of its way | `NextPosition` is the place after one step. Give it a place a little farther along in each step |
+| A character sinks into the ground or shakes on a slope | Move a `TileBox` through the map, and draw at its `BottomCenter`. Pass `IsOnGround` to `MoveSideways` |
+| An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
+| A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
 | `protected internal override` does not build | Write `protected override` |
 | "There is no action named ..." | Add the action to `data/input.json`. The names must match exactly |
 | A new record does not build, because the JSON class has no property for it | Add `[JsonSerializable(typeof(YourFile))]` |
@@ -1205,7 +1485,8 @@ public void AGameThatNobodyPlaysEndsAndCanStartAgain()
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Physics for anything but [balls](#physics), collisions in 2D, scenes, entities, components, animations, particles, tile maps, and a camera for large 2D levels.
+- Physics for anything but [balls](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
+- Scenes, entities, components, particles, and finding a way through a level.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
@@ -1218,6 +1499,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/Spadework` is a 2D platformer in pixel art, which is not finished. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tile maps from text in `src/TileMaps`, tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, animations in `src/Animation` and a camera for large levels in `src/Scrolling`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationViewer.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

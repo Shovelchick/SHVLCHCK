@@ -3,7 +3,7 @@ using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework;
 

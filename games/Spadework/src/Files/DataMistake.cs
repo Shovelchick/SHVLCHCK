@@ -1,5 +1,5 @@
 using Shvlchck.Core;
-using Shvlchck.Games.Spadework.TileMaps;
+
 
 namespace Shvlchck.Games.Spadework.Files;
 
@@ -22,8 +22,7 @@ internal static class DataMistake
     /// <param name="mistakes">The mistakes.</param>
     public static ShvlchckException In(string fileName, IEnumerable<MapMistake> mistakes)
     {
-        IEnumerable<string> lines = mistakes.Select(
-            mistake => $"{fileName}, line {mistake.Place.Line}, column {mistake.Place.Column}: {mistake.Message}");
+        IEnumerable<string> lines = mistakes.Select(mistake => $"{fileName}, {mistake.Place}: {mistake.Message}");
         return new ShvlchckException(ErrorCode, string.Join(Environment.NewLine, lines));
     }
 }

@@ -1,6 +1,6 @@
 using System.Numerics;
+using Shvlchck.Animation;
 using Shvlchck.Core;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Graphics;

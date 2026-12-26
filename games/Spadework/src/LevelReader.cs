@@ -1,9 +1,10 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -20,6 +21,9 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
 
     /// <summary>The way of a bee is a curve, and this many places on it are enough to see all tiles that it passes.</summary>
     private const int LooksPerRound = 720;
+
+    /// <summary>One wrong mark in the legend can make a hundred mistakes. The first ones are enough to see that.</summary>
+    private const int MostListedMistakes = 20;
 
     private readonly MarkedTiles looseEarth = new(map, LevelMark.OfLooseEarth);
     private readonly List<MapMistake> mistakes = [];
@@ -63,14 +67,14 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
             Platforms = [.. FindPlatforms()],
             Creatures = [.. map.Marks
                 .Where(mark => LevelMark.Creatures.ContainsKey(mark.Name))
-                .Select(mark => new CreaturePlace(LevelMark.Creatures[mark.Name], GetFeet(mark)))],
+                .Select(mark => new CreaturePlace(LevelMark.Creatures[mark.Name], mark.BottomCenter))],
         };
 
         foundMistakes = [.. mistakes
             .OrderBy(mistake => mistake.Place.Line)
             .ThenBy(mistake => mistake.Place.Column)
-            .Take(TileMapReader.MostListedMistakes)];
-        return mistakes.Count == 0 ? new Level(entry.Name, map, GetFeet(start!), looseEarth, contents) : null;
+            .Take(MostListedMistakes)];
+        return mistakes.Count == 0 ? new Level(entry.Name, map, start!.BottomCenter, looseEarth, contents) : null;
     }
 
     private void AddMissingMark(string what, string mark)
@@ -80,14 +84,9 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
             $"The map has no {what}. Give an empty tile of the legend the mark '{mark}', and draw it once."));
     }
 
-    private static Vector2 GetFeet(TileMark mark)
-    {
-        return new Vector2(mark.Column + 0.5f, mark.Row);
-    }
-
     private static Vector2? GetPlace(TileMark? mark)
     {
-        return mark is null ? null : GetFeet(mark);
+        return mark?.BottomCenter;
     }
 
     private void CheckPlatformNames()
@@ -149,7 +148,7 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
         {
             CharacterSize size = rules.Feel.Size;
             AddIf(
-                !TileBox.Fits(map, size.TilesWide, size.TilesHigh, GetFeet(mark)),
+                !TileBox.Fits(map, size.TilesWide, size.TilesHigh, mark.BottomCenter),
                 mark,
                 $"The character has no room at the {mark.Name}. It is {size.TilesWide} tiles wide and {size.TilesHigh} "
                     + $"tiles high, so the {mark.Name} and the tiles above it must be empty.");
@@ -166,7 +165,7 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
         {
             BeeRules bee = rules.Creatures.Bee;
             AddIf(
-                !HasRoomToFly(GetFeet(mark), bee),
+                !HasRoomToFly(mark.BottomCenter, bee),
                 mark,
                 $"The bee needs air for its whole way. It flies {bee.TilesToEachSide} tiles to each side and {bee.TilesUpAndDown} tiles up "
                     + "and down.");
@@ -179,7 +178,7 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
             mark,
             $"The {mark.Name} has no ground. Put it into the tile above the ground.");
         AddIf(
-            !TileBox.Fits(map, size.TilesWide, size.TilesHigh, GetFeet(mark)),
+            !TileBox.Fits(map, size.TilesWide, size.TilesHigh, mark.BottomCenter),
             mark,
             $"The {mark.Name} has no room here. It is {size.TilesWide} tiles wide and {size.TilesHigh} tiles high.");
     }
@@ -200,7 +199,7 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
         {
             mistakes.Add(new MapMistake(
                 mark.Place,
-                $"The map can have only one '{names[0]}', and it is already in line {found[0].Place.Line}, column {found[0].Place.Column}. "
+                $"The map can have only one '{names[0]}', and it is already in {found[0].Place}. "
                     + "Remove one of them."));
         }
 
@@ -210,7 +209,7 @@ internal sealed class LevelReader(LevelFile entry, byte[] file, TileMap map, Roo
     /// <summary>Finds all places with a mark, from the left to the right.</summary>
     private Vector2[] FindPlaces(params IReadOnlyList<string> names)
     {
-        return [.. map.Marks.Where(mark => names.Contains(mark.Name)).Select(GetFeet).OrderBy(place => place.X).ThenBy(place => place.Y)];
+        return [.. map.Marks.Where(mark => names.Contains(mark.Name)).Select(mark => mark.BottomCenter).OrderBy(place => place.X).ThenBy(place => place.Y)];
     }
 
     /// <summary>Tiles side by side with the name of a platform are one platform. The same name can be in the map more than once.</summary>

@@ -1,12 +1,12 @@
 using System.Numerics;
+using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Rules;
 
@@ -229,7 +229,7 @@ public sealed class DiggingTests
                 {
                     if (CanDig(level, map, rules, column, row))
                     {
-                        map.Clear(column, row);
+                        map.SetShape(column, row, TileShape.Empty);
                         left.Remove((column, row));
                     }
                 }
@@ -249,7 +249,7 @@ public sealed class DiggingTests
         using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         DiggingRules digging = RulesFile.Read(data).Digging;
-        SpriteAnimation animation = HeroFile.Read(data).Sheet.Animations[animationName];
+        SpriteAnimation animation = HeroFile.Read(data).Sheet[animationName];
 
         float seconds = animationName == HeroAnimation.DigInFront ? digging.SecondsUntilHitInFront : digging.SecondsUntilHitBelow;
 

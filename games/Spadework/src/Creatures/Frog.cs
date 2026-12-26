@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Creatures;
 
@@ -108,7 +108,7 @@ internal sealed class Frog : Creature
     /// <summary>Tries a hop without moving the frog.</summary>
     private bool CanHop(int direction)
     {
-        imagined.Place(Feet);
+        imagined.PlaceAt(Feet);
         float lowest = Feet.Y - rules.HopTilesHigh;
         float realSpeed = SpeedUp;
         SpeedUp = hopSpeedUp;

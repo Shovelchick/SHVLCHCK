@@ -1,6 +1,6 @@
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Platforming;
 
@@ -51,7 +51,7 @@ public sealed class RunTests
         float start = walker.Feet.X;
         walker.Hold(TestFeel.StepsPerSecond, direction);
 
-        Assert.Equal(direction * FullSpeed, walker.Feet.X - start, 2f / Subpixels.PerTile);
+        Assert.Equal(direction * FullSpeed, walker.Feet.X - start, 2f * TileBox.SmallestMove);
         Assert.Equal(direction > 0f, walker.FacesRight);
     }
 
@@ -93,7 +93,7 @@ public sealed class RunTests
 
                 Assert.True(walker.IsOnGround, $"It hops at {walker.Feet}.");
                 Assert.Equal(direction * speed, walker.Speed.X);
-                Assert.Equal(direction * distance, walker.Feet.X - previous, 1.01f / Subpixels.PerTile);
+                Assert.Equal(direction * distance, walker.Feet.X - previous, 1.01f * TileBox.SmallestMove);
                 previous = walker.Feet.X;
             }
         }

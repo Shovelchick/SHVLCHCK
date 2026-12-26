@@ -1,5 +1,5 @@
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Platforming;
 

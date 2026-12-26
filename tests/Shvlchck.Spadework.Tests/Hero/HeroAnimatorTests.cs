@@ -1,12 +1,11 @@
+using Shvlchck.Animation;
 using Shvlchck.Core;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.Animation;
 using Shvlchck.Spadework.Tests.Platforming;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Hero;
 
@@ -150,7 +149,7 @@ public sealed class HeroAnimatorTests
 
         Assert.Equal(0, FindFirstLandingFrame(new Actor(Field, 5f, 1f)));
         Assert.Equal(
-            File.Sheet.Animations[HeroAnimation.Land].FindFrame(HeroMoment.Settling),
+            File.Sheet[HeroAnimation.Land].FindFrame(HeroMoment.Settling),
             FindFirstLandingFrame(new Actor(Field, 5f, 1f, slowFall)));
 
         static int FindFirstLandingFrame(Actor actor)
@@ -300,11 +299,12 @@ public sealed class HeroAnimatorTests
     [Fact]
     public void AMissingAnimationIsNamed()
     {
-        string? mistake = HeroAnimation.FindMistake(
-            TestAnimations.CreateSet(("stand", TestAnimations.Create(1))));
+        using TemporaryDataFolder files = new();
+        files.Change("animations/hero.json", "\"start-walking\": {", "\"begin-walking\": {");
 
-        Assert.Contains("needs an animation 'start-walking'", mistake);
-        Assert.Null(HeroAnimation.FindMistake(File.Sheet.Animations));
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => HeroFile.Read(files.Data));
+
+        Assert.StartsWith("SHV9001: animations/hero.json: The game needs an animation 'start-walking'.", error.Message);
     }
 
     private static string? GetLeadingFoot(Actor actor)
@@ -327,7 +327,7 @@ public sealed class HeroAnimatorTests
         public Actor(TileMap map, float x, float y, CharacterFeel? feel = null)
         {
             Character = new PlatformerCharacter(map, feel ?? TestFeel.Normal, new(x, y), TestFeel.StepsPerSecond);
-            Hero = new HeroAnimator(File.Sheet.Animations, File.Rules, Character, TestFeel.StepsPerSecond);
+            Hero = new HeroAnimator(File.Sheet, File.Rules, Character, TestFeel.StepsPerSecond);
             Hold(2);
         }
 

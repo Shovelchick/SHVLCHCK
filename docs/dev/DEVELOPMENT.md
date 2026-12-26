@@ -229,6 +229,17 @@ dotnet test --project tests/Shvlchck.Music.Tests
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
 
+## Change the tile maps and animations
+
+`src/Shvlchck.TileMaps` and `src/Shvlchck.Animation` are carried only by games that name them in their project. The camera and the backgrounds for 2D levels are in `src/Shvlchck.Graphics`. [2D levels](../man/AI-Guide.md#2d-levels) in the guide shows how a game uses them, and [the rules for tile maps](../../.github/agents/SHVLCHCK-TileMaps.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.TileMaps.Tests
+dotnet test --project tests/Shvlchck.Animation.Tests
+```
+
+The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare.
+
 ## Change the physics
 
 `src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:

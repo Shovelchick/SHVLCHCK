@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
+using Shvlchck.Animation;
 using Shvlchck.Core;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
 
@@ -38,14 +38,13 @@ internal sealed class AnimationScreenPainter(
     public string GetTitle(AnimationViewer viewer)
     {
         AnimationPlayer player = viewer.Player;
-        IEnumerable<string> moments = player.Animation.Moments.Where(moment => moment.Frame == player.Frame).Select(moment => moment.Name);
 
         return look.Title
             .Replace("{name}", player.Animation.Name, StringComparison.Ordinal)
             .Replace("{frame}", player.Frame.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{last}", (player.Animation.FrameCount - 1).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{slowness}", viewer.Slowness.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            .Replace("{moments}", string.Join(", ", moments), StringComparison.Ordinal);
+            .Replace("{moments}", string.Join(", ", player.Animation.GetMoments(player.Frame)), StringComparison.Ordinal);
     }
 
     /// <summary>Shows the ground at the bottom of the picture, and gives how much of the world is visible.</summary>

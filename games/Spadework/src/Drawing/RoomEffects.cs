@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Rules;

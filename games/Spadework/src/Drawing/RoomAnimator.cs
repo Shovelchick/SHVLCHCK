@@ -1,4 +1,4 @@
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Animation;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Rules;
@@ -22,7 +22,7 @@ internal sealed class RoomAnimator
     public RoomAnimator(RoomRun room, RoomFiles files, int stepsPerSecond)
     {
         this.room = room;
-        AnimationSet pieces = files.Pieces.Animations;
+        AnimationSheet pieces = files.Pieces;
         seeds = [.. Enumerable.Range(0, SeedRhythms).Select(_ => new AnimationPlayer(pieces, PieceAnimation.Seed, stepsPerSecond))];
         GoldenEgg = new AnimationPlayer(pieces, PieceAnimation.GoldenEgg, stepsPerSecond);
         Exit = new AnimationPlayer(pieces, PieceAnimation.Exit, stepsPerSecond);
@@ -31,7 +31,7 @@ internal sealed class RoomAnimator
         creatures =
         [
             .. room.Creatures.All.Select(creature =>
-                new CreatureAnimator(creature, files.Creatures.Sheets[creature.Kind].Animations, stepsPerSecond)),
+                new CreatureAnimator(creature, files.Creatures.Sheets[creature.Kind], stepsPerSecond)),
         ];
 
         for (int index = 0; index < seeds.Length; index++)

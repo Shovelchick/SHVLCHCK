@@ -15,9 +15,11 @@
     <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
     <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
     <ProjectReference Include="../../games/Window/src/Window.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </ItemGroup>
 
 </Project>

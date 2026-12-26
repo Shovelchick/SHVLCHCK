@@ -1,4 +1,4 @@
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Drawing;
 
@@ -36,11 +36,10 @@ internal readonly struct Terrain(TileMap map, MarkedTiles looseEarth)
         }
 
         // A slope would look like a saw if it were repeated, so what counts is how high it is where the level ends.
-        TileSurface surface = TileSurface.Of(shape);
-        int height = column < 0 ? surface.LeftHeight
-            : column >= map.Columns ? surface.RightHeight
-            : Math.Max(surface.LeftHeight, surface.RightHeight);
-        return shape is TileShape.Empty or TileShape.Ledge || height == 0 ? TileShape.Empty : TileShape.Solid;
+        float height = column < 0 ? shape.GetGroundHeight(0f)
+            : column >= map.Columns ? shape.GetGroundHeight(1f)
+            : Math.Max(shape.GetGroundHeight(0f), shape.GetGroundHeight(1f));
+        return shape is TileShape.Empty or TileShape.Ledge || height == 0f ? TileShape.Empty : TileShape.Solid;
     }
 
     public TileMaterial GetMaterial(int column, int row)
@@ -53,22 +52,22 @@ internal readonly struct Terrain(TileMap map, MarkedTiles looseEarth)
         };
     }
 
-    /// <summary>Gives how high the ground is at the left side of a tile, in subpixels. Air and ledges have none.</summary>
-    public int GetLeftHeight(int column, int row)
+    /// <summary>Gives how high the ground is at the left side of a tile, from 0 to 1. Air and ledges have none.</summary>
+    public float GetLeftHeight(int column, int row)
     {
-        return GetGround(column, row).LeftHeight;
+        return GetHeight(column, row, fromLeft: 0f);
     }
 
-    /// <summary>Gives how high the ground is at the right side of a tile, in subpixels. Air and ledges have none.</summary>
-    public int GetRightHeight(int column, int row)
+    /// <summary>Gives how high the ground is at the right side of a tile, from 0 to 1. Air and ledges have none.</summary>
+    public float GetRightHeight(int column, int row)
     {
-        return GetGround(column, row).RightHeight;
+        return GetHeight(column, row, fromLeft: 1f);
     }
 
-    private TileSurface GetGround(int column, int row)
+    private float GetHeight(int column, int row, float fromLeft)
     {
         TileShape shape = GetShape(column, row);
-        return TileSurface.Of(shape == TileShape.Ledge ? TileShape.Empty : shape);
+        return shape == TileShape.Ledge ? 0f : shape.GetGroundHeight(fromLeft);
     }
 
     private int ClampColumn(int column)

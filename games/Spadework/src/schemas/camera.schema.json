@@ -16,29 +16,29 @@
       "description": "The area around the character in which it can move while the view waits.",
       "type": "object",
       "properties": {
-        "tilesWide": {
-          "description": "The width in tiles. A small step back and forth inside it does not move the view.",
+        "width": {
+          "description": "How wide it is. A small step back and forth inside it does not move the view.",
           "type": "number",
           "minimum": 0,
           "maximum": 20
         },
-        "tilesUp": {
-          "description": "How far the feet can go up in the air before the view follows, in tiles. A little more than the highest jump keeps the view calm. On higher ground it follows anyway.",
+        "up": {
+          "description": "How far the feet can go up in the air before the view follows. A little more than the highest jump keeps the view calm. On higher ground it follows anyway.",
           "type": "number",
           "minimum": 0,
           "maximum": 20
         },
-        "tilesDown": {
-          "description": "How far the feet can fall below the last ground before the view follows, in tiles.",
+        "down": {
+          "description": "How far the feet can fall below the last ground before the view follows.",
           "type": "number",
           "minimum": 0,
           "maximum": 20
         }
       },
       "required": [
-        "tilesWide",
-        "tilesUp",
-        "tilesDown"
+        "width",
+        "up",
+        "down"
       ],
       "additionalProperties": false
     },
@@ -46,8 +46,8 @@
       "description": "How far the view goes ahead of a character that moves to one side.",
       "type": "object",
       "properties": {
-        "tiles": {
-          "description": "The distance in tiles, to the side that the character moves to.",
+        "distance": {
+          "description": "How far it goes to the side that the character moves to. 0 keeps the character in the middle.",
           "type": "number",
           "minimum": 0,
           "maximum": 20
@@ -60,13 +60,13 @@
         }
       },
       "required": [
-        "tiles",
+        "distance",
         "secondsBehind"
       ],
       "additionalProperties": false
     },
     "heightAboveFeet": {
-      "description": "How far the middle of the picture is above the character's feet, in tiles.",
+      "description": "How far the middle of the picture is above the character's feet.",
       "type": "number",
       "minimum": -20,
       "maximum": 20
@@ -84,7 +84,7 @@
       "maximum": 5
     },
     "edgeSpace": {
-      "description": "The least distance between the character's feet and the edges of the picture, in tiles. In a long fall the view keeps up because of it. Only the edges of the level can bring the character nearer.",
+      "description": "The least distance between the character's feet and the edges of the picture. In a long fall the view keeps up because of it. Only the edges of the level can bring the character nearer.",
       "type": "number",
       "minimum": 0,
       "maximum": 20

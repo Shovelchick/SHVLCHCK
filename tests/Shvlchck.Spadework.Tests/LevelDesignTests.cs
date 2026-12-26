@@ -4,7 +4,7 @@ using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
 
@@ -79,7 +79,7 @@ public sealed class LevelDesignTests
 
         foreach ((int column, int row) in FindLooseEarth(level))
         {
-            dugMap.Clear(column, row);
+            dugMap.SetShape(column, row, TileShape.Empty);
         }
 
         LevelReach reach = new(level, rules, data.ReadGameFile().StepsPerSecond, dugMap);

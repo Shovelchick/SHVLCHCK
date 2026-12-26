@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+  </ItemGroup>
+
+</Project>

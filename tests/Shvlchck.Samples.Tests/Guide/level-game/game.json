@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "level-game",
+  "title": "A Level",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60,
+  "pixelArt": { "pixelsPerUnit": 16 }
+}

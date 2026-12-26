@@ -4,23 +4,19 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests;
 
-/// <summary>Some folders of the game move into the engine later, so they must not know anything about the game.</summary>
+/// <summary>A folder of the game that can move into the engine later must not know anything about the game.</summary>
 public sealed class MovableFoldersTests
 {
     private const string RootNamespace = "Shvlchck.Games.Spadework";
 
     /// <param name="folder">The folder that must not know the game.</param>
-    /// <param name="otherAllowedFolder">Another one that it may use.</param>
     [Theory]
-    [InlineData("Animation", null)]
-    [InlineData("TileMaps", null)]
-    [InlineData("Platforming", "TileMaps")]
-    [InlineData("Scrolling", null)]
-    public void AFolderUsesNothingOfTheRestOfTheGame(string folder, string? otherAllowedFolder)
+    [InlineData("Platforming")]
+    public void AFolderUsesNothingOfTheRestOfTheGame(string folder)
     {
         HashSet<string> forbiddenNames = [.. typeof(SpadeworkGame).Assembly.GetTypes()
             .Where(type => type.Namespace == RootNamespace || type.Namespace?.StartsWith(RootNamespace + '.') == true)
-            .Where(type => type.Namespace != $"{RootNamespace}.{folder}" && type.Namespace != $"{RootNamespace}.{otherAllowedFolder}")
+            .Where(type => type.Namespace != $"{RootNamespace}.{folder}")
             .Select(type => type.Name)];
         string path = Path.Combine(SavedSchema.FindRepository(), "games", "Spadework", "src", folder);
 

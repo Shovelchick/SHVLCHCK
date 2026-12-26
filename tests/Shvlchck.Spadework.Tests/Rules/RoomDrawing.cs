@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Shvlchck.Cli.Tests;
+using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Rules;
 
@@ -48,8 +50,17 @@ internal static class RoomDrawing
     {
         byte[] file = JsonSerializer.SerializeToUtf8Bytes(CreateJson(rows, platform));
         LevelFile entry = JsonSerializer.Deserialize(file, SpadeworkJson.Default.LevelFile)!;
-        TileMap? map = TileMapReader.Read(entry.Map, file, LevelFile.MapPath, out mistakes);
-        return map is null ? null : new LevelReader(entry, file, map, rules ?? TestRules.All, needsExit: false).Read(out mistakes);
+        TileMap map = LoadMap(entry, file);
+        return new LevelReader(entry, file, map, rules ?? TestRules.All, needsExit: false).Read(out mistakes);
+    }
+
+    private static TileMap LoadMap(LevelFile entry, byte[] file)
+    {
+        const string FileName = "drawing.json";
+        using TemporaryFolder folder = new();
+        File.WriteAllBytes(folder.PathTo(FileName), file);
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+        return TileMap.Load(data, FileName, entry.Map, LevelFile.MapPath);
     }
 
     private static JsonObject CreateJson(IReadOnlyList<string> rows, PlatformEntry? platform)

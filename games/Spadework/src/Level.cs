@@ -2,7 +2,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -22,10 +22,9 @@ internal sealed record Level(string Name, TileMap Map, Vector2 Start, MarkedTile
     public static Level Read(GameData data, string fileName, RoomRules rules)
     {
         LevelFile entry = data.Read(fileName, LevelFile.Format);
-        byte[] file = data.ReadBytes(fileName);
-        TileMap map = TileMapReader.Read(entry.Map, file, LevelFile.MapPath, out IReadOnlyList<MapMistake> mistakes)
-            ?? throw DataMistake.In(fileName, mistakes);
+        TileMap map = TileMap.Load(data, fileName, entry.Map, LevelFile.MapPath);
+        LevelReader reader = new(entry, data.ReadBytes(fileName), map, rules);
 
-        return new LevelReader(entry, file, map, rules).Read(out mistakes) ?? throw DataMistake.In(fileName, mistakes);
+        return reader.Read(out IReadOnlyList<MapMistake> mistakes) ?? throw DataMistake.In(fileName, mistakes);
     }
 }

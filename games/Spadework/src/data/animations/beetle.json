@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/animations.schema.json",
+  "$schema": "../../../../../schemas/animations.schema.json",
   "formatVersion": 1,
   "picture": "art/beetle.png",
   "pixelsPerUnit": 32,

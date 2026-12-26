@@ -1,3 +1,4 @@
+using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Creatures;
 
@@ -6,7 +7,7 @@ namespace Shvlchck.Games.Spadework.Files;
 /// <summary>The contents of <c>creatures.json</c>, with the animations that it names.</summary>
 /// <param name="Rules">How the creatures move.</param>
 /// <param name="Sheets">The animations of each kind and their picture.</param>
-internal sealed record CreaturesFile(CreatureRules Rules, IReadOnlyDictionary<CreatureKind, AnimationsFile> Sheets)
+internal sealed record CreaturesFile(CreatureRules Rules, IReadOnlyDictionary<CreatureKind, AnimationSheet> Sheets)
 {
     public const string FileName = "creatures.json";
 
@@ -26,7 +27,7 @@ internal sealed record CreaturesFile(CreatureRules Rules, IReadOnlyDictionary<Cr
 
         return new CreaturesFile(
             rules,
-            new Dictionary<CreatureKind, AnimationsFile>
+            new Dictionary<CreatureKind, AnimationSheet>
             {
                 [CreatureKind.Beetle] = ReadSheet(data, rules.Beetle, CreatureKind.Beetle),
                 [CreatureKind.Frog] = ReadSheet(data, rules.Frog, CreatureKind.Frog),
@@ -43,8 +44,8 @@ internal sealed record CreaturesFile(CreatureRules Rules, IReadOnlyDictionary<Cr
         }
     }
 
-    private static AnimationsFile ReadSheet(GameData data, CreatureKindRules rules, CreatureKind kind)
+    private static AnimationSheet ReadSheet(GameData data, CreatureKindRules rules, CreatureKind kind)
     {
-        return AnimationsFile.Read(data, rules.Animations, CreatureAnimator.GetAnimationNames(kind));
+        return AnimationSheet.Load(data, rules.Animations, CreatureAnimator.GetAnimationNames(kind));
     }
 }

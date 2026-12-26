@@ -9,10 +9,12 @@
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <Compile Include="../Shvlchck.Platform.Tests/SdlTestControl.cs" Link="SdlTestControl.cs" />
     <Compile Include="../Shvlchck.Audio.Tests/CountingMusic.cs" Link="CountingMusic.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </ItemGroup>
 
 </Project>

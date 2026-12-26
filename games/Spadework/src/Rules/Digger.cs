@@ -1,6 +1,6 @@
 using System.Numerics;
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Rules;
 
@@ -104,7 +104,7 @@ internal sealed class Digger(
     {
         if (FindLooseEarth(hero, Action) is (int column, int row))
         {
-            map.Clear(column, row);
+            map.SetShape(column, row, TileShape.Empty);
             DugCount++;
             events.Add(RoomEventKind.LooseEarthDug, GetMiddle(column, row));
         }

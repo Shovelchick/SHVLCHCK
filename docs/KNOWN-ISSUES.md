@@ -54,7 +54,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- The engine has no animated sprites, tile maps or camera for large 2D levels yet. Spadework has its own, which [move into the engine later](ROADMAP.md).
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are only covered by tests.
+- A box in a tile map is at most one tile wide, and boxes do not notice each other. A map has one layer, no walls between two tiles and no ceilings with a slope.
+- All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
 
 ## Sound
 
@@ -104,11 +106,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - An exported program holds the paths of the folders it was built in.
+- On the one Windows computer where games are tried, the program can go on in the background for about 17 seconds after its window has closed. It then ends by itself. This was seen on 2026-12-26 with two games, and the cause is not known.
 - Each exported zip that is committed makes the repository larger for good.
 
 ## Missing altogether
 
-Physics for anything but [balls](#physics), scenes and entities, animations, particles, tile maps, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls](#physics), scenes and entities, particles, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 

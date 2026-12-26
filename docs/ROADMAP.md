@@ -47,18 +47,31 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 30 | Three [levels](../games/Spadework/docs/manual.md#the-levels) for the platformer, with a golden egg hidden in each |
 | 31 | [Menus, sounds](../games/Spadework/docs/manual.md#the-menus), small effects and kept progress for the platformer |
 | 32 | [Music](../games/Spadework/docs/manual.md#change-the-music) for the platformer that reacts to danger |
+| 33 | The [platformer](../games/Spadework/docs/manual.md) as a download, and [parts for 2D levels](man/README.md#2d-levels) that any game can use: tile maps, animations, a camera and scrolling backgrounds |
 
 All of it was made and tried on Windows.
 
-## Next: a platformer
+## Next: a role-playing game
 
-The next game is Spadework, a 2D platformer with a hero who digs. So far she has three levels to win, with menus, sounds, kept progress and music that follows what happens.
+The next game is Deep Sett. The hero of Spadework, now seen from above, saves the world from a giant honey badger. She walks, fights with her shovel in real time, digs, talks to people and finds things, in a game of about 20 minutes that can be saved and continued.
 
 | Step | What it will give |
 |---|---|
-| 33 | A download, and 2D parts that any game can use |
+| 34 | A smaller game to start from, with a title, a pause and a result screen |
+| 35 | A box that walks around a test area, seen from above |
+| 36 | The hero, fluidly animated, facing four ways |
+| 37 | Swinging the shovel, rolling away and three kinds of enemy |
+| 38 | The village, the forest and the burrow, with people and enemies |
+| 39 | Several areas, and a game that can be continued |
+| 40 | Conversations with choices |
+| 41 | Items, quests and things to dig up |
+| 42 | The fight against the badger |
+| 43 | The whole adventure from start to end |
+| 44 | Menus and sounds |
+| 45 | Music for each place and fight |
+| 46 | A download, and more parts that any game can use |
 
-[The engine design](dev/Engine-Design.md#the-platformer) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The engine design](dev/Engine-Design.md#the-honey-badger-rpg) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

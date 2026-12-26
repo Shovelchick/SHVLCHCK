@@ -120,6 +120,17 @@ One camera shows the world flat or in perspective. Sprites and 3D shapes can be 
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
+### 2D levels
+
+For a game with 2D levels, seen from the side or from above, the engine has four parts. Use any of them on its own:
+
+- **Tile maps:** a level is a drawing made of text in a data file. Boxes move through it, stop at walls and walk up slopes, and the game can change a tile while it plays.
+- **Animations:** a picture has all frames of a character, and a file says which ones make up each movement.
+- **A camera** that waits, looks ahead and stays inside the level.
+- **Backgrounds** that repeat and scroll more slowly than the level.
+
+The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one.
+
 ## Input
 
 Code asks for actions, such as `move-left`, and never for keys. `data/input.json` connects each action to keys, mouse buttons and gamepad controls:

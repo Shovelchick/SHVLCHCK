@@ -1,4 +1,4 @@
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Animation;
 
 namespace Shvlchck.Games.Spadework.Creatures;
 
@@ -11,7 +11,7 @@ internal sealed class CreatureAnimator
     /// <param name="creature">Whom to watch.</param>
     /// <param name="animations">Its animations. All of <see cref="GetAnimationNames"/> must be there.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    public CreatureAnimator(Creature creature, AnimationSet animations, int stepsPerSecond)
+    public CreatureAnimator(Creature creature, AnimationSheet animations, int stepsPerSecond)
     {
         this.creature = creature;
         shownAction = creature.Action;

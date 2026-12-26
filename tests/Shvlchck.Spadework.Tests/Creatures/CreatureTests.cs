@@ -2,6 +2,7 @@ using System.Numerics;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Spadework.Tests.Rules;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Creatures;
 
@@ -214,8 +215,8 @@ public sealed class CreatureTests
         Creature beetle = player.Room.Creatures.All[0];
         player.Hold(2);
 
-        player.Room.Map.Clear(4, 3);
-        player.Room.Map.Clear(4, 2);
+        player.Room.Map.SetShape(4, 3, TileShape.Empty);
+        player.Room.Map.SetShape(4, 2, TileShape.Empty);
         player.Hold(60);
 
         Assert.Equal(1f, beetle.Feet.Y);

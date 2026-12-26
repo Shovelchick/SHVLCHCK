@@ -1,4 +1,3 @@
-using Shvlchck.Games.Spadework.Animation;
 
 namespace Shvlchck.Games.Spadework.Hero;
 
@@ -28,21 +27,13 @@ internal static class HeroAnimation
     public const string DigBelow = "dig-below";
     public const string Hurt = "hurt";
 
-    private static readonly string[] Names =
+    /// <summary>Gets all of them, so that a missing one is found when the game starts.</summary>
+    public static IReadOnlyList<string> All { get; } =
     [
         Stand, StartWalking, Walk, Start, Run, StopWithNearFoot, StopWithFarFoot, Turn, TurnToRun, TurnWhileRunning, TurnInAir,
         TakeOffFromNearFoot, TakeOffFromFarFoot, Rise, Top, StepOff, Fall, Land, LandRunning,
         DigInFront, DigBelow, Hurt,
     ];
-
-    /// <summary>Finds an animation that the game needs and that is not there.</summary>
-    /// <returns>What is wrong and how to correct it, or null.</returns>
-    public static string? FindMistake(AnimationSet animations)
-    {
-        return Names.FirstOrDefault(name => !animations.Contains(name)) is string missing
-            ? $"The hero needs an animation '{missing}'. She needs all of these: {string.Join(", ", Names)}."
-            : null;
-    }
 }
 
 /// <summary>The names of moments in the hero's animations that decide what fits together.</summary>

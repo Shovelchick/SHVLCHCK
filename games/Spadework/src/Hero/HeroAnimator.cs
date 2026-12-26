@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Animation;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
 
@@ -12,7 +12,7 @@ internal sealed class HeroAnimator
     /// <summary>She turns around by way of standing still for a moment, so only more steps than this mean that something stops her.</summary>
     private const int StepsUntilBlocked = 3;
 
-    private readonly AnimationSet animations;
+    private readonly AnimationSheet animations;
     private readonly HeroRules rules;
     private readonly int stepsPerSecond;
     private readonly int stepsBeforeFalling;
@@ -24,11 +24,11 @@ internal sealed class HeroAnimator
     private int stepsInAir;
     private int stepsWithoutMoving;
 
-    /// <param name="animations">The animations. <see cref="HeroAnimation.FindMistake"/> must have found nothing wrong with them.</param>
+    /// <param name="animations">The animations. All of <see cref="HeroAnimation.All"/> must be there.</param>
     /// <param name="rules">When to show which one.</param>
     /// <param name="character">Whom to watch.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    public HeroAnimator(AnimationSet animations, HeroRules rules, PlatformerCharacter character, int stepsPerSecond)
+    public HeroAnimator(AnimationSheet animations, HeroRules rules, PlatformerCharacter character, int stepsPerSecond)
     {
         this.animations = animations;
         this.rules = rules;

@@ -1,10 +1,10 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Animation;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Graphics;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Drawing;
 
@@ -14,7 +14,7 @@ internal sealed class PiecePainter : IDisposable
     /// <summary>No picture reaches farther away from its place than this, in tiles.</summary>
     private const int Reach = 3;
 
-    private readonly AnimationSet animations;
+    private readonly AnimationSheet animations;
     private readonly AnimationPicture pieces;
     private readonly AnimationPicture[] creatures;
 
@@ -22,14 +22,9 @@ internal sealed class PiecePainter : IDisposable
     /// <param name="graphics">Makes the pictures.</param>
     public PiecePainter(RoomFiles files, GraphicsDevice graphics)
     {
-        animations = files.Pieces.Animations;
-        pieces = CreatePicture(files.Pieces);
-        creatures = [.. Enum.GetValues<CreatureKind>().Select(kind => CreatePicture(files.Creatures.Sheets[kind]))];
-
-        AnimationPicture CreatePicture(AnimationsFile file)
-        {
-            return new AnimationPicture(file.Entry, file.Picture, graphics);
-        }
+        animations = files.Pieces;
+        pieces = new AnimationPicture(files.Pieces, graphics);
+        creatures = [.. Enum.GetValues<CreatureKind>().Select(kind => new AnimationPicture(files.Creatures.Sheets[kind], graphics))];
     }
 
     /// <param name="frame">The picture on the screen.</param>

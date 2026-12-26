@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Rules;
 

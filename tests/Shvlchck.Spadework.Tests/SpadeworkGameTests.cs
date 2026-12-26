@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
-using Shvlchck.Games.Spadework.Animation;
+using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
 
@@ -359,27 +359,30 @@ public sealed class SpadeworkGameTests : IDisposable
         // Her frame is compared pixel by pixel, where it covers the air.
         void AssertShowsTheHero()
         {
-            HeroFile hero = HeroFile.Read(files.Data);
-            FrameEntry frame = hero.Sheet.Entry.Frame;
+            JsonNode sheet = JsonNode.Parse(files.Data.ReadBytes("animations/hero.json"))!;
+            Image art = Image.Load(files.Data, sheet["picture"]!.GetValue<string>());
+            float pixelsPerTile = sheet["pixelsPerUnit"]!.GetValue<float>();
+            (int frameWidth, int frameHeight) = (sheet["frame"]!["width"]!.GetValue<int>(), sheet["frame"]!["height"]!.GetValue<int>());
+            (float originX, float originY) = (sheet["frame"]!["originX"]!.GetValue<float>(), sheet["frame"]!["originY"]!.GetValue<float>());
             Vector2 feet = game.Game.Room.Character.Feet;
             int cell = game.Game.Hero.Player.Cell;
             float side = facesRight ? 1f : -1f;
-            int columns = hero.Sheet.Picture.Width / frame.Width;
+            int columns = art.Width / frameWidth;
             int comparedPixels = 0;
 
-            for (int y = 0; y < frame.OriginY; y++)
+            for (int y = 0; y < originY; y++)
             {
-                for (int x = 0; x < frame.Width; x++)
+                for (int x = 0; x < frameWidth; x++)
                 {
-                    Color expected = hero.Sheet.Picture.GetPixel((cell % columns * frame.Width) + x, (cell / columns * frame.Height) + y);
+                    Color expected = art.GetPixel((cell % columns * frameWidth) + x, (cell / columns * frameHeight) + y);
 
                     if (expected.Alpha > 0f)
                     {
-                        float pixelsPerTile = hero.Sheet.Entry.PixelsPerUnit;
+
                         AssertColor(
                             expected,
-                            feet.X + (side * (x + 0.5f - frame.OriginX) / pixelsPerTile),
-                            feet.Y + ((frame.OriginY - y - 0.5f) / pixelsPerTile));
+                            feet.X + (side * (x + 0.5f - originX) / pixelsPerTile),
+                            feet.Y + ((originY - y - 0.5f) / pixelsPerTile));
                         comparedPixels++;
                     }
                 }
@@ -454,7 +457,6 @@ public sealed class SpadeworkGameTests : IDisposable
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (AnimationsFile.Format.CreateSchema(), "games/Spadework/src/schemas/animations.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/Spadework/src/schemas/camera.schema.json"),
             (FeelFile.Format.CreateSchema(), "games/Spadework/src/schemas/feel.schema.json"),
             (CreaturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/creatures.schema.json"),

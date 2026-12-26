@@ -3,9 +3,9 @@ using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Spadework.Tests.Platforming;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Hero;
 
@@ -20,7 +20,7 @@ public sealed class HeroActionTests
 
     public HeroActionTests()
     {
-        hero = new HeroAnimator(File.Sheet.Animations, File.Rules, character, TestFeel.StepsPerSecond);
+        hero = new HeroAnimator(File.Sheet, File.Rules, character, TestFeel.StepsPerSecond);
         Hold(5);
     }
 

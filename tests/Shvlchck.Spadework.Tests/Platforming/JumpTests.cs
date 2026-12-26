@@ -1,6 +1,6 @@
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Platforming;
 
@@ -10,7 +10,7 @@ public sealed class JumpTests
     private const float Floor = 1f;
 
     /// <summary>The box moves in whole subpixels, and the rest of a number that is not exact can cost one more.</summary>
-    private const float Tolerance = 2f / Subpixels.PerTile;
+    private const float Tolerance = 2f * TileBox.SmallestMove;
 
     private static readonly TileMap Field = MapDrawing.Read([.. Enumerable.Repeat("......", 60), "######"]);
 

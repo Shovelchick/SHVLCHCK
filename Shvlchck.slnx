@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <Project Path="src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
@@ -8,6 +9,7 @@
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
@@ -27,6 +29,7 @@
     <Project Path="games/Spadework/src/Spadework.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />
     <Project Path="tests/Shvlchck.Audio.Tests/Shvlchck.Audio.Tests.csproj" />
     <Project Path="tests/Shvlchck.Breakout.Tests/Shvlchck.Breakout.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
@@ -43,5 +46,6 @@
     <Project Path="tests/Shvlchck.MarbleRun.Tests/Shvlchck.MarbleRun.Tests.csproj" />
     <Project Path="tests/Shvlchck.Jukebox.Tests/Shvlchck.Jukebox.Tests.csproj" />
     <Project Path="tests/Shvlchck.Spadework.Tests/Shvlchck.Spadework.Tests.csproj" />
+    <Project Path="tests/Shvlchck.TileMaps.Tests/Shvlchck.TileMaps.Tests.csproj" />
   </Folder>
 </Solution>

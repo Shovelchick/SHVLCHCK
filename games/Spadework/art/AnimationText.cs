@@ -17,7 +17,7 @@ internal static class AnimationText
         FrameSize frame = sheet.Frame;
         StringBuilder text = new();
         text.Append("{\n");
-        text.Append("  \"$schema\": \"../../schemas/animations.schema.json\",\n");
+        text.Append("  \"$schema\": \"../../../../../schemas/animations.schema.json\",\n");
         text.Append("  \"formatVersion\": 1,\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"art/{pictureName}.png\",\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {PixelsPerTile},\n");

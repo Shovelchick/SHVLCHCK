@@ -2,7 +2,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
 
@@ -44,12 +44,12 @@ public sealed class LevelTests : IDisposable
     [Theory]
     [InlineData("...rR#Ll.d#b..d##...", 17, 13, "The map has no start.")]
     [InlineData(".S.rR#LlSd#b..d##...", 27, 16, "The map can have only one 'start', and it is already in line 27, column 9.")]
-    [InlineData("S..rR#Ll.d#b..d##..q", 27, 27, "The legend does not explain 'q'.")]
-    public void AMistakeInTheMapNamesItsPlace(string row, int line, int column, string expected)
+    [InlineData("S..rR#Ll.d#b..d##..q", 27, 27, "The legend does not explain 'q'.", "SHV8001")]
+    public void AMistakeInTheMapNamesItsPlace(string row, int line, int column, string expected, string code = "SPADEWORK1")
     {
         files.Change(FileName, StartRow, row);
 
-        AssertMistake($"SPADEWORK1: {FileName}, line {line}, column {column}: {expected}");
+        AssertMistake($"{code}: {FileName}, line {line}, column {column}: {expected}", code);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class LevelTests : IDisposable
     {
         files.Change(FileName, StartRow, ".S.rR#Ll.x#b..d##..");
 
-        string[] lines = Read().Message.Split(Environment.NewLine);
+        string[] lines = Read("SHV8001").Message.Split(Environment.NewLine);
 
         Assert.Equal(2, lines.Length);
         Assert.Contains("line 27, column 17: The legend", lines[0]);
@@ -128,15 +128,15 @@ public sealed class LevelTests : IDisposable
         Assert.StartsWith("SPADEWORK1: feel.json: 'shortestTilesHigh' is 4, which is more than 'tilesHigh'", error.Message);
     }
 
-    private void AssertMistake(string expected)
+    private void AssertMistake(string expected, string code = DataMistake.ErrorCode)
     {
-        Assert.StartsWith(expected, Read().Message);
+        Assert.StartsWith(expected, Read(code).Message);
     }
 
-    private ShvlchckException Read()
+    private ShvlchckException Read(string expectedCode)
     {
         ShvlchckException error = Assert.Throws<ShvlchckException>(() => Level.Read(files.Data, FileName, TestData.ReadRules(files.Data)));
-        Assert.Equal(DataMistake.ErrorCode, error.Code);
+        Assert.Equal(expectedCode, error.Code);
         return error;
     }
 }

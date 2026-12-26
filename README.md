@@ -87,7 +87,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 | 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, and directional lighting and shadows |
 | Audio and music | Uncompressed WAV effects and looping music, separate volume controls, sound effects defined in JSON, and optional Soundtrack Editor song playback |
 | Game and player data | External assets, JSON schemas and validation, data packs, and separate storage for settings, high scores, and saves |
-| Optional libraries | Menus for title, pause, and settings screens, plus 3D rolling-ball physics with collisions, moving platforms, bumpers, and triggers |
+| Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, and 3D rolling-ball physics with collisions, moving platforms, bumpers, and triggers |
 | Developer tools | Game scaffolding, data checks, headless runs, and standalone export |
 
 ### Testing without a game window

@@ -2,7 +2,7 @@ using System.Numerics;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Rules;
 

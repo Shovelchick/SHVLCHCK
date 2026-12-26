@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Animation.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
   </ItemGroup>

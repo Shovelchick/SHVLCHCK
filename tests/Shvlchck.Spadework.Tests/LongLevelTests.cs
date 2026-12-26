@@ -4,8 +4,8 @@ using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Graphics;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
 

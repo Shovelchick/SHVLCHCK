@@ -1,6 +1,6 @@
 using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Platforming;
 
@@ -8,7 +8,7 @@ namespace Shvlchck.Spadework.Tests.Platforming;
 public sealed class JumpHelpTests
 {
     private const float HalfWidth = 0.3125f;
-    private const float Subpixel = 1f / Subpixels.PerTile;
+    private const float Subpixel = TileBox.SmallestMove;
 
     private static readonly TileMap Cliff = MapDrawing.Read([.. Enumerable.Repeat("........", 6), "####....", "####....", "########"]);
 

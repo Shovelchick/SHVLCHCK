@@ -1,5 +1,5 @@
 using System.Numerics;
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Creatures;
 
@@ -36,7 +36,7 @@ internal sealed class Bee : Creature
     protected override void Live()
     {
         stepInRound = (stepInRound + 1) % stepsForRound;
-        Box.Place(home + FindShift(rules, (float)stepInRound / stepsForRound));
+        Box.PlaceAt(home + FindShift(rules, (float)stepInRound / stepsForRound));
 
         if (Action == CreatureAction.Turn)
         {

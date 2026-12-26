@@ -4,7 +4,7 @@ using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Spadework.Tests.Platforming;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Rules;
 

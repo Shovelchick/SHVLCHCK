@@ -1,6 +1,6 @@
+using Shvlchck.Animation;
 using Shvlchck.Audio;
 using Shvlchck.Core;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
 using Shvlchck.Games.Spadework.Rules;

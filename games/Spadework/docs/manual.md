@@ -1,6 +1,6 @@
 # Spadework
 
-A small 2D platformer about a woman with a shovel. It is being built step by step. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects, kept progress and a song that follows what happens. [The roadmap](../../../docs/ROADMAP.md) says what comes next.
+A small 2D platformer about a woman with a shovel. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects, kept progress and a song that follows what happens.
 
 ## Controls
 
@@ -73,7 +73,9 @@ The line at the bottom says how many hits you have left, how many seeds you have
 
 ## Start the game
 
-There is no download yet. Run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To play it on Windows,** download [`Spadework.zip`](../release/Spadework.zip), unpack it and start `Spadework.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/Spadework/src
@@ -166,15 +168,15 @@ The creatures are in [`creatures.json`](../src/data/creatures.json): their sizes
 
 ## Change the camera
 
-The camera waits while she moves only a little, looks ahead to the side that she runs to, and stays calm while she jumps. It never shows anything outside the level. Its values are in [`camera.json`](../src/data/camera.json), and F5 reads them again:
+The camera waits while she moves only a little, looks ahead to the side that she runs to, and stays calm while she jumps. It never shows anything outside the level. Distances are in tiles. Its values are in [`camera.json`](../src/data/camera.json), and F5 reads them again:
 
 | Value | Now | What changes |
 |---|---|---|
-| `lookAhead.tiles` | 4 | How far the view goes ahead of her. 0 keeps her in the middle |
+| `lookAhead.distance` | 4 | How far the view goes ahead of her. 0 keeps her in the middle |
 | `lookAhead.secondsBehind` | 0.4 | More makes the view swing over more slowly when she turns |
-| `waitingArea.tilesWide` | 1.5 | How far she can go back and forth before the view moves |
-| `waitingArea.tilesUp` | 3.75 | How high she can jump before the view follows. Keep it above `jump.tilesHigh`, or the view moves with each high jump |
-| `waitingArea.tilesDown` | 0.5 | How far she can fall before the view follows |
+| `waitingArea.width` | 1.5 | How far she can go back and forth before the view moves |
+| `waitingArea.up` | 3.75 | How high she can jump before the view follows. Keep it above `jump.tilesHigh`, or the view moves with each high jump |
+| `waitingArea.down` | 0.5 | How far she can fall before the view follows |
 | `heightAboveFeet` | 1.5 | More shows more of what is above her |
 | `secondsBehind` and `secondsBehindInHeight` | 0.15 and 0.3 | More is softer, and 0 is stiff |
 | `edgeSpace` | 3 | How near she can come to the edge of the picture in a long fall |
@@ -263,7 +265,7 @@ Then run the same command as for the hero, and press F5 in the game:
 dotnet run --project games/Spadework/art -- games/Spadework
 ```
 
-The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data/tiles/world.json`, so do not change those by hand. A test compares them with the text files. Other tests make sure that the hero stands out against the background, and that loose earth is much brighter than hard ground.
+The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data/tiles/world.json`, so do not change those by hand. It also writes `icon.png`, the icon of the game, whose shapes and colors are in [`IconArt.cs`](../art/IconArt.cs). A test compares them with the text files. Other tests make sure that the hero stands out against the background, and that loose earth is much brighter than hard ground.
 
 The game chooses the edges of each tile from its neighbors, and where the plants grow. How often each plant grows is under `decorations` in [`look.json`](../src/data/look.json), where a `chance` of 0.1 is one in ten places. F5 is enough for that.
 

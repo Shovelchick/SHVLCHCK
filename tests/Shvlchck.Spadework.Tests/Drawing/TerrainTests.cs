@@ -1,14 +1,14 @@
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Drawing;
-using Shvlchck.Games.Spadework.TileMaps;
-using Shvlchck.Spadework.Tests.TileMaps;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Drawing;
 
 /// <summary>Looks at the ground that a window shows when it is larger than the level.</summary>
 public sealed class TerrainTests
 {
-    private static readonly Level Level = MapDrawing.ReadLevel(
+    private static readonly Level Level = LevelDrawing.Read(
         "=..b",
         "%=.#",
         "r#d%");
@@ -49,7 +49,7 @@ public sealed class TerrainTests
     [Fact]
     public void AGapStaysOpenBelowTheLevel()
     {
-        Terrain terrain = new(MapDrawing.ReadLevel("#.#"));
+        Terrain terrain = new(LevelDrawing.Read("#.#"));
 
         Assert.Equal(TileMaterial.Air, terrain.GetMaterial(1, -4));
     }

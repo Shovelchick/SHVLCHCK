@@ -1,7 +1,8 @@
+using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.Scrolling;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -23,13 +24,13 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Effects">The dust, earth and sparks.</param>
 internal sealed record RoomFiles(
     RoomRules Rules,
-    ScrollingCameraSettings Camera,
+    LevelCameraSettings Camera,
     HeroFile Hero,
     LookFile Look,
     TilePicturesFile Tiles,
-    AnimationsFile Pieces,
+    AnimationSheet Pieces,
     CreaturesFile Creatures,
-    IReadOnlyList<BackgroundPicture> Background,
+    IReadOnlyList<BackgroundLayer> Background,
     IReadOnlyList<Level> Levels,
     int PlayerLevelCount,
     IReadOnlyList<string> LevelFileNames,
@@ -63,9 +64,9 @@ internal sealed record RoomFiles(
             HeroFile.Read(data),
             look,
             tiles,
-            AnimationsFile.Read(data, look.Pieces, PieceAnimation.All),
+            AnimationSheet.Load(data, look.Pieces, PieceAnimation.All),
             creatures,
-            [.. look.Background.Select(layer => BackgroundPicture.Read(data, layer))],
+            [.. look.Background.Select(layer => new BackgroundLayer(Image.Load(data, layer.Picture), layer.Speed))],
             [.. levelFileNames.Select(fileName => Level.Read(data, fileName, rules))],
             levelList.Levels.Count,
             levelFileNames,

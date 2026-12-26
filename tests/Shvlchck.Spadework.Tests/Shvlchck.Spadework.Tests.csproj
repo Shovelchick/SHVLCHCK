@@ -30,9 +30,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <ProjectReference Include="../../games/Spadework/art/Spadework.Art.csproj" />
     <ProjectReference Include="../../games/Spadework/src/Spadework.csproj" />
   </ItemGroup>

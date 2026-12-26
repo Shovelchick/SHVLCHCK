@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The icon needs the same drawing tools as the pictures of Marble Run. -->
+    <Compile Include="../../MarbleRun/art/Canvas.cs" Link="Canvas.cs" />
+    <Compile Include="../../MarbleRun/art/Shape.cs" Link="Shape.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
   </ItemGroup>

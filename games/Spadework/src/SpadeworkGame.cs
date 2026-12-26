@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
+using Shvlchck.Animation;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
-using Shvlchck.Games.Spadework.Animation;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
@@ -291,7 +291,7 @@ internal sealed class SpadeworkGame : Game
         Camera camera = View.GetCamera(blend, frame.ScreenSize);
         frame.UseCamera(camera);
         frame.Clear(loaded.Background.Air);
-        loaded.Background.Draw(frame, camera);
+        loaded.Background.Draw(frame, camera, DrawLayer.Background);
         loaded.Room.Draw(frame, camera, Room.Level, Room.Map);
         loaded.Pieces.Draw(frame, camera, Room, Pieces, blend);
         loaded.Hero.Draw(frame, Room.Character, Hero.Player, Room.Health.SafeStepsLeft, blend);
@@ -348,7 +348,7 @@ internal sealed class SpadeworkGame : Game
     private void SetUpLevel()
     {
         Room = new RoomRun(files.Levels[Flow.LevelIndex], files.Rules, stepsPerSecond);
-        Hero = new HeroAnimator(files.Hero.Sheet.Animations, files.Hero.Rules, Room.Character, stepsPerSecond);
+        Hero = new HeroAnimator(files.Hero.Sheet, files.Hero.Rules, Room.Character, stepsPerSecond);
         Pieces = new RoomAnimator(Room, files, stepsPerSecond);
         View = new LevelView(files.Look.View, files.Camera, Room, stepsPerSecond);
         Moods = new MoodChooser(files.Music, stepsPerSecond);
@@ -365,7 +365,7 @@ internal sealed class SpadeworkGame : Game
     {
         AnimationScreenLook look = files.Look.AnimationScreen;
         int stepsAfterEnd = (int)MathF.Round(look.SecondsAfterEnd * stepsPerSecond);
-        AnimationViewer viewer = new(files.Hero.Sheet.Animations, look.Slownesses, stepsPerSecond, stepsAfterEnd);
+        AnimationViewer viewer = new(files.Hero.Sheet, look.Slownesses, stepsPerSecond, stepsAfterEnd);
         viewer.Choose(animation);
         return viewer;
     }
@@ -381,10 +381,10 @@ internal sealed class SpadeworkGame : Game
         SoundPlayer sounds = new(data, newFiles.Sounds, loaded.Mixer, stepsPerSecond);
         MusicPlayer music = new(data, newFiles.Music, loaded.Mixer);
 
-        AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
+        AnimationPicture heroPicture = new(newFiles.Hero.Sheet, loaded.Graphics);
 
         return new Painters(
-            new BackgroundPainter(newFiles.Background, newFiles.Tiles.Entry.PixelsPerTile, loaded.Graphics),
+            new ScrollingBackground(newFiles.Background, newFiles.Tiles.Entry.PixelsPerTile, loaded.Graphics),
             new RoomPainter(newFiles.Tiles, newFiles.Look.Decorations, loaded.Graphics),
             new PiecePainter(newFiles, loaded.Graphics),
             heroPicture,
@@ -491,7 +491,7 @@ internal sealed class SpadeworkGame : Game
 
     /// <summary>What shows and sounds, which depends on the data files, so it is made again when they are read again.</summary>
     private sealed record Painters(
-        BackgroundPainter Background,
+        ScrollingBackground Background,
         RoomPainter Room,
         PiecePainter Pieces,
         AnimationPicture HeroPicture,

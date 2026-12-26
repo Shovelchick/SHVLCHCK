@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 30 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The next game is [a platformer](#the-platformer), which steps 25 to 33 build. So far it has three levels in crisp [pixel art](#pixel-art), without menus or sounds.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 33 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build.
 
 | CONTENTS |
 |---|
@@ -19,6 +19,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [The marble game](#the-marble-game) |
 | [The jukebox](#the-jukebox) |
 | [The platformer](#the-platformer) |
+| [The honey badger RPG](#the-honey-badger-rpg) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -75,7 +76,8 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | The marble game comes after Breakout and Pong | Decided | It needs physics and mixed 2D and 3D together, and no real game has tested that mix yet |
 | The marble game's physics moves into the engine when the game is finished | Done, step 19 | Racing and other 3D games will need it |
 | A small platformer, Spadework, comes after the jukebox | Decided | Platformers, metroidvanias and RPGs all need tile maps, a camera that scrolls and animated sprites |
-| The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Decided, step 33 | Later 2D games will use them |
+| The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Done, step 33 | Later 2D games will use them |
+| A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
 
 ***
 
@@ -92,6 +94,8 @@ src/
   Shvlchck.Music/       songs of the Soundtrack Editor, only for games that ask for them
   Shvlchck.Physics/     balls and what they touch, only for games that ask for it
   Shvlchck.Menus/       menus and the player's settings, only for games that ask for them
+  Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
+  Shvlchck.Animation/   pictures with many frames, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
@@ -110,7 +114,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -928,7 +932,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, [What step 30 settled](#what-step-30-settled) about the levels, [What step 31 settled](#what-step-31-settled) about the menus and sounds, and [What step 32 settled](#what-step-32-settled) about the music.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 30 it has three levels, in which its hero digs, rides platforms, jumps on creatures and collects seeds on the way to each exit. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, [What step 28 settled](#what-step-28-settled) about the world around her, [What step 29 settled](#what-step-29-settled) about the rules, [What step 30 settled](#what-step-30-settled) about the levels, [What step 31 settled](#what-step-31-settled) about the menus and sounds, [What step 32 settled](#what-step-32-settled) about the music, and [What step 33 settled](#what-step-33-settled) about what moved into the engine.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -1028,7 +1032,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The 
 
 Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catching game out, and built moving in one test room. [The manual](../../games/Spadework/docs/manual.md) has the controls and says what to change first.
 
-**Moving through tiles** (`src/TileMaps/` in the game)
+**Moving through tiles** (`src/TileMaps/` in the game, and since step 33 the library `Shvlchck.TileMaps`)
 
 - **Whole subpixels.** Places are whole numbers, 512 for each tile, which is 16 for each pixel. The box moves one subpixel at a time and looks before each one, first to the side and then up or down. So it passes through nothing at any speed, a seam is at the same place for both tiles, and it stops exactly at a wall. The parts of a move that are smaller are saved for the next one.
 - **The middle of the box walks on slopes, and its whole width on flat ground.** So it stands on the last bit of an edge, and on a slope its middle is exactly on the line of the ground. Its lower corners reach into the slope a little.
@@ -1054,7 +1058,7 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 
 - **`feel.json` has every value of moving,** and the picture is made from the same heights as the ground, so what the player sees is what holds the box.
 - **F5 reads the data again** and starts the room anew. With a mistake, the message is on the screen and the game goes on with the old values. An exported game does not have the key. The engine had no way to tell a game that it was exported, so `GameStart.IsExported` is new, and `HeadlessGame.Start` can set it for a test.
-- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they move into the engine in step 33. A test looks for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, is then better placed in `Shvlchck.Core`.
+- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they were meant for the engine. In step 33 `TileMaps` moved there, and `Platforming` stayed. A test looks for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, went to `Shvlchck.Core`.
 
 **How it was tested:** a box walks over every three pieces of ground in a row, in both directions and in three widths, and is compared with the line of the ground at every subpixel. More than 300,000 steps of random buttons in the test room and in 160 random maps never leave the character in the ground, according to a separate calculation. A recorded tour of 15 seconds uses every kind of tile and every help. The rules were then broken on purpose in 12 ways, and the tests noticed all that made a difference. One that they missed led to a stricter check, and one that changed nothing led to a simpler rule.
 
@@ -1079,7 +1083,7 @@ Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual]
 - **An animation is a list of frames in a picture,** with frames for each second or for each unit of distance, whether it repeats, what comes next, and named moments. The art program writes the file, but a person could too, for frames from an artist.
 - **A step always shows the same frame.** The player counts whole steps, so a test can ask for any of them. A step that goes over several frames reports every moment on its way.
 - **Between two steps the frame of the distance fits the place** where she is drawn, so a planted foot also stays in place on a screen with more than 60 pictures a second.
-- **The folder knows nothing about the game,** because it moves into the engine in step 33. The test that looks at the other folders covers it too.
+- **The folder knows nothing about the game,** because it was meant for the engine, and moved there in step 33. The test that looks at the other folders covers it too.
 
 **In the game**
 
@@ -1107,7 +1111,7 @@ Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual]
 
 Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [Pixel art](#pixel-art) has what it added to the engine. [The manual](../../games/Spadework/docs/manual.md#change-the-camera) says what to change first.
 
-**The camera** (`src/Scrolling/` in the game)
+**The camera** (`src/Scrolling/` in the game, and since step 33 `LevelCamera` in `Shvlchck.Graphics`)
 
 - **It follows an area, not the character.** She can move within 1.5 tiles without moving the view. When she leaves the area, she pushes it along.
 - **It looks ahead to the side that she last pushed to,** by 4 tiles, and gets there softly. Turning on the spot changes nothing, and it does not go back when she stops.
@@ -1115,7 +1119,7 @@ Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [P
 - **She is never lost.** In a long fall, the view keeps up so that she stays at least 3 tiles away from the edge of the picture.
 - **The edges of the level come last,** after everything soft, so nothing outside can show for even one step. A level that is smaller than the view stands in the middle and at the bottom.
 - **It moves in steps, like the game,** and is blended in between with the same blend as the character. A smooth value reaches its goal in the same time with any number of steps per second.
-- **The folder knows nothing about the game,** because it moves into the engine in step 33. It gets only the place of the feet, whether they are on the ground, and the size of the view. The test that looks at the other folders covers it too.
+- **The folder knows nothing about the game,** because it was meant for the engine, and moved there in step 33. It gets only the place of the feet, whether they are on the ground, and the size of the view. The test that looks at the other folders covers it too.
 
 **The picture**
 
@@ -1283,6 +1287,182 @@ None of this kept the step from working, and the library was not changed.
 
 **What only csb can say** is whether the changes fit what happens, and whether the sounds are easy to hear over the song.
 
+### What step 33 settled
+
+Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and released the game. [2D levels](../man/AI-Guide.md#2d-levels) in the guide builds a small game with all of them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| Tile maps, their format, and moving a box through them | `Shvlchck.TileMaps`, a new library that a game names in its project | `Core` |
+| Animation sheets and playing them | `Shvlchck.Animation`, a new library that a game names in its project | `Core` and `Graphics` |
+| The camera, and backgrounds that repeat and scroll more slowly | `Shvlchck.Graphics`, beside `FollowCamera` | |
+| Finding the line and column of a mistake in a JSON file | `Shvlchck.Core` | |
+
+- **The two libraries do not know each other or the camera,** so a game can use any one of them. The camera and the backgrounds went to `Graphics` because they know nothing about tiles. Native AOT leaves them out of an exported game that does not use them.
+- **`TileRange` and the backgrounds moved too.** Every game with a map needs the first one. The second one has rounding in it that is easy to get wrong: without it, thin gaps show between two copies of a picture.
+- **The errors have numbers of their own:** `SHV8001` for a map and `SHV9001` for animations.
+
+**What changed for other games to use them**
+
+- **Seen from above.** `TileMap.IsSolidAboveAndBelow` closes the map at the top and the bottom. `TileBox` never had gravity, so it needed nothing else. Moving first to the side and then up or down slides along walls by itself, and tests show it.
+- **Any tile can change,** with `SetShape`. The game could only clear one. When a box is inside new ground, it stays there, and `IsFree` says so.
+- **Names for a reader who knows only the guide.** `AnimationSet` is now `AnimationSheet`, `Place` is `PlaceAt` as in the physics, `Clear` is `SetShape`, and `ScrollingCamera` is `LevelCamera`. The values of the camera no longer have "tiles" in their names, because it does not need a map. So `camera.json` of Spadework has `waitingArea.width` instead of `waitingArea.tilesWide`, and so on, with the same numbers.
+- **`AnimationSheet.Load` takes the names that the code needs,** so a missing animation is found when the game starts.
+- **Wrong numbers are refused where they come in,** such as a distance below 0 for `MoveUp`, with what to use instead.
+- **Subpixels stay inside.** The public types speak only of tiles, and `TileBox.SmallestMove` says how small a move can be.
+
+**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), running and jumping (`src/Platforming`) and the screen that shows all animations (`AnimationViewer`). Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
+
+**What these parts cannot do**
+
+- A box is at most one tile wide, until step 35. Boxes do not notice each other.
+- Slopes and ledges are only for the view from the side. There are no walls between two tiles and no ceilings with a slope.
+- A map has one layer and draws nothing. The game draws the tiles.
+- All frames of a sheet have one size and are in one picture.
+- The camera looks ahead only to the sides, and backgrounds repeat only to the sides.
+
+**Proof that nothing changed**
+
+- Eleven scripts were played in the game from before and after the move, six of them from the start of a level to its door and five with random buttons. The report of every step is the same, and so are all 677 pictures, byte for byte.
+- The other games were run before and after, too. Their reports and pictures are the same.
+
+**The download:** `Spadework.exe` has 13.4 MB, and its zip 5.7 MB. The icon, a shovel beside a golden egg, comes from the game's art program. The exported game was opened from an empty folder for a few seconds. It ran, but went on in the background for about 17 seconds after its window had closed. [The known issues](../KNOWN-ISSUES.md#exported-games) have what is known about that.
+
+**What only csb can say** is whether the names are easy to understand, and on a Mac whether the exported game starts at all.
+
+
+***
+
+## The honey badger RPG
+
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day, and nothing of it is built yet. It comes after Spadework, and steps 34 to 46 build it.
+
+**Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
+
+**The game is called Deep Sett** (a sett is a badger's burrow). A web search on 2026-12-26 showed no game with this name. It was not a trademark search.
+
+### Decided on 2026-12-26
+
+| Choice | Decision |
+|---|---|
+| The name | Deep Sett |
+| Does the hero fight with her shovel? | Yes. In Spadework the shovel is never a weapon, to stay clear of the game Shovel Knight. A top-down adventure is far from that game, so here it can swing |
+| Experience points and levels? | No. She grows stronger by finding things |
+
+### The story
+
+Holes are opening around the village. The well runs dry, the beehives vanish and fields fall in. A giant honey badger is digging toward the Heartroot, which holds the ground of the whole world together. If it gets there, everything caves in. The hero follows it through the forest and down into its burrow. She is the only one who can dig after it.
+
+A small honeyguide bird shows the way and gives hints. Honey badgers are said to follow these birds to bees' nests, although scientists are not sure how often that happens.
+
+### The game
+
+About 20 minutes for a new player.
+
+| Part | Plan | About |
+|---|---|---|
+| Village | Meet a few people, learn to talk, get the quest | 4 minutes |
+| Forest | Two or three areas: first fights, digging for things, a side quest | 6 minutes |
+| Burrow | A short dungeon with locked ways, soft earth and harder enemies | 7 minutes |
+| The badger | One boss fight | 3 minutes |
+
+| Feature | Plan |
+|---|---|
+| Moving | Freely in every direction. She is drawn facing down, up, left and right |
+| Fighting | Swing the shovel, and roll to dodge. A roll gives a short moment in which nothing hurts |
+| Digging | Marked soft ground. It hides things and opens ways |
+| Health | A few hits. Honey cakes heal. Hidden golden combs add one hit for good |
+| Enemies | Three kinds, each with a clear warning before it attacks |
+| Talking | Text that types itself out, with a few choices. People say new things as the story moves on |
+| Items | A short list: keys and quest things, honey cakes and golden combs |
+| Quests | One main quest and one small side quest, with a page that says what to do next |
+| Saving | By itself on entering an area and when resting at a campfire. Three save slots |
+| Look | Pixel art like Spadework: 32 by 32 tiles, a view of 640 by 360, the hero 64 pixels tall |
+| Controls | Keyboard or gamepad |
+
+**Not in this game:** experience points, equipment and its numbers, money and shops, magic, a world map, day and night, a party, voices, and a 3D world. A 3D world with flat characters can come to a later version.
+
+#### The badger fight
+
+Its moves come from what real honey badgers are known for.
+
+- **It digs under the ground** and bursts up. A moving mound warns of it.
+- **It charges.** If she has dug a pit or it hits soft earth, it gets stuck.
+- **Its thick, loose skin shrugs off blows** while it is on its feet. She can only hurt it while it is stuck. So digging wins the fight, not hitting.
+- **It leaves a stink cloud** late in the fight, which takes away safe ground.
+
+It ends with the badger beaten and driven off, not killed.
+
+#### How she looks from above
+
+The view is slanted, as in many classic RPGs: the ground is seen from above, and people are seen from the front, side and back. She stays the woman in [csb's picture](platformer/hero-reference.png). The puppet of Spadework already works with depth and can turn, so it should be able to draw her from four sides. Her face, hair and back still need new shapes, and this is a guess until step 36 tries it. Step 36 exists so that csb judges it early.
+
+Because csb wants very fluid animation: walking and running keep 24 or more frames, her feet do not slide, the ponytail and shovel swing behind, and no animation delays the controls.
+
+**Original work.** Story, names, art, maps and music are ours. Nothing of another game is looked at for them.
+
+### What the engine gains
+
+Step 33 already moved animated sprites, tile maps, moving a box through them and the camera into the engine. [What step 33 settled](#what-step-33-settled) says what they can do seen from above.
+
+| Addition | Where it is built | Moves into the engine |
+|---|---|---|
+| Things in a tile map that are wider than one tile | Engine at once, in `TileBox` | Step 35 |
+| Moving freely in every direction | Game, on top of `TileBox` | Step 46 |
+| Moving between areas, with a fade | Game | Step 46 |
+| Saving in the middle of a game, with slots | Game | Step 46 |
+| Conversations read from data | Game | Step 46 |
+| Scrolling lists and scrolling text | Game | Step 46, into the menus library |
+| One song fading into another | Engine at once, because a game cannot do it | Step 45 |
+| Inventory, quests, fighting, enemies | Game | Stays, until a second game needs it |
+
+By agreeing to this plan, csb agreed that later games will use the parts marked "Step 46".
+
+**For the Soundtrack Editor rebuild:** the scrolling list and scrolling text are a start. The editor will still need typed text, tabs and file dialogs.
+
+### The music csb makes
+
+Three songs from the Soundtrack Editor, needed before step 45. Any time before that is fine.
+
+| Song | States it needs |
+|---|---|
+| Village | Calm |
+| Forest | Calm, and a fight |
+| Burrow | Calm, a fight, and the badger |
+
+The exact state names can be the editor's own. A data file says which is which. Stingers come from the editor's set, so there is nothing extra to make for them. Until the songs exist, the steps use a placeholder song.
+
+### csb's part
+
+- Playing after steps 35, 37, 42 and 43, to say how it feels.
+- Judging the art after steps 36 and 38.
+- Reading the conversations after step 43.
+- The three songs before step 45.
+- Committing between steps.
+
+### Ideas from other projects for the RPG
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None of these has been read for this plan.
+
+| Source | What to look for |
+|---|---|
+| `Engine\Nez` | Collisions seen from above, and draw order by height on screen |
+| `UserInterface\Gum` and `UserInterface\Myra` | Lists that scroll with a gamepad |
+| [ink](https://github.com/inkle/ink) and [Yarn Spinner](https://github.com/YarnSpinnerTool/YarnSpinner) | How conversations with choices and remembered facts are written |
+
+### Risks of the RPG
+
+| Risk | What we do about it |
+|---|---|
+| She looks wrong or stiff from some side | Step 36 is only her, and csb judges it before the world is drawn. The fallback is frames by an artist, which only csb can choose |
+| Fighting does not feel good | Step 37 is only fighting, with every time and distance in data |
+| The game is too much to build | Each step ends with something that runs. The side quest and the third enemy are the first to go |
+| A quest gets stuck, for example when things are done in another order | An automatic player finishes the game in the tests, and a test checks that every remembered fact a conversation asks for can be set |
+| A later update breaks old saves | Saves carry a format number from the first one |
+| JSON turns into a programming language | A conversation may only ask whether a fact is set, and set facts. Everything cleverer is C# |
+
 ***
 
 ## Risks
@@ -1380,7 +1560,20 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high |
 | [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium |
-| [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Waiting | A download, and 2D parts any game can use | Opus 5.6 | high |
+| [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high |
+| [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Next | A new game starts small, without stars | Sonnet 5.6 | high |
+| [35. Walk seen from above](#step-35-walk-seen-from-above) | Waiting | A box walking around a test area | Opus 5.6 | high |
+| [36. Draw her from above](#step-36-draw-her-from-above) | Waiting | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
+| [37. Fight](#step-37-fight) | Waiting | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
+| [38. Draw the world](#step-38-draw-the-world) | Waiting | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
+| [39. Travel and save](#step-39-travel-and-save) | Waiting | Several areas, and a game you can continue | Opus 5.6 | high |
+| [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
+| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Opus 5.6 | high |
+| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | xhigh |
+| [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high |
+| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
+| [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium |
+| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -2324,13 +2517,205 @@ csb has agreed that later games, such as a metroidvania or an RPG, will use thes
 Done when the exported game runs on Windows from an empty folder, all tests pass and the other games are unchanged. In your report, list the new public types and what each is for, say what they cannot do, and say what csb should check on a Mac after pushing.
 ```
 
+**Result:** done on 2026-12-26. The game plays the same in every step that was compared, the other games are unchanged, and `Spadework.exe` runs from an empty folder. [What step 33 settled](#what-step-33-settled) has the decisions and what the new parts cannot do. Nothing was tried on a Mac.
+
+### Step 34: Shrink the starter game
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** small and well-defined.
+
+```text
+Do step 34 of the SHVLCHCK game engine: make the game that the "new" command copies smaller.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "AI first" and "Rules for every step".
+
+games/Starter catches stars. csb agreed that it becomes only a skeleton: a title, a play screen with one thing that moves, a pause menu and a result screen, using Shvlchck.Menus, with its texts, colors and speeds in data files. Nothing about stars remains. Keep the "new" command and its tests working, and keep every example in docs/man/AI-Guide.md built and compared by the tests. Other games do not change.
+
+Done when a freshly made game builds, passes its tests and "check", and runs on Windows. In your report, give the command to try.
+```
+
+### Step 35: Walk seen from above
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** everything else stands on moving and colliding.
+
+```text
+Do step 35 of the SHVLCHCK game engine: start the top-down RPG with walking.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". games/Spadework is the platformer whose parts step 33 moved into the engine.
+
+Create the game games/DeepSett with the "new" command. Make one test area with plain colored shapes, using the engine's tile maps (Shvlchck.TileMaps) and its LevelCamera: walls, water, soft ground and a few tall things such as trees that she can walk behind. The view is slanted: her box is at her feet, and things lower on the screen are drawn in front. She moves freely in every direction, with keyboard or stick, speeds up and stops briskly, and slides along walls and around corners without catching. The map is closed on all sides with TileMap.IsSolidAboveAndBelow, and "2D levels" in the guide shows how a TileBox walks without gravity. A TileBox is at most one tile wide today, but the boss is large: extend it for that, following .github/agents/SHVLCHCK-TileMaps.agent.md, without changing what Spadework does. Values are in data files, and a development key reads them again.
+
+Tests show, without a window: no passing through or catching on anything, at any angle and speed, for small and large boxes; diagonal speed equals straight speed; the draw order; recordings end the same way; Spadework's tests are unchanged.
+
+Done when csb can walk around on Windows. In your report, give the command and the values to try first.
+```
+
+### Step 36: Draw her from above
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** the hardest art, seen from four sides.
+
+```text
+Do step 36 of the SHVLCHCK game engine: draw the hero of the RPG from above and make her move very fluidly.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "The platformer" and "Rules for every step". games/Spadework/art has her puppet, which already places joints in depth. csb's picture of her is docs/dev/platformer/hero-reference.png.
+
+In games/DeepSett/art, draw her facing down, up, left and right in the slanted view, about 64 pixels tall: standing and breathing, walking, running, starting, stopping, turning, swinging the shovel, rolling, digging, being hit and being beaten. She must look like the same woman as in Spadework. Share the puppet program between the two games only if Spadework's pictures stay byte for byte the same. Feet do not slide, and no animation delays the controls. The game plays the pictures with Shvlchck.Animation. Add a screen that shows every animation enlarged and frame by frame. Spadework has one in src/Drawing (AnimationViewer and AnimationScreenPainter): now that two games need it, move AnimationViewer into Shvlchck.Animation if that saves code, and leave Spadework as it is for the player.
+
+Done when csb can walk her around the test area on Windows. In your report, show enlarged pictures of each direction, say how to change a color and a pose, and say honestly where she looks stiff or wrong. Ask csb to judge before step 37 starts.
+```
+
+### Step 37: Fight
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** fighting that feels unfair spoils the whole game.
+
+```text
+Do step 37 of the SHVLCHCK game engine: real-time fighting in the RPG.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+
+Build in the game: a shovel swing with a very short wind-up and a clear area that it hits; a dodge roll with a short time in which nothing hurts; hits, knock-back and blinking; being beaten and starting again; and three kinds of enemy that behave differently, each with a warning before it attacks. Enemies find their way around walls. Plain shapes are enough for enemies. All times, distances and counts are in data files. The rules are apart from drawing, report what happened in each step, and use the game's random numbers only, so that every run repeats. ReportState says everything an AI needs.
+
+Tests cover each rule, among them: no hit lands twice, a roll really avoids, and no knock-back puts anyone in a wall.
+
+Done when csb can fight in the test area on Windows. In your report, say which values change how fighting feels. Ask csb to play it.
+```
+
+### Step 38: Draw the world
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the style is set by the hero.
+
+```text
+Do step 38 of the SHVLCHCK game engine: draw the world of the RPG.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+
+Draw with the program in art/, in the style of the hero and the slanted view: ground, walls, water, paths and soft ground for village, forest and burrow, with edges that fit; houses, trees and other tall things; the three enemies and the honeyguide bird, animated fluidly; and a few villagers who are easy to tell apart. Soft ground must be easy to spot, and the hero and enemies must stand out everywhere. Colors are in text files, and a test compares the pictures with the program. Rules and recordings do not change.
+
+Done when csb can see it on Windows. In your report, show enlarged pictures and one screen of each place. csb judges the art.
+```
+
+### Step 39: Travel and save
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the save format is hard to change later.
+
+```text
+Do step 39 of the SHVLCHCK game engine: several areas, and a game that can be continued.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett.
+
+Each area is one JSON file with its map and what is in it. Edges and doors lead to a named place in another area, with a short fade. A missing target is an error with file, line and column (JsonPlaceFinder in Shvlchck.Core finds them), and check or a test finds it. Save by itself on entering an area and on resting at a campfire, in three slots: where she is, her hits, what was dug, opened and beaten, and a list of remembered facts. Saves have a format number, and a damaged one never stops the game. Keep areas and saving free of anything about this game, because they move into the engine in step 46.
+
+Done when csb can walk between two areas, quit and continue on Windows. Tests save and load at every kind of moment.
+```
+
+### Step 40: Talk
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** this shapes how every later game writes conversations.
+
+```text
+Do step 40 of the SHVLCHCK game engine: conversations.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Sound and text" and "Rules for every step". The game is games/DeepSett. For ideas only, look at how ink and Yarn Spinner write conversations.
+
+A conversation is a small JSON file that a person can read: who speaks, what they say, up to three choices, which remembered facts it needs and which it sets. JSON only asks whether a fact is set and sets facts; anything cleverer is C#. A text box types the words out, a button shows them all, long text scrolls or pages, and it works with gamepad and keyboard. check or tests find a missing conversation, a choice that leads nowhere, a fact that is asked for and never set, and a letter the font cannot draw. Keep conversations and the scrolling text free of anything about this game.
+
+Done when csb can talk to two villagers who say new things afterwards. In your report, show a short conversation file and how to change a line.
+```
+
+### Step 41: Carry items and quests
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** items and quests touch saving and talking.
+
+```text
+Do step 41 of the SHVLCHCK game engine: items and quests.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+
+Items (keys and quest things, honey cakes that heal, golden combs that add a hit) are described in data. She finds them by digging soft ground, opening chests and talking. An inventory screen has a scrolling list; a quest page says what to do next, for one main quest and one side quest. Doors can need a key. Everything is saved. Keep the scrolling list free of anything about this game.
+
+Tests cover each rule, including a list longer than the screen and quest things found in any order.
+
+Done when csb can finish a small test quest on Windows.
+```
+
+### Step 42: Fight the badger
+
+**Model:** `claude-opus-5-6` · **Effort:** xhigh · **Why:** the one fight that everything leads to.
+
+```text
+Do step 42 of the SHVLCHCK game engine: the giant honey badger.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+
+Build the boss in its own area: much larger than the hero, drawn and animated by the art program. It digs under and bursts up behind a moving mound; it charges and gets stuck in a pit she dug or in soft earth; blows bounce off unless it is stuck; late in the fight it leaves stink clouds. Three stages, each a little faster, with every warning long enough to react to. It is beaten and driven off, not killed. All values are in data files.
+
+Tests use an automatic player that wins, and show that the fight can never reach a state that cannot be won.
+
+Done when csb can fight it on Windows from a development key. Ask csb whether it is fair and fun.
+```
+
+### Step 43: Build the adventure
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** the pieces work by now, so this is maps, words and tests.
+
+```text
+Do step 43 of the SHVLCHCK game engine: build the whole adventure.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas.
+
+Build the village, two or three forest areas, the burrow and the badger's chamber, with the story, people, conversations, both quests and the honeyguide's hints, for about 20 minutes of play. Teach each thing somewhere safe first. Write plain, warm and short lines. An automatic player in the tests finishes the game from the start, with and without the side quest.
+
+Done when csb can play from start to end on Windows and "check" passes. Put all conversations in your report's attached file so that csb can read them, and ask csb to play.
+```
+
+### Step 44: Add menus and sounds
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** it follows Spadework's example.
+
+```text
+Do step 44 of the SHVLCHCK game engine: menus, sounds and finishing touches for the RPG.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+
+Build a title, continue and new game with three slots, pause, settings, licenses and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking and the badger, and add small effects such as dust. Texts, volumes, colors and timings are in data files.
+
+Done when csb can start, play, quit, continue and finish. Tell csb which sounds to listen for.
+```
+
+### Step 45: Let the music follow
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** fading between songs is new in the engine.
+
+```text
+Do step 45 of the SHVLCHCK game engine: music for the RPG.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers.
+
+csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask which they are, and ask before they go into the public repository. Build in the engine a short fade from one song to the next. A data file says which song plays where, which state means calm, fight and badger, and which stinger plays for an item, a finished quest and a hit. Change state only when it changes, and wait a little before going back to calm. The rules never depend on the music.
+
+Done when tests show which songs, states and stingers a recorded game asks for, and csb can hear it on Windows.
+```
+
+### Step 46: Move shared code into the engine and release
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names are hard to change later.
+
+```text
+Do step 46 of the SHVLCHCK game engine: move the RPG's reusable parts into the engine, and release the game.
+
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
+
+csb agreed that later games will use these, so they move now: top-down movement, moving between areas, saved games with slots, conversations, and scrolling lists and text (into Shvlchck.Menus). Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
+
+Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should check on a Mac.
+```
+
 ### Not in a step yet
 
 | Work | When |
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When the engine has what such a program uses. [The roadmap](../ROADMAP.md#to-revisit) says what that is |
-| Make the game that `new` copies smaller, with a title, a pause and a result screen and nothing about stars | Possible since step 17, because it needs the engine's menus. The platformer does not wait for it. Step 25 took the star-catching game out by hand |
+
 
 ***
 

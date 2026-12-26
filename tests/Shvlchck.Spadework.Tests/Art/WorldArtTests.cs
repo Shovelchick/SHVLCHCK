@@ -5,9 +5,9 @@ using Shvlchck.Games.Spadework.Art.Files;
 using Shvlchck.Games.Spadework.Art.Puppets;
 using Shvlchck.Games.Spadework.Art.Scenery;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.TileMaps;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests.Art;
 
@@ -91,12 +91,11 @@ public sealed class WorldArtTests
 
         foreach (GroundShape shape in GroundShape.All)
         {
-            TileSurface surface = TileSurface.Of(Enum.Parse<TileShape>(shape.Name, ignoreCase: true));
-            const int SubpixelsPerPixel = Subpixels.PerTile / GroundShape.TileSize;
+            TileShape tile = Enum.Parse<TileShape>(shape.Name, ignoreCase: true);
 
             for (int column = 0; column < GroundShape.TileSize; column++)
             {
-                float height = surface.GetHeight((column * SubpixelsPerPixel) + (SubpixelsPerPixel / 2)) / (float)SubpixelsPerPixel;
+                float height = tile.GetGroundHeight((column + 0.5f) / GroundShape.TileSize) * GroundShape.TileSize;
                 Assert.InRange(shape.GetHeight(column) - height, -0.51f, 0.51f);
             }
         }

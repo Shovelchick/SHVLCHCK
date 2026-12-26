@@ -1,4 +1,4 @@
-using Shvlchck.Games.Spadework.TileMaps;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Drawing;
 
@@ -25,7 +25,8 @@ internal readonly record struct TileEdges(
     bool LowerLeftCorner,
     bool LowerRightCorner)
 {
-    private const int Full = Subpixels.PerTile;
+    /// <summary>The height of ground that reaches the top of its tile.</summary>
+    private const float Full = 1f;
 
     /// <summary>Finds the edges from the neighbors as they are now, so a tile that is dug away changes those around it.</summary>
     public static TileEdges Find(Terrain terrain, int column, int row)
@@ -43,27 +44,29 @@ internal readonly record struct TileEdges(
     private static TileEdges FindOfGround(Terrain terrain, int column, int row)
     {
         TileShape shape = terrain.GetShape(column, row);
-        TileSurface surface = TileSurface.Of(shape);
+        float leftHeight = shape.GetGroundHeight(0f);
+        float rightHeight = shape.GetGroundHeight(1f);
+        bool isSlope = leftHeight != rightHeight;
 
         // On a slope in the tile above, the upper edge belongs to that slope.
-        bool top = surface.IsSlope || terrain.GetMaterial(column, row + 1) is TileMaterial.Air or TileMaterial.Ledge;
+        bool top = isSlope || terrain.GetMaterial(column, row + 1) is TileMaterial.Air or TileMaterial.Ledge;
         bool bottom = terrain.GetShape(column, row - 1) != TileShape.Solid;
-        bool left = surface.LeftHeight == Full && terrain.GetRightHeight(column - 1, row) != Full;
-        bool right = surface.RightHeight == Full && terrain.GetLeftHeight(column + 1, row) != Full;
+        bool left = leftHeight == Full && terrain.GetRightHeight(column - 1, row) != Full;
+        bool right = rightHeight == Full && terrain.GetLeftHeight(column + 1, row) != Full;
 
         return new TileEdges(
             top,
             bottom,
             left,
             right,
-            TopLeftEnd: left && !surface.IsSlope && terrain.GetLeftHeight(column, row + 1) == 0,
-            TopRightEnd: right && !surface.IsSlope && terrain.GetRightHeight(column, row + 1) == 0,
-            UpperLeftCorner: surface.LeftHeight == Full && !left
+            TopLeftEnd: left && !isSlope && terrain.GetLeftHeight(column, row + 1) == 0f,
+            TopRightEnd: right && !isSlope && terrain.GetRightHeight(column, row + 1) == 0f,
+            UpperLeftCorner: leftHeight == Full && !left
                 && terrain.GetLeftHeight(column, row + 1) == Full && terrain.GetRightHeight(column - 1, row + 1) != Full,
-            UpperRightCorner: surface.RightHeight == Full && !right
+            UpperRightCorner: rightHeight == Full && !right
                 && terrain.GetRightHeight(column, row + 1) == Full && terrain.GetLeftHeight(column + 1, row + 1) != Full,
-            LowerLeftCorner: surface.LeftHeight > 0 && !left && !bottom && terrain.GetRightHeight(column - 1, row - 1) != Full,
-            LowerRightCorner: surface.RightHeight > 0 && !right && !bottom && terrain.GetLeftHeight(column + 1, row - 1) != Full);
+            LowerLeftCorner: leftHeight > 0f && !left && !bottom && terrain.GetRightHeight(column - 1, row - 1) != Full,
+            LowerRightCorner: rightHeight > 0f && !right && !bottom && terrain.GetLeftHeight(column + 1, row - 1) != Full);
     }
 
     /// <summary>Loose earth has an edge around it everywhere, also toward hard ground, so that its shape is always clear.</summary>
