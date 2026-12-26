@@ -171,7 +171,7 @@ dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 
 The export produces `games/StarCatch/release/StarCatch.zip`. Players can run the packaged game without installing the engine, SDK or native dependencies.
 
-Follow the [manual](docs/man/README.md) for a complete walkthrough, the [AI guide](docs/man/AI-Guide.md) for examples and [Exporting a game](docs/man/Exporting.md) for packaging and licensing requirements.
+Follow the [manual](docs/man/README.md) for a complete walkthrough, the [AI guide](docs/man/AI-Guide.md) for examples, [Command line tool](docs/man/Command-Line.md) for every command and [Exporting a game](docs/man/Exporting.md) for packaging and licensing requirements.
 
 ## Repository structure
 
@@ -205,6 +205,7 @@ Some graphics tests require a suitable graphics card and are skipped when the re
 | Resource | What it covers |
 |---|---|
 | [Manual](docs/man/README.md) | Building your first game and using engine features |
+| [Command line tool](docs/man/Command-Line.md) | Every command, with an example of each |
 | [AI guide](docs/man/AI-Guide.md) | Engine examples and workflow for AI coding assistants and developers |
 | [Engine design](docs/dev/Engine-Design.md) | Architecture, design decisions and implementation steps |
 | [Development](docs/dev/DEVELOPMENT.md) | Building, testing, exporting and contributing to the engine |

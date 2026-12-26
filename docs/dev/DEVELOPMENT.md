@@ -195,7 +195,7 @@ The run command plays a game much faster than real time, with a recording or a s
 dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
 ```
 
-The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. `dotnet run --project tools/Shvlchck.Cli -- help` lists the options, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
+The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. [The command line tool](../man/Command-Line.md) lists the options and every other command, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
 A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
