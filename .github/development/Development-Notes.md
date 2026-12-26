@@ -6,28 +6,70 @@
 
 </div>
 
-## End of interation cycle
+## Iteration cycles
 
+### End of xx.xx.x.X release
 
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
 
-
-### Documentation updates
-
-Let's also start a new thread to update the following documentation (if it needs to be updated):
-
-* repo README.md
-* `docs/`
-
+- The repository README.md
+- `docs/`
   - `CHANGELOG.md`
   - `FAQ.md`
   - `KNOWN-ISSUES.md`
   - `NOTICES.md`
   - `ROADMAP.md`
   - `TROUBLESHOOTING.md`
+- Release notes (`docs/rn/rnX.X.md`)
+```
 
-* Release notes (`docs/rn/rn0.0.md`)
-* docs/dev/*
-* docs/man/*`
+### End of xx.xx.X.x release
+
+```text
+Start a new thread for a quick code review.
+```
+
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
+
+- The repository README.md
+- `docs/`
+  - `CHANGELOG.md`
+  - `FAQ.md`
+  - `KNOWN-ISSUES.md`
+  - `NOTICES.md`
+  - `ROADMAP.md`
+  - `TROUBLESHOOTING.md`
+- Release notes (`docs/rn/rnX.X.md`)
+- docs/dev/*
+- docs/man/*`
+```
+
+### End of xx.XX.x.x release
+
+```text
+Start a new thread for an in-depth code review.
+
+- Verify all classes/methods/variable have descriptive names
+- Verify all components have XML documentation
+- Verify classes don't have a trailing blank line
+- Verify all classes you've written have the following header (with a timestamp for the last time code and documentation was changed.):
+```
+YYMMDD_code
+YYMMDD_documentation
+```
+
+```
+
+```text
+Start a new thread to update the following documentation (if it needs to be updated):
+
+```
+
+
+
+> Also have ChatGPT Astra do a code review
 
 ### Other
 
