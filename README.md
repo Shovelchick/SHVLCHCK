@@ -10,9 +10,7 @@
   ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)&nbsp;
   ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey)&nbsp;
 
-  <h1>SHVLCHCK</h1>
-
-  <strong>An AI-First Game Engine</strong>
+  <h1>An AI-First Game Engine</h1>
 
   [MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[AI GUIDE](docs/man/AI-Guide.md)&nbsp;&bull;&nbsp;[GAMES](games/README.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
 
@@ -22,13 +20,13 @@
 
 ## About SHVLCHCK
 
-SHVLCHCK is an open source, code-first game engine for building 2D and 3D desktop games with C# and .NET 11. It uses [SDL3](https://www.libsdl.org/) for access to windows, input, sound and graphics, and provides its own game-facing libraries and tools.
+SHVLCHCK is an open source, code-first game engine for building 2D and 3D desktop games with C# and .NET 11.
 
-There is no editor to learn. A game is a C# program with its rules in code and its settings, levels, pictures and sounds in external data files. The engine handles common tasks such as the game loop, drawing, input, audio, data validation and packaging, while the game decides how it plays.
+There is no editor to learn.
+
+A game is a C# program with its rules in code and its settings, levels, pictures and sounds in external data files. The engine handles common tasks such as the game loop, drawing, input, audio, data validation and packaging, while the game decides how it plays.
 
 SHVLCHCK is designed for AI models to write and test games, as well as for programmers who prefer working in code.
-
-**Development status:** Early development, currently version 26.12.0.8. The engine is being built around real games and test programs. Its APIs and data formats can still change.
 
 <div align="center">
 
