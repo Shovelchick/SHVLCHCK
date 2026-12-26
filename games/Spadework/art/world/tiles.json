@@ -1,0 +1,18 @@
+{
+  "$schema": "../schemas/tiles.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "ground": {
+    "stoneWidth": 16,
+    "stoneHeight": 8,
+    "visibleStones": 0.3,
+    "grassDepth": 5,
+    "grassFringe": 4,
+    "bladeHeight": 3,
+    "blades": 0.45,
+    "shadowDepth": 4,
+    "edgeThickness": 4
+  },
+  "looseEarth": { "clodWidth": 8, "clodHeight": 8, "visibleClods": 0.45, "pebbles": 0.16, "crumbDepth": 3 },
+  "ledge": { "thickness": 9, "plankLength": 64, "ironWidth": 5 }
+}

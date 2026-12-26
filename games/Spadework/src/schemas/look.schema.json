@@ -36,154 +36,73 @@
       "additionalProperties": false
     },
     "background": {
-      "description": "The layers of hills behind the level, from the farthest one to the nearest.",
+      "description": "The pictures behind the level, from the farthest one to the nearest. The color of the farthest one at its upper left corner is also the color of the air above it.",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
           "speed": {
-            "description": "How fast the layer moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, and with 1 it moves like the level itself.",
+            "description": "How fast the picture moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, and with 1 it moves like the level itself.",
             "type": "number",
             "minimum": 0,
             "maximum": 1
           },
-          "color": {
-            "description": "The color of the hills. Farther ones look right when they are closer to the color of the air.",
+          "picture": {
+            "description": "The picture. It is repeated from one side of the level to the other.",
             "type": "string",
-            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-            "format": "color-hex"
-          },
-          "tilesWide": {
-            "description": "The width of the picture in tiles. It is repeated from one side of the level to the other.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 64
-          },
-          "groundHeight": {
-            "description": "The height of the ground between the hills, in tiles.",
-            "type": "number",
-            "minimum": 0,
-            "maximum": 30
-          },
-          "hills": {
-            "description": "The hills. They can overlap.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "middle": {
-                  "description": "Where the middle of the hill is, in tiles from the left edge of the picture.",
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 64
-                },
-                "tilesWide": {
-                  "description": "The width of the hill, in tiles.",
-                  "type": "number",
-                  "minimum": 0.5,
-                  "maximum": 64
-                },
-                "tilesHigh": {
-                  "description": "The height of the hill above the ground of the layer, in tiles.",
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 30
-                }
-              },
-              "required": [
-                "middle",
-                "tilesWide",
-                "tilesHigh"
-              ],
-              "additionalProperties": false
-            }
+            "x-dataFile": ".png"
           }
         },
         "required": [
           "speed",
-          "color",
-          "tilesWide",
-          "groundHeight",
-          "hills"
+          "picture"
         ],
         "additionalProperties": false
       }
     },
     "tiles": {
-      "description": "The tiles.",
+      "description": "The pictures of the tiles and decorations.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "decorations": {
+      "description": "The plants and other things that only look nice.",
       "type": "object",
       "properties": {
-        "pixels": {
-          "description": "How many pixels a tile is wide and high.",
+        "mostShift": {
+          "description": "How far a decoration can stand away from the middle of its place, in pixels of the art.",
           "type": "integer",
-          "minimum": 4,
-          "maximum": 256
-        },
-        "air": {
-          "description": "The color of the air behind everything, and of everything around the level.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "solid": {
-          "description": "The color of solid ground.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "slope": {
-          "description": "The color of slopes.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "ledge": {
-          "description": "The color of ledges, which hold only what comes from above.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "ledgeThickness": {
-          "description": "How thick a ledge looks, in tiles. It holds only at its top.",
-          "type": "number",
-          "minimum": 0.05,
-          "maximum": 1
-        },
-        "grid": {
-          "description": "The color of the thin lines between the tiles, which help to measure jumps.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "gridStrength": {
-          "description": "How strong the thin lines on the ground are. With 0 there are none, and with 1 nothing shines through.",
-          "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 64
         },
-        "gridStrengthInAir": {
-          "description": "How strong the thin lines in the air are.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
+        "kinds": {
+          "description": "How often each decoration grows. The first one that wants to grow at a place and has room there does, so large ones should come first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "The name of the decoration in the file with the tiles.",
+                "type": "string"
+              },
+              "chance": {
+                "description": "On how many of the tiles it wants to grow, from 0 for none to 1 for all.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "name",
+              "chance"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
-        "pixels",
-        "air",
-        "solid",
-        "slope",
-        "ledge",
-        "ledgeThickness",
-        "grid",
-        "gridStrength",
-        "gridStrengthInAir"
+        "mostShift",
+        "kinds"
       ],
       "additionalProperties": false
     },
@@ -292,6 +211,19 @@
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
+        "helpShadowColor": {
+          "description": "The color of the shadow of the help, so that it can be read in front of everything.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "helpShadowDistance": {
+          "description": "How far the shadow of the help is moved to the right and down, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
         "noticeColor": {
           "description": "The color of a short notice.",
           "type": "string",
@@ -337,6 +269,8 @@
         "lineHeight",
         "margin",
         "helpColor",
+        "helpShadowColor",
+        "helpShadowDistance",
         "noticeColor",
         "mistakeColor",
         "panel",
@@ -353,6 +287,7 @@
     "view",
     "background",
     "tiles",
+    "decorations",
     "animationScreen",
     "texts"
   ],

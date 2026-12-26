@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <!-- Pictures that a person has checked, and the look, level and camera that they were made with. -->
+    <!-- Pictures that a person has checked, and the look, world, level and camera that they were made with. -->
     <None Include="Pictures/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The recorded tour, and copies of the data files that it was made with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
@@ -14,6 +14,9 @@
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Spadework/src/data/animations/*"
           Link="Recordings/data/animations/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Spadework/src/data/tiles/*"
+          Link="Recordings/data/tiles/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Spadework/src/data/art/*"
           Link="Recordings/data/art/%(Filename)%(Extension)"

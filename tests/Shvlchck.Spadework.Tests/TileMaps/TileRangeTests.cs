@@ -5,26 +5,22 @@ namespace Shvlchck.Spadework.Tests.TileMaps;
 
 public sealed class TileRangeTests
 {
-    private static readonly TileMap Map = new(new TileShape[30, 20], []);
-
     [Fact]
     public void ItHasEveryTileThatTheAreaTouches()
     {
-        Assert.Equal(new TileRange(4, 9, 2, 6), TileRange.Find(Map, new Vector2(4.9f, 2f), new Vector2(9.1f, 7f)));
+        Assert.Equal(new TileRange(4, 9, 2, 6), TileRange.Find(new Vector2(4.9f, 2f), new Vector2(9.1f, 7f)));
+    }
+
+    /// <summary>The picture can show more than the level, and the ground goes on there.</summary>
+    [Fact]
+    public void ItGoesOnOutsideTheMap()
+    {
+        Assert.Equal(new TileRange(-3, 1, -1, 0), TileRange.Find(new Vector2(-2.5f, -0.5f), new Vector2(1.5f, 1f)));
     }
 
     [Fact]
-    public void ItEndsAtTheEdgesOfTheMap()
+    public void ItGrowsOnEverySide()
     {
-        Assert.Equal(new TileRange(0, 29, 0, 19), TileRange.Find(Map, new Vector2(-3f, -0.5f), new Vector2(40f, 25f)));
-    }
-
-    [Fact]
-    public void BesideTheMapItIsEmpty()
-    {
-        TileRange range = TileRange.Find(Map, new Vector2(31f, 22f), new Vector2(40f, 25f));
-
-        Assert.True(range.LastColumn < range.FirstColumn);
-        Assert.True(range.LastRow < range.FirstRow);
+        Assert.Equal(new TileRange(2, 11, 0, 8), new TileRange(4, 9, 2, 6).Grow(2));
     }
 }

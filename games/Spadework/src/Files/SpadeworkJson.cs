@@ -15,4 +15,5 @@ namespace Shvlchck.Games.Spadework.Files;
 [JsonSerializable(typeof(LevelListFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(ScrollingCameraSettings))]
+[JsonSerializable(typeof(TilePicturesEntry))]
 internal sealed partial class SpadeworkJson : JsonSerializerContext;

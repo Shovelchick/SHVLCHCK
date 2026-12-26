@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "background",
+  "description": "The pictures behind a level, in pixels. Each one is repeated to the side. How fast they scroll is in look.json of the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "pictures": {
+      "description": "The pictures by name. A picture 'far' becomes art/far.png in the data of the game.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "The width. The picture is repeated after it, so a window that is wider shows the same hills twice.",
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 4096
+          },
+          "height": {
+            "description": "The height.",
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 4096
+          },
+          "seed": {
+            "description": "Another number gives other trees and clouds.",
+            "type": "integer"
+          },
+          "sky": {
+            "description": "The sky behind everything. Without it, the picture is see-through above the hills.",
+            "type": "object",
+            "properties": {
+              "material": {
+                "description": "The name of the material in colors.json. 'light' is at the horizon, then come 'middle', 'dark' and at the top 'line'.",
+                "type": "string"
+              },
+              "horizon": {
+                "description": "The height up to which the sky has the color of the horizon.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4096
+              },
+              "top": {
+                "description": "The height from which on it has the color of the top. The color of all the air above the picture is the same.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              }
+            },
+            "required": [
+              "material",
+              "horizon",
+              "top"
+            ],
+            "additionalProperties": false
+          },
+          "clouds": {
+            "description": "The clouds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "description": "The name of the material in colors.json.",
+                  "type": "string"
+                },
+                "x": {
+                  "description": "Where its middle is, from the left.",
+                  "type": "integer"
+                },
+                "y": {
+                  "description": "Where its lower side is.",
+                  "type": "integer"
+                },
+                "width": {
+                  "description": "The width.",
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 1000
+                },
+                "height": {
+                  "description": "The height.",
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "material",
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ridges": {
+            "description": "The rows of hills, from the farthest to the nearest.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "description": "The name of the material in colors.json.",
+                  "type": "string"
+                },
+                "height": {
+                  "description": "The usual height.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4096
+                },
+                "waves": {
+                  "description": "The waves that make hills of it. They are added up.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "times": {
+                        "description": "How many hills there are in the picture. A whole number, so that the edges fit.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "height": {
+                        "description": "How far they go up and down.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "shift": {
+                        "description": "How far they are moved to the right, where 1 is a whole hill with its valley.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "times",
+                      "height",
+                      "shift"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "rim": {
+                  "description": "How thick the light at the upper edge is.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "darkBelow": {
+                  "description": "How far below its upper edge a hill has become dark.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                },
+                "trees": {
+                  "description": "The trees on the hills. Left out, there are none.",
+                  "type": "object",
+                  "properties": {
+                    "material": {
+                      "description": "The name of the material in colors.json.",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "What the trees look like.",
+                      "enum": [
+                        "round",
+                        "pointed"
+                      ]
+                    },
+                    "distance": {
+                      "description": "How far apart they usually are.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 1000
+                    },
+                    "share": {
+                      "description": "How many of the places have a tree, from 0 to 1.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "leastHeight": {
+                      "description": "The height of the smallest tree.",
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 500
+                    },
+                    "mostHeight": {
+                      "description": "The height of the largest tree.",
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 500
+                    }
+                  },
+                  "required": [
+                    "material",
+                    "kind",
+                    "distance",
+                    "share",
+                    "leastHeight",
+                    "mostHeight"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "material",
+                "height",
+                "waves",
+                "rim",
+                "darkBelow"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "seed",
+          "clouds",
+          "ridges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "pictures"
+  ],
+  "additionalProperties": false
+}

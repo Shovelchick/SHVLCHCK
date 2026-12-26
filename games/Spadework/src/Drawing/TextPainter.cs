@@ -26,7 +26,17 @@ internal sealed class TextPainter(TextsLook look, ViewLook view, Font font, Spri
 
     public void DrawHelp(Frame frame, string content)
     {
-        frame.DrawOnScreen(CreateText(frame.ScreenSize, content, look.HelpColor, look.Margin, DrawLayer.Help));
+        Text text = CreateText(frame.ScreenSize, content, look.HelpColor, look.Margin, DrawLayer.Help);
+        float shadowDistance = look.HelpShadowDistance * FindTileSize(frame.ScreenSize);
+
+        // The help stands in front of the bright sky as well as in front of dark ground.
+        frame.DrawOnScreen(text with
+        {
+            Position = text.Position + new Vector3(shadowDistance, shadowDistance, 0f),
+            Color = look.HelpShadowColor,
+            Layer = DrawLayer.HelpShadow,
+        });
+        frame.DrawOnScreen(text);
     }
 
     public void DrawNotice(Frame frame, Notice notice)

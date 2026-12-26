@@ -52,7 +52,7 @@ internal static class Plate
         }
     }
 
-    private static bool IsInside(Vector2[] corners, Vector2 place)
+    public static bool IsInside(Vector2[] corners, Vector2 place)
     {
         bool isInside = false;
 
@@ -72,7 +72,7 @@ internal static class Plate
         return isInside;
     }
 
-    private static bool IsNearLine(Vector2[] line, Vector2 place, float radius)
+    public static bool IsNearLine(Vector2[] line, Vector2 place, float radius)
     {
         for (int index = 0; index + 1 < line.Length; index++)
         {

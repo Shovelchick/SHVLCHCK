@@ -2,38 +2,26 @@
   "formatVersion": 1,
   "view": { "tilesWide": 20, "tilesHigh": 11.25 },
   "background": [
-    {
-      "speed": 0.2,
-      "color": "#5a6d86",
-      "tilesWide": 24,
-      "groundHeight": 3.5,
-      "hills": [
-        { "middle": 5, "tilesWide": 13, "tilesHigh": 3.5 },
-        { "middle": 13, "tilesWide": 9, "tilesHigh": 2 },
-        { "middle": 19, "tilesWide": 11, "tilesHigh": 4.5 }
-      ]
-    },
-    {
-      "speed": 0.5,
-      "color": "#42566a",
-      "tilesWide": 20,
-      "groundHeight": 2,
-      "hills": [
-        { "middle": 3, "tilesWide": 9, "tilesHigh": 2 },
-        { "middle": 11, "tilesWide": 12, "tilesHigh": 3 }
-      ]
-    }
+    { "speed": 0.2, "picture": "art/far.png" },
+    { "speed": 0.5, "picture": "art/near.png" }
   ],
-  "tiles": {
-    "pixels": 32,
-    "air": "#4d5f77",
-    "solid": "#8a6a4a",
-    "slope": "#b08a52",
-    "ledge": "#6fa36a",
-    "ledgeThickness": 0.2,
-    "grid": "#000000",
-    "gridStrength": 0.15,
-    "gridStrengthInAir": 0.06
+  "tiles": "tiles/world.json",
+  "decorations": {
+    "mostShift": 8,
+    "kinds": [
+      { "name": "tree", "chance": 0.05 },
+      { "name": "stump", "chance": 0.03 },
+      { "name": "bush", "chance": 0.07 },
+      { "name": "boulder", "chance": 0.04 },
+      { "name": "fern", "chance": 0.08 },
+      { "name": "bluebells", "chance": 0.08 },
+      { "name": "daisies", "chance": 0.1 },
+      { "name": "mushrooms", "chance": 0.04 },
+      { "name": "pebbles", "chance": 0.05 },
+      { "name": "tall-grass", "chance": 0.3 },
+      { "name": "vine", "chance": 0.2 },
+      { "name": "roots", "chance": 0.3 }
+    ]
   },
   "animationScreen": {
     "background": "#5b7189",
@@ -51,7 +39,9 @@
     "font": "fonts/plain.json",
     "lineHeight": 0.42,
     "margin": 0.2,
-    "helpColor": "#eef2f8",
+    "helpColor": "#ffffff",
+    "helpShadowColor": "#1c2a33",
+    "helpShadowDistance": 0.04,
     "noticeColor": "#d8f0c8",
     "mistakeColor": "#ffc2b0",
     "panel": "#10141e",

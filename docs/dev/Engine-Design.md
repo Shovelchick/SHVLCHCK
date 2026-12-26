@@ -928,7 +928,7 @@ The editor was looked at again on 2026-12-25, in version 0.9.13.0 with format nu
 
 ## The platformer
 
-The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 27, its hero runs and jumps through a long test level. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, and [What step 27 settled](#what-step-27-settled) about the camera and the background.
+The fourth game, planned on 2026-12-25. csb agreed that a small platformer comes after the jukebox, answered [five questions](#csbs-answers) about it and approved the plan on the same day. Steps 25 to 33 build it. Since step 28, its hero runs and jumps through a long test level with drawn ground, plants and hills. [What step 25 settled](#what-step-25-settled) is about how she moves, [What step 26 settled](#what-step-26-settled) about how she is drawn, [What step 27 settled](#what-step-27-settled) about the camera, and [What step 28 settled](#what-step-28-settled) about the world around her.
 
 The game is called **Spadework**: it means digging, and also the hard work that comes first. csb left the name to Claude and asked for a title without a subtitle. A web search on 2026-12-25 found no well-known game with it, only books and small apps. It was not a trademark search. The project is called `Spadework` too.
 
@@ -1120,8 +1120,8 @@ Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [P
 **The picture**
 
 - **Only tiles in view are drawn.** `TileRange` works out which ones, and a test counts them. The long level has 5,440 tiles, and a window of 1280 by 720 needs at most 258 sprites.
-- **Two layers of hills scroll at 0.2 and 0.5 of the speed.** Each is one picture that repeats to the side, drawn by the game from a few numbers in `look.json`. Step 28 replaces them with real pictures. A test looks for gaps between two copies in every picture of a run.
-- **The air is see-through now,** with a faint grid, so that the hills show.
+- **Two layers of hills scroll at 0.2 and 0.5 of the speed.** Each is one picture that repeats to the side, drawn by the game from a few numbers in `look.json`. Step 28 replaced them with real pictures. A test looks for gaps between two copies in every picture of a run.
+- **The air is see-through now,** so that the hills show. Its faint grid is gone since step 28.
 - **The help and the messages are texts on the screen,** at the size of the window.
 
 **The levels**
@@ -1134,6 +1134,34 @@ Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [P
 **A small leak was found.** A test of the whole picture showed that each step made 40 to 80 bytes of garbage, from going through a list of moments in `AnimationPlayer` since step 26. It makes none now.
 
 **What only csb can say** is whether the camera feels right. Its values are guesses, and nobody has watched it in a window yet.
+
+### What step 28 settled
+
+Step 28 drew the world on 2026-12-25. [The manual](../../games/Spadework/docs/manual.md#change-how-the-world-looks) says how to change a color.
+
+**The pictures** (`art/Scenery/` in the game, described in `art/world/`)
+
+- **One program draws the hero and the world.** The world has its own text files: colors, tiles, decorations and backgrounds. Like the hero, everything is drawn in four tones of a material, with light from the upper right.
+- **A tile is a body with edges on top of it.** The body is a pattern that repeats after 4 by 4 tiles, so it has no seam and the same stone is not in every tile. Grass, walls, lower edges and corners are pieces of their own.
+- **The depth of the grass is measured straight down from the line of the ground.** So the grass of a slope fits that of the next tile, whatever its shape. On a steep slope it reaches into the tile below.
+- **Loose earth is light, warm and full of clods,** and nothing grows on it. It has a line all around it, also toward hard ground, so its shape is always clear. A test asks for at least twice the contrast of hard ground.
+- **The backgrounds are pale and hazy.** The hero has an almost black line around her, and a test asks for a contrast of more than 4.5 between that line and every color behind the level.
+- **The far picture is 1024 by 896 pixels,** with the sky, clouds and two rows of hills. The near one is 896 by 224, with hills and trees, and see-through above. Above the far picture, the air has the color of its upper left corner, so a window of any height shows one sky.
+
+**The game**
+
+- **The edges are chosen while drawing, from the neighbors as they are at that moment.** `TileEdges` does it. Nothing is stored, so a tile that is dug away changes the edges around it by itself.
+- **Loose earth is a mark in the legend,** `loose-earth`, on a solid tile. The levels use `%` for it. Moving does not know about it. On any other shape it is an error with file, line and column.
+- **Plants grow by themselves.** Where they stand follows only from the place and the chances in `look.json`, so a level always looks the same and nobody has to draw them into it. They need flat hard ground and enough air, and are drawn behind the ground and the hero.
+- **The ground goes on outside a level that is smaller than the window.** That is only a picture and holds nobody.
+- **The help has a shadow,** because it now stands in front of a bright sky.
+- `TilePictures` and `HillPicture` are gone, with their numbers in `look.json`.
+
+**What step 29 has to know:** hard ground that is uncovered by digging gets grass on top, like all other ground. If that looks wrong, it needs an upper edge without grass. `Level.LooseEarth` says which tiles can be dug, and it never changes yet.
+
+**How it was tested:** tests draw all pictures again and compare them with the saved ones, look for seams in the backgrounds and the ground, and compare the drawn slopes with the ground that holds her. Each case of the edges has a small map. The saved pictures at five window sizes are new, and the tour of step 25 and the run of the automatic player end as before.
+
+**What only csb can say** is whether the world looks good.
 
 ***
 
@@ -1227,7 +1255,7 @@ When a step is finished, say **"Start the next step on a new thread"** in the pr
 | [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh |
 | [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
 | [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high |
-| [28. Draw her world](#step-28-draw-her-world) | Next | Ground, soft earth and backgrounds | Opus 5.6 | medium |
+| [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium |
 | [29. Dig and dodge](#step-29-dig-and-dodge) | Waiting | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
 | [30. Build the levels](#step-30-build-the-levels) | Waiting | Three levels to win | Sonnet 5.6 | high |
 | [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | high |
@@ -2066,6 +2094,8 @@ The looks change, and moving must not: the recordings of earlier steps still end
 Done when csb can play it on Windows with the art. In your report, show enlarged pictures of the tiles and one screen of the game, and say how to change a color. csb judges the art.
 ```
 
+**Result:** done on 2026-12-25, except that csb has yet to judge the art. A program draws the ground, slopes, ledges, loose earth, 12 kinds of plants and stones, and two backgrounds from text files. Moving did not change, and all tests pass. [What step 28 settled](#what-step-28-settled) has the decisions.
+
 ### Step 29: Dig and dodge
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** digging and moving platforms change the collisions of step 25.
@@ -2073,7 +2103,7 @@ Done when csb can play it on Windows with the art. In your report, show enlarged
 ```text
 Do step 29 of the SHVLCHCK game engine: give the platformer things to do.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework, with art and animations.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework, with art and animations. "What step 28 settled" says how loose earth is marked and drawn, and what digging has to watch out for.
 
 Build in the game:
 - Digging loose earth in front of her, at her feet or chest, or below her. It takes a moment, shows in the animation and leaves the level changed until it restarts. Her animations dig-front, dig-below and hurt exist already, with a moment dig when the blade hits the earth. HeroAnimator does not choose them yet.

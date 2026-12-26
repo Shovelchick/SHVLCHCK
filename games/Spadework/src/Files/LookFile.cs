@@ -14,21 +14,30 @@ internal sealed record LookFile
     public static LookFile Read(GameData data)
     {
         LookFile look = data.Read(FileName, Format);
-        IReadOnlyList<int> slownesses = look.AnimationScreen.Slownesses;
 
-        return slownesses.Count == 0 || slownesses.Any(slowness => slowness < 1)
-            ? throw DataMistake.In(FileName, "'slownesses' needs at least one number, and each one must be 1 or more.")
+        if (look.AnimationScreen.Slownesses.Count == 0 || look.AnimationScreen.Slownesses.Any(slowness => slowness < 1))
+        {
+            throw DataMistake.In(FileName, "'slownesses' needs at least one number, and each one must be 1 or more.");
+        }
+
+        return look.Background.Count == 0
+            ? throw DataMistake.In(FileName, "'background' needs at least one picture, because it also gives the air its color.")
             : look;
     }
 
     [DataValue("How much of a level should be visible. Because pixel art is enlarged only by whole numbers, it can be up to a tenth less in some windows, and more in others.")]
     public required ViewLook View { get; init; }
 
-    [DataValue("The layers of hills behind the level, from the farthest one to the nearest.")]
+    [DataValue(
+        "The pictures behind the level, from the farthest one to the nearest. The color of the farthest one at its upper left corner is "
+            + "also the color of the air above it.")]
     public required IReadOnlyList<BackgroundLayerLook> Background { get; init; }
 
-    [DataValue("The tiles.")]
-    public required TilesLook Tiles { get; init; }
+    [DataValue("The pictures of the tiles and decorations.", FileExtension = ".json")]
+    public required string Tiles { get; init; }
+
+    [DataValue("The plants and other things that only look nice.")]
+    public required DecorationsLook Decorations { get; init; }
 
     [DataValue("The screen that shows each animation on its own, while the game is being made.")]
     public required AnimationScreenLook AnimationScreen { get; init; }
@@ -47,74 +56,40 @@ internal sealed record ViewLook
     public required float TilesHigh { get; init; }
 }
 
-/// <summary>One layer of plain hills behind the level.</summary>
+/// <summary>One picture behind the level.</summary>
 internal sealed record BackgroundLayerLook
 {
     [DataValue(
-        "How fast the layer moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, "
+        "How fast the picture moves when the view moves, compared to the level. With 0 it stands still, as if it were very far away, "
             + "and with 1 it moves like the level itself.",
         Minimum = 0,
         Maximum = 1)]
     public required float Speed { get; init; }
 
-    [DataValue("The color of the hills. Farther ones look right when they are closer to the color of the air.")]
-    public required Color Color { get; init; }
-
-    [DataValue("The width of the picture in tiles. It is repeated from one side of the level to the other.", Minimum = 1, Maximum = 64)]
-    public required int TilesWide { get; init; }
-
-    [DataValue("The height of the ground between the hills, in tiles.", Minimum = 0, Maximum = 30)]
-    public required float GroundHeight { get; init; }
-
-    [DataValue("The hills. They can overlap.")]
-    public required IReadOnlyList<HillLook> Hills { get; init; }
+    [DataValue("The picture. It is repeated from one side of the level to the other.", FileExtension = ".png")]
+    public required string Picture { get; init; }
 }
 
-/// <summary>One hill of a background layer.</summary>
-internal sealed record HillLook
+/// <summary>How the plants and other things grow in a level.</summary>
+internal sealed record DecorationsLook
 {
-    [DataValue("Where the middle of the hill is, in tiles from the left edge of the picture.", Minimum = 0, Maximum = 64)]
-    public required float Middle { get; init; }
-
-    [DataValue("The width of the hill, in tiles.", Minimum = 0.5, Maximum = 64)]
-    public required float TilesWide { get; init; }
-
-    [DataValue("The height of the hill above the ground of the layer, in tiles.", Minimum = 0, Maximum = 30)]
-    public required float TilesHigh { get; init; }
-}
-
-/// <summary>The look of the tiles.</summary>
-internal sealed record TilesLook
-{
-    [DataValue("How many pixels a tile is wide and high.", Minimum = 4, Maximum = 256)]
-    public required int Pixels { get; init; }
-
-    [DataValue("The color of the air behind everything, and of everything around the level.")]
-    public required Color Air { get; init; }
-
-    [DataValue("The color of solid ground.")]
-    public required Color Solid { get; init; }
-
-    [DataValue("The color of slopes.")]
-    public required Color Slope { get; init; }
-
-    [DataValue("The color of ledges, which hold only what comes from above.")]
-    public required Color Ledge { get; init; }
-
-    [DataValue("How thick a ledge looks, in tiles. It holds only at its top.", Minimum = 0.05, Maximum = 1)]
-    public required float LedgeThickness { get; init; }
-
-    [DataValue("The color of the thin lines between the tiles, which help to measure jumps.")]
-    public required Color Grid { get; init; }
+    [DataValue("How far a decoration can stand away from the middle of its place, in pixels of the art.", Minimum = 0, Maximum = 64)]
+    public required int MostShift { get; init; }
 
     [DataValue(
-        "How strong the thin lines on the ground are. With 0 there are none, and with 1 nothing shines through.",
-        Minimum = 0,
-        Maximum = 1)]
-    public required float GridStrength { get; init; }
+        "How often each decoration grows. The first one that wants to grow at a place and has room there does, so large ones should "
+            + "come first.")]
+    public required IReadOnlyList<DecorationChance> Kinds { get; init; }
+}
 
-    [DataValue("How strong the thin lines in the air are.", Minimum = 0, Maximum = 1)]
-    public required float GridStrengthInAir { get; init; }
+/// <summary>How often a decoration grows.</summary>
+internal sealed record DecorationChance
+{
+    [DataValue("The name of the decoration in the file with the tiles.")]
+    public required string Name { get; init; }
+
+    [DataValue("On how many of the tiles it wants to grow, from 0 for none to 1 for all.", Minimum = 0, Maximum = 1)]
+    public required float Chance { get; init; }
 }
 
 /// <summary>The screen that shows each animation on its own.</summary>
@@ -168,6 +143,12 @@ internal sealed record TextsLook
 
     [DataValue("The color of the help.")]
     public required Color HelpColor { get; init; }
+
+    [DataValue("The color of the shadow of the help, so that it can be read in front of everything.")]
+    public required Color HelpShadowColor { get; init; }
+
+    [DataValue("How far the shadow of the help is moved to the right and down, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float HelpShadowDistance { get; init; }
 
     [DataValue("The color of a short notice.")]
     public required Color NoticeColor { get; init; }

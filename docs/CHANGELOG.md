@@ -16,7 +16,7 @@ This covers versions 26.12.0.1 to 26.12.0.8.
 
 | Version | What it brought |
 |---|---|
-| 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first three steps of Spadework with crisp pixel art and the command line tool page |
+| 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first four steps of Spadework with crisp pixel art and the command line tool page |
 | 26.12.0.7 | Music with an intro, songs of the Soundtrack Editor that sound as in the editor, and a first jukebox |
 | 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |
 | 26.12.0.5 | Menus and physics in the engine, smooth edges, and Marble Run finished with sounds, scenery and a download |
@@ -37,7 +37,7 @@ This covers versions 26.12.0.1 to 26.12.0.8.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Breakout, Paddle Duel, Marble Run and Jukebox, the Starter game and three test programs.
-- Spadework, a 2D platformer that is not finished. So far, its hero runs and jumps through a long test level.
+- Spadework, a 2D platformer that is not finished. So far, its hero runs and jumps through a long test level with drawn ground, plants and hills.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

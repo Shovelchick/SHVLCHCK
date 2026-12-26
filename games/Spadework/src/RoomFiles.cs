@@ -10,19 +10,46 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Camera">How the view follows the hero.</param>
 /// <param name="Hero">The hero, and when which of her animations shows.</param>
 /// <param name="Look">How everything looks.</param>
+/// <param name="Tiles">The pictures of the tiles and decorations.</param>
+/// <param name="Background">The pictures behind the level, from the farthest one to the nearest.</param>
 /// <param name="Levels">All levels. The first one starts the game.</param>
 internal sealed record RoomFiles(
-    CharacterFeel Feel, ScrollingCameraSettings Camera, HeroFile Hero, LookFile Look, IReadOnlyList<Level> Levels)
+    CharacterFeel Feel,
+    ScrollingCameraSettings Camera,
+    HeroFile Hero,
+    LookFile Look,
+    TilePicturesFile Tiles,
+    IReadOnlyList<BackgroundPicture> Background,
+    IReadOnlyList<Level> Levels)
 {
     /// <exception cref="ShvlchckException">Thrown when a file has mistakes.</exception>
     public static RoomFiles Read(GameData data, int stepsPerSecond)
     {
         CharacterFeel feel = FeelFile.Read(data, stepsPerSecond);
+        LookFile look = LookFile.Read(data);
+        TilePicturesFile tiles = TilePicturesFile.Read(data, look.Tiles);
+        CheckDecorations(look, tiles);
+
         return new RoomFiles(
             feel,
             CameraFile.Read(data),
             HeroFile.Read(data),
-            LookFile.Read(data),
+            look,
+            tiles,
+            [.. look.Background.Select(layer => BackgroundPicture.Read(data, layer))],
             [.. LevelListFile.Read(data).Select(fileName => Level.Read(data, fileName, feel.Size))]);
+    }
+
+    private static void CheckDecorations(LookFile look, TilePicturesFile tiles)
+    {
+        string? unknown = look.Decorations.Kinds
+            .Select(kind => kind.Name)
+            .FirstOrDefault(name => !tiles.Entry.Decorations.ContainsKey(name));
+
+        if (unknown is not null)
+        {
+            string known = string.Join(", ", tiles.Entry.Decorations.Keys);
+            throw DataMistake.In(LookFile.FileName, $"There is no decoration '{unknown}'. {look.Tiles} has {known}.");
+        }
     }
 }

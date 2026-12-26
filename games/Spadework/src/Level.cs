@@ -10,10 +10,12 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Name">The name of the level.</param>
 /// <param name="Map">The tiles.</param>
 /// <param name="Start">Where the character's feet are at first, in tiles from the lower left corner of the map.</param>
-internal sealed record Level(string Name, TileMap Map, Vector2 Start)
+/// <param name="LooseEarth">The tiles that a shovel can dig.</param>
+internal sealed record Level(string Name, TileMap Map, Vector2 Start, MarkedTiles LooseEarth)
 {
     private const string MapPath = "map";
     private const string StartMark = "start";
+    private const string LooseEarthMark = "loose-earth";
 
     /// <summary>Reads a level and checks what no schema can check.</summary>
     /// <param name="data">The game's data.</param>
@@ -28,19 +30,27 @@ internal sealed record Level(string Name, TileMap Map, Vector2 Start)
             ?? throw DataMistake.In(fileName, mistakes);
 
         List<TileMark> starts = [.. map.Marks.Where(mark => mark.Name == StartMark)];
-        mistakes = [.. FindUnknownMarks(map), .. FindMistakesOfStart(map, starts, characterSize, file)];
+        mistakes = [.. FindUnknownMarks(map), .. FindMistakesOfLooseEarth(map), .. FindMistakesOfStart(map, starts, characterSize, file)];
 
         return mistakes.Count == 0
-            ? new Level(entry.Name, map, GetFeet(starts[0]))
+            ? new Level(entry.Name, map, GetFeet(starts[0]), new MarkedTiles(map, LooseEarthMark))
             : throw DataMistake.In(fileName, mistakes);
     }
 
     private static IEnumerable<MapMistake> FindUnknownMarks(TileMap map)
     {
         return map.Marks
-            .Where(mark => mark.Name != StartMark)
+            .Where(mark => mark.Name is not (StartMark or LooseEarthMark))
             .Select(mark => new MapMistake(
-                mark.Place, $"The game does not know the mark '{mark.Name}'. Use '{StartMark}', or leave the mark out."));
+                mark.Place, $"The game does not know the mark '{mark.Name}'. Use '{StartMark}' or '{LooseEarthMark}', or leave the mark out."));
+    }
+
+    private static IEnumerable<MapMistake> FindMistakesOfLooseEarth(TileMap map)
+    {
+        return map.Marks
+            .Where(mark => mark.Name == LooseEarthMark && map.GetShape(mark.Column, mark.Row) != TileShape.Solid)
+            .Select(mark => new MapMistake(
+                mark.Place, $"The mark '{LooseEarthMark}' is only for tiles with the shape 'solid', because the shovel digs whole tiles."));
     }
 
     private static IEnumerable<MapMistake> FindMistakesOfStart(

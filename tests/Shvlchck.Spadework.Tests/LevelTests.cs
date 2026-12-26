@@ -73,6 +73,38 @@ public sealed class LevelTests : IDisposable
     }
 
     [Fact]
+    public void TilesWithTheMarkAreLooseEarth()
+    {
+        files.Change(FileName, "\"#\": { \"shape\": \"solid\" }", "\"#\": { \"shape\": \"solid\", \"mark\": \"loose-earth\" }");
+
+        Level level = Level.Read(files.Data, FileName, Size);
+
+        Assert.True(level.LooseEarth.Contains(0, 0));
+        Assert.False(level.LooseEarth.Contains(0, 1));
+        Assert.Equal(TileShape.Solid, level.Map.GetShape(0, 0));
+    }
+
+    [Fact]
+    public void OnlyAWholeTileCanBeLooseEarth()
+    {
+        files.Change(FileName, "{ \"shape\": \"ledge\" }", "{ \"shape\": \"ledge\", \"mark\": \"loose-earth\" }");
+
+        AssertMistake($"SPADEWORK1: {FileName}, line 22, column 10: The mark 'loose-earth' is only for tiles with the shape 'solid'");
+    }
+
+    /// <summary>The next steps need something to dig in both levels that players have.</summary>
+    [Theory]
+    [InlineData("levels/long-level.json")]
+    [InlineData(FileName)]
+    public void TheRealLevelsHaveLooseEarth(string fileName)
+    {
+        using GameData data = GameData.Open(typeof(SpadeworkGame).Assembly);
+        CharacterFeel feel = FeelFile.Read(data, data.ReadGameFile().StepsPerSecond);
+
+        Assert.Contains(Level.Read(data, fileName, feel.Size).Map.Marks, mark => mark.Name == "loose-earth");
+    }
+
+    [Fact]
     public void AllMistakesOfAMapAreListed()
     {
         files.Change(FileName, StartRow, ".S.rR#Ll.x#b..d##..");

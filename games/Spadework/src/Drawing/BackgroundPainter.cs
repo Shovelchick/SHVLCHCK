@@ -1,4 +1,5 @@
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
 
@@ -13,44 +14,47 @@ internal sealed class BackgroundPainter : IDisposable
     /// <summary>A power of two makes every place an exact number, so there is never a gap between two copies of a picture.</summary>
     private const float PlacesPerTile = 1024f;
 
-    private readonly IReadOnlyList<BackgroundLayerLook> layers;
-    private readonly SpriteSheet[] pictures;
+    private readonly (float Speed, SpriteSheet Sheet)[] layers;
 
-    /// <param name="layers">The layers, from the farthest one to the nearest.</param>
+    /// <param name="pictures">The layers, from the farthest one to the nearest.</param>
     /// <param name="pixelsPerTile">How many pixels make one tile.</param>
     /// <param name="graphics">Makes the pictures.</param>
-    public BackgroundPainter(IReadOnlyList<BackgroundLayerLook> layers, int pixelsPerTile, GraphicsDevice graphics)
+    public BackgroundPainter(IReadOnlyList<BackgroundPicture> pictures, int pixelsPerTile, GraphicsDevice graphics)
     {
-        this.layers = layers;
-        pictures = [.. layers.Select(layer => new SpriteSheet(
-            graphics.CreateTexture(HillPicture.Paint(layer, pixelsPerTile), TextureFilter.Pixelated), pixelsPerTile))];
+        Air = pictures[0].Picture.GetPixel(0, 0);
+        layers = [.. pictures.Select(layer => (
+            layer.Look.Speed,
+            new SpriteSheet(graphics.CreateTexture(layer.Picture, TextureFilter.Pixelated), pixelsPerTile)))];
     }
+
+    /// <summary>Gets the color above the farthest picture, which a high window shows.</summary>
+    public Color Air { get; }
 
     public void Draw(Frame frame, Camera camera)
     {
         Vector2 center = new(camera.Target.X, camera.Target.Y);
         Vector2 viewSize = camera.GetViewSize(frame.ScreenSize);
 
-        for (int index = 0; index < pictures.Length; index++)
+        foreach ((float speed, SpriteSheet sheet) in layers)
         {
-            DrawHills(frame, layers[index], pictures[index], center, viewSize);
+            DrawLayerPicture(frame, speed, sheet, center, viewSize);
         }
     }
 
     public void Dispose()
     {
-        foreach (SpriteSheet picture in pictures)
+        foreach ((_, SpriteSheet sheet) in layers)
         {
-            picture.Texture.Dispose();
+            sheet.Texture.Dispose();
         }
     }
 
-    private static void DrawHills(Frame frame, BackgroundLayerLook layer, SpriteSheet picture, Vector2 center, Vector2 viewSize)
+    private static void DrawLayerPicture(Frame frame, float speed, SpriteSheet sheet, Vector2 center, Vector2 viewSize)
     {
-        Vector2 size = new Vector2(picture.Texture.Width, picture.Texture.Height) / picture.PixelsPerUnit;
+        Vector2 size = new Vector2(sheet.Texture.Width, sheet.Texture.Height) / sheet.PixelsPerUnit;
 
-        // What moves along with the view seems to stand still. At the bottom of the level, the hills begin at the picture's edge.
-        float partOfViewMovement = 1f - layer.Speed;
+        // What moves along with the view seems to stand still. At the bottom of the level, the lower side of the art is at that of the window.
+        float partOfViewMovement = 1f - speed;
         float shift = RoundPlace(center.X * partOfViewMovement);
         float bottom = RoundPlace((center.Y - (viewSize.Y / 2f)) * partOfViewMovement);
 
@@ -61,7 +65,7 @@ internal sealed class BackgroundPainter : IDisposable
 
         for (float left = firstLeft; left < viewRight; left += size.X)
         {
-            frame.Draw(new Sprite(picture)
+            frame.Draw(new Sprite(sheet)
             {
                 Position = new Vector3(left + (size.X / 2f), bottom + (size.Y / 2f), 0f),
                 Layer = DrawLayer.Background,

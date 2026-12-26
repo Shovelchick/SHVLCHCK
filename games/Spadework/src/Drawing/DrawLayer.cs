@@ -3,11 +3,20 @@ namespace Shvlchck.Games.Spadework.Drawing;
 /// <summary>What covers what. A higher layer is in front.</summary>
 internal static class DrawLayer
 {
-    public const int Background = -1;
+    public const int Background = -2;
+
+    /// <summary>Behind the tiles, so that the ground hides the lower end of a plant.</summary>
+    public const int Decorations = -1;
+
     public const int Tiles = 0;
-    public const int Mark = 1;
-    public const int Character = 2;
-    public const int Help = 3;
-    public const int Panel = 4;
-    public const int Notice = 5;
+
+    /// <summary>Edges reach over the tiles beside and below them.</summary>
+    public const int TileEdges = 1;
+
+    public const int Mark = 2;
+    public const int Character = 3;
+    public const int HelpShadow = 4;
+    public const int Help = 5;
+    public const int Panel = 6;
+    public const int Notice = 7;
 }

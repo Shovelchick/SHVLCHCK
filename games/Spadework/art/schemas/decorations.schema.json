@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "decorations",
+  "description": "The plants and other things in a level that only look nice. Where they stand is in look.json of the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "decorations": {
+      "description": "The decorations by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "The width of the picture in pixels. An even number.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 256
+          },
+          "height": {
+            "description": "The height of the picture in pixels. An even number.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 256
+          },
+          "inGround": {
+            "description": "How many pixels of the picture are inside the ground, where the ground hides them. An even number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "hangs": {
+            "description": "Whether it hangs from a ceiling. Otherwise it stands on the ground.",
+            "type": "boolean"
+          },
+          "tilesWide": {
+            "description": "How many tiles of flat ground or ceiling it needs side by side.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "tilesHigh": {
+            "description": "How many tiles of air it needs above the ground or below the ceiling.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "hasLine": {
+            "description": "Whether a thin line goes around it. Thin blades look better without one.",
+            "type": "boolean"
+          },
+          "layers": {
+            "description": "The shapes. A later one covers the ones before it. X is from the middle of the picture to the right. Y goes up from the ground, or from the ceiling, where it is below 0.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "material": {
+                  "description": "The name of the material in colors.json.",
+                  "type": "string"
+                },
+                "shape": {
+                  "description": "What the points are.",
+                  "enum": [
+                    "area",
+                    "line",
+                    "pixels",
+                    "balls",
+                    "leaves"
+                  ]
+                },
+                "tone": {
+                  "description": "How bright it is. Balls and leaves do not need it, because the light falls on them.",
+                  "enum": [
+                    "line",
+                    "dark",
+                    "middle",
+                    "light"
+                  ]
+                },
+                "thickness": {
+                  "description": "How thick a line is. Only a line needs it.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 100
+                },
+                "points": {
+                  "description": "The points, each as [X, Y]. Balls and leaves have the size from the middle to the edge as a third number.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "material",
+                "shape",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "inGround",
+          "hangs",
+          "tilesWide",
+          "tilesHigh",
+          "hasLine",
+          "layers"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "decorations"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "../schemas/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "earth": { "line": "#2b1d1c", "dark": "#4d3630", "middle": "#62463a", "light": "#8f6a50" },
+    "stone": { "line": "#2b1d1c", "dark": "#5a423a", "middle": "#705548", "light": "#836656" },
+    "grass": { "line": "#1e3a2b", "dark": "#33603a", "middle": "#558f43", "light": "#97c558" },
+    "looseEarth": { "line": "#533018", "dark": "#925f33", "middle": "#b8844a", "light": "#d6aa70" },
+    "pebble": { "line": "#533018", "dark": "#a08362", "middle": "#cbb693", "light": "#e6d9bd" },
+    "plank": { "line": "#38271f", "dark": "#80614a", "middle": "#ab8860", "light": "#d9b98a" },
+    "iron": { "line": "#23222a", "dark": "#454854", "middle": "#6c7280", "light": "#9aa3b0" },
+    "sky": { "line": "#79aec4", "dark": "#97c3cd", "middle": "#bfd9d1", "light": "#efe3c4" },
+    "cloud": { "line": "#c3d9d8", "dark": "#cddfdb", "middle": "#e2ebe0", "light": "#f8f4e6" },
+    "farthestHills": { "line": "#a9cac9", "dark": "#b3d0ca", "middle": "#a5c8c8", "light": "#b4d3ce" },
+    "farHills": { "line": "#86b0b3", "dark": "#a0c3bd", "middle": "#8fb8b8", "light": "#a1c6c1" },
+    "farTrees": { "line": "#7aa6aa", "dark": "#82adb0", "middle": "#8cb6b7", "light": "#99c0bd" },
+    "nearHills": { "line": "#6a978e", "dark": "#87af9e", "middle": "#769f91", "light": "#8fb79d" },
+    "nearTrees": { "line": "#5f8b86", "dark": "#66928b", "middle": "#749f92", "light": "#8bb29b" },
+    "leaf": { "line": "#24452f", "dark": "#35623d", "middle": "#4f8449", "light": "#7fb159" },
+    "stem": { "line": "#1f3b2b", "dark": "#33603a", "middle": "#4c7f42", "light": "#86b554" },
+    "bark": { "line": "#33251f", "dark": "#563f33", "middle": "#735645", "light": "#94735a" },
+    "rock": { "line": "#3a3a42", "dark": "#5f646b", "middle": "#828a8c", "light": "#abb3ac" },
+    "petal": { "line": "#8c8aa0", "dark": "#c4c3d3", "middle": "#f1eef0", "light": "#ffffff" },
+    "blossom": { "line": "#4b3a72", "dark": "#6c57a0", "middle": "#8f7bc6", "light": "#b9a8e4" },
+    "pollen": { "line": "#8a5a1d", "dark": "#c98a2a", "middle": "#eeb93f", "light": "#fbdc78" },
+    "mushroom": { "line": "#5b2420", "dark": "#96392f", "middle": "#c4533f", "light": "#e08466" },
+    "root": { "line": "#2b1d1c", "dark": "#5a4235", "middle": "#7d5f49", "light": "#9b7b5e" }
+  }
+}

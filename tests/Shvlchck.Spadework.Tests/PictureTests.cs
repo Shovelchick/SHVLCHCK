@@ -11,12 +11,15 @@ using Shvlchck.Tests.Shared;
 namespace Shvlchck.Spadework.Tests;
 
 /// <summary>Looks at the picture of a level that is larger than the window, in windows of many sizes and shapes.</summary>
-/// <remarks>The look, the level and the camera are copies, so that new ones of the real game do not change these pictures.</remarks>
+/// <remarks>The look, the world, the level and the camera are copies, so that new ones of the real game do not change these pictures.</remarks>
 [Collection(SavedPicture.CollectionName)]
 public sealed class PictureTests : IDisposable
 {
     /// <summary>Ends on the steps behind the start, in the middle of a jump.</summary>
     private const string RunAndJump = "hold move-right for 80 steps\nhold move-right and jump for 24 steps";
+
+    /// <summary>The data folder keeps the list of its files, so a plain picture must replace one that is there.</summary>
+    private const string PlainPicture = "art/near.png";
 
     private readonly TemporaryDataFolder files = new(TestData.PictureFiles);
 
@@ -56,9 +59,8 @@ public sealed class PictureTests : IDisposable
         ScreenSize screen = new(width, height) { ArtPixelsPerUnit = 32 };
         using HeadlessGame<SpadeworkGame> game = Start(new ScreenSize(width, height), canTakeScreenshots: false);
         game.Play(RunAndJump);
-        TileMap map = game.Game.Room.Level.Map;
 
-        TileRange visible = RoomPainter.FindVisibleTiles(game.Game.View.GetCamera(blend: 1f, screen), screen, map);
+        TileRange visible = RoomPainter.FindVisibleTiles(game.Game.View.GetCamera(blend: 1f, screen), screen);
 
         Assert.InRange(visible.LastColumn - visible.FirstColumn + 1, tilesWide, tilesWide + 2f);
         Assert.InRange(visible.LastRow - visible.FirstRow + 1, tilesHigh, tilesHigh + 2f);
@@ -70,22 +72,18 @@ public sealed class PictureTests : IDisposable
         Assert.InRange(visible.LastColumn + 1, center.X + (tilesWide / 2f) - HalfPixel, center.X + (tilesWide / 2f) + 1f + HalfPixel);
     }
 
-    /// <summary>The picture of the hills is repeated. While it scrolls, the air must not shine through between two copies.</summary>
+    /// <summary>The picture behind the level is repeated. While it scrolls, the air must not shine through between two copies.</summary>
     [Fact]
-    public void ThereIsNeverAGapInTheHills()
+    public void ThereIsNeverAGapInTheBackground()
     {
+        // The air has the color of the pixel at the upper left, which is higher than the window shows.
         Color air = new(1f, 0f, 0f);
+        Color hills = new(0f, 0f, 1f);
+        SavePlainPicture(width: 96, height: 1000, hills, upperLeft: air);
         files.ChangeJson("look.json", look =>
         {
-            look["tiles"]!["air"] = "#ff0000";
-            look["background"] = new JsonArray(new JsonObject
-            {
-                ["speed"] = 0.3,
-                ["color"] = "#0000ff",
-                ["tilesWide"] = 3,
-                ["groundHeight"] = 20,
-                ["hills"] = new JsonArray(),
-            });
+            look["decorations"]!["kinds"] = new JsonArray();
+            look["background"] = new JsonArray(new JsonObject { ["speed"] = 0.3, ["picture"] = PlainPicture });
         });
         int pixelsOfAir = 0;
 
@@ -97,7 +95,21 @@ public sealed class PictureTests : IDisposable
         });
 
         Assert.Equal(0, pixelsOfAir);
-        Assert.True(CountPixels(lastPicture, new Color(0f, 0f, 1f)) > 100_000);
+        Assert.True(CountPixels(lastPicture, hills) > 100_000);
+    }
+
+    /// <summary>A window that is higher than the farthest picture shows the same sky above it, without a line.</summary>
+    [Fact]
+    public void TheAirAboveThePictureHasItsColor()
+    {
+        Color sky = new(0f, 1f, 0f);
+        SavePlainPicture(width: 64, height: 64, sky, upperLeft: sky);
+        files.ChangeJson("look.json", look => look["background"] = new JsonArray(new JsonObject { ["speed"] = 0, ["picture"] = PlainPicture }));
+
+        Image picture = Draw(new ScreenSize(640, 1000), "wait 1 step");
+
+        // The help is at the top, and the ground begins at two thirds of the height.
+        Assert.All(Enumerable.Range(200, 300), y => Assert.Equal(sky, picture.GetPixel(5, y)));
     }
 
     [Fact]
@@ -127,6 +139,22 @@ public sealed class PictureTests : IDisposable
 
         // The first pictures make the lists and buffers large enough.
         Assert.All(allocated.Skip(30), bytes => Assert.InRange(bytes, 0, allocatedByImage));
+    }
+
+    private void SavePlainPicture(int width, int height, Color color, Color upperLeft)
+    {
+        Image picture = new(width, height);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                picture.SetPixel(x, y, color);
+            }
+        }
+
+        picture.SetPixel(0, 0, upperLeft);
+        picture.SavePng(files.GetPath(PlainPicture));
     }
 
     private static int CountPixels(Image picture, Color color)

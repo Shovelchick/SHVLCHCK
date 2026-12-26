@@ -214,6 +214,11 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData("camera.json", "\"secondsBehind\": 0.15", "\"secondsBehind\": -1", "SHV")]
     [InlineData("look.json", "fonts/plain.json", "fonts/none.json", "fonts/none.json")]
     [InlineData("look.json", "\"slownesses\": [1, 4, 12]", "\"slownesses\": [1, 0]", "'slownesses' needs")]
+    [InlineData("look.json", "\"name\": \"tree\"", "\"name\": \"palm\"", "There is no decoration 'palm'. tiles/world.json has")]
+    [InlineData("look.json", "tiles/world.json", "tiles/none.json", "tiles/none.json")]
+    [InlineData("look.json", "art/near.png", "art/none.png", "art/none.png")]
+    [InlineData("tiles/world.json", "art/tiles.png", "art/near.png", "reaches beyond the picture")]
+    [InlineData("tiles/world.json", "\"ledge\": { \"x\"", "\"shelf\": { \"x\"", "The 'bodies' of 'ledge' need a piece 'ledge'.")]
     [InlineData("hero.json", "animations/hero.json", "animations/none.json", "animations/none.json")]
     [InlineData("animations/hero.json", "\"step-off\": {", "\"step-out\": {", "needs an animation 'step-off'")]
     [InlineData("animations/hero.json", "\"width\": 80", "\"width\": 81", "1280 x 4320")]
@@ -233,6 +238,16 @@ public sealed class SpadeworkGameTests : IDisposable
         files.Change(fileName, newText, oldText);
         game.Play("press read-data-again");
         Assert.False(game.Game.Notice!.IsMistake);
+    }
+
+    [Fact]
+    public void ALookWithoutABackgroundIsAMistake()
+    {
+        files.ChangeJson("look.json", look => look["background"] = new JsonArray());
+
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => LookFile.Read(files.Data));
+
+        Assert.Contains("'background' needs at least one picture", error.Message);
     }
 
     /// <summary>Some editors lock a file for a moment while they save it.</summary>
@@ -274,8 +289,14 @@ public sealed class SpadeworkGameTests : IDisposable
     [InlineData(false)]
     public void ThePictureShowsTheRoomAndTheCharacter(bool facesRight)
     {
-        // Without the hills, the color behind every part of the air is known.
-        files.ChangeJson("look.json", look => look["background"] = new JsonArray());
+        // With a plain picture behind the level and without plants, the color of every part of the air is known.
+        Color air = new(1f, 0f, 1f);
+        SavePlainPicture("art/near.png", air);
+        files.ChangeJson("look.json", look =>
+        {
+            look["background"] = new JsonArray(new JsonObject { ["speed"] = 1, ["picture"] = "art/near.png" });
+            look["decorations"]!["kinds"] = new JsonArray();
+        });
         using HeadlessGame<SpadeworkGame> game = StartWithScreenshots();
 
         if (!facesRight)
@@ -284,18 +305,18 @@ public sealed class SpadeworkGameTests : IDisposable
         }
 
         Assert.Equal(facesRight, game.Game.Room.Character.FacesRight);
-        LookFile look = files.Data.Read(LookFile.FileName, LookFile.Format);
 
         Image picture = game.TakeScreenshot();
 
-        AssertColor(look.Tiles.Solid, 0.5f, 0.5f);
-        AssertColor(look.Tiles.Air, 0.5f, 4.5f);
-        AssertColor(look.Tiles.Ledge, 5.5f, 3.95f);
-        AssertColor(look.Tiles.Air, 5.5f, 3.5f);
-        AssertColor(look.Tiles.Slope, 4f + 0.5f, 1.7f);
-        AssertColor(look.Tiles.Air, 4f + 0.5f, 1.8f);
-        AssertColor(look.Tiles.Slope, 9.5f, 1.45f);
-        AssertColor(look.Tiles.Air, 9.5f, 1.55f);
+        // Blades of grass can stand up to three pixels above the ground, which is a tenth of a tile.
+        AssertGround(0.5f, 0.5f);
+        AssertColor(air, 0.5f, 4.5f);
+        AssertGround(5.5f, 3.95f);
+        AssertColor(air, 5.5f, 3.5f);
+        AssertGround(4f + 0.5f, 1.7f);
+        AssertColor(air, 4f + 0.5f, 1.9f);
+        AssertGround(9.5f, 1.45f);
+        AssertColor(air, 9.5f, 1.65f);
         AssertShowsTheHero();
 
         // Her frame is compared pixel by pixel, where it covers the air.
@@ -330,13 +351,23 @@ public sealed class SpadeworkGameTests : IDisposable
             Assert.True(comparedPixels > 500);
         }
 
+        void AssertGround(float x, float y)
+        {
+            Assert.True(GetColor(x, y) != air, $"There is no ground at ({x}, {y}).");
+        }
+
         void AssertColor(Color expected, float x, float y)
         {
-            const float PixelsPerTile = 64f;
-            Color color = picture.GetPixel((int)(x * PixelsPerTile), picture.Height - 1 - (int)(y * PixelsPerTile));
+            Color color = GetColor(x, y);
             float difference = Math.Abs(color.Red - expected.Red)
                 + Math.Abs(color.Green - expected.Green) + Math.Abs(color.Blue - expected.Blue);
             Assert.True(difference < 0.02f, $"The picture has {color} at ({x}, {y}), and not {expected}.");
+        }
+
+        Color GetColor(float x, float y)
+        {
+            const float PixelsPerTile = 64f;
+            return picture.GetPixel((int)(x * PixelsPerTile), picture.Height - 1 - (int)(y * PixelsPerTile));
         }
     }
 
@@ -392,7 +423,21 @@ public sealed class SpadeworkGameTests : IDisposable
             (HeroFile.Format.CreateSchema(), "games/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/Spadework/src/schemas/level.schema.json"),
             (LevelListFile.Format.CreateSchema(), "games/Spadework/src/schemas/levels.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"));
+            (LookFile.Format.CreateSchema(), "games/Spadework/src/schemas/look.schema.json"),
+            (TilePicturesFile.Format.CreateSchema(), "games/Spadework/src/schemas/tiles.schema.json"));
+    }
+
+    private void SavePlainPicture(string fileName, Color color)
+    {
+        const int Size = 64;
+        Image picture = new(Size, Size);
+
+        for (int pixel = 0; pixel < Size * Size; pixel++)
+        {
+            picture.SetPixel(pixel % Size, pixel / Size, color);
+        }
+
+        picture.SavePng(files.GetPath(fileName));
     }
 
     private HeadlessGame<SpadeworkGame> Start(bool isExported = false)

@@ -87,9 +87,9 @@ internal sealed class SpadeworkGame : Game
         {
             Camera camera = View.GetCamera(frame.Blend, frame.ScreenSize);
             frame.UseCamera(camera);
-            frame.Clear(files.Look.Tiles.Air);
+            frame.Clear(loaded.Background.Air);
             loaded.Background.Draw(frame, camera);
-            loaded.Room.Draw(frame, camera, Room.Level.Map);
+            loaded.Room.Draw(frame, camera, Room.Level);
             loaded.Hero.Draw(frame, Room.Character, Hero.Player);
         }
         else
@@ -236,8 +236,8 @@ internal sealed class SpadeworkGame : Game
         AnimationPicture heroPicture = new(newFiles.Hero.Sheet.Entry, newFiles.Hero.Sheet.Picture, loaded.Graphics);
 
         return new Painters(
-            new BackgroundPainter(newFiles.Look.Background, newFiles.Look.Tiles.Pixels, loaded.Graphics),
-            new RoomPainter(newFiles.Look.Tiles, loaded.Graphics),
+            new BackgroundPainter(newFiles.Background, newFiles.Tiles.Entry.PixelsPerTile, loaded.Graphics),
+            new RoomPainter(newFiles.Tiles, newFiles.Look.Decorations, loaded.Graphics),
             heroPicture,
             new HeroPainter(heroPicture),
             new AnimationScreenPainter(newFiles.Look.AnimationScreen, heroPicture, loaded.PlainSquare, newFiles.Look.View),

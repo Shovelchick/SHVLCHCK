@@ -8,13 +8,13 @@ A small 2D platformer about a woman with a shovel. It is being built step by ste
 |---|---|---|
 | Run | Left and right arrow keys, or A and D | Left stick or direction buttons |
 | Jump. Hold the button longer to jump higher | Space, up arrow key or W | Bottom button |
-| Drop through a green ledge | Down arrow key or S, and jump | Left stick or direction button down, and jump |
+| Drop through a wooden ledge | Down arrow key or S, and jump | Left stick or direction button down, and jump |
 | Read the data files again and go back to the start | F5 | |
 | See each animation on its own, and go back | F6 | |
 | Go to the next level | F7 | |
 | Read the licenses | F1 | Back button |
 
-You can jump up through the green ledges. Everything else is solid.
+You can jump up through the wooden ledges. The brown ground with grass on it and the light, loose earth are solid. Trees, bushes and other plants are only there to look nice. Later, her shovel will dig the loose earth.
 
 Three small helps make jumps work that you only just missed:
 
@@ -112,6 +112,39 @@ A foot with `"planted": true` moves back exactly as fast as the ground. Keep the
 
 When which animation shows is in [`hero.json`](../src/data/hero.json). Nothing there changes how she moves.
 
+## Change how the world looks
+
+A program draws the ground, the plants and the background too, from text files in [`games/Spadework/art/world`](../art/world):
+
+| File | What is in it |
+|---|---|
+| `colors.json` | The four tones of each material, and where the light comes from |
+| `tiles.json` | The sizes of the stones, the grass, the clods in the loose earth and the planks |
+| `decorations.json` | The shapes of the trees, bushes, flowers and other plants |
+| `background.json` | The hills, trees, clouds and the sky behind the level, in two pictures |
+
+**A color:** in `colors.json`, change for example `"middle": "#558f43"` under `grass`. As with the hero, `middle` is the main tone, `light` and `dark` are toward the light and away from it, and `line` is the thin line around things. These are good ones to try first:
+
+| Material | What it is |
+|---|---|
+| `grass`, `earth` and `stone` | The hard ground |
+| `looseEarth` and `pebble` | The loose earth |
+| `plank` and `iron` | The ledges |
+| `leaf` and `bark` | Trees and bushes |
+| `sky` | The sky, from `light` at the horizon to `line` at the top |
+| `farthestHills`, `farHills` and `nearHills` | The three rows of hills |
+
+Then run the same command as for the hero, and press F5 in the game:
+
+```sh
+dotnet run --project games/Spadework/art -- games/Spadework
+```
+
+The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data/tiles/world.json`, so do not change those by hand. A test compares them with the text files. Other tests make sure that the hero stands out against the background, and that loose earth is much brighter than hard ground.
+
+The game chooses the edges of each tile from its neighbors, and where the plants grow. How often each plant grows is under `decorations` in [`look.json`](../src/data/look.json), where a `chance` of 0.1 is one in ten places. F5 is enough for that.
+
+
 ## Change a level
 
 [`levels.json`](../src/data/levels.json) lists the levels in their order. The game starts with the first one, and F7 goes to the next. An exported game does not have this key.
@@ -122,12 +155,13 @@ A level is a drawing made of text, such as [`levels/long-level.json`](../src/dat
 |---|---|
 | `.` | Nothing |
 | `#` | Solid ground |
+| `%` | Loose earth. It is solid too, and always a whole tile |
 | `=` | A ledge that holds only what comes from above |
 | `d` and `b` | A steep slope that goes up to the right, and one that goes up to the left |
 | `rR` and `Ll` | A gentle slope that goes up to the right, and one that goes up to the left. Each is two tiles long |
 | `S` | The start |
 
-The colors and the words are in [`look.json`](../src/data/look.json). So are the hills behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
+The words on the screen and their colors are in [`look.json`](../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
 
 The game is drawn as [pixel art](../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
 
